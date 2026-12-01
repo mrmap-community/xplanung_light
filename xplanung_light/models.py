@@ -1142,6 +1142,22 @@ class XPlanBeteiligung(GenericMetadata):
     allow_online_beitrag = models.BooleanField(null=False, blank=False, default=False, verbose_name="Online-Stellungnahme zulassen",
                                                help_text="Gibt an, ob das Online-Verfahren für den Beteiligungsprozess zugelassen wird.")
 
+    def clean(self, *args, **kwargs):
+        """
+        Funktion um die saubere Reihenfolge der jeweiligen Datumsangeben sicherzustellen
+        """
+        dates = []
+        if self.bekanntmachung_datum:
+            dates.append(self.bekanntmachung_datum)
+        if self.start_datum:
+            dates.append(self.start_datum)
+        if self.end_datum:
+            dates.append(self.end_datum)
+        is_sorted = dates == sorted(dates)
+        if is_sorted == False:
+            raise ValidationError(
+                ('Die Datumsangaben entsprechen nicht ihrer logischen zeitlichen Abfolge!'))
+
     @property
     def days_left(self):
         if self.end_datum:

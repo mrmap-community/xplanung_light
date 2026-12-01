@@ -1511,6 +1511,8 @@ class ToebUnitCreateForm(ModelForm):
         model = ToebUnit
         fields = ["organization", "name", "description",
                   "theme", "public", "geometry", "editors"]
+        help_texts = {
+            'organization': 'Für die Organisation muss ein Sachbearbeiter mit der Rolle TOEB-Reporter existieren!', }
 
 
 class ToebUnitUpdateForm(ModelForm):
@@ -1584,6 +1586,8 @@ class ToebUnitUpdateForm(ModelForm):
         model = ToebUnit
         fields = ["organization", "name", "description",
                   "theme", "public", "geometry", "editors"]
+        help_texts = {
+            'organization': 'Für die Organisation muss ein Sachbearbeiter mit der Rolle TOEB-Reporter existieren!', }
 
 
 class AdministrativeOrganizationUpdateForm(ModelForm):
@@ -1761,6 +1765,8 @@ class BPlanBeteiligungForm(FormMixin, ModelForm):
         model = BPlanBeteiligung
         fields = ['typ', 'beschreibung', 'bekanntmachung_datum', 'start_datum',
                   'end_datum', "allow_online_beitrag", "publikation_internet", "assigned_toebs"]
+        labels = {
+            'assigned_toebs': 'Zugewiesene TOEBs (TOEB-Stellen ohne Sachbearbeiter werden nicht angezeigt!)', }
         widgets = {
             'beschreibung': RichTextarea(),
             'bekanntmachung_datum': DateInput(),
@@ -1871,6 +1877,8 @@ class FPlanBeteiligungForm(FormMixin, ModelForm):
         model = FPlanBeteiligung
         fields = ['typ', 'beschreibung', 'bekanntmachung_datum', 'start_datum',
                   'end_datum', "allow_online_beitrag", "publikation_internet", "assigned_toebs"]
+        labels = {
+            'assigned_toebs': 'Zugewiesene TOEBs (TOEB-Stellen ohne Sachbearbeiter werden nicht angezeigt!)', }
         widgets = {
             'beschreibung': RichTextarea(),
             'bekanntmachung_datum': DateInput(),

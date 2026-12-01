@@ -71,7 +71,8 @@ class ToebUnitTable(tables.Table):
 
 
 class ToebUnitPublicTable(tables.Table):
-    last_changed = tables.Column(verbose_name='Letzte Änderung')
+    last_changed = tables.DateTimeColumn(
+        format="Y-m-d, H:m", verbose_name='Letzte Änderung')
     # edit = tables.LinkColumn('toebunit-update', verbose_name='', text='Bearbeiten', args=[A('pk')], \
     #                     orderable=False, empty_values=())
     # delete = tables.LinkColumn('toebunit-delete', verbose_name='', text='Löschen', args=[A('pk')], \

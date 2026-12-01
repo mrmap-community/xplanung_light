@@ -7,9 +7,11 @@
 <h3>Flächennutzungsplan "<b>{{ fplan.name }}</b>"</h3>
 </center>
 <center>
-{% for gemeinde in fplan.gemeinde.all %}
-    <img width="120px" height="132px" src="{{ gemeinde.coat_of_arms_url }}">
-{% endfor %}
+{% if gemeinde.coat_of_arms_url %}
+  <img width="120px" height="132px" src="{{ gemeinde.coat_of_arms_url }}">
+{% else %}
+  <p>Link zum Wappen der Gebietskörperschaft <b>{{ gemeinde.name }}</b> fehlt</p>
+{% endif %}
 </center>
 <center>{{ fplan.gemeinde.all|join:" | " }}</center>
 <center>Wirksam seit: <b>{{ fplan.wirksamkeits_datum }}</b></center>

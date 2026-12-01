@@ -8,7 +8,11 @@
 </center>
 <center>
 {% for gemeinde in bplan.gemeinde.all %}
+  {% if gemeinde.coat_of_arms_url %}
     <img width="120px" height="132px" src="{{ gemeinde.coat_of_arms_url }}">
+  {% else %}
+    <p>Link zum Wappen der Gebietskörperschaft <b>{{ gemeinde.name }}</b> fehlt</p>
+  {% endif %}
 {% endfor %}
 </center>
 <center>{{ bplan.gemeinde.all|join:" | " }}</center>
