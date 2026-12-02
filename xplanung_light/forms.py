@@ -2288,8 +2288,8 @@ class BPlanBeteiligungBeitragGenericForm(ModelForm):
             # self.fields['eingangsdatum'].widget.attrs.pop('value', None)
             # Instanz-Default überschreiben damit Django kein value rendert
             # self.instance.eingangsdatum = None
-
     # in der save Funktion kann man die Instanz einfach anpassen - hidden fields sind nicht sinnvoll
+
     def save(self, commit=True):
         instance = super().save(commit=False)
         # print("save ausgeführt - jetzt überschreiben ...")
@@ -2312,7 +2312,7 @@ class BPlanBeteiligungBeitragGenericForm(ModelForm):
 
     class Meta:
         model = BPlanBeteiligungBeitrag
-        fields = ['id', 'typ', 'eingangsdatum', 'name', 'email',
+        fields = ['id', 'toeb', 'typ', 'eingangsdatum', 'name', 'email',
                   'titel', 'beschreibung', 'bplan_beteiligung']
         widgets = {
             'beschreibung': RichTextarea(attrs={'cols': '80', 'rows': '3'}),
@@ -2355,7 +2355,7 @@ class FPlanBeteiligungBeitragGenericForm(ModelForm):
 
     class Meta:
         model = FPlanBeteiligungBeitrag
-        fields = ['typ', 'eingangsdatum', 'name',
+        fields = ['toeb', 'typ', 'eingangsdatum', 'name',
                   'email', 'titel', 'beschreibung', 'approved']
         widgets = {
             'beschreibung': RichTextarea(attrs={'cols': '80', 'rows': '3'}),

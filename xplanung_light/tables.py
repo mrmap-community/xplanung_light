@@ -476,8 +476,8 @@ class FPlanBeteiligungBeitragTable(tables.Table):
     class Meta:
         model = FPlanBeteiligungBeitrag
         template_name = "django_tables2/bootstrap5.html"
-        fields = ("id", "last_changed", "eingangsdatum", "titel", "typ", "name", "email",
-                  "approved", "withdrawn", "count_attachments", "count_stellungnahmen", "delete")
+        fields = ("id", "last_changed", "eingangsdatum", "titel", "toeb", "typ", "name", "email",
+                  "approved", "withdrawn", "count_attachments", "count_stellungnahmen", "edit", "delete")
 
 
 class BPlanBeitragStellungnahmeTable(tables.Table):

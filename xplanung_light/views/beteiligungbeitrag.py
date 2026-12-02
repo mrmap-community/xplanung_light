@@ -34,6 +34,8 @@ from django.contrib.auth.mixins import UserPassesTestMixin
 from django.contrib.auth.mixins import LoginRequiredMixin
 from xplanung_light.views.mixins import GemeindeAdminRequiredMixin
 from django.http import Http404
+from django import forms
+
 
 def is_toeb_editor(user, toeb_unit):
     """Superuser oder Editor (is_toeb_reporter) der übergebenen TÖB-Einheit."""
@@ -44,15 +46,16 @@ def is_toeb_editor(user, toeb_unit):
     return toeb_unit is not None and toeb_unit.editors.filter(
         user=user,
         is_toeb_reporter=True,
-        organization_id=toeb_unit.organization_id,                                                   
+        organization_id=toeb_unit.organization_id,
     ).exists()
+
 
 class XPlanBeteiligungBeitragCreateView(ExtentUserOrgaInfo, CreateView):
     """
     Anlagen eines BPlanBeteiligungBeitrag-Datensatzes über Formular.
 
     """
-    #form_class = BPlanCreateForm
+    # form_class = BPlanCreateForm
 
 
 class BeteiligungBeitragListView(LoginRequiredMixin, ExtentUserOrgaInfo, SingleTableView):
@@ -66,7 +69,7 @@ class BeteiligungBeitragListView(LoginRequiredMixin, ExtentUserOrgaInfo, SingleT
     reference_model = BPlan
     table_class = BPlanBeteiligungBeitragTable
     reference_model_name_lower = 'bplan'
-    
+
     def dispatch(self, request, *args, **kwargs):
         # Hier sind die Parameter aus der re_path verfügbar
         self.plantyp = kwargs.get('plantyp')
@@ -79,39 +82,40 @@ class BeteiligungBeitragListView(LoginRequiredMixin, ExtentUserOrgaInfo, SingleT
             self.parent_model = FPlanBeteiligung
             self.table_class = FPlanBeteiligungBeitragTable
             self.reference_model = FPlan
-        
-        self.planid = self.kwargs.get('planid') 
+
+        self.planid = self.kwargs.get('planid')
         self.beteiligungid = self.kwargs.get('beteiligungid')
         self.template_name = 'xplanung_light/beteiligungbeitrag_list.html'
         # Debugausgabe
-        #print(f"Typ: {self.plantyp}")
+        # print(f"Typ: {self.plantyp}")
         return super().dispatch(request, *args, **kwargs)
 
     def get_queryset(self, **kwargs):
         """
         Docstring for get_queryset
-        
+
         :param self: Description
         :param kwargs: Description
         """
         qs = super().get_queryset().annotate(
-                    last_changed=Subquery(
-                        self.model.history.filter(id=OuterRef("pk")).order_by('-history_date').values('history_date')[:1]
-                    )
-                ).annotate(
-                    count_stellungnahmen=Count(
-                        'stellungnahmen', distinct=True
-                    )
-                ).annotate(
-                    count_attachments=Count(
-                        'attachments', distinct=True
-                    )
-                )
+            last_changed=Subquery(
+                self.model.history.filter(id=OuterRef("pk")).order_by(
+                    '-history_date').values('history_date')[:1]
+            )
+        ).annotate(
+            count_stellungnahmen=Count(
+                'stellungnahmen', distinct=True
+            )
+        ).annotate(
+            count_attachments=Count(
+                'attachments', distinct=True
+            )
+        )
         plan = get_object_or_404(
             self.reference_model,
             pk=self.planid,
         )
-        #plan = self.reference_model.objects.get(pk=self.kwargs['planid'])
+        # plan = self.reference_model.objects.get(pk=self.kwargs['planid'])
         """
         # check ob Nutzer admin einer der Gemeinden des BPlans ist
         if self.request.user.is_superuser == False:
@@ -201,7 +205,7 @@ class BeteiligungBeitragDeleteView(GemeindeAdminRequiredMixin, ExtentUserOrgaInf
     def dispatch(self, request, *args, **kwargs):
         # Hier sind die Parameter aus der re_path verfügbar
         self.plantyp = kwargs.get('plantyp')
-        self.planid = self.kwargs.get('planid') 
+        self.planid = self.kwargs.get('planid')
         self.beteiligungid = kwargs.get('beteiligungid')
         self.template_name = 'xplanung_light/beteiligungbeitrag_confirm_delete.html'
 
@@ -219,13 +223,13 @@ class BeteiligungBeitragDeleteView(GemeindeAdminRequiredMixin, ExtentUserOrgaInf
         )
         self.check_gemeinde_admin(self.plan)
         # Debugausgabe
-        #print(f"Typ: {self.plantyp}")
+        # print(f"Typ: {self.plantyp}")
         return super().dispatch(request, *args, **kwargs)
 
     def get_queryset(self, **kwargs):
         """
         Hier wird der Beitrag mit Angabe des Plans und der Beteiligung gezogen 
-        
+
         :param self: Description
         :param kwargs: Description
         """
@@ -244,15 +248,15 @@ class BeteiligungBeitragDeleteView(GemeindeAdminRequiredMixin, ExtentUserOrgaInf
 
     def form_valid(self, form):
         self.success_url = reverse_lazy('beteiligungbeitrag-list',
-                                         kwargs={
+                                        kwargs={
                                             'plantyp': self.plantyp,
                                             'planid': self.planid,
                                             'beteiligungid': self.beteiligungid,
                                         },
-        )
+                                        )
         return super().form_valid(form)
 
-    
+
 class BeteiligungBeitragCreateView(ExtentUserOrgaInfo, EditCollectionView):
     """
     View für Abbildung des kombinierten Fomulars über django-formsets EditCollectionView - das Formular ist nur für die Öffentlichkeit gedacht
@@ -267,7 +271,7 @@ class BeteiligungBeitragCreateView(ExtentUserOrgaInfo, EditCollectionView):
     beteiligung_pk = None
     orga_id = None
     template_name = 'xplanung_light/beteiligungbeitrag_form.html'
-    
+
     def dispatch(self, request, *args, **kwargs):
         # Hier sind die Parameter aus der re_path verfügbar:
         self.plantyp = kwargs.get('plantyp')
@@ -290,31 +294,34 @@ class BeteiligungBeitragCreateView(ExtentUserOrgaInfo, EditCollectionView):
         if not beteiligung_qs.exists():
             raise Http404
         if not beteiligung_qs.filter(typ__in=[1000, 10001], allow_online_beitrag=True, start_datum__lte=datetime.now().date(), end_datum__gte=datetime.now().date()).exists():
-            raise PermissionDenied("Für das gewählte Verfahren ist eine nicht-authentifizierte Beteiligung nicht zulässig!")
+            raise PermissionDenied(
+                "Für das gewählte Verfahren ist eine nicht-authentifizierte Beteiligung nicht zulässig!")
         return super().dispatch(request, *args, **kwargs)
-        
+
     def get_initial(self):
         """
         Überschreiben der Initialisierung um einen Zusatzparameter abzufangen, der erlaubt mitzubekommen, über welche Gebietskörperschaft das 
         Formular angefragt wurde. Da ein Plan von mehreren Gebietskörperschaften publiziert werden kann, ist das sonst nicht eindeutig.
-        
+
         :param self: Description
         """
         # Ausgabe der aktuellen Session variablen:
-        #for key, value in self.request.session.items():
+        # for key, value in self.request.session.items():
         #    print(key + ': ' + value)
 
         if 'orga_id' in self.kwargs.keys():
-            self.success_url = reverse('organization-bauleitplanung-list', kwargs={'pk': self.kwargs['orga_id']})
+            self.success_url = reverse(
+                'organization-bauleitplanung-list', kwargs={'pk': self.kwargs['orga_id']})
         else:
-            self.success_url = reverse('beteiligungbeitrag-list', kwargs={'plantyp': self.kwargs['plantyp'], 'planid': self.kwargs['planid'], 'beteiligungid': self.kwargs['pk']})
+            self.success_url = reverse('beteiligungbeitrag-list', kwargs={
+                                       'plantyp': self.kwargs['plantyp'], 'planid': self.kwargs['planid'], 'beteiligungid': self.kwargs['pk']})
         return super().get_initial()
-    
+
     def get_context_data(self, **kwargs):
         """
         get_context_data wird überschrieben, weil wir die Stellungnahmen nur für Pläne ermöglichen, für die
         der Anbieter das zugelassen hat.
-        
+
         :param self: Description
         :param kwargs: Description
         """
@@ -326,11 +333,13 @@ class BeteiligungBeitragCreateView(ExtentUserOrgaInfo, EditCollectionView):
         beteiligung = self.model.objects.get(pk=self.kwargs['pk'])
         context["beteiligung"] = beteiligung
         if 'orga_id' in self.kwargs.keys():
-            orga = AdministrativeOrganization.objects.get(pk=self.kwargs['orga_id'])
+            orga = AdministrativeOrganization.objects.get(
+                pk=self.kwargs['orga_id'])
             context["orga"] = orga
         consent_options = None
         today = datetime.now().date()
-        consent_options = ConsentOption.objects.filter(obsolete=False, mandatory=True, valid_from__lte=today, valid_until__gte=today, type='commentator')
+        consent_options = ConsentOption.objects.filter(
+            obsolete=False, mandatory=True, valid_from__lte=today, valid_until__gte=today, type='commentator')
         context["consent_options"] = consent_options
         return context
 
@@ -338,10 +347,10 @@ class BeteiligungBeitragCreateView(ExtentUserOrgaInfo, EditCollectionView):
         if 'captcha' in form_collection._errors['captcha'].keys():
             form_collection._errors['captcha']['captcha_1'] = form_collection._errors['captcha']['captcha']
         return JsonResponse(form_collection._errors, status=422, safe=False)
-    
+
     def form_collection_valid(self, form_collection):
         beitrag_form = form_collection.valid_holders.get('beitrag')
-        
+
         # Überschreiben des Eingangsdatums - zur Sicherheit - wird auch als Hidden Field geschickt
         if beitrag_form:
             beitrag_form.instance.eingangsdatum = date.today()
@@ -356,49 +365,59 @@ class BeteiligungBeitragCreateView(ExtentUserOrgaInfo, EditCollectionView):
                 planid = self.object.fplan.id
                 planname = self.object.fplan.name
             # Benachrichtigung des Nutzers mit Link zur Aktivierung
-            # Die gespeicherte Instanz (object) beinhaltet alle beitragsobjekte - nicht nur den konkreten Beitrag 
+            # Die gespeicherte Instanz (object) beinhaltet alle beitragsobjekte - nicht nur den konkreten Beitrag
             # Bauen des Aktivierungslinks
             if settings.XPLANUNG_LIGHT_CONFIG['mapfile_force_online_resource_https']:
-                activation_url = self.request.build_absolute_uri(reverse("beteiligungbeitrag-activate", args=[self.plantyp, planid, self.object.id, beitrag_generic_id])).replace('http://', 'https://')
+                activation_url = self.request.build_absolute_uri(reverse("beteiligungbeitrag-activate", args=[
+                                                                 self.plantyp, planid, self.object.id, beitrag_generic_id])).replace('http://', 'https://')
             else:
-                activation_url = self.request.build_absolute_uri(reverse("beteiligungbeitrag-activate", args=[self.plantyp, planid, self.object.id, beitrag_generic_id]))
+                activation_url = self.request.build_absolute_uri(reverse(
+                    "beteiligungbeitrag-activate", args=[self.plantyp, planid, self.object.id, beitrag_generic_id]))
             # Build complete URLs
-            #https://opensource.com/article/22/12/django-send-emails-smtp
+            # https://opensource.com/article/22/12/django-send-emails-smtp
             #
             if self.plantyp == 'bplan':
                 plan = BPlan.objects.get(id=planid)
             if self.plantyp == 'fplan':
                 plan = FPlan.objects.get(id=planid)
             # Auslesen der Kontaktstellen Informationen
-            contacts = ContactOrganization.objects.filter(gemeinde__id__in=plan.gemeinde.values_list('id', flat=True)).distinct()
+            contacts = ContactOrganization.objects.filter(
+                gemeinde__id__in=plan.gemeinde.values_list('id', flat=True)).distinct()
             activation_link = f"{activation_url}"
-            subject = str("Ihre Online-Stellungnahme vom " + datetime.today().strftime('%Y-%m-%d') + " zum Plan \"" + str(planname) + "\"")
-            html_content = render_to_string("xplanung_light/email/beteiligungsbeitrag_activate.html", context={"end_datum": self.object.end_datum.strftime('%Y-%m-%d'), "activation_link": activation_link, "contacts": contacts, "metadata_contact": settings.XPLANUNG_LIGHT_CONFIG['metadata_contact'],},)
-            text_content = render_to_string("xplanung_light/email/beteiligungsbeitrag_activate.txt", context={"end_datum": self.object.end_datum.strftime('%Y-%m-%d'), "activation_link": activation_link, "contacts": contacts, "metadata_contact": settings.XPLANUNG_LIGHT_CONFIG['metadata_contact'],},)
+            subject = str("Ihre Online-Stellungnahme vom " + datetime.today().strftime(
+                '%Y-%m-%d') + " zum Plan \"" + str(planname) + "\"")
+            html_content = render_to_string("xplanung_light/email/beteiligungsbeitrag_activate.html", context={"end_datum": self.object.end_datum.strftime(
+                '%Y-%m-%d'), "activation_link": activation_link, "contacts": contacts, "metadata_contact": settings.XPLANUNG_LIGHT_CONFIG['metadata_contact'], },)
+            text_content = render_to_string("xplanung_light/email/beteiligungsbeitrag_activate.txt", context={"end_datum": self.object.end_datum.strftime(
+                '%Y-%m-%d'), "activation_link": activation_link, "contacts": contacts, "metadata_contact": settings.XPLANUNG_LIGHT_CONFIG['metadata_contact'], },)
             email = EmailMultiAlternatives(
                 subject=subject,
                 body=text_content,
                 from_email=settings.XPLANUNG_LIGHT_CONFIG['metadata_contact']['email'],
                 to=[str(self.object.comments.last().email),],
-                #bcc=[str(farmshop.contact_email),],
-                reply_to=[settings.XPLANUNG_LIGHT_CONFIG['metadata_contact']['email'],]
+                # bcc=[str(farmshop.contact_email),],
+                reply_to=[
+                    settings.XPLANUNG_LIGHT_CONFIG['metadata_contact']['email'],]
             )
-            #email.content_subtype = "text"
+            # email.content_subtype = "text"
             email.attach_alternative(html_content, "text/html")
 
             email.send(fail_silently=True)
             # TODO: Kontakstellen über eingegangene Beteiligung informieren
 
             # save generic_id to session - where to get it from? - it is not in the database till now!
-            self.request.session["beitrag_generic_id"] = str(beitrag_generic_id)
+            self.request.session["beitrag_generic_id"] = str(
+                beitrag_generic_id)
         return result
-    
+
 
 class BeteiligungBeitragGenericCreateView(GemeindeAdminRequiredMixin, ExtentUserOrgaInfo, FormCollectionView):
     """
     Der generische CreateView ist für die Sachbearbeiter gedacht und dient zur Erfassung der Beiträge die
     nicht über das Online-Formular erfasst wurden. 
     In django-formset 1.7.8 gibt es noch keine CreateCollectionView, man muss das Speichern selbst implementieren.
+    Der View gilt sowohl für TOEB-, als auch Öffentlichkeitsbeteiligungen - bei TOEB-Beteiligungen sollte die jeweilige TOEB selektiert werden können.
+    Die Liste der möglichen TOEBS ergibt sich aus der Liste der zugewiesenen TOEBS
     """
     # Initialisierung der Attribute - werden in dispatch Funktion überschrieben!
     plantyp = None
@@ -406,7 +425,7 @@ class BeteiligungBeitragGenericCreateView(GemeindeAdminRequiredMixin, ExtentUser
     model = BPlanBeteiligungBeitrag
     # Modell des Beteiligungsverfahrens zu der der Beitrag eingereicht wird
     model_parent = BPlanBeteiligung
-    # django-formset CollectionClass für das dynamsiche Formular
+    # django-formset CollectionClass für das dynamische Formular
     collection_class = BPlanBeteiligungCollection
     planmodel = None
     reference_model_name_lower = None
@@ -421,14 +440,15 @@ class BeteiligungBeitragGenericCreateView(GemeindeAdminRequiredMixin, ExtentUser
         # 'beitrag' ist der Name der Form in Ihrer Collection
         # 'beteiligung' ist das Feld des Foreign Keys
         initial = super().get_initial()
-        #print(initial)
+        # print(initial)
         initial.update({
             'beitrag': {
                 self.kwargs['plantyp'] + "_" + 'beteiligung': str(self.kwargs['beteiligungid'])
             }
         })
         # Url zu der nach dem Erstellen der Instanz weitergeleitet wird
-        self.success_url = reverse('beteiligungbeitrag-list', kwargs={'plantyp': self.kwargs['plantyp'], 'planid': self.kwargs['planid'], 'beteiligungid': self.kwargs['beteiligungid']})
+        self.success_url = reverse('beteiligungbeitrag-list', kwargs={
+                                   'plantyp': self.kwargs['plantyp'], 'planid': self.kwargs['planid'], 'beteiligungid': self.kwargs['beteiligungid']})
         return initial
 
     def dispatch(self, request, *args, **kwargs):
@@ -471,12 +491,39 @@ class BeteiligungBeitragGenericCreateView(GemeindeAdminRequiredMixin, ExtentUser
                 fplan=self.plan,
             )
         return super().dispatch(request, *args, **kwargs)
-    
+
+    """
+    Übergabe des Verfahrenstyps an das Formular zum Steuern der TOEB-Zuweisung 
+    """
+    """
+    def get_form_collection_kwargs(self):
+        kwargs = super().get_form_collection_kwargs()
+        kwargs['beteiligung'] = self.beteiligung
+        return kwargs
+    """
+
+    """
+    Hinzufügen von Informationen zu den dem Beteiligungsverfahren zugewiesenen TOEBS
+    """
+
+    def get_form_collection(self):
+        collection = super().get_form_collection()
+        # Zugriff auf das Unterformular über den Attributnamen in der FormCollection
+        beitrag = collection.declared_holders['beitrag']
+        print(self.beteiligung.typ)
+        if self.beteiligung.typ in ['2000', '20001']:
+            # Queryset für ein ModelChoiceField (z. B. Selectize / DualSelector) einschränken
+            beitrag.fields['toeb'].queryset = self.beteiligung.assigned_toebs.all()
+        else:
+            # Feld für TOEB ausblenden
+            beitrag.fields['toeb'].widget = forms.HiddenInput()
+        return collection
+
     def get_context_data(self, **kwargs):
         """
         get_context_data wird überschrieben, um weitere Informationen (Plan/Beteiligung) in das Formular zu übernehmen und 
         um auf den Plantyp reagieren zu können.
-        
+
         :param self: Description
         :param kwargs: Description
         """
@@ -489,13 +536,13 @@ class BeteiligungBeitragGenericCreateView(GemeindeAdminRequiredMixin, ExtentUser
         # Übergabe des Planobjekts - warum unter bplan/fplan - kann ggf. raus
         context[self.reference_model_name_lower] = self.plan
         return context
-    
+
     # Zum testen, was als json übetragen wird
-    #def post(self, request, *args, **kwargs):
+    # def post(self, request, *args, **kwargs):
         # Die Daten liegen im Body des Requests
-        #raw_data = json.loads(request.body)
-        #print(raw_data)  # JSON-Objekt
-        #return super().post(request, *args, **kwargs)
+        # raw_data = json.loads(request.body)
+        # print(raw_data)  # JSON-Objekt
+        # return super().post(request, *args, **kwargs)
 
     def form_collection_valid(self, form_collection):
         """
@@ -509,8 +556,8 @@ class BeteiligungBeitragGenericCreateView(GemeindeAdminRequiredMixin, ExtentUser
         beitrag_form = holders.get('beitrag')
         beitrag_instance = None
         if beitrag_form:
-            #print("cleaned_data:", beitrag_form.cleaned_data)
-            #print("eingangsdatum:", beitrag_form.cleaned_data.get('eingangsdatum'))
+            # print("cleaned_data:", beitrag_form.cleaned_data)
+            # print("eingangsdatum:", beitrag_form.cleaned_data.get('eingangsdatum'))
             if beitrag_form.instance.pk:
                 # Der Beitrag wird immer neu angelegt
                 beitrag_form.instance.pk = None
@@ -521,13 +568,14 @@ class BeteiligungBeitragGenericCreateView(GemeindeAdminRequiredMixin, ExtentUser
                 beitrag_instance.bplan_beteiligung = self.beteiligung
             else:
                 beitrag_instance.fplan_beteiligung = self.beteiligung
-            #setattr(beitrag_instance, self.plantyp + '_beteiligung', parent_pk)
-            # beitrag_instance.parent_id = parent_pk 
+            # setattr(beitrag_instance, self.plantyp + '_beteiligung', parent_pk)
+            # beitrag_instance.parent_id = parent_pk
             beitrag_instance.save()
             beitrag_form.save_m2m()
-            #print(f"Beitrag gespeichert: ID {beitrag_instance.pk}")
+            # print(f"Beitrag gespeichert: ID {beitrag_instance.pk}")
             # 2. Anhänge speichern
-            anhang_collection_holder = holders.get('attachments') # Name in deiner Haupt-Collection
+            anhang_collection_holder = holders.get(
+                'attachments')  # Name in deiner Haupt-Collection
             # Die Anhangs-Collection ist immer als siblings-Collection definiert
             # (min-/max_siblings) - ihr valid_holders ist deshalb stets eine
             # Liste von Dicts; der Zweig für Collections ohne siblings war
@@ -563,7 +611,8 @@ class BeteiligungBeitragGenericUpdateView(GemeindeAdminRequiredMixin, ExtentUser
         """
         :param self: Description
         """
-        self.success_url = reverse('beteiligungbeitrag-list', kwargs={'plantyp': self.kwargs['plantyp'], 'planid': self.kwargs['planid'], 'beteiligungid': self.kwargs['beteiligungid']})
+        self.success_url = reverse('beteiligungbeitrag-list', kwargs={
+                                   'plantyp': self.kwargs['plantyp'], 'planid': self.kwargs['planid'], 'beteiligungid': self.kwargs['beteiligungid']})
         return super().get_initial()
 
     def dispatch(self, request, *args, **kwargs):
@@ -581,7 +630,7 @@ class BeteiligungBeitragGenericUpdateView(GemeindeAdminRequiredMixin, ExtentUser
             self.planmodel = FPlan
             self.reference_model_name_lower = 'fplan'
             self.collection_class = FPlanBeteiligungBeitragGenericCollection
-        #TODO: Anpassen für FPlan
+        # TODO: Anpassen für FPlan
         self.planid = kwargs.get('planid')
         self.beteiligung_pk = kwargs.get('beteiligungid')
         self.pk = kwargs.get('pk')
@@ -604,12 +653,12 @@ class BeteiligungBeitragGenericUpdateView(GemeindeAdminRequiredMixin, ExtentUser
                 fplan=self.plan,
             )
         return super().dispatch(request, *args, **kwargs)
-    
+
     def get_context_data(self, **kwargs):
         """
         get_context_data wird überschrieben, weil wir die Stellungnahmen nur für Pläne ermöglichen, für die
         der Anbieter das zugelassen hat.
-        
+
         :param self: Description
         :param kwargs: Description
         """
@@ -620,13 +669,14 @@ class BeteiligungBeitragGenericUpdateView(GemeindeAdminRequiredMixin, ExtentUser
         # dispatch() hat die Beteiligung bereits mit get_object_or_404
         # abgesichert - ein fehlender Datensatz erreicht diese Methode nie,
         # das frühere try/except mit leerem pass war unerreichbar.
-        beteiligung = self.beteiligung_model.objects.get(pk=self.kwargs['beteiligungid'])
+        beteiligung = self.beteiligung_model.objects.get(
+            pk=self.kwargs['beteiligungid'])
         context["beteiligung"] = beteiligung
-        #context["beitrag"] = self.get_object()
+        # context["beitrag"] = self.get_object()
         context['extra_context'] = self.extra_context
         context[self.reference_model_name_lower] = plan
         return context
-    
+
     def get_queryset(self):
         qs = super().get_queryset()
 
@@ -652,6 +702,7 @@ class BeteiligungBeitragGenericUpdateView(GemeindeAdminRequiredMixin, ExtentUser
         print(raw_data)  # JSON-Objekt
         return super().post(request, *args, **kwargs)
     """
+
 
 class BeteiligungBeitragToebCreateView(ExtentUserOrgaInfo, LoginRequiredMixin, FormCollectionView):
     """
@@ -680,7 +731,7 @@ class BeteiligungBeitragToebCreateView(ExtentUserOrgaInfo, LoginRequiredMixin, F
         # 'beitrag' ist der Name der Form in Ihrer Collection
         # 'beteiligung' ist das Feld des Foreign Keys
         initial = super().get_initial()
-        #print(initial)
+        # print(initial)
         initial.update({
             'beitrag': {
                 self.kwargs['plantyp'] + "_" + 'beteiligung': str(self.kwargs['beteiligungid'])
@@ -689,12 +740,13 @@ class BeteiligungBeitragToebCreateView(ExtentUserOrgaInfo, LoginRequiredMixin, F
         # Url zu der nach dem Erstellen der Instanz weitergeleitet wird
         self.success_url = reverse('toebbeteiligungen-list')
         return initial
-    
+
     def _may_write(self, user):
         toeb_unit = get_object_or_404(ToebUnit, pk=self.toeb_id)
         if user.is_superuser:
             return True
-        beteiligung = get_object_or_404(self.model_parent, pk=self.beteiligung_pk)
+        beteiligung = get_object_or_404(
+            self.model_parent, pk=self.beteiligung_pk)
         return (beteiligung.assigned_toebs.filter(pk=toeb_unit.pk).exists()
                 and is_toeb_editor(user, toeb_unit))
 
@@ -742,23 +794,24 @@ class BeteiligungBeitragToebCreateView(ExtentUserOrgaInfo, LoginRequiredMixin, F
             )
         # Anderer Plantyp als bplan|fplan erreicht die Route per Regex nicht.
         # Superuser darf alles ändern, sonst nur ein User mit der Rolle is_toeb_reporter
-        #if not request.user.is_superuser: #ab hier 
+        # if not request.user.is_superuser: #ab hier
         #    toeb_unit = get_object_or_404(ToebUnit, pk=self.toeb_id)
         #    if not AdminOrgaUser.objects.filter(
         #        organization=toeb_unit.organization,
         #        user=request.user,
         #        is_toeb_reporter=True,
         #    ).exists():
-        #        raise PermissionDenied("Nutzer hat keine Berechtigungen das Objekt zu bearbeiten oder zu löschen!")      #bis hier   
+        #        raise PermissionDenied("Nutzer hat keine Berechtigungen das Objekt zu bearbeiten oder zu löschen!")      #bis hier
         if not self._may_write(request.user):
-            raise PermissionDenied("Nutzer ist kein TÖB-Sachbearbeiter für diese Stelle!")
+            raise PermissionDenied(
+                "Nutzer ist kein TÖB-Sachbearbeiter für diese Stelle!")
         return super().dispatch(request, *args, **kwargs)
-    
+
     def get_context_data(self, **kwargs):
         """
         get_context_data wird überschrieben, um weitere Informationen (Plan/Beteiligung) in das Formular zu übernehmen und 
         um auf den Plantyp reagieren zu können.
-        
+
         :param self: Description
         :param kwargs: Description
         """
@@ -766,11 +819,12 @@ class BeteiligungBeitragToebCreateView(ExtentUserOrgaInfo, LoginRequiredMixin, F
         context["plantyp"] = self.kwargs['plantyp']
         plan = self.planmodel.objects.get(pk=self.kwargs['planid'])
         context["plan"] = plan
-        #debug
-        #print("get_context_data: plan name: " + plan.name)
+        # debug
+        # print("get_context_data: plan name: " + plan.name)
         # dispatch() hat die Beteiligung bereits mit get_object_or_404
         # abgesichert - das try/except mit leerem pass war unerreichbar.
-        beteiligung = self.model_parent.objects.get(pk=self.kwargs['beteiligungid'])
+        beteiligung = self.model_parent.objects.get(
+            pk=self.kwargs['beteiligungid'])
         context["beteiligung"] = beteiligung
         # Extra Context - hier wird definiert, ob create oder update aufgerufen wurde
         context['extra_context'] = self.extra_context
@@ -780,13 +834,13 @@ class BeteiligungBeitragToebCreateView(ExtentUserOrgaInfo, LoginRequiredMixin, F
         # Übergabe des Planobjekts - warum unter bplan/fplan - kann ggf. raus
         context[self.reference_model_name_lower] = plan
         return context
-    
+
     # Zum testen, was als json übetragen wird
-    #def post(self, request, *args, **kwargs):
+    # def post(self, request, *args, **kwargs):
         # Die Daten liegen im Body des Requests
-        #raw_data = json.loads(request.body)
-        #print(raw_data)  # JSON-Objekt
-        #return super().post(request, *args, **kwargs)
+        # raw_data = json.loads(request.body)
+        # print(raw_data)  # JSON-Objekt
+        # return super().post(request, *args, **kwargs)
 
     def form_collection_valid(self, form_collection):
         """
@@ -804,24 +858,25 @@ class BeteiligungBeitragToebCreateView(ExtentUserOrgaInfo, LoginRequiredMixin, F
                 # Der Beitrag wird immer neu angelegt
                 beitrag_form.instance.pk = None
                 beitrag_form.instance._state.adding = True
-            
+
             beitrag_instance = beitrag_form.save(commit=False)
-            #Definition der TOEB-ID
+            # Definition der TOEB-ID
             beitrag_instance.toeb = ToebUnit.objects.get(id=self.toeb_id)
             # Automatisches Eintragen der email des Kommentierenden
             beitrag_instance.email = self.request.user.email
             beitrag_instance.eingangsdatum = date.today()
             # Überschrieben der beteiligungsid (zur Sicherheit - hier braucht man eine instanz, keine id!):
-            #setattr(beitrag_instance, self.plantyp + '_beteiligung', parent_pk) # hier einfügen ...
+            # setattr(beitrag_instance, self.plantyp + '_beteiligung', parent_pk) # hier einfügen ...
             beitrag_instance = beitrag_form.save(commit=False)
             setattr(beitrag_instance, f"{self.plantyp}_beteiligung",
                     get_object_or_404(self.model_parent, pk=self.beteiligung_pk))
-            # beitrag_instance.parent_id = parent_pk 
+            # beitrag_instance.parent_id = parent_pk
             beitrag_instance.save()
             beitrag_form.save_m2m()
-            #print(f"Beitrag gespeichert: ID {beitrag_instance.pk}")
-             # 2. Anhänge speichern
-            anhang_collection_holder = holders.get('attachments') # Name in deiner Haupt-Collection
+            # print(f"Beitrag gespeichert: ID {beitrag_instance.pk}")
+            # 2. Anhänge speichern
+            anhang_collection_holder = holders.get(
+                'attachments')  # Name in deiner Haupt-Collection
             # Die Anhangs-Collection ist immer als siblings-Collection definiert
             # (min-/max_siblings) - ihr valid_holders ist deshalb stets eine
             # Liste von Dicts; der Zweig für Collections ohne siblings war
@@ -875,7 +930,7 @@ class BeteiligungBeitragToebUpdateView(LoginRequiredMixin, ExtentUserOrgaInfo, E
                 raise PermissionDenied("Nutzer ist kein TÖB-Sachbearbeiter für diese Stelle!")
         return super().dispatch(request, *args, **kwargs)
     """
-    
+
     def dispatch(self, request, *args, **kwargs):
         # Hier sind die Parameter aus der re_path verfügbar:
         self.plantyp = kwargs.get('plantyp')
@@ -899,15 +954,15 @@ class BeteiligungBeitragToebUpdateView(LoginRequiredMixin, ExtentUserOrgaInfo, E
             return super().dispatch(request, *args, **kwargs)   # LoginRequiredMixin
         self.object = self.get_object()
         if not is_toeb_editor(request.user, self.object.toeb):
-            raise PermissionDenied("Nutzer ist kein TÖB-Sachbearbeiter für diese Stelle!")
-        return super().dispatch(request, *args, **kwargs)        
-    
+            raise PermissionDenied(
+                "Nutzer ist kein TÖB-Sachbearbeiter für diese Stelle!")
+        return super().dispatch(request, *args, **kwargs)
 
     def get_context_data(self, **kwargs):
         """
         get_context_data wird überschrieben, weil wir die Stellungnahmen nur für Pläne ermöglichen, für die
         der Anbieter das zugelassen hat.
-        
+
         :param self: Description
         :param kwargs: Description
         """
@@ -917,32 +972,34 @@ class BeteiligungBeitragToebUpdateView(LoginRequiredMixin, ExtentUserOrgaInfo, E
         context["plan"] = plan
         # dispatch() stellt über get_object() sicher, dass die Beteiligung
         # existiert - das frühere try/except mit leerem pass war unerreichbar.
-        beteiligung = self.beteiligung_model.objects.get(pk=self.kwargs['beteiligungid'])
+        beteiligung = self.beteiligung_model.objects.get(
+            pk=self.kwargs['beteiligungid'])
         context["beteiligung"] = beteiligung
-        #context["beitrag"] = self.get_object()
+        # context["beitrag"] = self.get_object()
         context['extra_context'] = self.extra_context
         # check ob Nutzer toeb reporter für die jeweilige TOEBUnit ist
         # Berechtigung wird in dispatch geprüft (is_toeb_editor)
         # Und zusätzlich noch mal hier
         if not is_toeb_editor(self.request.user, self.object.toeb):
-            raise PermissionDenied("Nutzer hat keine Berechtigungen das Objekt zu bearbeiten oder zu löschen!")
+            raise PermissionDenied(
+                "Nutzer hat keine Berechtigungen das Objekt zu bearbeiten oder zu löschen!")
         context[self.reference_model_name_lower] = plan
         return context
-    
+
     def get_queryset(self):
         qs = super().get_queryset()
-        if self.plantyp=='bplan':
+        if self.plantyp == 'bplan':
             return qs.filter(pk=self.kwargs["pk"],
-                        bplan_beteiligung_id=self.kwargs["beteiligungid"],
-                        bplan_beteiligung__bplan_id=self.kwargs["planid"],
-                    )
-        if self.plantyp=='fplan':
+                             bplan_beteiligung_id=self.kwargs["beteiligungid"],
+                             bplan_beteiligung__bplan_id=self.kwargs["planid"],
+                             )
+        if self.plantyp == 'fplan':
             return qs.filter(pk=self.kwargs["pk"],
-                        fplan_beteiligung_id=self.kwargs["beteiligungid"],
-                        fplan_beteiligung__fplan_id=self.kwargs["planid"],
-                    )
+                             fplan_beteiligung_id=self.kwargs["beteiligungid"],
+                             fplan_beteiligung__fplan_id=self.kwargs["planid"],
+                             )
         # Anderer Plantyp als bplan|fplan erreicht die Route per Regex nicht.
-    
+
     """
     # Scheint bei händischer Überschreibung zu Problemen mit den Anhängen zu kommen - daher erst mal zurückgestellt
     # die EMail kann ja auch über die History abgegriffen werden
@@ -963,6 +1020,7 @@ class BeteiligungBeitragToebUpdateView(LoginRequiredMixin, ExtentUserOrgaInfo, E
         return super().form_collection_valid(form_collection)
     """
 
+
 class BeteiligungBeitragToebDeleteView(LoginRequiredMixin, ExtentUserOrgaInfo, UserPassesTestMixin, SuccessMessageMixin, DeleteView):
     """
     Löschen eines BeteiligungsBeitrag-Records - aus Sicht der TOEB.
@@ -982,31 +1040,31 @@ class BeteiligungBeitragToebDeleteView(LoginRequiredMixin, ExtentUserOrgaInfo, U
         if self.kwargs.get('plantyp') == 'fplan':
             self.model = FPlanBeteiligungBeitrag
             self.reference_model = FPlan
-        self.planid = self.kwargs.get('planid') 
+        self.planid = self.kwargs.get('planid')
         self.template_name = 'xplanung_light/beteiligungbeitrag_confirm_delete.html'
-        #TODO: Anpassen für FPlan
+        # TODO: Anpassen für FPlan
         self.beteiligungid = kwargs.get('beteiligungid')
         # Debugausgabe
-        #print(f"Typ: {self.plantyp}")
+        # print(f"Typ: {self.plantyp}")
         return super().dispatch(request, *args, **kwargs)
 
     def get_queryset(self):
         qs = super().get_queryset()
-        if self.plantyp=='bplan':
+        if self.plantyp == 'bplan':
             return qs.filter(pk=self.kwargs["pk"],
-                        bplan_beteiligung_id=self.kwargs["beteiligungid"],
-                        bplan_beteiligung__bplan_id=self.kwargs["planid"],
-                    )
-        if self.plantyp=='fplan':
+                             bplan_beteiligung_id=self.kwargs["beteiligungid"],
+                             bplan_beteiligung__bplan_id=self.kwargs["planid"],
+                             )
+        if self.plantyp == 'fplan':
             return qs.filter(pk=self.kwargs["pk"],
-                        fplan_beteiligung_id=self.kwargs["beteiligungid"],
-                        fplan_beteiligung__fplan_id=self.kwargs["planid"],
-                    )
+                             fplan_beteiligung_id=self.kwargs["beteiligungid"],
+                             fplan_beteiligung__fplan_id=self.kwargs["planid"],
+                             )
         # Anderer Plantyp als bplan|fplan erreicht die Route per Regex nicht.
-    
+
     def test_func(self):
         return is_toeb_editor(self.request.user, self.get_object().toeb)
-    
+
     """
     def get_queryset(self, **kwargs):
         qs = super().get_queryset()
@@ -1046,71 +1104,73 @@ class BeteiligungBeitragDetailView(ExtentUserOrgaInfo, DetailView):
         if self.plantyp == 'bplan':
             self.model = BPlanBeteiligungBeitrag
             self.planmodel = BPlan
-            #self.template_name = 'xplanung_light/bplanbeteiligungbeitrag_detail.html'
+            # self.template_name = 'xplanung_light/bplanbeteiligungbeitrag_detail.html'
         if self.plantyp == 'fplan':
             self.model = FPlanBeteiligungBeitrag
             self.planmodel = FPlan
-            #self.template_name = 'xplanung_light/beteiligungbeitrag_detail.html'
+            # self.template_name = 'xplanung_light/beteiligungbeitrag_detail.html'
         # Kein Route zu dieser View übergibt ein orga_id (die Route mit
         # orga_id existiert nur für den Create-Endpunkt) - die frühere
         # orga_id-Übernahme und der zugehörige Kontext-Zweig waren
         # unerreichbar und sind entfernt.
-        #TODO: Anpassen für FPlan
+        # TODO: Anpassen für FPlan
         self.planid = kwargs.get('planid')
         self.beteiligung_pk = kwargs.get('pk')
         # Debugausgabe
-        #print("BeteiligungBeitragDetailView - dispatch")
-        #print(f"Typ: {self.plantyp}, ID: {self.planid}")
+        # print("BeteiligungBeitragDetailView - dispatch")
+        # print(f"Typ: {self.plantyp}, ID: {self.planid}")
         return super().dispatch(request, *args, **kwargs)
-
 
     def get_queryset(self):
         qs = super().get_queryset()
         # Zunächst nur admins der Gebietskörperschaften oder superuser
         if self.plantyp == 'bplan':
-            gemeinden = AdministrativeOrganization.objects.filter(bplan__beteiligungen__comments__in=[self.kwargs['pk']])
+            gemeinden = AdministrativeOrganization.objects.filter(
+                bplan__beteiligungen__comments__in=[self.kwargs['pk']])
         if self.plantyp == 'fplan':
-            gemeinden = AdministrativeOrganization.objects.filter(fplan__beteiligungen__comments__in=[self.kwargs['pk']])
+            gemeinden = AdministrativeOrganization.objects.filter(
+                fplan__beteiligungen__comments__in=[self.kwargs['pk']])
         access_allowed = False
         if self.request.user.is_superuser == False:
             for gemeinde in gemeinden:
                 for user in gemeinde.admin_orga_users.all():
-                    if user.user == self.request.user and user.is_admin:   
-                        # Zugriff wird erteilt                     
+                    if user.user == self.request.user and user.is_admin:
+                        # Zugriff wird erteilt
                         access_allowed = True
         else:
             access_allowed = True
         # Außerdem kann ein Nutzer den Beitrag sehen, wenn er sich vorher authentifiziert hat - Test, ob beitrag_generic_id in session des users
         # TODO - andere Views für edit und delete erstellen! - Per generic_id und vorheriger Authentifizierung
-        #print(str(qs.get(pk=self.kwargs['pk']).generic_id))
+        # print(str(qs.get(pk=self.kwargs['pk']).generic_id))
         if 'beitrag_generic_id' in self.request.session.keys():
             pass
-            #print("session['beitrag_generic_id']: " + self.request.session['beitrag_generic_id'])
+            # print("session['beitrag_generic_id']: " + self.request.session['beitrag_generic_id'])
         else:
-            #print("session['beitrag_generic_id'] not defined!")
+            # print("session['beitrag_generic_id'] not defined!")
             pass
         if self.request.user.is_anonymous:
             if 'beitrag_generic_id' in self.request.session.keys():
                 if self.request.session['beitrag_generic_id'] == str(qs.get(pk=self.kwargs['pk']).generic_id):
-                    #print('beitrag id steht in session!')
+                    # print('beitrag id steht in session!')
                     access_allowed = True
         if not access_allowed:
-            #return redirect("bplanbeteiligungbeitrag-authenticate", planid=self.kwargs['planid'], beteiligungid=self.kwargs['beteiligungid'], generic_id=str(qs.get(pk=self.kwargs['pk']).generic_id))
+            # return redirect("bplanbeteiligungbeitrag-authenticate", planid=self.kwargs['planid'], beteiligungid=self.kwargs['beteiligungid'], generic_id=str(qs.get(pk=self.kwargs['pk']).generic_id))
             # Have to return an instance - nicht wie eine function based view!
             # raise PermissionDenied("Nutzer hat keine Berechtigungen auf die angeforderten Objekte!")
             qs = qs.filter(pk=0)
         qs = qs.annotate(
-                    last_changed=Subquery(
-                        self.model.history.filter(id=OuterRef("pk")).order_by('-history_date').values('history_date')[:1]
-                    )
-                )
+            last_changed=Subquery(
+                self.model.history.filter(id=OuterRef("pk")).order_by(
+                    '-history_date').values('history_date')[:1]
+            )
+        )
         return qs
 
     def get_context_data(self, **kwargs):
         """
         get_context_data wird überschrieben, weil wir ggf. noch die Organisation aus der URL hinzunehmen müssen. 
         Die ist nicht immer eindeutig - je nachdem über welchen Endpunkt der Nutzer eingestiegen ist.
-        
+
         :param self: Description
         :param kwargs: Description
         """
@@ -1119,10 +1179,10 @@ class BeteiligungBeitragDetailView(ExtentUserOrgaInfo, DetailView):
         context['plantyp'] = self.plantyp
         context['beitrag'] = self.object
         context['plantyp'] = self.plantyp
-        if self.plantyp =='bplan':
+        if self.plantyp == 'bplan':
             context['beteiligung'] = self.object.bplan_beteiligung
             context['plan'] = self.object.bplan_beteiligung.bplan
-        if self.plantyp =='fplan':
+        if self.plantyp == 'fplan':
             context['beteiligung'] = self.object.fplan_beteiligung
             context['plan'] = self.object.fplan_beteiligung.fplan
         return context
