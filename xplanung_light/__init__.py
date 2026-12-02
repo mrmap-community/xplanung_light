@@ -19,4 +19,4 @@ Diese Datei enthält keine weiteren Importe: sie wird beim Laden der Settings un
 von der Dokumentation gelesen, bevor Django bereitsteht.
 """
 
-__version__ = "0.3.0"
+__version__ = "1.0.0"
