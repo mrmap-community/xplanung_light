@@ -24,7 +24,11 @@ Beispiel (als root ausführen - dump wird komprimiert):
 
 .. code-block:: shell
 
+   # Produktiv-DB
    su - postgres -c "pg_dump -p 5432 -Fc --no-owner -Z0 -d xplanung_light | zstd -12 -T0 > /data/xplanung_light_backup/postgres/xplanung_light_zstd_compressed.dump"
+   # Rollen des Clusters
+   su - postgres -c "pg_dumpall -p 5432 --roles-only  > /data/xplanung_light_backup/postgres/xplanung_light_roles.dump"
+
 
 Umfassend
 ---------

@@ -53,7 +53,11 @@
     <table>
         <tr>
             <td>
-                <img width="120px" height="132px" src="{{ orga.coat_of_arms_url }}">
+                {% if orga.coat_of_arms_url %}
+                  <img width="120px" height="132px" src="{{ orga.coat_of_arms_url }}">
+                {% else %}
+                  <p>Der Link auf das Wappen der Gebiets-<br>körperschaft wurde noch nicht hinterlegt!</p>
+                {% endif %}
             </td>
             <td>
                 <h1>Bauleitplanung - {{ orga.name }}</h1>
