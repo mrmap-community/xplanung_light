@@ -30,6 +30,7 @@ from django.utils import timezone
 from django.contrib.auth.mixins import LoginRequiredMixin
 from xplanung_light.views.mixins import GemeindeAdminRequiredMixin
 
+
 class BeteiligungToebNotificationListView(ExtentUserOrgaInfo, SingleTableView):
     """
     ListView zur Anzeige der BeteiligungToebNotification-Records. Hier Die Klasse entscheidet je nach URL, 
@@ -41,7 +42,7 @@ class BeteiligungToebNotificationListView(ExtentUserOrgaInfo, SingleTableView):
     reference_model = BPlan
     table_class = BPlanBeteiligungToebNotificationTable
     reference_model_name_lower = 'bplan'
-    
+
     def dispatch(self, request, *args, **kwargs):
         # Hier sind die Parameter aus der re_path verfügbar
         self.plantyp = kwargs.get('plantyp')
@@ -54,7 +55,7 @@ class BeteiligungToebNotificationListView(ExtentUserOrgaInfo, SingleTableView):
             self.parent_model = FPlanBeteiligung
             self.table_class = FPlanBeteiligungToebNotificationTable
             self.reference_model = FPlan
-        self.planid = self.kwargs.get('planid') 
+        self.planid = self.kwargs.get('planid')
         self.template_name = 'xplanung_light/beteiligungtoebnotification_list.html'
         self.beteiligungid = kwargs.get('beteiligungid')
         return super().dispatch(request, *args, **kwargs)
@@ -62,54 +63,56 @@ class BeteiligungToebNotificationListView(ExtentUserOrgaInfo, SingleTableView):
     def get_queryset(self, **kwargs):
         """
         Docstring for get_queryset
-        
+
         :param self: Description
         :param kwargs: Description
         """
         qs = super().get_queryset().annotate(
-                    last_changed=Subquery(
-                        self.model.history.filter(id=OuterRef("pk")).order_by('-history_date').values('history_date')[:1]
-                    )
-                )
+            last_changed=Subquery(
+                self.model.history.filter(id=OuterRef("pk")).order_by(
+                    '-history_date').values('history_date')[:1]
+            )
+        )
         plan = self.reference_model.objects.get(pk=self.kwargs['planid'])
         # check ob Nutzer admin einer der Gemeinden des BPlans ist
         if self.request.user.is_superuser == False:
             for gemeinde in plan.gemeinde.all():
                 for user in gemeinde.admin_orga_users.all():
-                    if user.user == self.request.user and user.is_admin:   
+                    if user.user == self.request.user and user.is_admin:
                         # Zugriff wird erteilt
-                        if self.plantyp == 'bplan':                    
+                        if self.plantyp == 'bplan':
                             return qs.filter(bplanbeteiligung_id=self.kwargs['beteiligungid']).order_by('-last_changed')
-                        if self.plantyp == 'fplan':                    
+                        if self.plantyp == 'fplan':
                             return qs.filter(fplanbeteiligung_id=self.kwargs['beteiligungid']).order_by('-last_changed')
-            raise PermissionDenied("Nutzer hat keine Berechtigungen auf die angeforderten Objekte!")
+            raise PermissionDenied(
+                "Nutzer hat keine Berechtigungen auf die angeforderten Objekte!")
         else:
-            if self.plantyp == 'bplan': 
+            if self.plantyp == 'bplan':
                 return qs.filter(bplanbeteiligung_id=self.kwargs['beteiligungid']).order_by('-last_changed')
-            if self.plantyp == 'fplan': 
+            if self.plantyp == 'fplan':
                 return qs.filter(fplanbeteiligung_id=self.kwargs['beteiligungid']).order_by('-last_changed')
-        
 
     def get_context_data(self, **kwargs):
         """
         Docstring for get_context_data
-        
+
         :param self: Description
         :param kwargs: Description
         """
-        #planid = self.kwargs['planid']
-        #beteiligungid = self.kwargs['beteiligungid']
+        # planid = self.kwargs['planid']
+        # beteiligungid = self.kwargs['beteiligungid']
         context = super().get_context_data(**kwargs)
         context["plan"] = self.reference_model.objects.get(pk=self.planid)
         context["plantyp"] = self.plantyp
-        context["beteiligung"] = self.parent_model.objects.get(pk=self.beteiligungid)
+        context["beteiligung"] = self.parent_model.objects.get(
+            pk=self.beteiligungid)
         if context["beteiligung"].bekanntmachung_datum <= timezone.now().date() and context["beteiligung"].end_datum >= timezone.now().date():
             context["status"] = 1
         else:
             context["status"] = 0
         return context
 
-    
+
 class BeteiligungToebNotificationCreateView(LoginRequiredMixin, GemeindeAdminRequiredMixin, ExtentUserOrgaInfo, CreateView):
     """
     View für Abbildung des kombinierten Fomulars über django-formsets EditCollectionView - das Formular ist nur für die Öffentlichkeit gedacht
@@ -124,7 +127,7 @@ class BeteiligungToebNotificationCreateView(LoginRequiredMixin, GemeindeAdminReq
     beteiligungid = None
     parent_model = BPlanBeteiligung
     template_name = 'xplanung_light/beteiligungtoebnotification_form.html'
-    #success_url = reverse_lazy("beteiligungnotification-list", { plantyp='bplan', }) 
+    # success_url = reverse_lazy("beteiligungnotification-list", { plantyp='bplan', })
 
     def dispatch(self, request, *args, **kwargs):
         # Hier sind die Parameter aus der re_path verfügbar:
@@ -144,19 +147,19 @@ class BeteiligungToebNotificationCreateView(LoginRequiredMixin, GemeindeAdminReq
             self.model = BPlanBeteiligungToebNotification
             self.planmodel = BPlan
             self.parent_model = BPlanBeteiligung
-            #self.template_name = 'xplanung_light/beteiligungtoebnotification_form.html'
+            # self.template_name = 'xplanung_light/beteiligungtoebnotification_form.html'
         if self.kwargs.get('plantyp') == 'fplan':
             self.model = FPlanBeteiligungToebNotification
             self.planmodel = FPlan
             self.parent_model = FPlanBeteiligung
             self.form_class = FPlanBeteiligungToebNotificationCreateForm
-            #self.template_name = 'xplanung_light/beteiligungtoebnotification_form.html'
-            #self.form_class = BeteiligungToebNotificationCreateForm
+            # self.template_name = 'xplanung_light/beteiligungtoebnotification_form.html'
+            # self.form_class = BeteiligungToebNotificationCreateForm
         self.planid = kwargs.get('planid')
         self.beteiligungid = kwargs.get('beteiligungid')
         return super().dispatch(request, *args, **kwargs)
 
-    #def get_queryset(self):
+    # def get_queryset(self):
     #    qs = super().get_queryset()
         # Check Zeitrahmen des Verfahrens
     #    print(str(beteiligung.bekanntmachung_datum))
@@ -181,14 +184,15 @@ class BeteiligungToebNotificationCreateView(LoginRequiredMixin, GemeindeAdminReq
         plan = get_object_or_404(self.planmodel, pk=self.planid)
         self.check_gemeinde_admin(plan)
         if not (kwargs['beteiligung'].bekanntmachung_datum <= timezone.now().date() and kwargs['beteiligung'].end_datum >= timezone.now().date()):
-            raise PermissionDenied("Benachrichtigungen außerhalb des Zeitrahmens sind nicht möglich!")
+            raise PermissionDenied(
+                "Benachrichtigungen außerhalb des Zeitrahmens sind nicht möglich!")
         return kwargs
-    
+
     def form_valid(self, form):
         if self.plantyp == 'bplan':
             form.instance.bplanbeteiligung_id = self.beteiligungid
         if self.plantyp == 'fplan':
-            form.instance.fplanbeteiligung_id = self.beteiligungid   
+            form.instance.fplanbeteiligung_id = self.beteiligungid
         beteiligungmodel = (
             BPlanBeteiligung if self.plantyp == 'bplan' else FPlanBeteiligung
         )
@@ -203,7 +207,8 @@ class BeteiligungToebNotificationCreateView(LoginRequiredMixin, GemeindeAdminReq
         if self.plantyp == 'fplan':
             plan = FPlan.objects.get(id=self.planid)
         # Auslesen der Kontaktstellen Informationen
-        contacts = ContactOrganization.objects.filter(gemeinde__id__in=plan.gemeinde.values_list('id', flat=True)).distinct()
+        contacts = ContactOrganization.objects.filter(
+            gemeinde__id__in=plan.gemeinde.values_list('id', flat=True)).distinct()
         responsible_orgas = plan.gemeinde
         cleaned_data = form.cleaned_data
         # Identifikation der EMail-Adressen der Sachbearbeiter
@@ -213,7 +218,7 @@ class BeteiligungToebNotificationCreateView(LoginRequiredMixin, GemeindeAdminReq
         else:
             comment = None
         # Zusätzliche Speicherung in json - ggf. später als Protokoll
-        # 
+        #
         result = []
         for toeb in toebs:
             result_toeb = {}
@@ -221,18 +226,25 @@ class BeteiligungToebNotificationCreateView(LoginRequiredMixin, GemeindeAdminReq
             result_toeb['email'] = []
             # Eine EMail pro TOEB - es kann sein, dass ein User mehrere Mails bekommt, wenn er für mehrere TOEBs die Rolle Reporter hat!
             if settings.XPLANUNG_LIGHT_CONFIG['mapfile_force_online_resource_https']:
-                direct_url = self.request.build_absolute_uri(reverse("beteiligungbeitrag-toeb-create", args=[self.plantyp, self.planid, beteiligung.id, toeb.id])).replace('http://', 'https://')
+                direct_url = self.request.build_absolute_uri(reverse("beteiligungbeitrag-toeb-create", args=[
+                                                             self.plantyp, self.planid, beteiligung.id, toeb.id])).replace('http://', 'https://')
             else:
-                direct_url = self.request.build_absolute_uri(reverse("beteiligungbeitrag-toeb-create", args=[self.plantyp, self.planid, beteiligung.id, toeb.id]))
+                direct_url = self.request.build_absolute_uri(reverse(
+                    "beteiligungbeitrag-toeb-create", args=[self.plantyp, self.planid, beteiligung.id, toeb.id]))
             if settings.XPLANUNG_LIGHT_CONFIG['mapfile_force_online_resource_https']:
-                list_url = self.request.build_absolute_uri(reverse("toebbeteiligungen-list")).replace('http://', 'https://')
+                list_url = self.request.build_absolute_uri(
+                    reverse("toebbeteiligungen-list")).replace('http://', 'https://')
             else:
-                list_url = self.request.build_absolute_uri(reverse("toebbeteiligungen-list"))
+                list_url = self.request.build_absolute_uri(
+                    reverse("toebbeteiligungen-list"))
             direct_link = f"{direct_url}"
             list_link = f"{list_url}"
-            subject = str("Benachrichtigung zur " + beteiligung.get_typ_display() + " vom " + datetime.today().strftime('%Y-%m-%d') + " - Frist: " + str(beteiligung.end_datum) )
-            html_content = render_to_string("xplanung_light/email/toeb_benachrichtigung.html", context={"comment": comment, "plan": plan, "beteiligung": beteiligung, "direct_link": direct_link, "list_link": list_link, "contacts": contacts, "orgas": responsible_orgas, "toeb": toeb, "metadata_contact": settings.XPLANUNG_LIGHT_CONFIG['metadata_contact'],},)
-            text_content = render_to_string("xplanung_light/email/toeb_benachrichtigung.txt", context={"comment": comment, "plan": plan, "beteiligung": beteiligung, "direct_link": direct_link, "list_link": list_link, "contacts": contacts,  "orgas": responsible_orgas, "toeb": toeb, "metadata_contact": settings.XPLANUNG_LIGHT_CONFIG['metadata_contact'],},)
+            subject = str("Benachrichtigung zur " + beteiligung.get_typ_display() + " vom " +
+                          datetime.today().strftime('%Y-%m-%d') + " - Frist: " + str(beteiligung.end_datum))
+            html_content = render_to_string("xplanung_light/email/toeb_benachrichtigung.html", context={"comment": comment, "plan": plan, "beteiligung": beteiligung, "direct_link": direct_link,
+                                            "list_link": list_link, "contacts": contacts, "orgas": responsible_orgas, "toeb": toeb, "metadata_contact": settings.XPLANUNG_LIGHT_CONFIG['metadata_contact'], },)
+            text_content = render_to_string("xplanung_light/email/toeb_benachrichtigung.txt", context={"comment": comment, "plan": plan, "beteiligung": beteiligung, "direct_link": direct_link,
+                                            "list_link": list_link, "contacts": contacts,  "orgas": responsible_orgas, "toeb": toeb, "metadata_contact": settings.XPLANUNG_LIGHT_CONFIG['metadata_contact'], },)
             for editor in toeb.editors.all():
                 if editor.user.email:
                     result_toeb['email'].append(editor.user.email)
@@ -241,19 +253,26 @@ class BeteiligungToebNotificationCreateView(LoginRequiredMixin, GemeindeAdminReq
                         body=text_content,
                         from_email=settings.XPLANUNG_LIGHT_CONFIG['metadata_contact']['email'],
                         to=[str(editor.user.email),],
-                        #bcc=[str(farmshop.contact_email),],
-                        reply_to=[settings.XPLANUNG_LIGHT_CONFIG['metadata_contact']['email'],]
+                        # bcc=[str(farmshop.contact_email),],
+                        reply_to=[
+                            settings.XPLANUNG_LIGHT_CONFIG['metadata_contact']['email'],]
                     )
                     email.attach_alternative(html_content, "text/html")
-                    email.send(fail_silently=True)
+                    # Protokollieren, dass EMail verschickt wurde
+                    try:
+                        sent_count = email.send(fail_silently=True)
+                        result_toeb['sent_log'] = "{s} Nachricht(en) erfolgreich versendet".format(
+                            s=str(sent_count))
+                    except Exception as e:
+                        result_toeb['sent_log'] = "Unerwarteter Fehler beim E-Mail-Versand: {s}".format(
+                            s=e)
             result.append(result_toeb)
-        result_json = json.dumps(result)
-        #print(result_json)
+        # print(result_json)
         form.instance.protocol = result
         form.instance.end = timezone.now()
         # ...
         return super().form_valid(form)
-    
+
     def get_success_url(self):
         """
         Wenn das Versenden erfolgreich war, wird auf die Liste der Notifications

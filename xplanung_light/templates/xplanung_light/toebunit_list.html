@@ -6,6 +6,7 @@
 {% block content %}
 {% load django_bootstrap5 %}
 <p><a class="btn btn-success" role="button" href="{% url 'toebunit-create' %}">TOEB Stelle anlegen</a></p>
+<p>(TOEB Stellen ohne Sachbearbeiter können keinem Beteiligungsverfahren zugewiesen werden!)</p>
 {% render_table table %}
 <p>Anzahl: {{ object_list.count }}</p>
 {% endblock %}

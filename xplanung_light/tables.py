@@ -71,7 +71,8 @@ class ToebUnitTable(tables.Table):
 
 
 class ToebUnitPublicTable(tables.Table):
-    last_changed = tables.Column(verbose_name='Letzte Änderung')
+    last_changed = tables.DateTimeColumn(
+        format="Y-m-d, H:m", verbose_name='Letzte Änderung')
     # edit = tables.LinkColumn('toebunit-update', verbose_name='', text='Bearbeiten', args=[A('pk')], \
     #                     orderable=False, empty_values=())
     # delete = tables.LinkColumn('toebunit-delete', verbose_name='', text='Löschen', args=[A('pk')], \
@@ -475,8 +476,8 @@ class FPlanBeteiligungBeitragTable(tables.Table):
     class Meta:
         model = FPlanBeteiligungBeitrag
         template_name = "django_tables2/bootstrap5.html"
-        fields = ("id", "last_changed", "eingangsdatum", "titel", "typ", "name", "email",
-                  "approved", "withdrawn", "count_attachments", "count_stellungnahmen", "delete")
+        fields = ("id", "last_changed", "eingangsdatum", "titel", "toeb", "typ", "name", "email",
+                  "approved", "withdrawn", "count_attachments", "count_stellungnahmen", "edit", "delete")
 
 
 class BPlanBeitragStellungnahmeTable(tables.Table):

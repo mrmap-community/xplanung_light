@@ -1511,6 +1511,8 @@ class ToebUnitCreateForm(ModelForm):
         model = ToebUnit
         fields = ["organization", "name", "description",
                   "theme", "public", "geometry", "editors"]
+        help_texts = {
+            'organization': 'Für die Organisation muss ein Sachbearbeiter mit der Rolle TOEB-Reporter existieren!', }
 
 
 class ToebUnitUpdateForm(ModelForm):
@@ -1584,6 +1586,8 @@ class ToebUnitUpdateForm(ModelForm):
         model = ToebUnit
         fields = ["organization", "name", "description",
                   "theme", "public", "geometry", "editors"]
+        help_texts = {
+            'organization': 'Für die Organisation muss ein Sachbearbeiter mit der Rolle TOEB-Reporter existieren!', }
 
 
 class AdministrativeOrganizationUpdateForm(ModelForm):
@@ -1761,6 +1765,8 @@ class BPlanBeteiligungForm(FormMixin, ModelForm):
         model = BPlanBeteiligung
         fields = ['typ', 'beschreibung', 'bekanntmachung_datum', 'start_datum',
                   'end_datum', "allow_online_beitrag", "publikation_internet", "assigned_toebs"]
+        labels = {
+            'assigned_toebs': 'Zugewiesene TOEBs (TOEB-Stellen ohne Sachbearbeiter werden nicht angezeigt!)', }
         widgets = {
             'beschreibung': RichTextarea(),
             'bekanntmachung_datum': DateInput(),
@@ -1871,6 +1877,8 @@ class FPlanBeteiligungForm(FormMixin, ModelForm):
         model = FPlanBeteiligung
         fields = ['typ', 'beschreibung', 'bekanntmachung_datum', 'start_datum',
                   'end_datum', "allow_online_beitrag", "publikation_internet", "assigned_toebs"]
+        labels = {
+            'assigned_toebs': 'Zugewiesene TOEBs (TOEB-Stellen ohne Sachbearbeiter werden nicht angezeigt!)', }
         widgets = {
             'beschreibung': RichTextarea(),
             'bekanntmachung_datum': DateInput(),
@@ -2280,8 +2288,8 @@ class BPlanBeteiligungBeitragGenericForm(ModelForm):
             # self.fields['eingangsdatum'].widget.attrs.pop('value', None)
             # Instanz-Default überschreiben damit Django kein value rendert
             # self.instance.eingangsdatum = None
-
     # in der save Funktion kann man die Instanz einfach anpassen - hidden fields sind nicht sinnvoll
+
     def save(self, commit=True):
         instance = super().save(commit=False)
         # print("save ausgeführt - jetzt überschreiben ...")
@@ -2304,7 +2312,7 @@ class BPlanBeteiligungBeitragGenericForm(ModelForm):
 
     class Meta:
         model = BPlanBeteiligungBeitrag
-        fields = ['id', 'typ', 'eingangsdatum', 'name', 'email',
+        fields = ['id', 'toeb', 'typ', 'eingangsdatum', 'name', 'email',
                   'titel', 'beschreibung', 'bplan_beteiligung']
         widgets = {
             'beschreibung': RichTextarea(attrs={'cols': '80', 'rows': '3'}),
@@ -2347,7 +2355,7 @@ class FPlanBeteiligungBeitragGenericForm(ModelForm):
 
     class Meta:
         model = FPlanBeteiligungBeitrag
-        fields = ['typ', 'eingangsdatum', 'name',
+        fields = ['toeb', 'typ', 'eingangsdatum', 'name',
                   'email', 'titel', 'beschreibung', 'approved']
         widgets = {
             'beschreibung': RichTextarea(attrs={'cols': '80', 'rows': '3'}),
