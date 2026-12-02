@@ -85,6 +85,24 @@ class BeteiligungViewTests(TestCase):
         response_toeb = self.client.get(url_toeb)
         self.assertEqual(response_toeb.status_code, 200)
 
+    def test_orga_beteiligungen_list_zeigt_keinen_template_kommentar(self):
+        """
+        Was wird geprüft: Die gemeindliche Beteiligungsliste gibt keinen
+        Template-Kommentar als sichtbaren Text aus.
+        Warum: Ein mehrzeiliger `{# ... #}`-Kommentar in
+        `organization_beteiligungen.html` wurde wörtlich gerendert —
+        `{# #}` ist einzeilig; mehrzeilige Blöcke brauchen
+        `{% comment %}...{% endcomment %}`.
+        Erwartung: Die Seite enthält die Zeile "Anzahl:", aber nicht den
+        Wortlaut des Kommentars.
+        """
+        self.client.login(username="beteiligung_admin", password="password123")
+        url_orga = reverse("organization-beteiligungen-list", kwargs={"pk": self.orga.id})
+        response = self.client.get(url_orga)
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Anzahl:")
+        self.assertNotContains(response, "dieselbe teure Abfrage")
+
     # ==============================================================================
     # 2. DYNAMISCHER PDF-EXPORT (GET STREAM)
     # ==============================================================================
