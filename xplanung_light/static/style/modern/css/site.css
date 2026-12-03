@@ -667,14 +667,17 @@ body > table.table td img {
 #fplan_list_map ~ form {
     width: calc(35% - 1rem);
     height: auto;
-    aspect-ratio: 1 / 1;
     overflow-y: auto;
     /* Felder enger ruecken als im globalen Filterraster */
     grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
     gap: 0.4rem 0.8rem;
     align-content: start;
-    /* Kantenbuendigkeit mit der Karte: globalen Formular-Abstand nullen */
+    /* Kantenbuendigkeit mit der Karte: globalen Formular-Abstand nullen;
+       nach unten Abstand zum Aktionsblock; Mindesthoehe rund 10 % ueber der
+       Inhaltshoehe (Fuellflaeche unter den Feldern) */
     margin-top: 0;
+    margin-bottom: 1.2rem;
+    min-height: 310px;
 }
 /* Trennlinie zwischen Filter und Aktionen entfaellt */
 #bplan_list_map ~ form ~ hr,
@@ -686,19 +689,26 @@ body > table.table td img {
 /* "Anzahl"-Zeile unter der Tabelle entfaellt (Doppeleintrag zur Treffer-Info) */
 #bplan_list_map ~ p,
 #fplan_list_map ~ p { display: none; }
-/* Aktions-Buttons: gleich breite Spalten, ganz unten in der Kartenflaeche
-   (OHNE clear: clear wuerde den negativen Margin aufheben) */
+/* Aktionsblock: eigene Karte unter dem Filter – die drei Buttons
+   nebeneinander, darunter die Treffer-Info. Buttons- und Info-Block sind
+   im Template getrennte <div>s und werden als eine Karte zusammengesetzt
+   (obere Haelfte ohne unteren Rand, untere Haelfte ohne oberen Rand). */
 #bplan_list_map ~ form ~ div:not(.table-info):not(.table-container),
 #fplan_list_map ~ form ~ div:not(.table-info):not(.table-container) {
     clear: none;
-    position: relative;              /* wird ueber der Kartenflaeche des Formulars gezeichnet */
+    position: relative;
     width: calc(35% - 1rem);
-    margin-top: -5.3rem;             /* Formular-Unterrand (1,25rem) mit einkalkuliert */
-    padding: 0 1.25rem 0.75rem;
+    margin-top: 0;
+    padding: 1rem 1.25rem 0.75rem;
     box-sizing: border-box;
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: 0.5rem;
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-bottom: none;
+    border-radius: var(--radius) var(--radius) 0 0;
+    box-shadow: var(--shadow-sm);
 }
 #bplan_list_map ~ form ~ div:not(.table-info):not(.table-container) a.btn,
 #fplan_list_map ~ form ~ div:not(.table-info):not(.table-container) a.btn {
@@ -707,15 +717,19 @@ body > table.table td img {
     padding-right: 0.25rem;
     white-space: nowrap;
 }
-/* Treffer-Info direkt ueber den Buttons */
+/* Treffer-Info: untere Haelfte der Aktionskarte, direkt unter den Buttons */
 #bplan_list_map ~ form ~ div.table-info,
 #fplan_list_map ~ form ~ div.table-info {
     clear: none;
-    position: relative;              /* wird ueber der Kartenflaeche des Formulars gezeichnet */
+    position: relative;
     width: calc(35% - 1rem);
-    margin-top: -4.9rem;             /* direkt ueber den Buttons, innerhalb der Karte */
-    padding: 0 1.25rem;
+    margin-top: 0;
+    padding: 0.25rem 1.25rem 1rem;
     box-sizing: border-box;
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: 0 0 var(--radius) var(--radius);
+    box-shadow: var(--shadow-sm);
 }
 /* Der FPlan-Vorlage fehlt nicht nur das legend-lose "Filter"-Feld: vor dem
    Formular steht ein nackter Text "Filter" (Vorlage, Zeile 110), der als
