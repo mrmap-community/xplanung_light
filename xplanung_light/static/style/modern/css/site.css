@@ -715,7 +715,8 @@ body > table.table td img {
     width: auto;
     height: auto;
     margin: 0;
-    overflow-y: auto;
+    /* Kein overflow: auto – die Karte waechst mit dem Inhalt und die
+       Ueberschrift ragt absichtlich ueber die obere Kartenkante hinaus */
     /* Felder enger ruecken als im globalen Filterraster */
     grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
     gap: 0.4rem 0.8rem;
@@ -727,6 +728,22 @@ body > table.table td img {
 /* Trennlinie zwischen Filter und Aktionen entfaellt */
 #bplan_list_map ~ form ~ hr,
 #fplan_list_map ~ form ~ hr { display: none; }
+/* "Filter"-Ueberschrift sitzt – wie die Fieldset-Legenden der
+   Bearbeitungsseiten ("Verwaltung") – auf der oberen Kartenkante statt
+   innerhalb der Karte: absolut auf die Rahmenlinie gesetzt, der
+   Seitenhintergrund schneidet die Linie hinter dem Text aus */
+#bplan_list_map ~ form legend,
+#fplan_list_map ~ form legend {
+    position: absolute;
+    top: -0.65rem;
+    left: 0.75rem;
+    background-color: var(--color-bg);
+    padding: 0 0.5rem;
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--color-primary);
+}
 /* Treffer-Info: unterer Abschluss der Filterkarte – bundig an die
    Filterkarte angesetzt (Zeilenabstand zurueckgenommen, kein oberer Rand) */
 #bplan_list_map ~ form ~ div.table-info,
@@ -758,7 +775,7 @@ body > table.table td img {
 #bplan_list_map ~ form label[for="per_page"],
 #fplan_list_map ~ form label[for="per_page"] {
     position: absolute;
-    top: 226px;
+    top: 189px;
     left: 444px;
     width: 74px;
     white-space: normal;
@@ -768,7 +785,7 @@ body > table.table td img {
 #bplan_list_map ~ form select[name="per_page"],
 #fplan_list_map ~ form select[name="per_page"] {
     position: absolute;
-    top: 228px;
+    top: 191px;
     left: 524px;
     width: 90px;
 }
