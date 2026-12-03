@@ -196,8 +196,8 @@ Request-Pfad eines Plans-Imports
 --------------------------------
 
 Der vom Volumen größte Request-Body ist ein Planarchiv (XPlan-ZIP-Archiv). Es läuft erst über
-nginx und ModSecurity bevor es an die Django-App weitergeleitet wird. Hier hakt es wahrscheinlich am
- häufigsten: ``client_max_body_size`` unter der Archivgröße bedeutet 413, ein ``SecRequestBodyLimit`` unter der Uploadgröße
+nginx und ModSecurity bevor es an die Django-App weitergeleitet wird. Hier hakt es wahrscheinlich
+am häufigsten: ``client_max_body_size`` unter der Archivgröße bedeutet 413, ein ``SecRequestBodyLimit`` unter der Uploadgröße
 bedeutet 403, beides **vor** jeder eigenen App-internen Validierung.
 
 .. mermaid::
