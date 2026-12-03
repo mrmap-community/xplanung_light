@@ -686,9 +686,6 @@ body > table.table td img {
    es dient zusaetzlich als Positionierungsrahmen fuer per_page */
 #bplan_list_map ~ form,
 #fplan_list_map ~ form { position: relative; }
-/* "Anzahl"-Zeile unter der Tabelle entfaellt (Doppeleintrag zur Treffer-Info) */
-#bplan_list_map ~ p,
-#fplan_list_map ~ p { display: none; }
 /* Aktionsblock: eigene Karte unter dem Filter – die drei Buttons
    nebeneinander, darunter die Treffer-Info. Buttons- und Info-Block sind
    im Template getrennte <div>s und werden als eine Karte zusammengesetzt
