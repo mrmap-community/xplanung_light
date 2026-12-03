@@ -136,6 +136,23 @@ footer a:hover { color: var(--color-primary); }
     transform: translateY(-2px);
 }
 
+/* Die ganze Karte ist ein Link: der Zahlen-Link im Kartentitel wird ueber
+   eine ::after-Flaeche auf die gesamte Karte ausgedehnt (gestreckter-Link-
+   Muster) – Bild, Titel und Text klicken fuehrt damit zur selben Liste.
+   Footer-Links (z. B. "Registrierte Organisationen") liegen mit hoeherer
+   Ebene darueber und bleiben separat klickbar. */
+.card { position: relative; }
+.card .card-title a::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+}
+.card .card-footer a {
+    position: relative;
+    z-index: 2;
+}
+
 .card-title { font-weight: 600; }
 
 .card-footer {
