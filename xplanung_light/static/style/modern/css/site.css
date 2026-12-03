@@ -632,8 +632,86 @@ body > table.table td img {
     color: blue;
 }
 
-#bplan_list_map { height: 180px; }
 #fplan_list_map { height: 180px; }
+
+/* BPlan-Liste: Karte und Filter teilen die Seite haelftig – gleiche Breite,
+   gleiche Hoehe (beide quadratisch ueber aspect-ratio). Der Filter bekommt
+   bei zu vielen Feldern eine interne Scrollleiste. Alles unterhalb
+   (Buttons, Tabelle) bleibt volle Breite. */
+#bplan_list_map {
+    float: right;
+    width: calc(65% - 2rem);
+    height: auto;
+    /* Hoehe bleibt wie bisher (Kantenhoehe des quadratischen Filters):
+       (65% - 2rem) / (35% - 1rem) ~ 1,85 */
+    aspect-ratio: 1.85 / 1;
+    margin: 0 0 1rem 2rem;
+}
+#bplan_list_map ~ form {
+    width: calc(35% - 1rem);
+    height: auto;
+    aspect-ratio: 1 / 1;
+    overflow-y: auto;
+    /* Felder enger ruecken als im globalen Filterraster */
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 0.4rem 0.8rem;
+    align-content: start;
+    /* Kantenbuendigkeit mit der Karte: globalen Formular-Abstand nullen */
+    margin-top: 0;
+}
+/* Trennlinie zwischen Filter und Aktionen entfaellt */
+#bplan_list_map ~ form ~ hr { display: none; }
+/* Der Kasten ist wieder das Formular selbst (globale Filter-Kartenregel);
+   es dient zusaetzlich als Positionierungsrahmen fuer per_page */
+#bplan_list_map ~ form { position: relative; }
+/* "Anzahl"-Zeile unter der Tabelle entfaellt (Doppeleintrag zur Treffer-Info) */
+#bplan_list_map ~ p { display: none; }
+/* Aktions-Buttons: gleich breite Spalten, ganz unten in der Kartenflaeche
+   (OHNE clear: clear wuerde den negativen Margin aufheben) */
+#bplan_list_map ~ form ~ div:not(.table-info):not(.table-container) {
+    clear: none;
+    position: relative;              /* wird ueber der Kartenflaeche des Formulars gezeichnet */
+    width: calc(35% - 1rem);
+    margin-top: -5.3rem;             /* Formular-Unterrand (1,25rem) mit einkalkuliert */
+    padding: 0 1.25rem 0.75rem;
+    box-sizing: border-box;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.5rem;
+}
+#bplan_list_map ~ form ~ div:not(.table-info):not(.table-container) a.btn {
+    text-align: center;
+    padding-left: 0.25rem;
+    padding-right: 0.25rem;
+    white-space: nowrap;
+}
+/* Treffer-Info direkt ueber den Buttons */
+#bplan_list_map ~ form ~ div.table-info {
+    clear: none;
+    position: relative;              /* wird ueber der Kartenflaeche des Formulars gezeichnet */
+    width: calc(35% - 1rem);
+    margin-top: -4.9rem;             /* direkt ueber den Buttons, innerhalb der Karte */
+    padding: 0 1.25rem;
+    box-sizing: border-box;
+}
+/* "Treffer pro Seite"-Label und -Auswahl neben "Filter loeschen".
+   Label zweizeilig gebrochen, damit alles in die Kartenbreite passt */
+#bplan_list_map ~ form label[for="per_page"] {
+    position: absolute;
+    top: 226px;
+    left: 444px;
+    width: 74px;
+    white-space: normal;
+    line-height: 1.15;
+    margin: 0;
+}
+#bplan_list_map ~ form select[name="per_page"] {
+    position: absolute;
+    top: 228px;
+    left: 524px;
+    width: 90px;
+}
+#bplan_list_map ~ form ~ * { clear: both; }
 
 .asteriskField { color: red; }
 
