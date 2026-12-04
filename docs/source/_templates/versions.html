@@ -42,16 +42,10 @@
     </dl>
   </div>
 </div>
-<script>
-  /* Das Theme schaltet diese Klappe mit einem eigenen Skript, das die Fassungsangaben
-     von readthedocs erwartet; auf GitHub Pages gibt es die nicht. Deshalb die
-     zwei Zeilen selbst: ein Klick auf die Kopfzeile klappt die Liste auf und zu. */
-  (function () {
-    var kasten = document.querySelector('.rst-versions');
-    if (!kasten) { return; }
-    kasten.querySelector('.rst-current-version').addEventListener('click', function () {
-      kasten.classList.toggle('shift-up');
-    });
-  })();
-</script>
+{# Kein eigenes Klick-Skript: theme.js bindet in Navigation.init selbst einen
+   Klick-Hörer aufs Dokument, der die Klasse shift-up an [data-toggle='rst-versions']
+   schaltet — er braucht dafür keine readthedocs-Angaben (die nur die dynamische
+   Fassungsliste der Erweiterung betreffen). Ein zweiter eigener Hörer würde
+   dieselbe Klasse ein zweites Mal schalten; die beiden Schalter hoben sich auf
+   und die Klappe reagierte nicht mehr (befunden 4.12. auf GitHub Pages). #}
 {%- endif -%}
