@@ -69,9 +69,9 @@ MAP
         #DEBUG 5
         DATA "<datastring_polygon>"
         METADATA
-            "ows_title"             "Test Bauleitpläne in Offenlage"
+            "ows_title"             "Bauleitpläne im Verfahren"
             "ows_srs"               "EPSG:4326 EPSG:25832"
-            "ows_abstract"          "Bauleitpläne in Offenlage - Abstract"
+            "ows_abstract"          "Layer mit allen Bauleitplänen, die sich aktuell in einem Beteiligungsverfahren befinden."
             "ows_extent"            "-180 -90 180 90"
             "gml_include_items"     "all"
             "gml_featureid"         "plan_id" ## REQUIRED
@@ -90,7 +90,7 @@ MAP
         CLASS
 			NAME 'einfacher Bebauungsplan (Entwurf- und Beteiligungsphase)'
 			GROUP "default"
- 			EXPRESSION (("[typ]" = "BPlan") AND (([planart] = 10000 OR [planart] = 1000)))
+ 			EXPRESSION (("[plantyp]" = "bplan") AND (([planart] = 10000 OR [planart] = 1000)))
 			STYLE
 				WIDTH 3
 				OUTLINECOLOR 0 0 255
@@ -120,7 +120,7 @@ MAP
 		CLASS
 			NAME 'qualifizierter Bebauungsplan (Entwurf- und Beteiligungsphase)'
 			GROUP "default"
- 			EXPRESSION (("[typ]" = "BPlan") AND ( [planart] = 10001))
+ 			EXPRESSION (("[plantyp]" = "bplan") AND ( [planart] = 10001))
 			STYLE
 				WIDTH 3
 				OUTLINECOLOR 0 0 139
@@ -150,7 +150,7 @@ MAP
 		CLASS
 			NAME 'Bebauungsplan nach Paragraph 13 (Entwurf- und Beteiligungsphase)'
 			GROUP "default"
- 			EXPRESSION (("[typ]" = "BPlan") AND ([planart] = 2000))
+ 			EXPRESSION (("[plantyp]" = "bplan") AND ([planart] = 2000))
 			STYLE
 				WIDTH 3
 				OUTLINECOLOR 0 255 0
@@ -180,7 +180,7 @@ MAP
 		CLASS
 			NAME 'vorhabenbezogener Bebauungsplan (Entwurf- und Beteiligungsphase)'
 			GROUP "default"
- 			EXPRESSION (("[typ]" = "BPlan") AND ([planart] = 3000))
+ 			EXPRESSION (("[plantyp]" = "bplan") AND ([planart] = 3000))
 			STYLE
 				WIDTH 3
 				OUTLINECOLOR 166 166 166
@@ -210,7 +210,7 @@ MAP
 		CLASS
 			NAME 'vorhabenbezogener Bebauungsplan (Entwurf- und Beteiligungsphase)'
 			GROUP "default"
- 			EXPRESSION (("[typ]" = "BPlan") AND ([planart] = 4000))
+ 			EXPRESSION (("[plantyp]" = "bplan") AND ([planart] = 4000))
 			STYLE
 				WIDTH 3
 				OUTLINECOLOR 130 110 255
@@ -240,7 +240,7 @@ MAP
 		CLASS
 			NAME 'Klarstellungssatzung (Entwurf- und Beteiligungsphase)'
 			GROUP "default"
- 			EXPRESSION (("[typ]" = "BPlan") AND ([planart] = 40000))
+ 			EXPRESSION (("[plantyp]" = "bplan") AND ([planart] = 40000))
 			STYLE
 				WIDTH 3
 				OUTLINECOLOR 255 0 0
@@ -270,7 +270,7 @@ MAP
 		CLASS
 			NAME 'Entwicklungssatzung (Entwurf- und Beteiligungsphase)'
 			GROUP "default"
- 			EXPRESSION (("[typ]" = "BPlan") AND ([planart] = 40001))
+ 			EXPRESSION (("[plantyp]" = "bplan") AND ([planart] = 40001))
 			STYLE
 				WIDTH 3
 				OUTLINECOLOR 255 170 80
@@ -300,7 +300,7 @@ MAP
 		CLASS
 			NAME 'Ergaenzungssatzung (Entwurf- und Beteiligungsphase)'
 			GROUP "default"
- 			EXPRESSION (("[typ]" = "BPlan") AND ([planart] = 40002))
+ 			EXPRESSION (("[plantyp]" = "bplan") AND ([planart] = 40002))
 			STYLE
 				WIDTH 3
 				OUTLINECOLOR 255 170 180
@@ -330,7 +330,7 @@ MAP
 		CLASS
 			NAME 'Aussenbereichssatzung (Entwurf- und Beteiligungsphase)'
 			GROUP "default"
- 			EXPRESSION (("[typ]" = "BPlan") AND ([planart] = 5000))
+ 			EXPRESSION (("[plantyp]" = "bplan") AND ([planart] = 5000))
 			STYLE
 				WIDTH 3
 				OUTLINECOLOR 140 90 0
@@ -360,7 +360,7 @@ MAP
 		CLASS
 			NAME 'Bebauungsplan Innenentwicklung (Entwurf- und Beteiligungsphase)'
 			GROUP "default"
- 			EXPRESSION (("[typ]" = "BPlan") AND ([planart] = 6000))
+ 			EXPRESSION (("[plantyp]" = "bplan") AND ([planart] = 6000))
 			STYLE
 				WIDTH 3
 				OUTLINECOLOR 255 255 0
@@ -390,7 +390,7 @@ MAP
 		CLASS
 			NAME 'oertliche Bauvorschrift (Entwurf- und Beteiligungsphase)'
 			GROUP "default"
- 			EXPRESSION (("[typ]" = "BPlan") AND ([planart] = 7000))
+ 			EXPRESSION (("[plantyp]" = "bplan") AND ([planart] = 7000))
 			STYLE
 				WIDTH 3
 				OUTLINECOLOR 155 255 155
@@ -420,7 +420,7 @@ MAP
 		CLASS
 			NAME 'BPlan - sonstiges (Entwurf- und Beteiligungsphase)'
 			GROUP "default"
- 			EXPRESSION (("[typ]" = "BPlan") AND ([planart] = 9999))
+ 			EXPRESSION (("[plantyp]" = "bplan") AND ([planart] = 9999))
 			STYLE
 				WIDTH 3
 				OUTLINECOLOR 255 0 255
@@ -449,7 +449,7 @@ MAP
 		CLASS
 			NAME 'Flaechennutzungsplan (Aufstellungsphase)'
 			GROUP "default"
- 			EXPRESSION (("[typ]" = "FPlan") AND ([planart] = 10000))
+ 			EXPRESSION (("[plantyp]" = "fplan") AND ([planart] = 10000))
 			STYLE
 				WIDTH 3
 				OUTLINECOLOR 0 0 255
@@ -478,7 +478,7 @@ MAP
                CLASS
                         NAME 'Flaechennutzungsplan_kom (Aufstellungsphase)'
                         GROUP "default"
-                        EXPRESSION (("[typ]" = "FPlan") AND ([planart] = 1000))
+                        EXPRESSION (("[plantyp]" = "fplan") AND ([planart] = 1000))
                         STYLE
                                 WIDTH 3
                                 OUTLINECOLOR 0 0 255
@@ -508,7 +508,7 @@ MAP
 		CLASS
 			NAME 'Gemeinsamer Flaechennutzungsplan (Aufstellungsphase)'
 			GROUP "default"
- 			EXPRESSION (("[typ]" = "FPlan") AND ([planart] = 2000))
+ 			EXPRESSION (("[plantyp]" = "fplan") AND ([planart] = 2000))
 			STYLE
 				WIDTH 3
 				OUTLINECOLOR 255 0 0
@@ -538,7 +538,7 @@ MAP
 		CLASS
 			NAME 'Regionaler Flaechennutzungsplan (Aufstellungsphase)'
 			GROUP "default"
- 			EXPRESSION (("[typ]" = "FPlan") AND ([planart] = 3000))
+ 			EXPRESSION (("[plantyp]" = "fplan") AND ([planart] = 3000))
 			STYLE
 				WIDTH 3
 				OUTLINECOLOR 0 255 0
@@ -568,7 +568,7 @@ MAP
 		CLASS
 			NAME 'Flaechennutzungsplan mit regionalpl. Festl. (Aufstellungsphase)'
 			GROUP "default"
- 			EXPRESSION (("[typ]" = "FPlan") AND ([planart] = 4000))
+ 			EXPRESSION (("[plantyp]" = "fplan") AND ([planart] = 4000))
 			STYLE
 				WIDTH 3
 				OUTLINECOLOR 255 0 0
@@ -598,7 +598,7 @@ MAP
 		CLASS
 			NAME 'Flaechennutzungsplan nach Paragraph 13 BauGB (Aufstellungsphase)'
 			GROUP "default"
- 			EXPRESSION (("[typ]" = "FPlan") AND ([planart] = 5000))
+ 			EXPRESSION (("[plantyp]" = "fplan") AND ([planart] = 5000))
 			STYLE
 				WIDTH 3
 				OUTLINECOLOR 0 255 255
@@ -628,7 +628,7 @@ MAP
 		CLASS
 			NAME 'FPlan - sonstiges (Aufstellungsphase)'
 			GROUP "default"
- 			EXPRESSION (("[typ]" = "FPlan") AND ([planart] = 9999))
+ 			EXPRESSION (("[plantyp]" = "fplan") AND ([planart] = 9999))
 			STYLE
 				WIDTH 3
 				OUTLINECOLOR 255 0 255
