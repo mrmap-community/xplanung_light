@@ -10,54 +10,117 @@ hierher. Das Verfahren steht in `RELEASING.md`.
 
 ## [Unreleased]
 
+(nichts)
+
+## [1.0.0] – 2026-12-02
+
+Die erste nummerierte Veröffentlichung mit Tag. Der Abschnitt fasst die Zeit seit
+0.3.0 zusammen; für die Fassungen davor ist keine Änderungsliste überliefert.
+
 ### Added
 
-- Doku-Seite „Architekturdiagramme" (`operation/architektur`): Hauptarchitektur,
-  Request-Pfade von Kartenanfrage und Planimport sowie Prozess-, Socket- und
-  Dateisicht des Produktivbetriebs, jeweils mit der Stelle im Repo, die das
-  gezeigte Verhalten festlegt. Gebaut werden die Diagramme mit
-  `sphinxcontrib-mermaid` (nur `docs/requirements.txt`, fehlt das Paket bleibt
+- Neue App **`pdfcompress`**: PDF-Komprimierung über die Route `/pdf/`. Die
+  Arbeit läuft im Hintergrund mit **django-q2** (ORM-Broker) — im
+  Produktivbetrieb wird dafür ein Arbeiterdienst (`manage.py qcluster` als
+  systemd-Unit) gebraucht. Auf dem Rechner muss **Ghostscript** installiert
+  sein. Die Auslieferung der fertigen Dateien prüft die Zugehörigkeit; ein
+  fehlender Report beantwortet die Download-Route mit 404 statt mit einer
+  Serverseite.
+- **Systemprüfungen für den Produktivbetrieb** (`xplanung_light/checks.py`):
+  unsicherer Sitzungs­schlüssel (E001), `MEDIA_ROOT` im Projektbaum bzw. ohne
+  absoluten Pfad (E002/W001), CORS-Standard (W003), Datenbankzugang ohne
+  libpq-Dienst (W004). Mitlaufende Vorlage: `komserv/settings/prod.example.py`,
+  README-Kapitel „Produktion härten".
+- **Räumliche Indizes**: Helper `helper/spatial_index.py`, Kommando
+  `manage.py repariere_spatiale_indizes [--pruefen]` (Exit 1 bei defektem
+  Index — nach jedem Rücksichern fahren) und Reparaturschritte als
+  Migrationen `0002_spatiale_indizes` und `0004_repariere_spatiale_indizes`.
+  Rückfallprüfung in der Suite: jede AlterField-Migration an einer
+  Geometriespalte braucht einen eigenen Reparaturschritt.
+- Kommando **`manage.py versionsstand`** (auch `--json`) und View `/version/`:
+  Softwarestand, Git-Revision, Datenbank, GDAL, GEOS, MapServer-Bau und offene
+  Migrationen auf einen Blick — die Ausgabe gehört in jede Betriebsfehlermeldung.
+- Doku-Seite „Architekturdiagramme" (`operation/architektur`) mit
+  `sphinxcontrib-mermaid` (nur `docs/requirements.txt`; fehlt das Paket, bleibt
   der bekannte Doku-Bau) — die Diagramme bleiben Text und sind reviewbar.
-- Migrationspunkt `0004_repariere_spatiale_indizes`: Der Punkt `0003` (slug der
-  Gebietskörperschaft auf 1024 Zeichen) baut auf SQLite die Tabellen der
-  Gebietskörperschaft und ihrer Historie neu — dabei verliert die Geometriespalte
-  stillschweigend ihren räumlichen Index, und MapServer zeichnet leere Karten,
-  ohne dass ein Fehler fällt. Der neue Punkt stellt die Indizes nach `0003`
-  fertig. Regel für die Zukunft: jede Migration, die per AlterField eine Tabelle
-  mit Geometriespalte neu baut, braucht einen eigenen Reparaturschritt — die
-  Suite meldet ein Vergessen rot.
-- Kommando `manage.py versionsstand`: Softwarestand, Git-Revision, Datenbank,
-  GDAL, GEOS und die MapServer-Fassung auf einen Blick, auch als `--json`.
-- Wächter in der Suite, dass `publiccode.yml` und die App dieselbe
-  Versionsnummer nennen.
+- Doku in **Fassungen nebeneinander** (`sphinx-multiversion`,
+  `docs/build-versionen.sh`): `latest` von `master` und die Fassung je Tag.
+- Kapitel **Produktivbetrieb** und **Sicherung und Rücksicherung** in der Doku.
+- Obergrenzen gegen Ausuferung: `XPLANUNG_LIGHT_CONFIG['getfeatureinfo_max_plaene']`
+  (Standard 50) klammert `FEATURE_COUNT`; Listenaggregate rechnen nur noch bis
+  `extent_berechnung_max_plaene` (5000, 0 = nie).
+- Stilparametrisierung: `XPLANUNG_STYLE` mit Assets unter
+  `static/style/<style>/` und Context-Processor `style_static_prefix`;
+  HTML-Varianten einzelner Stile über `templates/style/<style>/` ergänzbar.
+- Alle JavaScript-/CSS-Bibliotheken werden **lokal ausgeliefert**
+  (`xplanung_light/static/vendor/…` samt Lizenzdatei) — keine CDN-Bindungen
+  mehr (grundrechts-/datenschutzfreundliche Auslieferung).
+- Formulare für TÖB-Beiträge: TÖB-Reporter können eigene TÖB-Stellen zuweisen;
+  Befundliste und Benachrichtigungsprotokolle der Trägerbeteiligung ergänzt.
 
 ### Changed
 
-- Die Versionsnummer steht an einer Stelle (`xplanung_light/__init__.py`) und wird
-  von den Einstellungen und der Sphinx-Doku von dort gelesen. Vorher stand eine
-  zweite Zahl in `komserv/settings/base.py` und eine dritte, hintendrein, in
-  `publiccode.yml`.
-- Die Sphinx-Doku zeigt erstmals eine Versionsnummer (Seitenkopf, Titel, Metadaten).
-- Die Migrationshistorie der Fassung 0.x (94 Punkte) ist vor dem ersten Release-Tag
-  zu einem einzigen Punkt `0001_initial` zusammengefasst, gefolgt von
-  `0002_spatiale_indizes`, das die räumlichen Indizes der Geometriespalten prüft und
-  anlegt, wo das Triebwerk sie schuldig bleibt (Nachfolger des bisherigen Punkts 0093).
-  **Update für bestehende Banken:** vor dem Migrieren die App-Zeilen aus
-  `django_migrations` nehmen und `manage.py migrate --fake-initial` laufen lassen —
-  `0001` wird dann als vorhanden erkannt, `0002` läuft echt und richtet fehlende
-  Raumindizes her. Einzelheiten (Befehlsfolge, Sicherung vorher): `RELEASING.md`.
-  Frische Banken sind deutlich schneller gebaut: 117 → 36 s (Spatialite),
-  54 → 16 s (PostGIS).
+- **Logout nur noch als POST.** `LogoutView` lehnt GET seit Django 5 mit 405
+  ab; der Abmeldeknopf ist jetzt ein POST-Formular (auch im Modern-Menü
+  sichtbar). Eigenbau-Links `?action=logout` ins Leere führen seitdem —
+  Anpassung eigener Templates nötig.
+- Die **Versionsnummer steht an einer Stelle** (`xplanung_light/__init__.py`);
+  Einstellungen und Sphinx-Doku lesen sie von dort, `publiccode.yml` wird
+  nachgezogen und von der Suite auf Gleichstand geprüft. Die Sphinx-Doku zeigt
+  erstmals eine Versionsnummer (Seitenkopf, Titel, Metadaten).
+- Die **Migrationshistorie** der Fassung 0.x (94 Punkte) ist vor dem ersten Tag
+  zu `0001_initial` plus `0002_spatiale_indizes` neu geschnitten.
+  **Update für bestehende Banken:** App-Zeilen aus `django_migrations` nehmen
+  und `manage.py migrate --fake-initial` laufen lassen — die Befehlsfolge
+  (Sicherung vorher) steht in `RELEASING.md`. Frische Banken sind deutlich
+  schneller gebaut: 117 → 36 s (Spatialite), 54 → 16 s (PostGIS).
+- **Kartenanfragen ohne Bankpasswort im Mapfile:** auf PostGIS wird der
+  libpq-Dienst durchgereicht (`service=…`), notfalls eine Verbindung ohne
+  leere Felder gebaut, damit `.pgpass` greift. Die Deployment-Prüfung `W004`
+  meldet Produktion mit Passwort in den Einstellungen.
+- **Beteiligungslisten deutlich schneller** (Trefferzahl aus dem View-Kontext,
+  TÖB-Einschränkung als ausgerechnete Zahlliste vor den Annotationen):
+  Reporterliste 8,7 s → 0,43 s, Reporter mit 40 TÖB-Units 65,8 s → 4,0 s.
+- GML-Importe **streichen eine mitgeführte Tiefenachse** (`srsDimension="3"`)
+  vor dem Speichern — die Geometriespalten sind zweidimensional; beide
+  Importwege (Einzeldatei und Archiv) behandeln das jetzt gleich.
+- `base.py` liefert ein leeres `REQUESTS_PROXIES` (kein kaputter
+  Platzhalter-Proxy mehr); `dev.example.py` liegt als Vorlage bei.
+- Suite auf **beiden Triebwerken** lauffähig (Spatialite und PostGIS,
+  Runner-Exit 0) und OWS-Tests backendfest gemacht.
+
+### Fixed
+
+- Der **Abmeldeknopf funktionierte nicht mehr** (Django 5: GET auf
+  `LogoutView` gibt 405 zurück) — Abmeldung läuft über POST-Formular.
+- Die **Bürgerliste der Bauleitpläne** konnte mit einer 500er-Seite enden, wenn
+  ein Plan ohne Gebietskörperschaft verlinkt wurde (leeres Aggregat-Element
+  mit `id: None`).
+- Organisationen **ohne Bebauungsplan** riefen im OGC-Endpunkt eine 500er-Seite
+  auf (Mapfile-Rückgabe hing an einer `if`-Einrückung; über leerer Ebene wurde
+  `str(None)` als Geometrie übergeben).
+- Technisch formatierte Ausgaben (WMS-`BBOX`, `gco:Decimal`, `gml:lowerCorner`)
+  waren bei deutscher Lokalisierung mit Komma geschrieben und damit invalid —
+  betroffen waren sieben Templates; sie sind jetzt mit `{% localize off %}`
+  geschützt.
+- Speichern der Rollen in der Nutzer-Organisationsverwaltung löste eine 500er-
+  Seite aus (`UserOrganizationFormRoles.save()` fehlte); das Löschen einer
+  Beteiligung ließ die Historiensätze stehen (das `delete()`-Override lief seit
+  Django 4.0 nie mehr an).
+- Der Download eines **fehlenden PDF-Reports** antwortet mit 404 statt mit
+  `FileNotFoundError` (500er-Seite) oder — je nach Storage-Treiber — mit einer
+  Erfolgsmeldung für eine nie gelieferte Datei.
+- Mehrere Scheintests sind echte Tests geworden (Formular-POSTs liefen nie
+  durch die View), darunter Passwort-Reset, Profil-Update und die
+  Stellungnahme-Create-/Update-Prüfungen.
 
 ### Removed
 
-- Die Migrationspunkte `0002`…`0094` der Fassung 0.x. Ihre Wirkung liegt jetzt
-  geschlossen in `0001_initial`; wer die alte Historie nachvollziehen will, findet
-  sie unverändert im Tag `migrations-vor-v1-reset`.
-
-## [1.0.0] – in Vorbereitung
-
-Der Abschnitt wird beim Veröffentlichen mit Inhalt gefüllt.
+- Die Migrationspunkte `0002`…`0094` der Fassung 0.x. Ihre Wirkung liegt
+  geschlossen in `0001_initial`; die alte Historie liegt unverändert im Tag
+  `migrations-vor-v1-reset`.
+- `requirements_deb13.txt` — nur noch `requirements.txt` (Django 5.2, Leitpfad
+  Debian 13 mit Python 3.13).
 
 ## [0.3.0] und früher
 
