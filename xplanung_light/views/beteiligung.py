@@ -1,4 +1,30 @@
 from __future__ import annotations
+import csv
+import copy
+from reportlab.platypus import Flowable
+from reportlab.graphics.barcode import qr
+from reportlab.graphics.shapes import Drawing
+from reportlab.platypus import Frame, PageTemplate, NextPageTemplate, Paragraph, Table, TableStyle
+from reportlab.pdfgen import canvas
+from reportlab.lib import colors
+from reportlab.platypus.tableofcontents import TableOfContents
+from reportlab.lib.pagesizes import A4, landscape
+from reportlab.lib.units import cm, mm
+from reportlab.platypus import (
+    SimpleDocTemplate, BaseDocTemplate, Paragraph, Spacer, HRFlowable,
+    ListFlowable, ListItem, PageBreak
+)
+from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+from pydantic import BaseModel, Field
+from typing import List, Optional, Any, Dict
+import uuid
+from django.views.generic import DetailView
+from io import BytesIO
+from django.contrib.auth.decorators import login_required
+from django.shortcuts import HttpResponse
+from xplanung_light.models import BPlanBeteiligung, FPlanBeteiligung, BPlanBeteiligungBeitrag, FPlanBeteiligungBeitrag, BPlan, FPlan
+from django.http import FileResponse
+from django.http import HttpResponse
 from django.http import HttpResponseRedirect
 from xplanung_light.models import BPlanBeteiligung, FPlanBeteiligung, AdministrativeOrganization, ToebUnit, AdminOrgaUser
 from xplanung_light.models import BPlanBeitragStellungnahme, FPlanBeitragStellungnahme
@@ -24,9 +50,9 @@ from django.utils import timezone
 from django.db.models import Avg, F, Q
 from django.db.models import Case, When, Value, CharField
 from django.db.models import Count, Q, ExpressionWrapper, BooleanField
-from django.db.models.functions import ( ExtractDay )
+from django.db.models.functions import (ExtractDay)
 from django.shortcuts import get_object_or_404
-#from django.db.models.aggregates import Aggregate
+# from django.db.models.aggregates import Aggregate
 
 # Abstraktion für PostgreSQL und Spatialite: unten wählen
 # organization_json_aggregation() und beitrag_json_aggregation() je nach
@@ -49,7 +75,7 @@ class SQLiteJSONGroupArray(Aggregate):
     def __init__(self, *expressions, distinct=False, **extra):
         super().__init__(*expressions, **extra)
         self.distinct = 'DISTINCT ' if distinct else ''
-    
+
     def as_sql(self, compiler, connection, **extra_context):
         extra_context['distinct'] = self.distinct
         return super().as_sql(compiler, connection, **extra_context)
@@ -62,16 +88,18 @@ class SQLiteJSONObject(Func):
 def sqlite_organization_aggregation(plantyp='bplan', beteiligung=False):
 
     if beteiligung:
-        #print("aggregiere gemeinde")
+        # print("aggregiere gemeinde")
         return SQLiteJSONGroupArray(
             SQLiteJSONObject(
-                Value("id"), plantyp + "beteiligung__" + plantyp + "__gemeinde__id",
-                Value("name"), plantyp + "beteiligung__" + plantyp + "__gemeinde__name",
+                Value("id"), plantyp + "beteiligung__" +
+                plantyp + "__gemeinde__id",
+                Value("name"), plantyp + "beteiligung__" +
+                plantyp + "__gemeinde__name",
             ),
-            #Filter klappt nur, wenn überhaupt ein Beitrag abgegeben wurde, sonst nicht!
-            #filter = Q(**{f"{plantyp}beteiligung__comments__toeb": F('toebunit__id')}),
+            # Filter klappt nur, wenn überhaupt ein Beitrag abgegeben wurde, sonst nicht!
+            # filter = Q(**{f"{plantyp}beteiligung__comments__toeb": F('toebunit__id')}),
             distinct=True,
-        )   
+        )
     else:
         return SQLiteJSONGroupArray(
             SQLiteJSONObject(
@@ -79,29 +107,31 @@ def sqlite_organization_aggregation(plantyp='bplan', beteiligung=False):
                 Value("name"), plantyp + "__gemeinde__name",
             ),
             distinct=True,
-            #filter=Q(comments__toeb=F("toebunit__id"))
-        )   
+            # filter=Q(comments__toeb=F("toebunit__id"))
+        )
+
 
 def postgres_organization_aggregation(plantyp='bplan', beteiligung=False):
 
     if beteiligung:
         return JSONBAgg(
             JSONObject(
-                id = plantyp + "beteiligung__" + plantyp + "__gemeinde__id",
-                name = plantyp + "beteiligung__" + plantyp + "__gemeinde__name",
+                id=plantyp + "beteiligung__" + plantyp + "__gemeinde__id",
+                name=plantyp + "beteiligung__" + plantyp + "__gemeinde__name",
             ),
             distinct=True,
-            #filter=Q(bplanbeteiligung__comments__toeb=F("toebunit__id"))
+            # filter=Q(bplanbeteiligung__comments__toeb=F("toebunit__id"))
         )
     else:
         return JSONBAgg(
             JSONObject(
-                id = plantyp + "__gemeinde__id",
-                name = plantyp + "__gemeinde__name",
+                id=plantyp + "__gemeinde__id",
+                name=plantyp + "__gemeinde__name",
             ),
             distinct=True,
-            #filter=Q(comments__toeb=F("toebunit__id"))
+            # filter=Q(comments__toeb=F("toebunit__id"))
         )
+
 
 def organization_json_aggregation(plantyp='bplan', beteiligung=False):
     if connection.vendor == "postgresql":
@@ -113,11 +143,13 @@ def organization_json_aggregation(plantyp='bplan', beteiligung=False):
 
     raise NotImplementedError
 
+
 """
 Die folgenden Funktionen werden benötigt, um Aggregate mit definierten Filtern umzusetzen.
 Die Beiträge eines Reporters können ja pro ToebUnit abgegeben werden. Daher aggregrieren wir hier 
 pro ToebUnit in ein jsonArray
 """
+
 
 def sqlite_beitrag_aggregation(plantyp='bplan'):
 
@@ -128,7 +160,7 @@ def sqlite_beitrag_aggregation(plantyp='bplan'):
             ),
             filter=Q(bplanbeteiligung__comments__toeb=F("toebunit__id")),
             distinct=True,
-        )  
+        )
     if plantyp == 'fplan':
         return SQLiteJSONGroupArray(
             SQLiteJSONObject(
@@ -136,27 +168,29 @@ def sqlite_beitrag_aggregation(plantyp='bplan'):
             ),
             filter=Q(fplanbeteiligung__comments__toeb=F("toebunit__id")),
             distinct=True,
-        )  
+        )
+
 
 def postgres_beitrag_aggregation(plantyp='bplan'):
     if plantyp == 'bplan':
         return JSONBAgg(
             JSONObject(
-                id = plantyp + "beteiligung__comments__id",
-                #name = plantyp + "beteiligung__" + plantyp + "__gemeinde__name",
+                id=plantyp + "beteiligung__comments__id",
+                # name = plantyp + "beteiligung__" + plantyp + "__gemeinde__name",
             ),
             filter=Q(bplanbeteiligung__comments__toeb=F("toebunit__id")),
             distinct=True,
-        ) 
+        )
     if plantyp == 'fplan':
         return JSONBAgg(
             JSONObject(
-                id = plantyp + "beteiligung__comments__id",
-                #name = plantyp + "beteiligung__" + plantyp + "__gemeinde__name",
+                id=plantyp + "beteiligung__comments__id",
+                # name = plantyp + "beteiligung__" + plantyp + "__gemeinde__name",
             ),
             filter=Q(fplanbeteiligung__comments__toeb=F("toebunit__id")),
             distinct=True,
-        ) 
+        )
+
 
 def beitrag_json_aggregation(plantyp='bplan'):
 
@@ -205,7 +239,8 @@ class TrefferzahlMixIn:
         """Kontext um die Trefferzahl der Liste ergaenzen (Schluessel ``anzahl``)."""
         context = super().get_context_data(**kwargs)
         if self.zaehler_basis:
-            context['anzahl'] = sum(basis.count() for basis in self.zaehler_basis)
+            context['anzahl'] = sum(basis.count()
+                                    for basis in self.zaehler_basis)
         else:
             # Ausweichfall: ueber den Listenqueryset zahlen, damit die Vorlage nie ohne
             # Zahl dasteht. Langsam, aber richtig — sieht man einer View an.
@@ -215,7 +250,7 @@ class TrefferzahlMixIn:
 
 class BeteiligungenListView(TrefferzahlMixIn, ExtentUserOrgaInfo, SingleTableView):
     """
-    Klasse zur Anzeige der laufenden BPlan- und FPlan-Verfahren einer Gebietskörperschaft.
+    Klasse zur Anzeige der laufenden BPlan- und FPlan-Verfahren aller Gebietskörperschaften.
     View ist nicht beschränkt und soll vom Bürger angesehen werden. In Dashboard verlinkt.
     Der View soll auch für angemeldete Nutzer funktionieren - dann aber gefiltert auf die eigenen Verfahren.
 
@@ -235,18 +270,20 @@ class BeteiligungenListView(TrefferzahlMixIn, ExtentUserOrgaInfo, SingleTableVie
         """
         beteiligungen_bplaene = BPlanBeteiligung.objects.filter(
             end_datum__gte=timezone.now()
-            ).filter(
-                bekanntmachung_datum__lte=timezone.now(), bplan__public=True
-                )
+        ).filter(
+            bekanntmachung_datum__lte=timezone.now(), bplan__public=True
+        )
         beteiligungen_fplaene = FPlanBeteiligung.objects.filter(
             end_datum__gte=timezone.now()
-            ).filter(
-                bekanntmachung_datum__lte=timezone.now(), fplan__public=True
-                )
+        ).filter(
+            bekanntmachung_datum__lte=timezone.now(), fplan__public=True
+        )
         # Filter für Administratoren
         if not self.request.user.is_superuser and not self.request.user.is_anonymous:
-            beteiligungen_bplaene = beteiligungen_bplaene.filter(bplan__gemeinde__admin_orga_users__user=self.request.user, bplan__gemeinde__admin_orga_users__is_admin=True)
-            beteiligungen_fplaene = beteiligungen_fplaene.filter(fplan__gemeinde__admin_orga_users__user=self.request.user, fplan__gemeinde__admin_orga_users__is_admin=True)
+            beteiligungen_bplaene = beteiligungen_bplaene.filter(
+                bplan__gemeinde__admin_orga_users__user=self.request.user, bplan__gemeinde__admin_orga_users__is_admin=True)
+            beteiligungen_fplaene = beteiligungen_fplaene.filter(
+                fplan__gemeinde__admin_orga_users__user=self.request.user, fplan__gemeinde__admin_orga_users__is_admin=True)
         # Zahl der Verfahren: dieselben Filter, aber ohne die Annotationen. Das distinct()
         # ist hier noetig, weil ein Plan mehreren Gemeinden zugeordnet sein kann
         # (ManyToManyField) und der Admin-Filter ueber die Gemeinden dasselbe Verfahren
@@ -257,25 +294,26 @@ class BeteiligungenListView(TrefferzahlMixIn, ExtentUserOrgaInfo, SingleTableVie
         )
         beteiligungen_bplaene = beteiligungen_bplaene.distinct().annotate(
             xplan_name=F('bplan__name'), plantyp=Value('BPlan'), xplan_id=F('bplan__id'), gemeinden=organization_json_aggregation()
-            )
+        )
         beteiligungen_fplaene = beteiligungen_fplaene.distinct().annotate(
             xplan_name=F('fplan__name'), plantyp=Value('FPlan'), xplan_id=F('fplan__id'), gemeinden=organization_json_aggregation(plantyp='fplan')
-            )
+        )
         # Info:
-        # union(), intersection(), and difference() return model instances of the type of the first QuerySet even if the arguments are QuerySets of other models. Passing different models works as long as the SELECT list is the same in all QuerySets (at least the types, the names don’t matter as long as the types in the same order).   
+        # union(), intersection(), and difference() return model instances of the type of the first QuerySet even if the arguments are QuerySets of other models. Passing different models works as long as the SELECT list is the same in all QuerySets (at least the types, the names don’t matter as long as the types in the same order).
         # https://pythonguides.com/union-operation-on-models-django/
         # all=True: die beiden Hälften sind durch plantyp zu unterscheiden, ein DISTINCT
         # über beide wäre reine Mehrarbeit — jede Hälfte ist ohnehin schon distinct.
-        beteiligungen_plaene = beteiligungen_bplaene.union(beteiligungen_fplaene, all=True).order_by('end_datum')
-        return beteiligungen_plaene  
-    
+        beteiligungen_plaene = beteiligungen_bplaene.union(
+            beteiligungen_fplaene, all=True).order_by('end_datum')
+        return beteiligungen_plaene
+
 
 class BeteiligungenOrgaListView(LoginRequiredMixin, BeteiligungenListView):
     """
     Klasse für die Darstellung einer Liste aller Beteiligungsverfahren einer Gebietskörperschaft. Der View ist in 
     in der den Orga-Admins zugänglichen Übersichtsseite verlinkt. Ein nicht angemeldeter Nutzer wird zum login 
     weitergeleitet.
-    
+
     """
     template_name = "xplanung_light/organization_beteiligungen.html"
     table_class = BeteiligungenOrgaTable
@@ -303,9 +341,9 @@ class BeteiligungenOrgaListView(LoginRequiredMixin, BeteiligungenListView):
         return super().dispatch(request, *args, **kwargs)
 
     def get_queryset(self):
-        #if 'pk' in self.kwargs.keys():
+        # if 'pk' in self.kwargs.keys():
         #    print("Got pk: " + str(self.kwargs['pk']))
-        #self.publisher = get_object_or_404(Publisher, name=self.kwargs["publisher"])
+        # self.publisher = get_object_or_404(Publisher, name=self.kwargs["publisher"])
         # 403 wenn user nicht admin ist!
         beteiligungen_bplaene = BPlanBeteiligung.objects.filter(
             bplan__gemeinde__id=self.kwargs['pk']
@@ -322,10 +360,10 @@ class BeteiligungenOrgaListView(LoginRequiredMixin, BeteiligungenListView):
         if not self.request.user.is_superuser and not self.request.user.is_anonymous:
             beteiligungen_bplaene = beteiligungen_bplaene.filter(
                 bplan__gemeinde__admin_orga_users__user=self.request.user, bplan__gemeinde__admin_orga_users__is_admin=True
-                )
+            )
             beteiligungen_fplaene = beteiligungen_fplaene.filter(
                 fplan__gemeinde__admin_orga_users__user=self.request.user, fplan__gemeinde__admin_orga_users__is_admin=True
-                )
+            )
         # Zahl der Verfahren ohne die Annotationen; distinct, weil ein Plan mehreren
         # Gemeinden zugeordnet sein kann und die Filter ueber die Gemeinden (zwei
         # ManyToMany-Sprünge) dasselbe Verfahren mehrfach zaehlen.
@@ -340,27 +378,30 @@ class BeteiligungenOrgaListView(LoginRequiredMixin, BeteiligungenListView):
             xplan_id=F('bplan__id'),
             plantyp=Value('BPlan')
         ).distinct()
-        #).annotate(
+        # ).annotate(
         #    count_comments=Count('comments', distinct=True)
-        #)
+        # )
         beteiligungen_fplaene = beteiligungen_fplaene.annotate(
             xplan_name=F('fplan__name'),
             xplan_id=F('fplan__id'),
             plantyp=Value('FPlan')
         ).distinct()
-        #).annotate(
+        # ).annotate(
         #    count_comments=Count('comments', distinct=True)
-        #)    
+        # )
         # https://pythonguides.com/union-operation-on-models-django/
         # all=True: die beiden Hälften sind durch plantyp zu unterscheiden, ein DISTINCT
         # über beide wäre reine Mehrarbeit — jede Hälfte ist ohnehin schon distinct.
-        beteiligungen_plaene = beteiligungen_bplaene.union(beteiligungen_fplaene, all=True).order_by('end_datum')
-        return beteiligungen_plaene    
+        beteiligungen_plaene = beteiligungen_bplaene.union(
+            beteiligungen_fplaene, all=True).order_by('end_datum')
+        return beteiligungen_plaene
+
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['gemeinde'] = AdministrativeOrganization.objects.get(pk=self.kwargs['pk'])
+        context['gemeinde'] = AdministrativeOrganization.objects.get(
+            pk=self.kwargs['pk'])
         return context
-    
+
 
 class ToebUnitBeteiligungenListView(TrefferzahlMixIn, ExtentUserOrgaInfo, LoginRequiredMixin, SingleTableView):
     """
@@ -392,25 +433,25 @@ class ToebUnitBeteiligungenListView(TrefferzahlMixIn, ExtentUserOrgaInfo, LoginR
         :param self: Description
         """
         # Check ob der angemeldete user irgendeine Orga hat, für die is_admin = True ist
-        #if self.request.user.is_authenticated:
+        # if self.request.user.is_authenticated:
         #    if not AdminOrgaUser.objects.filter(user=self.request.user, is_admin=True).exists():
         #        raise PermissionDenied('Nutzer hat keine Admin-Rolle!')
         # Subquery, ob ein passender Kommentar existiert
         kommentar_existiert = BPlanBeteiligungBeitrag.objects.filter(
-            bplan_beteiligung__id=OuterRef('bplanbeteiligung__id'), 
+            bplan_beteiligung__id=OuterRef('bplanbeteiligung__id'),
             toeb=OuterRef('toebunit__id')
         )
         beteiligungen_bplaene = BPlanBeteiligung.assigned_toebs.through.objects.filter(
-                bplanbeteiligung__end_datum__gte=timezone.now()
-            ).filter(
-                bplanbeteiligung__bekanntmachung_datum__lte=timezone.now(), bplanbeteiligung__bplan__public=True, bplanbeteiligung__typ__in=['2000', '20001']
-            )
+            bplanbeteiligung__end_datum__gte=timezone.now()
+        ).filter(
+            bplanbeteiligung__bekanntmachung_datum__lte=timezone.now(), bplanbeteiligung__bplan__public=True, bplanbeteiligung__typ__in=['2000', '20001']
+        )
         beteiligungen_fplaene = FPlanBeteiligung.assigned_toebs.through.objects.filter(
-                fplanbeteiligung__end_datum__gte=timezone.now()
-            ).filter(
-                fplanbeteiligung__bekanntmachung_datum__lte=timezone.now(), fplanbeteiligung__fplan__public=True, fplanbeteiligung__typ__in=['2000', '20001']
-            )
-        #if self.request.user.is_anonymous:
+            fplanbeteiligung__end_datum__gte=timezone.now()
+        ).filter(
+            fplanbeteiligung__bekanntmachung_datum__lte=timezone.now(), fplanbeteiligung__fplan__public=True, fplanbeteiligung__typ__in=['2000', '20001']
+        )
+        # if self.request.user.is_anonymous:
         #    raise PermissionDenied("Keine Berechtigung!")
         # Die TÖB-Units, deren Verfahren der Nutzer sieht — als Liste von Kennungen,
         # damit die Einschränkung vor dem Aggregieren greift (siehe Docstring). Eine
@@ -420,8 +461,10 @@ class ToebUnitBeteiligungenListView(TrefferzahlMixIn, ExtentUserOrgaInfo, LoginR
             toeb_ids = list(ToebUnit.objects.filter(
                 editors__user=self.request.user, editors__is_toeb_reporter=True
             ).values_list('id', flat=True))
-            beteiligungen_bplaene = beteiligungen_bplaene.filter(toebunit__in=toeb_ids)
-            beteiligungen_fplaene = beteiligungen_fplaene.filter(toebunit__in=toeb_ids)
+            beteiligungen_bplaene = beteiligungen_bplaene.filter(
+                toebunit__in=toeb_ids)
+            beteiligungen_fplaene = beteiligungen_fplaene.filter(
+                toebunit__in=toeb_ids)
 
         # Zahl der Verfahren: die Querysets vor den Annotationen. Die Aggregate rechnen
         # je Verfahren hoch, sie veraendern die Zahl der Zeilen nicht — gruppiert wird
@@ -429,143 +472,129 @@ class ToebUnitBeteiligungenListView(TrefferzahlMixIn, ExtentUserOrgaInfo, LoginR
         self.zaehler_basis = (beteiligungen_bplaene, beteiligungen_fplaene)
 
         beteiligungen_bplaene = beteiligungen_bplaene.annotate(
-                xplan_name=F('bplanbeteiligung__bplan__name'), 
-                plantyp=Value('BPlan'), 
-                beteiligung_typ=F('bplanbeteiligung__typ'),
-                beteiligung_id=F('bplanbeteiligung__id'),
-                xplan_id=F('bplanbeteiligung__bplan__id'), 
-                toeb_unit_name=F('toebunit__name'), 
-                toeb_unit_orga_name=F('toebunit__organization__name'), 
-                toeb_unit_id=F('toebunit__id'),
-                end_datum=F('bplanbeteiligung__end_datum'), 
-                count_beitrag=Count(
-                    "bplanbeteiligung__comments",
-                    filter=Q(bplanbeteiligung__comments__toeb=F("toebunit__id")),
-                    distinct=True,
-                ),
-                #beitrag_erfasst = ExpressionWrapper(
-                #    Q(bplanbeteiligung__comments__toeb=F("toebunit__id")),
-                #    output_field=BooleanField(),
-                #),
-                beitrag_erfasst=Exists(kommentar_existiert),
-                count_beitrag_attachments=Count(
-                    "bplanbeteiligung__comments__attachments",
-                    filter=Q(bplanbeteiligung__comments__toeb=F("toebunit__id")),
-                    distinct=True,
-                ),
-                # id eines vorhandenen beitrags
-                #beitrag_ids=F('bplanbeteiligung__comments__id'),
-                beitrag_ids=beitrag_json_aggregation(),
-                gemeinden=organization_json_aggregation(plantyp='bplan', beteiligung=True),
-            ).annotate(
+            xplan_name=F('bplanbeteiligung__bplan__name'),
+            plantyp=Value('BPlan'),
+            beteiligung_typ=F('bplanbeteiligung__typ'),
+            beteiligung_id=F('bplanbeteiligung__id'),
+            xplan_id=F('bplanbeteiligung__bplan__id'),
+            toeb_unit_name=F('toebunit__name'),
+            toeb_unit_orga_name=F('toebunit__organization__name'),
+            toeb_unit_id=F('toebunit__id'),
+            end_datum=F('bplanbeteiligung__end_datum'),
+            count_beitrag=Count(
+                "bplanbeteiligung__comments",
+                filter=Q(bplanbeteiligung__comments__toeb=F(
+                    "toebunit__id")),
+                distinct=True,
+            ),
+            # beitrag_erfasst = ExpressionWrapper(
+            #    Q(bplanbeteiligung__comments__toeb=F("toebunit__id")),
+            #    output_field=BooleanField(),
+            # ),
+            beitrag_erfasst=Exists(kommentar_existiert),
+            count_beitrag_attachments=Count(
+                "bplanbeteiligung__comments__attachments",
+                filter=Q(bplanbeteiligung__comments__toeb=F(
+                    "toebunit__id")),
+                distinct=True,
+            ),
+            # id eines vorhandenen beitrags
+            # beitrag_ids=F('bplanbeteiligung__comments__id'),
+            beitrag_ids=beitrag_json_aggregation(),
+            gemeinden=organization_json_aggregation(
+                plantyp='bplan', beteiligung=True),
+        ).annotate(
             status=Case(
                 When(
                     bplanbeteiligung__end_datum__lt=timezone.now(),
                     then=3,
                 ),
                 When(
-                    Q(bplanbeteiligung__start_datum__lte=timezone.now()) & Q(bplanbeteiligung__end_datum__gte=timezone.now()),
+                    Q(bplanbeteiligung__start_datum__lte=timezone.now()) & Q(
+                        bplanbeteiligung__end_datum__gte=timezone.now()),
                     then=2,
                 ),
                 When(
-                    Q(bplanbeteiligung__bekanntmachung_datum__lte=timezone.now()) & Q(bplanbeteiligung__start_datum__gte=timezone.now()),
+                    Q(bplanbeteiligung__bekanntmachung_datum__lte=timezone.now()) & Q(
+                        bplanbeteiligung__start_datum__gte=timezone.now()),
                     then=1,
                 ),
                 default=0,
             ),
         )
         kommentar_existiert = FPlanBeteiligungBeitrag.objects.filter(
-            fplan_beteiligung__id=OuterRef('fplanbeteiligung__id'), 
+            fplan_beteiligung__id=OuterRef('fplanbeteiligung__id'),
             toeb=OuterRef('toebunit__id')
         )
         beteiligungen_fplaene = beteiligungen_fplaene.annotate(
-                xplan_name=F('fplanbeteiligung__fplan__name'), 
-                plantyp=Value('FPlan'), 
-                beteiligung_typ=F('fplanbeteiligung__typ'),
-                beteiligung_id=F('fplanbeteiligung__id'),
-                xplan_id=F('fplanbeteiligung__fplan__id'), 
-                toeb_unit_name=F('toebunit__name'), 
-                toeb_unit_orga_name=F('toebunit__organization__name'), 
-                toeb_unit_id=F('toebunit__id'),
-                end_datum=F('fplanbeteiligung__end_datum'), 
-                count_beitrag=Count(
-                    "fplanbeteiligung__comments",
-                    filter=Q(fplanbeteiligung__comments__toeb=F("toebunit__id")),
-                    distinct=True,
-                ),
-                beitrag_erfasst=Exists(kommentar_existiert),
-                #beitrag_erfasst = ExpressionWrapper(
-                #    Q(fplanbeteiligung__comments__toeb=F("toebunit__id")),
-                #    output_field=BooleanField(),
-                #),
-                count_beitrag_attachments=Count(
-                    "fplanbeteiligung__comments__attachments",
-                    filter=Q(fplanbeteiligung__comments__toeb=F("toebunit__id")),
-                    distinct=True,
-                ),
-                # id eines vorhandenen beitrags - hier brauchen wir eine aggregat funktion
-                beitrag_ids=beitrag_json_aggregation(plantyp='fplan'),
-                gemeinden=organization_json_aggregation(plantyp='fplan', beteiligung=True),
-            ).annotate(
+            xplan_name=F('fplanbeteiligung__fplan__name'),
+            plantyp=Value('FPlan'),
+            beteiligung_typ=F('fplanbeteiligung__typ'),
+            beteiligung_id=F('fplanbeteiligung__id'),
+            xplan_id=F('fplanbeteiligung__fplan__id'),
+            toeb_unit_name=F('toebunit__name'),
+            toeb_unit_orga_name=F('toebunit__organization__name'),
+            toeb_unit_id=F('toebunit__id'),
+            end_datum=F('fplanbeteiligung__end_datum'),
+            count_beitrag=Count(
+                "fplanbeteiligung__comments",
+                filter=Q(fplanbeteiligung__comments__toeb=F(
+                    "toebunit__id")),
+                distinct=True,
+            ),
+            beitrag_erfasst=Exists(kommentar_existiert),
+            # beitrag_erfasst = ExpressionWrapper(
+            #    Q(fplanbeteiligung__comments__toeb=F("toebunit__id")),
+            #    output_field=BooleanField(),
+            # ),
+            count_beitrag_attachments=Count(
+                "fplanbeteiligung__comments__attachments",
+                filter=Q(fplanbeteiligung__comments__toeb=F(
+                    "toebunit__id")),
+                distinct=True,
+            ),
+            # id eines vorhandenen beitrags - hier brauchen wir eine aggregat funktion
+            beitrag_ids=beitrag_json_aggregation(plantyp='fplan'),
+            gemeinden=organization_json_aggregation(
+                plantyp='fplan', beteiligung=True),
+        ).annotate(
             status=Case(
                 When(
                     fplanbeteiligung__end_datum__lt=timezone.now(),
                     then=3,
                 ),
                 When(
-                    Q(fplanbeteiligung__start_datum__lte=timezone.now()) & Q(fplanbeteiligung__end_datum__gte=timezone.now()),
+                    Q(fplanbeteiligung__start_datum__lte=timezone.now()) & Q(
+                        fplanbeteiligung__end_datum__gte=timezone.now()),
                     then=2,
                 ),
                 When(
-                    Q(fplanbeteiligung__bekanntmachung_datum__lte=timezone.now()) & Q(fplanbeteiligung__start_datum__gte=timezone.now()),
+                    Q(fplanbeteiligung__bekanntmachung_datum__lte=timezone.now()) & Q(
+                        fplanbeteiligung__start_datum__gte=timezone.now()),
                     then=1,
                 ),
                 default=0,
             )
         )
         # Info:
-        # union(), intersection(), and difference() return model instances of the type of the first QuerySet even if the arguments are QuerySets of other models. Passing different models works as long as the SELECT list is the same in all QuerySets (at least the types, the names don’t matter as long as the types in the same order).   
+        # union(), intersection(), and difference() return model instances of the type of the first QuerySet even if the arguments are QuerySets of other models. Passing different models works as long as the SELECT list is the same in all QuerySets (at least the types, the names don’t matter as long as the types in the same order).
         # https://pythonguides.com/union-operation-on-models-django/
         # all=True: die beiden Hälften sind durch plantyp zu unterscheiden, ein DISTINCT
         # über beide wäre reine Mehrarbeit — die Gruppierung läuft über die Kennung der
         # Zuweisung, jede Zeile der Vereinigung ist ohnehin eindeutig.
-        beteiligungen_plaene = beteiligungen_bplaene.union(beteiligungen_fplaene, all=True).order_by('end_datum')
+        beteiligungen_plaene = beteiligungen_bplaene.union(
+            beteiligungen_fplaene, all=True).order_by('end_datum')
         return beteiligungen_plaene
 
 
-import copy, csv
-#from reportlab.pdfgen import canvas
-from django.http import HttpResponse
-from django.http import FileResponse
-from xplanung_light.models import BPlanBeteiligung, FPlanBeteiligung, BPlanBeteiligungBeitrag, FPlanBeteiligungBeitrag, BPlan, FPlan
-from django.shortcuts import HttpResponse
-from django.contrib.auth.decorators import login_required
-#from reportlab.platypus import BaseDocTemplate
-from io import BytesIO
-from django.views.generic import DetailView
-
+# from reportlab.pdfgen import canvas
+# from reportlab.platypus import BaseDocTemplate
 
 
 # Imports für pydantic und reportlab-Konverter
-import uuid
-from typing import List, Optional, Any, Dict
-from pydantic import BaseModel, Field
-from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-from reportlab.platypus import (
-    SimpleDocTemplate, BaseDocTemplate, Paragraph, Spacer, HRFlowable, 
-    ListFlowable, ListItem, PageBreak
-)
-from reportlab.lib.units import cm, mm
-from reportlab.lib.pagesizes import A4, landscape
-from reportlab.platypus.tableofcontents import TableOfContents
-from reportlab.lib import colors
-from reportlab.pdfgen import canvas
-from reportlab.platypus import Frame, PageTemplate, NextPageTemplate, Paragraph, Table, TableStyle
-from reportlab.graphics.shapes import Drawing
-from reportlab.graphics.barcode import qr
-from reportlab.platypus import Flowable
 
 # TipTap Logikmodell für pydantic
+
 class TipTapMark(BaseModel):
     type: str
     attrs: Optional[Dict[str, Any]] = None
@@ -578,6 +607,7 @@ class TipTapNode(BaseModel):
     text: Optional[str] = None
     marks: Optional[List[TipTapMark]] = None
 
+
 TipTapNode.model_rebuild()
 
 
@@ -585,6 +615,7 @@ class TipTapToReportLab:
     """
     Klasse um ein TipTap json in ein Reportlab-Objekt zu überführen
     """
+
     def __init__(self):
         self.styles = getSampleStyleSheet()
         # TODO - overwrite with smaller version
@@ -594,28 +625,33 @@ class TipTapToReportLab:
         if doc_node.content:
             for child in doc_node.content:
                 res = self._process_node(child)
-                if res: elements.extend(res if isinstance(res, list) else [res])
+                if res:
+                    elements.extend(res if isinstance(res, list) else [res])
         return elements
 
     def _process_node(self, node: TipTapNode):
-        handlers = {"paragraph": self._handle_paragraph, 
-                    "heading": self._handle_heading, 
-                    "bulletList": self._handle_list, 
-                    "orderedList": self._handle_list, 
+        handlers = {"paragraph": self._handle_paragraph,
+                    "heading": self._handle_heading,
+                    "bulletList": self._handle_list,
+                    "orderedList": self._handle_list,
                     "horizontalRule": lambda n: [HRFlowable(width="100%"), Spacer(1, 0.4*cm)]}
         handler = handlers.get(node.type)
         return handler(node) if handler else None
 
     def _get_styled_text(self, nodes: Optional[List[TipTapNode]]) -> str:
-        if not nodes: return ""
+        if not nodes:
+            return ""
         result = ""
         for n in nodes:
             if n.type == "text" and n.text:
-                t = n.text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+                t = n.text.replace("&", "&amp;").replace(
+                    "<", "&lt;").replace(">", "&gt;")
                 if n.marks:
                     for m in n.marks:
-                        if m.type == "bold": t = f"<b>{t}</b>"
-                        elif m.type == "italic": t = f"<i>{t}</i>"
+                        if m.type == "bold":
+                            t = f"<b>{t}</b>"
+                        elif m.type == "italic":
+                            t = f"<i>{t}</i>"
                         elif m.type == "link":
                             href = m.attrs.get("href", "#") if m.attrs else "#"
                             t = f'<a href="{href}" color="blue"><u>{t}</u></a>'
@@ -626,40 +662,40 @@ class TipTapToReportLab:
         level = node.attrs.get("level", 1) if node.attrs else 1
         raw_text = self._get_styled_text(node.content)
         style = self.styles.get(f"Heading{level}", self.styles["Heading1"])
-        
+
         # KEY-GENERIERUNG
         bookmark_key = f"target_{uuid.uuid4().hex[:6]}"
-        
+
         # DER TRICK: Wir betten einen Anker-Tag im Text ein
         anchored_text = f'<a name="{bookmark_key}"/>{raw_text}'
         p = Paragraph(anchored_text, style)
-        
+
         # Metadaten für MyDocTemplate - TODO: wird aktuell nicht genutzt
         p.bookmarkKey = bookmark_key
         p.tocText = raw_text
         p.tocLevel = level - 1
-        
+
         return [p, Spacer(1, 0.3*cm)]
 
     def _handle_heading(self, node: TipTapNode):
         level = node.attrs.get("level", 1) if node.attrs else 1
         raw_text = self._get_styled_text(node.content)
-        
+
         # Fallback, falls Heading-Level nicht im Stylesheet existiert
         style_name = f"Heading{level}"
         if style_name not in self.styles:
-            style_name = "Heading2" # Fallback auf Heading 2
-        
+            style_name = "Heading2"  # Fallback auf Heading 2
+
         style = self.styles[style_name]
         # TODO: wird aktuell nicht genutzt
         bookmark_key = f"target_{uuid.uuid4().hex[:6]}"
         anchored_text = f'<a name="{bookmark_key}"/>{raw_text}'
         p = Paragraph(anchored_text, style)
-        
+
         p.bookmarkKey = bookmark_key
         p.tocText = raw_text
         p.tocLevel = level - 1
-        
+
         return [p, Spacer(1, 0.3*cm)]
 
     def _handle_paragraph(self, node: TipTapNode):
@@ -675,17 +711,19 @@ class TipTapToReportLab:
                     res = self._process_node(child)
                     if res:
                         # Sicherstellen, dass wir eine flache Liste von Flowables haben
-                        li_elements.extend(res if isinstance(res, list) else [res])
-            
+                        li_elements.extend(
+                            res if isinstance(res, list) else [res])
+
             # Ein ListItem mit den gesammelten Flowables erstellen
             items.append(ListItem(li_elements))
 
         # bulletType 'bullet' für BulletList, '1' für OrderedList
         bullet = '1' if node.type == 'orderedList' else 'bullet'
         return [ListFlowable(items, bulletType=bullet, leftIndent=20), Spacer(1, 0.2*cm)]
-    
+
     def _handle_list_old(self, node: TipTapNode):
-        items = [ListItem([self._process_node(c) for c in (li.content or [])]) for li in (node.content or [])]
+        items = [ListItem([self._process_node(c) for c in (li.content or [])])
+                 for li in (node.content or [])]
         return [ListFlowable(items, bulletType='bullet', leftIndent=20), Spacer(1, 0.2*cm)]
 
 
@@ -709,7 +747,7 @@ class NumberedCanvas(canvas.Canvas):
         canvas.Canvas.save(self)
 
     def draw_qr_code(self):
-        widthPage, heightPage = self._pagesize # Aktuelle Maße der Seite
+        widthPage, heightPage = self._pagesize  # Aktuelle Maße der Seite
         size = 2 * cm
         qr_code = qr.QrCodeWidget(self.url)
         # Berechnung der Skalierung basierend auf der gewünschten Größe
@@ -724,7 +762,7 @@ class NumberedCanvas(canvas.Canvas):
         d.drawOn(self, widthPage - 3 * cm, heightPage - 2 * cm)
 
     def draw_page_number(self, page_count):
-        width, height = self._pagesize # Aktuelle Maße der Seite
+        width, height = self._pagesize  # Aktuelle Maße der Seite
         line_y_b = 2.0 * cm  # Höhe der unteren Linie
         self.setLineWidth(0.5)
         self.setFont("Helvetica", 7)
@@ -735,15 +773,18 @@ class NumberedCanvas(canvas.Canvas):
             version = settings.XPLANUNG_LIGHT_VERSION
         else:
             version = 'unknown'
-        self.drawString(2.0 * cm, height - 1.7 * cm, 'XPlanung-light (V ' + version + ') - ' + self.url) 
+        self.drawString(2.0 * cm, height - 1.7 * cm,
+                        'XPlanung-light (V ' + version + ') - ' + self.url)
         # Die Linie oberhalb des Footers
         self.line(2 * cm, line_y_b, width - 2 * cm, line_y_b)
         self.setFont("Helvetica", 9)
         # Seitennummerierung
-        self.drawString(width - 3 * cm, 1.2 * cm, f"Seite {self._pageNumber} von {page_count}")
-        # Datum 
+        self.drawString(width - 3 * cm, 1.2 * cm,
+                        f"Seite {self._pageNumber} von {page_count}")
+        # Datum
         now = datetime.now()
-        self.drawString(1.5 * cm, 1.2 * cm, "Erstellt am: " + now.strftime("%Y-%m-%d, %H:%M:%S"))
+        self.drawString(1.5 * cm, 1.2 * cm, "Erstellt am: " +
+                        now.strftime("%Y-%m-%d, %H:%M:%S"))
 
 
 class MyDocTemplate(BaseDocTemplate):
@@ -751,6 +792,7 @@ class MyDocTemplate(BaseDocTemplate):
     Basis Template - ggf. BaseDocTemplate - dann kann man zwischen Hoch- und Querformat wechseln.
     Gemini hilft ;-)
     """
+
     def __init__(self, filename, **kw):
         # Initialisierung der Basisklasse
         super().__init__(filename, **kw)
@@ -759,31 +801,32 @@ class MyDocTemplate(BaseDocTemplate):
         # 2. Frames definieren
         # Hochformat Frame
         self.frame_portrait = Frame(
-            padding, padding, 
-            self.pagesize[0] - 2*padding, self.pagesize[1] - 2*padding, 
+            padding, padding,
+            self.pagesize[0] - 2*padding, self.pagesize[1] - 2*padding,
             id='frame_p'
         )
         # Querformat Frame
         ls_width, ls_height = landscape(self.pagesize)
         self.frame_landscape = Frame(
-            padding, padding, 
-            ls_width - 2*padding, ls_height - 2*padding, 
+            padding, padding,
+            ls_width - 2*padding, ls_height - 2*padding,
             id='frame_l'
         )
         # 3. PageTemplates erstellen
         template_p = PageTemplate(
-            id='Portrait', 
-            frames=self.frame_portrait, 
+            id='Portrait',
+            frames=self.frame_portrait,
             pagesize=self.pagesize
         )
         template_l = PageTemplate(
-            id='Landscape', 
-            frames=self.frame_landscape, 
+            id='Landscape',
+            frames=self.frame_landscape,
             pagesize=landscape(self.pagesize)
         )
         # 4. Templates beim Dokument registrieren
         self.addPageTemplates([template_p, template_l])
-    
+
+
 """    
     def afterFlowable(self, flowable):
         
@@ -803,6 +846,7 @@ class FinalCanvas(canvas.Canvas):
     """
     Aktuell nicht verwendet
     """
+
     def __init__(self, *args, **kwargs):
         canvas.Canvas.__init__(self, *args, **kwargs)
 
@@ -817,6 +861,7 @@ class HeadingWithAnchor(Paragraph):
     """
     Aktuell nicht verwendet
     """
+
     def __init__(self, text, style, key):
         super().__init__(f'<a name="{key}"/>{text}', style)
         self.key = key
@@ -829,7 +874,7 @@ class HeadingWithAnchor(Paragraph):
             'page': curr_page,
             'text': self.text_content
         }
-        
+
         # Den Punkt im PDF markieren
         self.canv.bookmarkPage(self.key)
         self.canv.addOutlineEntry(self.text_content, self.key, level=0)
@@ -845,23 +890,24 @@ class QRCodeFlowable(Flowable):
     def draw(self):
         # QR-Code generieren
         qr_code = qr.QrCodeWidget(self.data)
-        
+
         # Berechnung der Skalierung basierend auf der gewünschten Größe
         bounds = qr_code.getBounds()
         width = bounds[2] - bounds[0]
         height = bounds[3] - bounds[1]
         scale = self.size / width
-        
+
         # Zeichnung erstellen
         d = Drawing(self.size, self.size, transform=[scale, 0, 0, scale, 0, 0])
         d.add(qr_code)
-        
+
         # Auf dem Canvas rendern
         d.drawOn(self.canv, 0, 0)
 
     def wrap(self, availWidth, availHeight):
         # Dem DocTemplate mitteilen, wie viel Platz wir brauchen
         return self.size, self.size
+
 
 class PdfBeteiligungBeitraege(MyDocTemplate):
     def __init__(self, filename, beteiligung, plantyp, absolute_url, request, **kwargs):
@@ -877,36 +923,47 @@ class PdfBeteiligungBeitraege(MyDocTemplate):
         self.absolute_url = absolute_url
         # TOC STYLE (WICHTIG: linkToItem=1)
         toc = TableOfContents()
-        ps = ParagraphStyle(name='TOC', fontSize=10, textColor=colors.blue, linkToItem=1)
+        ps = ParagraphStyle(name='TOC', fontSize=10,
+                            textColor=colors.blue, linkToItem=1)
         toc.levelStyles = [ps, ps, ps]
         # STORY BAUEN
         # A. Rahmen / Header / Footer
         # 1. Allgemeine Informationen zum Beteiligungsverfahren
         # Dummy Content Seite 1
-        story.append(Paragraph("Informationen zum Online-Beteiligungsverfahren", styles['Heading2']))
+        story.append(Paragraph(
+            "Informationen zum Online-Beteiligungsverfahren", styles['Heading2']))
         story.append(Paragraph("Stammdaten", styles['Heading3']))
         story.append(HRFlowable())
         qr_link = self.absolute_url
-        #print(qr_link)
+        # print(qr_link)
         # Informationen zum Projekt - hier Beteiligung, Plan , ...
-        if self.plantyp=='bplan':
-            content_info_content = "<font size=10><b>" + self.beteiligung.get_typ_display() + " zum Bebauungsplan</b><br/>"
-            content_info_content = content_info_content + "\"" + self.beteiligung.bplan.name + "\"<br/>"
-        if self.plantyp=='fplan':
-            content_info_content = "<font size=10><b>" + self.beteiligung.get_typ_display() + " zum Flächennutzungsplan</b><br/>"
-            content_info_content = content_info_content + "\"" + self.beteiligung.fplan.name + "\"<br/>"
+        if self.plantyp == 'bplan':
+            content_info_content = "<font size=10><b>" + \
+                self.beteiligung.get_typ_display() + " zum Bebauungsplan</b><br/>"
+            content_info_content = content_info_content + \
+                "\"" + self.beteiligung.bplan.name + "\"<br/>"
+        if self.plantyp == 'fplan':
+            content_info_content = "<font size=10><b>" + \
+                self.beteiligung.get_typ_display() + " zum Flächennutzungsplan</b><br/>"
+            content_info_content = content_info_content + \
+                "\"" + self.beteiligung.fplan.name + "\"<br/>"
         # typ
-        content_info_content = content_info_content + "<b>Bekanntmachung:</b> " + str(self.beteiligung.bekanntmachung_datum.strftime('%Y-%m-%d')) + "<br/>"
-        content_info_content = content_info_content + "<b>Beginn Beteiligung:</b> " + str(self.beteiligung.start_datum.strftime('%Y-%m-%d')) + "<br/>"
-        content_info_content = content_info_content + "<b>Ende Beteiligung:</b> " + str(self.beteiligung.end_datum.strftime('%Y-%m-%d')) + "<br/></font>"
+        content_info_content = content_info_content + "<b>Bekanntmachung:</b> " + \
+            str(self.beteiligung.bekanntmachung_datum.strftime('%Y-%m-%d')) + "<br/>"
+        content_info_content = content_info_content + "<b>Beginn Beteiligung:</b> " + \
+            str(self.beteiligung.start_datum.strftime('%Y-%m-%d')) + "<br/>"
+        content_info_content = content_info_content + "<b>Ende Beteiligung:</b> " + \
+            str(self.beteiligung.end_datum.strftime('%Y-%m-%d')) + "<br/></font>"
         content_info_paragraph_style = self.style['Normal']
-        content_info_flowable = Paragraph(content_info_content, content_info_paragraph_style)
+        content_info_flowable = Paragraph(
+            content_info_content, content_info_paragraph_style)
         story.append(content_info_flowable)
         story.append(HRFlowable())
-        #story.append(Spacer(1, 1*cm))
-        story.append(Paragraph("Publizierter Beschreibungstext", styles['Heading3']))
+        # story.append(Spacer(1, 1*cm))
+        story.append(
+            Paragraph("Publizierter Beschreibungstext", styles['Heading3']))
         story.append(HRFlowable())
-        #story.append(HRFlowable(color='#ff0066', dash=(10, 5)))
+        # story.append(HRFlowable(color='#ff0066', dash=(10, 5)))
         if beteiligung.beschreibung:
             doc_model = TipTapNode.model_validate(beteiligung.beschreibung)
             elements = TipTapToReportLab().convert_to_elements(doc_model)
@@ -916,71 +973,87 @@ class PdfBeteiligungBeitraege(MyDocTemplate):
         # 2. Liste mit den abgegebenen Online-Beteiligungen
         story.append(Paragraph("Liste der Beiträge", styles['Heading3']))
         # Tabelle mit den abgegebenen Online-Beteiligungen:
-        table_grid = [["Lfd. Nr.", "Datum/Zeit", "Titel", "EMail", "# Anlagen"]]
+        table_grid = [["Lfd. Nr.", "Datum/Zeit",
+                       "Titel", "EMail", "# Anlagen"]]
         # Selektion der Objekte
-        if plantyp=='bplan':
+        if plantyp == 'bplan':
             beteiligung_beitraege = BPlanBeteiligungBeitrag.objects.filter(bplan_beteiligung=beteiligung).annotate(
-                    last_changed=Subquery(
-                        BPlanBeteiligungBeitrag.history.filter(id=OuterRef("pk")).order_by('-history_date').values('history_date')[:1]
-                    ),
-                    created=Subquery(
-                        BPlanBeteiligungBeitrag.history.filter(id=OuterRef("pk")).order_by('history_date').values('history_date')[:1]
-                    ),
-                    count_attachments=Count('attachments', distinct=True)
-                )
-        if plantyp=='fplan':
+                last_changed=Subquery(
+                    BPlanBeteiligungBeitrag.history.filter(id=OuterRef("pk")).order_by(
+                        '-history_date').values('history_date')[:1]
+                ),
+                created=Subquery(
+                    BPlanBeteiligungBeitrag.history.filter(id=OuterRef("pk")).order_by(
+                        'history_date').values('history_date')[:1]
+                ),
+                count_attachments=Count('attachments', distinct=True)
+            )
+        if plantyp == 'fplan':
             beteiligung_beitraege = FPlanBeteiligungBeitrag.objects.filter(fplan_beteiligung=beteiligung).annotate(
-                    last_changed=Subquery(
-                        FPlanBeteiligungBeitrag.history.filter(id=OuterRef("pk")).order_by('-history_date').values('history_date')[:1]
-                    ),
-                    created=Subquery(
-                        FPlanBeteiligungBeitrag.history.filter(id=OuterRef("pk")).order_by('history_date').values('history_date')[:1]
-                    ),
-                    count_attachments=Count('attachments', distinct=True)
-                )
+                last_changed=Subquery(
+                    FPlanBeteiligungBeitrag.history.filter(id=OuterRef("pk")).order_by(
+                        '-history_date').values('history_date')[:1]
+                ),
+                created=Subquery(
+                    FPlanBeteiligungBeitrag.history.filter(id=OuterRef("pk")).order_by(
+                        'history_date').values('history_date')[:1]
+                ),
+                count_attachments=Count('attachments', distinct=True)
+            )
         description_paragraph_style = copy.deepcopy(self.style['Normal'])
         description_paragraph_style.alignment = 0
         description_paragraph_style.fontSize = 8
         for beteiligung_beitrag in beteiligung_beitraege:
-            #if not beteiligung_beitrag.email:
+            # if not beteiligung_beitrag.email:
             #    beteiligung_beitrag.email = "dummy@example.com"
-            table_grid.append([beteiligung_beitrag.id, beteiligung_beitrag.last_changed.strftime('%Y-%m-%d %H:%M'), Paragraph(beteiligung_beitrag.titel, description_paragraph_style), beteiligung_beitrag.email, beteiligung_beitrag.count_attachments])
+            table_grid.append([beteiligung_beitrag.id, beteiligung_beitrag.last_changed.strftime('%Y-%m-%d %H:%M'), Paragraph(
+                beteiligung_beitrag.titel, description_paragraph_style), beteiligung_beitrag.email, beteiligung_beitrag.count_attachments])
         total_paragraph_style = copy.deepcopy(self.style['Normal'])
         total_paragraph_style.alignment = 2
         total_paragraph_style.fontSize = 8
-        story.append(Table(table_grid, repeatRows=1, colWidths=[0.10 * 165 * mm,  0.17 * 165 * mm, 0.20 * 165 * mm, 0.25 * 165 * mm, 0.10 * 165 * mm],#, 0.15 * 165 * self.mm],
-                           style=TableStyle([('GRID',(0,1),(-1,-1), 0.25, colors.gray),
-                                             ('BOX', (0,0), (-1,-1), 1.0, colors.black),
-                                             ('ALIGN', (0,0), (-1,0), 'CENTER'),
-                                             ('ALIGN', (0,1), (0,-1), 'CENTER'),
-                                             ('ALIGN', (1,1), (1,-1), 'LEFT'),
-                                             ('ALIGN', (2,1), (2,-1), 'RIGHT'),
-                                             ('ALIGN', (3,1), (3,-1), 'CENTER'),
-                                             ('ALIGN', (4,1), (4,-1), 'RIGHT'),
-                                             ('FONTSIZE', (0,1), (-1,-1), 8),
+        story.append(Table(table_grid, repeatRows=1, colWidths=[0.10 * 165 * mm,  0.17 * 165 * mm, 0.20 * 165 * mm, 0.25 * 165 * mm, 0.10 * 165 * mm],  # , 0.15 * 165 * self.mm],
+                           style=TableStyle([('GRID', (0, 1), (-1, -1), 0.25, colors.gray),
+                                             ('BOX', (0, 0), (-1, -1),
+                                              1.0, colors.black),
+                                             ('ALIGN', (0, 0), (-1, 0), 'CENTER'),
+                                             ('ALIGN', (0, 1), (0, -1), 'CENTER'),
+                                             ('ALIGN', (1, 1), (1, -1), 'LEFT'),
+                                             ('ALIGN', (2, 1), (2, -1), 'RIGHT'),
+                                             ('ALIGN', (3, 1), (3, -1), 'CENTER'),
+                                             ('ALIGN', (4, 1), (4, -1), 'RIGHT'),
+                                             ('FONTSIZE', (0, 1), (-1, -1), 8),
                                              ])))
-        #story.append(Paragraph("Legende", styles['Heading4']))
+        # story.append(Paragraph("Legende", styles['Heading4']))
         story.append(PageBreak())
         # Beiträge anfügen - eine Seite pro Beitrag - nochmal iterieren
         i = 0
         count_beitraege = len(beteiligung_beitraege)
         for beteiligung_beitrag in beteiligung_beitraege:
             i = i + 1
-            story.append(Paragraph("Beitrag lfd Nr.: " + str(beteiligung_beitrag.id), styles['Heading3']))
+            story.append(Paragraph("Beitrag lfd Nr.: " +
+                         str(beteiligung_beitrag.id), styles['Heading3']))
             story.append(HRFlowable())
             # Titel, EMail, erstellt, letzte Änderung
             metadaten = ""
-            metadaten = metadaten + "<b>Titel:</b> " + str(beteiligung_beitrag.titel) + "<br/>"
-            metadaten = metadaten + "<b>EMail:</b> " + str(beteiligung_beitrag.email) + "<br/>"
-            metadaten = metadaten + "<b>Erstellt:</b> " + str(beteiligung_beitrag.created.strftime('%Y-%m-%d %H:%M')) + "<br/>"
-            metadaten = metadaten + "<b>Letzte Änderung:</b> " + str(beteiligung_beitrag.last_changed.strftime('%Y-%m-%d %H:%M')) + "<br/>"
+            metadaten = metadaten + "<b>Titel:</b> " + \
+                str(beteiligung_beitrag.titel) + "<br/>"
+            metadaten = metadaten + "<b>EMail:</b> " + \
+                str(beteiligung_beitrag.email) + "<br/>"
+            metadaten = metadaten + "<b>Erstellt:</b> " + \
+                str(beteiligung_beitrag.created.strftime(
+                    '%Y-%m-%d %H:%M')) + "<br/>"
+            metadaten = metadaten + "<b>Letzte Änderung:</b> " + \
+                str(beteiligung_beitrag.last_changed.strftime(
+                    '%Y-%m-%d %H:%M')) + "<br/>"
             metadaten_paragraph_style = self.style['Normal']
-            metadaten_flowable = Paragraph(metadaten, metadaten_paragraph_style)
+            metadaten_flowable = Paragraph(
+                metadaten, metadaten_paragraph_style)
             story.append(metadaten_flowable)
             story.append(HRFlowable())
             story.append(Paragraph("Beschreibung: ", styles['Heading3']))
             story.append(HRFlowable())
-            doc_model = TipTapNode.model_validate(beteiligung_beitrag.beschreibung)
+            doc_model = TipTapNode.model_validate(
+                beteiligung_beitrag.beschreibung)
             elements = TipTapToReportLab().convert_to_elements(doc_model)
             story.extend(elements)
             story.append(HRFlowable())
@@ -989,10 +1062,12 @@ class PdfBeteiligungBeitraege(MyDocTemplate):
             if beteiligung_beitrag.count_attachments != 0:
                 content = []
                 for anlage in beteiligung_beitrag.attachments.all():
-                    anlage_url = self.request.build_absolute_uri(reverse('beteiligung-beitrag-attachment-download', kwargs={'plantyp':self.plantyp, 'pk':anlage.id}))
+                    anlage_url = self.request.build_absolute_uri(reverse(
+                        'beteiligung-beitrag-attachment-download', kwargs={'plantyp': self.plantyp, 'pk': anlage.id}))
                     if settings.XPLANUNG_LIGHT_CONFIG['mapfile_force_online_resource_https']:
                         anlage_url = anlage_url.replace('http://', 'https://')
-                    content.append(ListItem(Paragraph("<link href=\"" + anlage_url + "\" color=\"blue\">" + str(anlage.id) + " - " + anlage.name + " (" + anlage.get_typ_display() + ") - " + os.path.basename(anlage.attachment.file.name) + " (" + filesizeformat(anlage.attachment.file.size) + ")</link>")))
+                    content.append(ListItem(Paragraph("<link href=\"" + anlage_url + "\" color=\"blue\">" + str(anlage.id) + " - " + anlage.name + " (" +
+                                   anlage.get_typ_display() + ") - " + os.path.basename(anlage.attachment.file.name) + " (" + filesizeformat(anlage.attachment.file.size) + ")</link>")))
                 list = ListFlowable(content, bulletType='bullet')
                 story.append(list)
             else:
@@ -1006,34 +1081,46 @@ class PdfBeteiligungBeitraege(MyDocTemplate):
         # Überschrift für Abwägungstabelle
         story.append(Paragraph("Abwägungstabelle", styles['Heading3']))
         # Tabelle mit den jeweiligen Stellungnahmen - die sind nach Beitrag sortiert!
-        table_grid = [[Paragraph("Lfd. Nr. Beitrag - Stellungnahme", description_paragraph_style), Paragraph("Name", description_paragraph_style), Paragraph("Zeitstempel", description_paragraph_style), Paragraph("Inhalt der Anregungen", description_paragraph_style), Paragraph("Stellungnahme der Verwaltung (Abwägungsprozess)", description_paragraph_style), Paragraph("Berücksichtigung in der Planung (Abwägungsergebnis)", description_paragraph_style)]]
+        table_grid = [[Paragraph("Lfd. Nr. Beitrag - Stellungnahme", description_paragraph_style), Paragraph("Name", description_paragraph_style), Paragraph("Zeitstempel", description_paragraph_style), Paragraph("Inhalt der Anregungen",
+                                                                                                                                                                                                                    description_paragraph_style), Paragraph("Stellungnahme der Verwaltung (Abwägungsprozess)", description_paragraph_style), Paragraph("Berücksichtigung in der Planung (Abwägungsergebnis)", description_paragraph_style)]]
         # Nur die Beiträge, die bestätigt sind und nicht zurückgezogen wurden
         for beteiligung_beitrag in beteiligung_beitraege:
-            #table_grid.append([beteiligung_beitrag.id, beteiligung_beitrag.last_changed.strftime('%Y-%m-%d %H:%M'), Paragraph(beteiligung_beitrag.titel, description_paragraph_style), beteiligung_beitrag.email, beteiligung_beitrag.count_attachments])
-            if plantyp=='bplan':
-                stellungnahmen = BPlanBeitragStellungnahme.objects.filter(beitrag=beteiligung_beitrag.id)
-            if plantyp=='fplan':
-                stellungnahmen = FPlanBeitragStellungnahme.objects.filter(beitrag=beteiligung_beitrag.id)
+            # table_grid.append([beteiligung_beitrag.id, beteiligung_beitrag.last_changed.strftime('%Y-%m-%d %H:%M'), Paragraph(beteiligung_beitrag.titel, description_paragraph_style), beteiligung_beitrag.email, beteiligung_beitrag.count_attachments])
+            if plantyp == 'bplan':
+                stellungnahmen = BPlanBeitragStellungnahme.objects.filter(
+                    beitrag=beteiligung_beitrag.id)
+            if plantyp == 'fplan':
+                stellungnahmen = FPlanBeitragStellungnahme.objects.filter(
+                    beitrag=beteiligung_beitrag.id)
             for stellungnahme in stellungnahmen:
-                bezug_beitrag_mixed = TipTapToReportLab().convert_to_elements(TipTapNode.model_validate(stellungnahme.bezug_beitrag))
-                stellungnahme_mixed = TipTapToReportLab().convert_to_elements(TipTapNode.model_validate(stellungnahme.stellungnahme))
+                bezug_beitrag_mixed = TipTapToReportLab().convert_to_elements(
+                    TipTapNode.model_validate(stellungnahme.bezug_beitrag))
+                stellungnahme_mixed = TipTapToReportLab().convert_to_elements(
+                    TipTapNode.model_validate(stellungnahme.stellungnahme))
                 if beteiligung_beitrag.email is None:
                     beteiligung_beitrag.email = "Email nicht erfasst oder nicht interpretierbar"
                 # Keine "is None"-Fallbacks für bezug_beitrag_mixed/stellungnahme_mixed:
                 # convert_to_elements liefert stets eine Liste (leer bei leerem Inhalt),
                 # die Prüfungen waren damit unerreichbar.
-                #table_grid.append([beteiligung_beitrag.id, beteiligung_beitrag.last_changed.strftime('%Y-%m-%d %H:%M'), Paragraph(beteiligung_beitrag.email, description_paragraph_style), bezug_beitrag_mixed, stellungnahme_mixed, Paragraph(stellungnahme.beruecksichtigung, description_paragraph_style)])
-                table_grid.append([Paragraph(str(beteiligung_beitrag.id) + " - " + str(stellungnahme.id), description_paragraph_style), Paragraph(beteiligung_beitrag.email, description_paragraph_style), Paragraph(beteiligung_beitrag.last_changed.strftime('%Y-%m-%d %H:%M'), description_paragraph_style), bezug_beitrag_mixed, stellungnahme_mixed, Paragraph(str(stellungnahme.beruecksichtigung).replace('[', '').replace(']', '').replace("'", ""), description_paragraph_style)])
+                # table_grid.append([beteiligung_beitrag.id, beteiligung_beitrag.last_changed.strftime('%Y-%m-%d %H:%M'), Paragraph(beteiligung_beitrag.email, description_paragraph_style), bezug_beitrag_mixed, stellungnahme_mixed, Paragraph(stellungnahme.beruecksichtigung, description_paragraph_style)])
+                table_grid.append([Paragraph(str(beteiligung_beitrag.id) + " - " + str(stellungnahme.id), description_paragraph_style), Paragraph(beteiligung_beitrag.email, description_paragraph_style), Paragraph(beteiligung_beitrag.last_changed.strftime(
+                    '%Y-%m-%d %H:%M'), description_paragraph_style), bezug_beitrag_mixed, stellungnahme_mixed, Paragraph(str(stellungnahme.beruecksichtigung).replace('[', '').replace(']', '').replace("'", ""), description_paragraph_style)])
         # Wechsel zu Querformat!
         story.append(Table(table_grid, repeatRows=1, colWidths=[20 * mm,  35 * mm, 20 * mm, 80 * mm, 100 * mm, 22 * mm],
-                           style=TableStyle([('GRID',(0,0),(-1,-1), 0.25, colors.black),
-                                             ('BACKGROUND',(0,0),(-1,0), colors.lightgrey),
-                                             ('BOX', (0,0), (-1,-1), 1.0, colors.black),
-                                             ('ALIGN', (0,0), (-1,0), 'CENTER'), # first row - header
-                                             ('VALIGN', (0,0), (-1,0), 'TOP'), # first row - header
-                                             ('ALIGN', (0,1), (-1,-1), 'LEFT'), # whole table
-                                             ('VALIGN', (0,1), (-1,-1), 'TOP'), # whole table
-                                             ('FONTSIZE', (0,1), (-1,-1), 8),
+                           style=TableStyle([('GRID', (0, 0), (-1, -1), 0.25, colors.black),
+                                             ('BACKGROUND', (0, 0),
+                                              (-1, 0), colors.lightgrey),
+                                             ('BOX', (0, 0), (-1, -1),
+                                              1.0, colors.black),
+                                             # first row - header
+                                             ('ALIGN', (0, 0), (-1, 0), 'CENTER'),
+                                             # first row - header
+                                             ('VALIGN', (0, 0), (-1, 0), 'TOP'),
+                                             # whole table
+                                             ('ALIGN', (0, 1), (-1, -1), 'LEFT'),
+                                             # whole table
+                                             ('VALIGN', (0, 1), (-1, -1), 'TOP'),
+                                             ('FONTSIZE', (0, 1), (-1, -1), 8),
                                              ])))
         story.append(Paragraph("Legende TBD", styles['Heading4']))
         story.append(PageBreak())
@@ -1050,11 +1137,11 @@ class PdfBeteiligungBeitraege(MyDocTemplate):
         """
         styles = getSampleStyleSheet()
         story = []
-        
+
         # --- INHALTSVERZEICHNIS ---
         story.append(Paragraph("Inhaltsverzeichnis", styles['Heading1']))
         story.append(Spacer(1, 10))
-        
+
         if mode == "discovery":
             # Im ersten Lauf wissen wir die Seiten noch nicht -> Platzhalter
             story.append(Spacer(1, 5*cm))
@@ -1065,15 +1152,17 @@ class PdfBeteiligungBeitraege(MyDocTemplate):
                     entry = TOC_REGISTRY[key]
                     link = f'<a href="#{key}" color="blue">{entry["text"]}</a>'
                     # Rechtsbündige Seitenzahl via Tabulator-Simulation (oder Tabelle)
-                    story.append(Paragraph(f"{link} .......................... Seite {entry['page']}", styles['Normal']))
+                    story.append(Paragraph(
+                        f"{link} .......................... Seite {entry['page']}", styles['Normal']))
         story.append(PageBreak())
-         # --- CONTENT ---
+        # --- CONTENT ---
         for item in data_list:
-            story.append(HeadingWithAnchor(item['title'], styles['Heading1'], item['id']))
+            story.append(HeadingWithAnchor(
+                item['title'], styles['Heading1'], item['id']))
             story.append(Paragraph(item['content'], styles['Normal']))
             story.append(PageBreak())
         return story
-    
+
 
 class BeteiligungPdfView(DetailView):
     model = None
@@ -1087,14 +1176,14 @@ class BeteiligungPdfView(DetailView):
 
     def get_absolute_url(self):
         if settings.XPLANUNG_LIGHT_CONFIG['mapfile_force_online_resource_https']:
-            return self.request.build_absolute_uri(reverse('beteiligungbeitrag-list-pdf', kwargs={'plantyp':self.plantyp, 'planid':self.plan.id, 'beteiligungid':self.beteiligung.id})).replace('http://', 'https://')
+            return self.request.build_absolute_uri(reverse('beteiligungbeitrag-list-pdf', kwargs={'plantyp': self.plantyp, 'planid': self.plan.id, 'beteiligungid': self.beteiligung.id})).replace('http://', 'https://')
         else:
-            return self.request.build_absolute_uri(reverse('beteiligungbeitrag-list-pdf', kwargs={'plantyp':self.plantyp, 'planid':self.plan.id, 'beteiligungid':self.beteiligung.id}))
+            return self.request.build_absolute_uri(reverse('beteiligungbeitrag-list-pdf', kwargs={'plantyp': self.plantyp, 'planid': self.plan.id, 'beteiligungid': self.beteiligung.id}))
 
     def dispatch(self, request, *args, **kwargs):
         # Hier sind die Parameter aus der re_path verfügbar:
         self.plantyp = kwargs.get('plantyp')
-        #print(str(self.plantyp))
+        # print(str(self.plantyp))
         if self.plantyp == 'bplan':
             self.model = BPlanBeteiligung
             self.planmodel = BPlan
@@ -1103,9 +1192,9 @@ class BeteiligungPdfView(DetailView):
             self.planmodel = FPlan
         self.beteiligung = get_object_or_404(
             self.model, pk=kwargs['beteiligungid'], **{f"{self.plantyp}_id": kwargs['planid']})
-        #self.beteiligung = self.model.objects.get(pk=kwargs['beteiligungid'])
+        # self.beteiligung = self.model.objects.get(pk=kwargs['beteiligungid'])
         self.plan = self.planmodel.objects.get(pk=kwargs['planid'])
-        #print(self.beteiligung)
+        # print(self.beteiligung)
         return super().dispatch(request, *args, **kwargs)
 
     def get(self, request, *args, **kwargs):
@@ -1113,21 +1202,20 @@ class BeteiligungPdfView(DetailView):
         if self.request.user.is_superuser == False:
             for gemeinde in self.plan.gemeinde.all():
                 for user in gemeinde.admin_orga_users.all():
-                    if user.user == self.request.user and user.is_admin:   
+                    if user.user == self.request.user and user.is_admin:
                         access_allowed = True
         else:
             access_allowed = True
         if access_allowed == False:
-            return HttpResponse("403 Forbidden", status=403)   
+            return HttpResponse("403 Forbidden", status=403)
         # self.beteiligung steht hier stets – sonst hätte schon dispatch mit
         # get_object_or_404 abgebrochen; ein zusätzliches 404-Argument war toter Code
         pdf_buffer = BytesIO()
         # Starte Generierung
-        PdfBeteiligungBeitraege(pdf_buffer, beteiligung=self.beteiligung, plantyp=self.plantyp, absolute_url=self.get_absolute_url(), request=self.request)
+        PdfBeteiligungBeitraege(pdf_buffer, beteiligung=self.beteiligung, plantyp=self.plantyp,
+                                absolute_url=self.get_absolute_url(), request=self.request)
         pdf_buffer.seek(0)
-        response = FileResponse(pdf_buffer, 
-                        as_attachment=True, 
-                        filename='beteiligung_' + str(self.beteiligung.id) + '.pdf')
+        response = FileResponse(pdf_buffer,
+                                as_attachment=True,
+                                filename='beteiligung_' + str(self.beteiligung.id) + '.pdf')
         return response
-
-

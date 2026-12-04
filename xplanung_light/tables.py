@@ -215,6 +215,11 @@ class BeteiligungenTable(tables.Table):
         template_code=u"""{{ record.plantyp }}""", orderable=True, verbose_name='Typ des Plans')
     gemeinden = tables.columns.TemplateColumn(template_code=u"""{% for value in record.gemeinden %}
   {% if value.id %}<a href="{% url 'organization-bauleitplanung-list' pk=value.id %}">{{ value.name }}</a>{% elif value.name %}{{ value.name }}{% endif %}<br />{% endfor %}""", orderable=False, verbose_name='Gemeinde(n)')
+    publikation_internet = tables.TemplateColumn(
+        template_code=u"""{% if record.publikation_internet %}<a href="{{ record.publikation_internet }}" target="_blank">{{ record.publikation_internet }}</a>{% else %}-{% endif %}""",
+        orderable=True,
+        verbose_name='Link zur Veröffentlichung'
+    )
     bearbeiten = tables.columns.TemplateColumn(
         verbose_name="", template_code=u"""{% if not user.is_anonymous %}<a href="{% if record.plantyp == 'BPlan' %}{% url 'bplanbeteiligung-update' planid=record.xplan_id pk=record.id %}{% endif %}{% if record.plantyp == 'FPlan' %}{% url 'fplanbeteiligung-update' planid=record.xplan_id pk=record.id %}{% endif %}">Bearbeiten</a>{% endif %}""")
     alle_verfahren = tables.columns.TemplateColumn(
