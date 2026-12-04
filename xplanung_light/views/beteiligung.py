@@ -268,15 +268,24 @@ class BeteiligungenListView(TrefferzahlMixIn, ExtentUserOrgaInfo, SingleTableVie
 
         :param self: Description
         """
+        # Der Stichtag des Verfahrensfensters ist ein Datum, kein Zeitstempel: die
+        # Felder bekanntmachung_datum und end_datum sind DateFields. Mit
+        # timezone.now() verglich die Bank Mitternacht mit dem laufenden Zeitpunkt,
+        # und ein Verfahren, das heute endet, fiel heraus. Ausserdem nimmt Django den
+        # Zeitanteil eines DateTime-Werts in einer DateField-Bedingung ab, ohne ihn
+        # in die Ortszeit zu drehen — gerechnet wurde also nach UTC. Dieselben
+        # Bedingungen stehen als SQL in views.ows_beteiligungen (Karte); beide
+        # rechnen jetzt mit demselben Stichtag.
+        stichtag = timezone.localdate()
         beteiligungen_bplaene = BPlanBeteiligung.objects.filter(
-            end_datum__gte=timezone.now()
+            end_datum__gte=stichtag
         ).filter(
-            bekanntmachung_datum__lte=timezone.now(), bplan__public=True
+            bekanntmachung_datum__lte=stichtag, bplan__public=True
         )
         beteiligungen_fplaene = FPlanBeteiligung.objects.filter(
-            end_datum__gte=timezone.now()
+            end_datum__gte=stichtag
         ).filter(
-            bekanntmachung_datum__lte=timezone.now(), fplan__public=True
+            bekanntmachung_datum__lte=stichtag, fplan__public=True
         )
         # Filter für Administratoren
         if not self.request.user.is_superuser and not self.request.user.is_anonymous:
@@ -345,17 +354,19 @@ class BeteiligungenOrgaListView(LoginRequiredMixin, BeteiligungenListView):
         #    print("Got pk: " + str(self.kwargs['pk']))
         # self.publisher = get_object_or_404(Publisher, name=self.kwargs["publisher"])
         # 403 wenn user nicht admin ist!
+        # derselbe Stichtag wie in BeteiligungenListView und in der Karte
+        stichtag = timezone.localdate()
         beteiligungen_bplaene = BPlanBeteiligung.objects.filter(
             bplan__gemeinde__id=self.kwargs['pk']
         ).filter(
-            end_datum__gte=timezone.now(),
-            bekanntmachung_datum__lte=timezone.now()
+            end_datum__gte=stichtag,
+            bekanntmachung_datum__lte=stichtag
         )
         beteiligungen_fplaene = FPlanBeteiligung.objects.filter(
             fplan__gemeinde__id=self.kwargs['pk']
         ).filter(
-            end_datum__gte=timezone.now(),
-            bekanntmachung_datum__lte=timezone.now()
+            end_datum__gte=stichtag,
+            bekanntmachung_datum__lte=stichtag
         )
         if not self.request.user.is_superuser and not self.request.user.is_anonymous:
             beteiligungen_bplaene = beteiligungen_bplaene.filter(
@@ -441,15 +452,17 @@ class ToebUnitBeteiligungenListView(TrefferzahlMixIn, ExtentUserOrgaInfo, LoginR
             bplan_beteiligung__id=OuterRef('bplanbeteiligung__id'),
             toeb=OuterRef('toebunit__id')
         )
+        # derselbe Stichtag wie in BeteiligungenListView und in der Karte
+        stichtag = timezone.localdate()
         beteiligungen_bplaene = BPlanBeteiligung.assigned_toebs.through.objects.filter(
-            bplanbeteiligung__end_datum__gte=timezone.now()
+            bplanbeteiligung__end_datum__gte=stichtag
         ).filter(
-            bplanbeteiligung__bekanntmachung_datum__lte=timezone.now(), bplanbeteiligung__bplan__public=True, bplanbeteiligung__typ__in=['2000', '20001']
+            bplanbeteiligung__bekanntmachung_datum__lte=stichtag, bplanbeteiligung__bplan__public=True, bplanbeteiligung__typ__in=['2000', '20001']
         )
         beteiligungen_fplaene = FPlanBeteiligung.assigned_toebs.through.objects.filter(
-            fplanbeteiligung__end_datum__gte=timezone.now()
+            fplanbeteiligung__end_datum__gte=stichtag
         ).filter(
-            fplanbeteiligung__bekanntmachung_datum__lte=timezone.now(), fplanbeteiligung__fplan__public=True, fplanbeteiligung__typ__in=['2000', '20001']
+            fplanbeteiligung__bekanntmachung_datum__lte=stichtag, fplanbeteiligung__fplan__public=True, fplanbeteiligung__typ__in=['2000', '20001']
         )
         # if self.request.user.is_anonymous:
         #    raise PermissionDenied("Keine Berechtigung!")

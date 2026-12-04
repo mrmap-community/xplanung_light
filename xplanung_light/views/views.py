@@ -301,41 +301,49 @@ def ows_beteiligungen(request):
         # print(str(offengelegte_plaene.query))
         # TODO - check warum es bei der Definition des SQL durch Django Unterschiede zum fest vorgegebenen SQL gibt ...
         # print(str(connection.vendor))
+        # Der Stichtag fuer das Verfahrensfenster kommt aus Django und nicht aus der
+        # Bank: bekanntmachung_datum und end_datum sind date-Spalten. Gegen now()
+        # gerechnet (PostGIS) stand die Mitternacht des Tages gegen den laufenden
+        # Zeitpunkt — ein Verfahren, das heute endet, war auf PostGIS auf der Karte
+        # unsichtbar, obwohl dieselben Filter in der Beteiligungsliste es zeigen.
+        # date() bei SpatiaLite antwortet ausserdem in UTC, nicht in der Ortszeit.
+        # views/beteiligung.py rechnet mit demselben Stichtag (timezone.localdate()).
+        stichtag = timezone.localdate().isoformat()
         if connection.vendor == "sqlite":
             # print('sqlite used')
             datastring_point = """select st_centroid(geltungsbereich), xplanung_light_bplan.id as plan_id, '{base_uri}' as base_uri from xplanung_light_bplan inner join xplanung_light_bplanbeteiligung on
                         xplanung_light_bplan.id = xplanung_light_bplanbeteiligung.bplan_id where public = true
-                        and bekanntmachung_datum <= date() and end_datum >= date()
+                        and bekanntmachung_datum <= '{stichtag}' and end_datum >= '{stichtag}'
                         union
                         select st_centroid(geltungsbereich), xplanung_light_fplan.id as plan_id, '{base_uri}' as base_uri from xplanung_light_fplan inner join xplanung_light_fplanbeteiligung on
                         xplanung_light_fplan.id = xplanung_light_fplanbeteiligung.fplan_id where public = true
-                        and bekanntmachung_datum <= date() and end_datum >= date()
-            """.format(base_uri=base_uri)
+                        and bekanntmachung_datum <= '{stichtag}' and end_datum >= '{stichtag}'
+            """.format(base_uri=base_uri, stichtag=stichtag)
             datastring_polygon = """select geltungsbereich, xplanung_light_bplan.id as plan_id, typ, 'bplan' as plantyp, name, planart, bekanntmachung_datum, end_datum, start_datum, publikation_internet, '{base_uri}' as base_uri from xplanung_light_bplan inner join xplanung_light_bplanbeteiligung on
                         xplanung_light_bplan.id = xplanung_light_bplanbeteiligung.bplan_id where public = true
-                        and bekanntmachung_datum <= date() and end_datum >= date()
+                        and bekanntmachung_datum <= '{stichtag}' and end_datum >= '{stichtag}'
                         union
                         select geltungsbereich, xplanung_light_fplan.id as plan_id, typ, 'fplan' as plantyp, name, planart, bekanntmachung_datum, end_datum, start_datum, publikation_internet, '{base_uri}' as base_uri from xplanung_light_fplan inner join xplanung_light_fplanbeteiligung on
                         xplanung_light_fplan.id = xplanung_light_fplanbeteiligung.fplan_id where public = true
-                        and bekanntmachung_datum <= date() and end_datum >= date()
-            """.format(base_uri=base_uri)
+                        and bekanntmachung_datum <= '{stichtag}' and end_datum >= '{stichtag}'
+            """.format(base_uri=base_uri, stichtag=stichtag)
         if connection.vendor == "postgresql":
             datastring_point = """select st_centroid(geltungsbereich) as geom, xplanung_light_bplan.id as plan_id, '{base_uri}' as base_uri from xplanung_light_bplan inner join xplanung_light_bplanbeteiligung on
                         xplanung_light_bplan.id = xplanung_light_bplanbeteiligung.bplan_id where public = true
-                        and bekanntmachung_datum <= now() and end_datum >= now()
+                        and bekanntmachung_datum <= '{stichtag}' and end_datum >= '{stichtag}'
                         union
                         select st_centroid(geltungsbereich) as geom, xplanung_light_fplan.id as plan_id, '{base_uri}' as base_uri from xplanung_light_fplan inner join xplanung_light_fplanbeteiligung on
                         xplanung_light_fplan.id = xplanung_light_fplanbeteiligung.fplan_id where public = true
-                        and bekanntmachung_datum <= now() and end_datum >= now()
-            """.format(base_uri=base_uri)
+                        and bekanntmachung_datum <= '{stichtag}' and end_datum >= '{stichtag}'
+            """.format(base_uri=base_uri, stichtag=stichtag)
             datastring_polygon = """select geltungsbereich as geom, xplanung_light_bplan.id as plan_id, typ, 'bplan' as plantyp, name, planart, bekanntmachung_datum, end_datum, start_datum, publikation_internet, '{base_uri}' as base_uri from xplanung_light_bplan inner join xplanung_light_bplanbeteiligung on
                         xplanung_light_bplan.id = xplanung_light_bplanbeteiligung.bplan_id where public = true
-                        and bekanntmachung_datum <= now() and end_datum >= now()
+                        and bekanntmachung_datum <= '{stichtag}' and end_datum >= '{stichtag}'
                         union
                         select geltungsbereich as geom, xplanung_light_fplan.id as plan_id, typ, 'fplan' as plantyp, name, planart, bekanntmachung_datum, end_datum, start_datum, publikation_internet, '{base_uri}' as base_uri from xplanung_light_fplan inner join xplanung_light_fplanbeteiligung on
                         xplanung_light_fplan.id = xplanung_light_fplanbeteiligung.fplan_id where public = true
-                        and bekanntmachung_datum <= now() and end_datum >= now()
-            """.format(base_uri=base_uri)
+                        and bekanntmachung_datum <= '{stichtag}' and end_datum >= '{stichtag}'
+            """.format(base_uri=base_uri, stichtag=stichtag)
 
         if connection.vendor == "postgresql":
             # Die Unterrabfrage vereinigt BPlan- und FPlan-Geometrien in der Spalte
@@ -1193,10 +1201,15 @@ def home(request):
     count_bplan_beteiligungen = bplan_beteiligungen_qs.distinct().count()
     count_fplan_beteiligungen = fplan_beteiligungen_qs.distinct().count()
 
-    count_actual_bplan_beteiligungen = bplan_beteiligungen_qs.filter(bplan__public=True, end_datum__gte=timezone.now(
-    ), bekanntmachung_datum__lte=timezone.now()).only('id').distinct().count()
-    count_actual_fplan_beteiligungen = fplan_beteiligungen_qs.filter(fplan__public=True, end_datum__gte=timezone.now(
-    ), bekanntmachung_datum__lte=timezone.now()).only('id').distinct().count()
+    # "laufende Verfahren" ist ein Datumsvergleich, kein Zeitstempelvergleich — dasselbe
+    # Fenster wie in den Beteiligungslisten und in der Karte (views.ows_beteiligungen)
+    stichtag = timezone.localdate()
+    count_actual_bplan_beteiligungen = bplan_beteiligungen_qs.filter(
+        bplan__public=True, end_datum__gte=stichtag,
+        bekanntmachung_datum__lte=stichtag).only('id').distinct().count()
+    count_actual_fplan_beteiligungen = fplan_beteiligungen_qs.filter(
+        fplan__public=True, end_datum__gte=stichtag,
+        bekanntmachung_datum__lte=stichtag).only('id').distinct().count()
 
     beteiligungen_info['all_objects'] = count_fplan_beteiligungen + \
         count_bplan_beteiligungen
@@ -1229,11 +1242,14 @@ def bauleitplanung_orga_html(request, pk: int):
         public=True, gemeinde__id=pk, inkrafttretens_datum__lte=timezone.now())
     fplaene = FPlan.objects.filter(
         public=True, gemeinde__id=pk, wirksamkeits_datum__lte=timezone.now())
+    # "laufende Verfahren" — derselbe Datumsvergleich wie in den Beteiligungslisten
+    # und in der Karte (views.ows_beteiligungen)
+    stichtag = timezone.localdate()
     beteiligungen_bplaene = BPlanBeteiligung.objects.distinct().filter(
         bplan__gemeinde__id=pk, bplan__public=True
     ).filter(
-        end_datum__gte=timezone.now(),
-        bekanntmachung_datum__lte=timezone.now()
+        end_datum__gte=stichtag,
+        bekanntmachung_datum__lte=stichtag
     ).annotate(
         xplan_name=F('bplan__name'),
         xplan_id=F('bplan__id'),
@@ -1248,8 +1264,8 @@ def bauleitplanung_orga_html(request, pk: int):
     beteiligungen_fplaene = FPlanBeteiligung.objects.filter(
         fplan__gemeinde__id=pk, fplan__public=True
     ).filter(
-        end_datum__gte=timezone.now(),
-        bekanntmachung_datum__lte=timezone.now()
+        end_datum__gte=stichtag,
+        bekanntmachung_datum__lte=stichtag
     ).annotate(
         xplan_name=F('fplan__name'),
         xplan_id=F('fplan__id'),

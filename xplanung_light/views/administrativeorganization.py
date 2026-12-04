@@ -47,8 +47,10 @@ class AdministrativeOrganizationPublishingListView(ExtentUserOrgaInfo, SingleTab
                 num_bplan_public=Count('bplan', distinct=True, filter=Q(bplan__public=True)),
                 num_fplan=Count('fplan', distinct=True),
                 num_fplan_public=Count('fplan', distinct=True, filter=Q(fplan__public=True)),
-                num_fplan_beteiligung=Count('fplan', distinct=True, filter=Q(fplan__public=True) & Q(fplan__beteiligungen__end_datum__gte=timezone.now()) & Q(fplan__beteiligungen__bekanntmachung_datum__lte=timezone.now())),
-                num_bplan_beteiligung=Count('bplan', distinct=True, filter=Q(bplan__public=True) & Q(bplan__beteiligungen__end_datum__gte=timezone.now()) & Q(bplan__beteiligungen__bekanntmachung_datum__lte=timezone.now())),
+                # Datumsvergleich, kein Zeitstempelvergleich — dieselben Felder wie in
+                # den Beteiligungslisten und in der Karte (views.ows_beteiligungen)
+                num_fplan_beteiligung=Count('fplan', distinct=True, filter=Q(fplan__public=True) & Q(fplan__beteiligungen__end_datum__gte=timezone.localdate()) & Q(fplan__beteiligungen__bekanntmachung_datum__lte=timezone.localdate())),
+                num_bplan_beteiligung=Count('bplan', distinct=True, filter=Q(bplan__public=True) & Q(bplan__beteiligungen__end_datum__gte=timezone.localdate()) & Q(bplan__beteiligungen__bekanntmachung_datum__lte=timezone.localdate())),
         )
         return qs
     
@@ -71,8 +73,10 @@ class AdministrativeOrganizationPublishingListPublicView(ExtentUserOrgaInfo, Sin
                 num_bplan_public=Count('bplan', distinct=True, filter=Q(bplan__public=True)),
                 #num_fplan=Count('fplan', distinct=True),
                 num_fplan_public=Count('fplan', distinct=True, filter=Q(fplan__public=True)),
-                num_fplan_beteiligung=Count('fplan', distinct=True, filter=Q(fplan__public=True) & Q(fplan__beteiligungen__end_datum__gte=timezone.now()) & Q(fplan__beteiligungen__bekanntmachung_datum__lte=timezone.now())),
-                num_bplan_beteiligung=Count('bplan', distinct=True, filter=Q(bplan__public=True) & Q(bplan__beteiligungen__end_datum__gte=timezone.now()) & Q(bplan__beteiligungen__bekanntmachung_datum__lte=timezone.now())),
+                # Datumsvergleich, kein Zeitstempelvergleich — dieselben Felder wie in
+                # den Beteiligungslisten und in der Karte (views.ows_beteiligungen)
+                num_fplan_beteiligung=Count('fplan', distinct=True, filter=Q(fplan__public=True) & Q(fplan__beteiligungen__end_datum__gte=timezone.localdate()) & Q(fplan__beteiligungen__bekanntmachung_datum__lte=timezone.localdate())),
+                num_bplan_beteiligung=Count('bplan', distinct=True, filter=Q(bplan__public=True) & Q(bplan__beteiligungen__end_datum__gte=timezone.localdate()) & Q(bplan__beteiligungen__bekanntmachung_datum__lte=timezone.localdate())),
         )
         return qs
     

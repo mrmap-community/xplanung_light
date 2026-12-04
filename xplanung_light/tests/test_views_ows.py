@@ -16,6 +16,7 @@ from django.core.cache import cache
 from django.test import TestCase, override_settings
 from django.urls import reverse
 from django.http import HttpResponse
+from django.utils import timezone
 from xplanung_light.models import BPlan, AdminOrgaUser
 from django.contrib.auth import get_user_model
 import requests
@@ -248,13 +249,18 @@ class OwsViewTests(TestCase):
         self.assertEqual(r.status_code, 200)
         self.assertEqual(r["Access-Control-Allow-Origin"], "*")
         erste_Ebene = self._loaded_mapfile()
+        # Das Vergleichsdatum kommt aus Django (timezone.localdate()), damit Karte und
+        # Beteiligungslisten dasselbe Verfahrensfenster meinen; die Bank mit now()
+        # oder date() rechnen zu lassen war der Fehler (siehe
+        # tests/test_beteiligungen_wms.py).
+        self.assertIn("'{}'".format(timezone.localdate().isoformat()), erste_Ebene)
         if views.connection.vendor == "sqlite":
-            self.assertIn("date()", erste_Ebene)          # SpatiaLite-SQL
+            self.assertNotIn("date()", erste_Ebene)       # SpatiaLite-SQL
             self.assertIn("CONNECTIONTYPE OGR", erste_Ebene)
         else:
             # Auf PostGIS erzeugt schon dieser erste Aufruf die POSTGIS-Fassung;
             # die SpatiaLite-Zweige sind dann nicht erreichbar.
-            self.assertIn("now()", erste_Ebene)           # PostGIS-SQL
+            self.assertNotIn("end_datum >= now()", erste_Ebene)   # PostGIS-SQL
             self.assertIn("CONNECTIONTYPE POSTGIS", erste_Ebene)
 
         pg = MagicMock(vendor="postgresql")
