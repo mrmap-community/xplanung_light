@@ -366,9 +366,11 @@ form[method="get"] label {
     margin-bottom: 0.25rem;
 }
 
-/* Checkboxfelder: Label und Kaestchen in einer Zeile */
+/* Checkboxfelder: Label und Kaestchen in einer Zeile; passt das Kaestchen
+   nicht mehr neben das (lange) Label, rueckt es in die Zeile darunter */
 form[method="get"] p:has(input[type="checkbox"]) {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: 0.5rem;
     min-height: 2.2rem;
@@ -701,7 +703,10 @@ body > table.table td img {
     text-align: center;
     padding-left: 0.25rem;
     padding-right: 0.25rem;
-    white-space: nowrap;
+    /* Umbruch statt nowrap: die drei gleich breiten Spalten (1fr) bleiben
+       erhalten, langer Text bricht innerhalb des Knopfs und laeuft nicht
+       ueber die Kartenkante */
+    white-space: normal;
 }
 /* Filterformular: mittlere Karte der linken Spalte. Es bekommt bei zu
    vielen Feldern eine interne Scrollleiste; Mindesthoehe als Fuellflaeche
@@ -722,6 +727,8 @@ body > table.table td img {
     gap: 0.4rem 0.8rem;
     align-content: start;
     min-height: 310px;
+    container-type: inline-size;      /* Referenz fuer die @container-Regel */
+    container-name: filtercard;
     border-bottom: none;
     border-radius: var(--radius) var(--radius) 0 0;
 }
@@ -768,15 +775,15 @@ body > table.table td img {
 #fplan_list_map ~ p {
     grid-column: 1 / -1;
 }
-/* "Treffer pro Seite"-Label und -Auswahl neben "Filter loeschen".
-   Label zweizeilig gebrochen, damit alles in die Kartenbreite passt.
-   Die festen Werte gelten fuer die BPlan-Liste (vier Filterfelder);
-   fuer die FPlan-Liste unten separat justiert. */
+/* "Treffer pro Seite"-Label und -Auswahl: Standardfall (schmale Karte)
+   Fusszeile unten rechts; das Etikett zweizeilig gebrochen, damit alles
+   in die Kartenbreite passt. Ab drei Feldspalten (Container-Query unten)
+   ruecken Etikett und Auswahl in die Buttons-Zeile. */
 #bplan_list_map ~ form label[for="per_page"],
 #fplan_list_map ~ form label[for="per_page"] {
     position: absolute;
-    top: 189px;
-    left: 444px;
+    bottom: 1.3rem;
+    right: 7.5rem;
     width: 74px;
     white-space: normal;
     line-height: 1.15;
@@ -785,9 +792,63 @@ body > table.table td img {
 #bplan_list_map ~ form select[name="per_page"],
 #fplan_list_map ~ form select[name="per_page"] {
     position: absolute;
-    top: 191px;
-    left: 524px;
+    bottom: 0.75rem;
+    right: 1.25rem;
     width: 90px;
+}
+/* Fusszeilen-Reservierung: die Buttons im Formular raeumen mit ihrem
+   Untergrund Platz fuer die absolut gesetzte Auswahl ein; in der
+   Buttons-Zeile (Container-Query unten) entfaellt die Reservierung */
+#bplan_list_map ~ form button[type="submit"],
+#fplan_list_map ~ form button[type="submit"],
+#bplan_list_map ~ form a.btn,
+#fplan_list_map ~ form a.btn {
+    margin-bottom: 3.5rem;
+}
+/* Breite Karte (drei Feldspalten a 180 px): Buttons, Etikett und Auswahl
+   stehen in einer Zeile (dritte Zeile nach zwei Felderzeilen); die Auswahl
+   schliesst buendig rechts an das zweizeilige Etikett an. Der Schwellwert
+   bezieht sich auf den Inhaltskasten des Formulars (ohne Rand und
+   Innenabstand); 570 px sind knapp ueber drei Spalten a 180 px. */
+@container filtercard (min-width: 570px) {
+    #bplan_list_map ~ form button[type="submit"],
+    #fplan_list_map ~ form button[type="submit"] {
+        grid-row: 3;
+        grid-column: 1;
+        margin-bottom: 0;
+    }
+    #bplan_list_map ~ form a.btn,
+    #fplan_list_map ~ form a.btn {
+        grid-row: 3;
+        grid-column: 2;
+        margin-bottom: 0;
+    }
+    #bplan_list_map ~ form label[for="per_page"],
+    #fplan_list_map ~ form label[for="per_page"] {
+        position: static;
+        grid-row: 3;
+        grid-column: 3;
+        align-self: center;
+        justify-self: start;
+    }
+    /* Raster-Element ist das umgebende <div> der Auswahl (bei der
+       FPlan-Liste sitzt das Etikett mit darin) – als Zeile, damit
+       Etikett und Auswahl nebeneinander mittig stehen */
+    #bplan_list_map ~ form div:has(select[name="per_page"]),
+    #fplan_list_map ~ form div:has(select[name="per_page"]) {
+        grid-row: 3;
+        grid-column: 3;
+        align-self: center;
+        justify-self: end;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    #bplan_list_map ~ form select[name="per_page"],
+    #fplan_list_map ~ form select[name="per_page"] {
+        position: static;
+        width: 90px;
+    }
 }
 /* Schmale Bildschirme: eine Spalte – Buttons, Filter, Treffer-Info und
    darunter die Karte in voller Breite. */
