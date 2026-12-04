@@ -136,6 +136,23 @@ footer a:hover { color: var(--color-primary); }
     transform: translateY(-2px);
 }
 
+/* Die ganze Karte ist ein Link: der Zahlen-Link im Kartentitel wird ueber
+   eine ::after-Flaeche auf die gesamte Karte ausgedehnt (gestreckter-Link-
+   Muster) – Bild, Titel und Text klicken fuehrt damit zur selben Liste.
+   Footer-Links (z. B. "Registrierte Organisationen") liegen mit hoeherer
+   Ebene darueber und bleiben separat klickbar. */
+.card { position: relative; }
+.card .card-title a::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+}
+.card .card-footer a {
+    position: relative;
+    z-index: 2;
+}
+
 .card-title { font-weight: 600; }
 
 .card-footer {
@@ -632,8 +649,178 @@ body > table.table td img {
     color: blue;
 }
 
-#bplan_list_map { height: 180px; }
-#fplan_list_map { height: 180px; }
+/* ── BPlan- und FPlan-Liste: Zwei-Spalten-Raster ──
+   Linke Spalte (von oben nach unten): Aktions-Buttons, Filterformular und
+   Treffer-Info – drei eigenstaendige Karten. Rechts die Karte, die sich
+   ueber alle drei Zeilen erstreckt und mit der linken Spalte buendig
+   abschliesst. Tabelle und "Anzahl" darunter in voller Breite. */
+.body-content:has(#bplan_list_map),
+.body-content:has(#fplan_list_map) {
+    display: grid;
+    grid-template-columns: calc(35% - 1rem) calc(65% - 2rem);
+    column-gap: 2rem;
+    row-gap: 1.2rem;
+    align-items: start;
+}
+/* Der nackte Text "Filter" vor dem FPlan-Formular waere ein anonymes
+   Rasterelement; mit Schriftgroesse 0 nimmt er keinen Platz ein. Die
+   Kindelemente erhalten die Schriftgroesse des Fliesstextes zurueck. */
+.body-content:has(#fplan_list_map) { font-size: 0; }
+.body-content:has(#fplan_list_map) > * { font-size: 0.9375rem; }
+
+#bplan_list_map,
+#fplan_list_map {
+    grid-column: 2;
+    grid-row: 1 / 4;
+    width: auto;
+    height: auto;
+    aspect-ratio: auto;
+    align-self: stretch;              /* folgt der Hoehe der linken Spalte */
+    margin: 0;
+}
+/* Aktions-Buttons: oberste Karte der linken Spalte, drei Buttons nebeneinander */
+#bplan_list_map ~ form ~ div:not(.table-info):not(.table-container),
+#fplan_list_map ~ form ~ div:not(.table-info):not(.table-container) {
+    grid-column: 1;
+    grid-row: 1;
+    position: relative;
+    width: auto;
+    margin: 0;
+    padding: 1rem 1.25rem 0.75rem;
+    box-sizing: border-box;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.5rem;
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-sm);
+}
+#bplan_list_map ~ form ~ div:not(.table-info):not(.table-container) a.btn,
+#fplan_list_map ~ form ~ div:not(.table-info):not(.table-container) a.btn {
+    text-align: center;
+    padding-left: 0.25rem;
+    padding-right: 0.25rem;
+    white-space: nowrap;
+}
+/* Filterformular: mittlere Karte der linken Spalte. Es bekommt bei zu
+   vielen Feldern eine interne Scrollleiste; Mindesthoehe als Fuellflaeche
+   unter den Feldern. Die Treffer-Info direkt darunter wird mit ihr zu
+   einer Karte zusammengefuegt (unten kantig, ohne Rand). */
+#bplan_list_map ~ form,
+#fplan_list_map ~ form {
+    grid-column: 1;
+    grid-row: 2;
+    position: relative;               /* Positionierungsrahmen fuer per_page */
+    width: auto;
+    height: auto;
+    margin: 0;
+    /* Kein overflow: auto – die Karte waechst mit dem Inhalt und die
+       Ueberschrift ragt absichtlich ueber die obere Kartenkante hinaus */
+    /* Felder enger ruecken als im globalen Filterraster */
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 0.4rem 0.8rem;
+    align-content: start;
+    min-height: 310px;
+    border-bottom: none;
+    border-radius: var(--radius) var(--radius) 0 0;
+}
+/* Trennlinie zwischen Filter und Aktionen entfaellt */
+#bplan_list_map ~ form ~ hr,
+#fplan_list_map ~ form ~ hr { display: none; }
+/* "Filter"-Ueberschrift sitzt – wie die Fieldset-Legenden der
+   Bearbeitungsseiten ("Verwaltung") – auf der oberen Kartenkante statt
+   innerhalb der Karte: absolut auf die Rahmenlinie gesetzt, der
+   Seitenhintergrund schneidet die Linie hinter dem Text aus */
+#bplan_list_map ~ form legend,
+#fplan_list_map ~ form legend {
+    position: absolute;
+    top: -0.65rem;
+    left: 0.75rem;
+    background-color: var(--color-bg);
+    padding: 0 0.5rem;
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--color-primary);
+}
+/* Treffer-Info: unterer Abschluss der Filterkarte – bundig an die
+   Filterkarte angesetzt (Zeilenabstand zurueckgenommen, kein oberer Rand) */
+#bplan_list_map ~ form ~ div.table-info,
+#fplan_list_map ~ form ~ div.table-info {
+    grid-column: 1;
+    grid-row: 3;
+    position: relative;
+    width: auto;
+    margin-top: -1.2rem;              /* Zeilenabstand der Rasters aufheben */
+    padding: 0.75rem 1.25rem;
+    box-sizing: border-box;
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-top: none;
+    border-radius: 0 0 var(--radius) var(--radius);
+    box-shadow: var(--shadow-sm);
+}
+/* Alles unterhalb (Tabelle, "Anzahl") laeuft ueber die volle Breite */
+#bplan_list_map ~ .table-container,
+#fplan_list_map ~ .table-container,
+#bplan_list_map ~ p,
+#fplan_list_map ~ p {
+    grid-column: 1 / -1;
+}
+/* "Treffer pro Seite"-Label und -Auswahl neben "Filter loeschen".
+   Label zweizeilig gebrochen, damit alles in die Kartenbreite passt.
+   Die festen Werte gelten fuer die BPlan-Liste (vier Filterfelder);
+   fuer die FPlan-Liste unten separat justiert. */
+#bplan_list_map ~ form label[for="per_page"],
+#fplan_list_map ~ form label[for="per_page"] {
+    position: absolute;
+    top: 189px;
+    left: 444px;
+    width: 74px;
+    white-space: normal;
+    line-height: 1.15;
+    margin: 0;
+}
+#bplan_list_map ~ form select[name="per_page"],
+#fplan_list_map ~ form select[name="per_page"] {
+    position: absolute;
+    top: 191px;
+    left: 524px;
+    width: 90px;
+}
+/* Schmale Bildschirme: eine Spalte – Buttons, Filter, Treffer-Info und
+   darunter die Karte in voller Breite. */
+@media (max-width: 991.98px) {
+    .body-content:has(#bplan_list_map),
+    .body-content:has(#fplan_list_map) {
+        grid-template-columns: 1fr;
+    }
+    /* Min-Content-Groessen (z. B. Buttons ohne Umbruch) dürfen die Spalte
+       nicht aufblasen */
+    .body-content:has(#bplan_list_map) > *,
+    .body-content:has(#fplan_list_map) > * {
+        min-width: 0;
+    }
+    #bplan_list_map,
+    #fplan_list_map {
+        grid-column: 1;
+        grid-row: 4;
+        width: 100%;
+        aspect-ratio: auto;
+        height: 300px;
+        align-self: auto;
+    }
+    /* Aktions-Buttons untereinander, damit sie in die schmale Spalte passen */
+    #bplan_list_map ~ form ~ div:not(.table-info):not(.table-container),
+    #fplan_list_map ~ form ~ div:not(.table-info):not(.table-container) {
+        grid-template-columns: 1fr;
+    }
+    #bplan_list_map ~ form ~ div:not(.table-info):not(.table-container) a.btn,
+    #fplan_list_map ~ form ~ div:not(.table-info):not(.table-container) a.btn {
+        white-space: normal;
+    }
+}
 
 .asteriskField { color: red; }
 
