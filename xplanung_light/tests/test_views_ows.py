@@ -263,7 +263,7 @@ class OwsViewTests(TestCase):
         with patch(f"{VIEWS}.connection", pg):
             self.assertEqual(self.client.get(url, GETCAP).status_code, 200)
         loaded = self._loaded_mapfile()
-        self.assertIn("using unique plan_id using srid={}".format(
+        self.assertIn("using unique plan_schluessel using srid={}".format(
             srid_der_geometriespalte()), loaded)      # PostGIS-SQL
         self.assertNotIn("srid=25832", loaded)
         self.assertIn("host=localhost", loaded)

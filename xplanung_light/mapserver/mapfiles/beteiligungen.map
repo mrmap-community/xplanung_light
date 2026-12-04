@@ -74,7 +74,10 @@ MAP
             "ows_abstract"          "Layer mit allen Bauleitplänen, die sich aktuell in einem Beteiligungsverfahren befinden."
             "ows_extent"            "-180 -90 180 90"
             "gml_include_items"     "all"
-            "gml_featureid"         "plan_id" ## REQUIRED
+            # nicht plan_id: BPlan und FPlan sind eigene Tabellen, ihre id
+            # wiederholt sich — die UNION fuehrt deshalb plan_schluessel mit
+            # Praefix bplan_/fplan_ mit (views.ows_beteiligungen)
+            "gml_featureid"         "plan_schluessel" ## REQUIRED
             "wfs_enable_request"    "*"
             "gml_geometry_type"     "MultiPolygon"
             "gml_id_alias"          "identifier"
