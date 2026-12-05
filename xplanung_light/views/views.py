@@ -311,36 +311,42 @@ def ows_beteiligungen(request):
         stichtag = timezone.localdate().isoformat()
         if connection.vendor == "sqlite":
             # print('sqlite used')
-            datastring_point = """select st_centroid(geltungsbereich), xplanung_light_bplan.id as plan_id, '{base_uri}' as base_uri from xplanung_light_bplan inner join xplanung_light_bplanbeteiligung on
+            datastring_point = """select st_centroid(geltungsbereich), xplanung_light_bplan.id as plan_id, 'bplan_' || xplanung_light_bplan.id as plan_schluessel, '{base_uri}' as base_uri from xplanung_light_bplan inner join xplanung_light_bplanbeteiligung on
                         xplanung_light_bplan.id = xplanung_light_bplanbeteiligung.bplan_id where public = true
                         and bekanntmachung_datum <= '{stichtag}' and end_datum >= '{stichtag}'
                         union
-                        select st_centroid(geltungsbereich), xplanung_light_fplan.id as plan_id, '{base_uri}' as base_uri from xplanung_light_fplan inner join xplanung_light_fplanbeteiligung on
+                        select st_centroid(geltungsbereich), xplanung_light_fplan.id as plan_id, 'fplan_' || xplanung_light_fplan.id as plan_schluessel, '{base_uri}' as base_uri from xplanung_light_fplan inner join xplanung_light_fplanbeteiligung on
                         xplanung_light_fplan.id = xplanung_light_fplanbeteiligung.fplan_id where public = true
+                        and bekanntmachung_datum <= date() and end_datum >= date()
+            """.format(base_uri=base_uri)
+            datastring_polygon = """select geltungsbereich, xplanung_light_bplan.id as plan_id, 'bplan_' || xplanung_light_bplan.id as plan_schluessel, typ, 'bplan' as plantyp, name, planart, bekanntmachung_datum, end_datum, start_datum, publikation_internet, '{base_uri}' as base_uri from xplanung_light_bplan inner join xplanung_light_bplanbeteiligung on
                         and bekanntmachung_datum <= '{stichtag}' and end_datum >= '{stichtag}'
             """.format(base_uri=base_uri, stichtag=stichtag)
             datastring_polygon = """select geltungsbereich, xplanung_light_bplan.id as plan_id, typ, 'bplan' as plantyp, name, planart, bekanntmachung_datum, end_datum, start_datum, publikation_internet, '{base_uri}' as base_uri from xplanung_light_bplan inner join xplanung_light_bplanbeteiligung on
                         xplanung_light_bplan.id = xplanung_light_bplanbeteiligung.bplan_id where public = true
                         and bekanntmachung_datum <= '{stichtag}' and end_datum >= '{stichtag}'
                         union
-                        select geltungsbereich, xplanung_light_fplan.id as plan_id, typ, 'fplan' as plantyp, name, planart, bekanntmachung_datum, end_datum, start_datum, publikation_internet, '{base_uri}' as base_uri from xplanung_light_fplan inner join xplanung_light_fplanbeteiligung on
+                        select geltungsbereich, xplanung_light_fplan.id as plan_id, 'fplan_' || xplanung_light_fplan.id as plan_schluessel, typ, 'fplan' as plantyp, name, planart, bekanntmachung_datum, end_datum, start_datum, publikation_internet, '{base_uri}' as base_uri from xplanung_light_fplan inner join xplanung_light_fplanbeteiligung on
                         xplanung_light_fplan.id = xplanung_light_fplanbeteiligung.fplan_id where public = true
                         and bekanntmachung_datum <= '{stichtag}' and end_datum >= '{stichtag}'
             """.format(base_uri=base_uri, stichtag=stichtag)
         if connection.vendor == "postgresql":
-            datastring_point = """select st_centroid(geltungsbereich) as geom, xplanung_light_bplan.id as plan_id, '{base_uri}' as base_uri from xplanung_light_bplan inner join xplanung_light_bplanbeteiligung on
+            datastring_point = """select st_centroid(geltungsbereich) as geom, xplanung_light_bplan.id as plan_id, 'bplan_' || xplanung_light_bplan.id as plan_schluessel, '{base_uri}' as base_uri from xplanung_light_bplan inner join xplanung_light_bplanbeteiligung on
                         xplanung_light_bplan.id = xplanung_light_bplanbeteiligung.bplan_id where public = true
                         and bekanntmachung_datum <= '{stichtag}' and end_datum >= '{stichtag}'
                         union
-                        select st_centroid(geltungsbereich) as geom, xplanung_light_fplan.id as plan_id, '{base_uri}' as base_uri from xplanung_light_fplan inner join xplanung_light_fplanbeteiligung on
+                        select st_centroid(geltungsbereich) as geom, xplanung_light_fplan.id as plan_id, 'fplan_' || xplanung_light_fplan.id as plan_schluessel, '{base_uri}' as base_uri from xplanung_light_fplan inner join xplanung_light_fplanbeteiligung on
                         xplanung_light_fplan.id = xplanung_light_fplanbeteiligung.fplan_id where public = true
+                        and bekanntmachung_datum <= now() and end_datum >= now()
+            """.format(base_uri=base_uri)
+            datastring_polygon = """select geltungsbereich as geom, xplanung_light_bplan.id as plan_id, 'bplan_' || xplanung_light_bplan.id as plan_schluessel, typ, 'bplan' as plantyp, name, planart, bekanntmachung_datum, end_datum, start_datum, publikation_internet, '{base_uri}' as base_uri from xplanung_light_bplan inner join xplanung_light_bplanbeteiligung on
                         and bekanntmachung_datum <= '{stichtag}' and end_datum >= '{stichtag}'
             """.format(base_uri=base_uri, stichtag=stichtag)
             datastring_polygon = """select geltungsbereich as geom, xplanung_light_bplan.id as plan_id, typ, 'bplan' as plantyp, name, planart, bekanntmachung_datum, end_datum, start_datum, publikation_internet, '{base_uri}' as base_uri from xplanung_light_bplan inner join xplanung_light_bplanbeteiligung on
                         xplanung_light_bplan.id = xplanung_light_bplanbeteiligung.bplan_id where public = true
                         and bekanntmachung_datum <= '{stichtag}' and end_datum >= '{stichtag}'
                         union
-                        select geltungsbereich as geom, xplanung_light_fplan.id as plan_id, typ, 'fplan' as plantyp, name, planart, bekanntmachung_datum, end_datum, start_datum, publikation_internet, '{base_uri}' as base_uri from xplanung_light_fplan inner join xplanung_light_fplanbeteiligung on
+                        select geltungsbereich as geom, xplanung_light_fplan.id as plan_id, 'fplan_' || xplanung_light_fplan.id as plan_schluessel, typ, 'fplan' as plantyp, name, planart, bekanntmachung_datum, end_datum, start_datum, publikation_internet, '{base_uri}' as base_uri from xplanung_light_fplan inner join xplanung_light_fplanbeteiligung on
                         xplanung_light_fplan.id = xplanung_light_fplanbeteiligung.fplan_id where public = true
                         and bekanntmachung_datum <= '{stichtag}' and end_datum >= '{stichtag}'
             """.format(base_uri=base_uri, stichtag=stichtag)
@@ -350,10 +356,17 @@ def ows_beteiligungen(request):
             # 'geom'. Beide Felder werden von den Modellen gleich definiert, und die
             # DATA-Klausel kann nur ein System nennen; gefragt wird darum nach der
             # BPlan-Spalte, deren SRID fuer beide gilt.
+            # MapServer braucht ausserdem eine Spalte mit Zeilenkennungen, die ueber
+            # die ganze Unterrabfrage eindeutig ist: BPlan und FPlan sind eigene
+            # Tabellen, ihre id wiederholt sich — BPlan 7 und FPlan 7 waeren
+            # MapServer-technisch dasselbe Objekt (GetFeatureInfo und gml:id
+            # verwechseln sie). Die UNION fuehrt deshalb eine eigene Schluesselspalte
+            # mit Praefix; plan_id bleibt unveraendert bestehen, die Vorlage
+            # offenlagen.html verlinkt damit den Plan.
             datastring_polygon = postgis_data_klausel(
-                "geom", datastring_polygon, eindeutige_spalte="plan_id", modell=BPlan)
+                "geom", datastring_polygon, eindeutige_spalte="plan_schluessel", modell=BPlan)
             datastring_point = postgis_data_klausel(
-                "geom", datastring_point, eindeutige_spalte="plan_id", modell=BPlan)
+                "geom", datastring_point, eindeutige_spalte="plan_schluessel", modell=BPlan)
         # map_file_string = map_file_string.replace('<datastring>', str(offengelegte_plaene.query).replace('CAST (AsEWKB(', '').replace(') AS BLOB)', ''))
         map_file_string = map_file_string.replace(
             '<datastring_polygon>', datastring_polygon).replace('<datastring_point>', datastring_point)
