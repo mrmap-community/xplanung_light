@@ -119,7 +119,8 @@ werden einfach über apt installiert.
    apt install nginx git rsync binutils libproj-dev gdal-bin spatialite-bin \
    libsqlite3-mod-spatialite python3-mapscript git clamav-daemon clamav-freshclam \
    python3.13-venv python3-dev libpq-dev build-essential libmagic-dev \
-   postgresql-17 postgresql-17-postgis-3 postgresql-server-dev-17 python3-psycopg2
+   postgresql-17 postgresql-17-postgis-3 postgresql-server-dev-17 python3-psycopg2 \
+   ghostscript
 
 Nutzer
 ++++++

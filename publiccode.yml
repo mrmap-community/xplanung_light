@@ -7,7 +7,7 @@ url: "https://github.com/mrmap-community/xplanung_light/"    # URL zu Ihrem Proj
 softwareVersion: "1.0.0"    # Version ihrer Software - muss mit xplanung_light.__version__ uebereinstimmen, siehe RELEASING.md
 platforms:    # Unterstützte Plattformen. Mögliche Angaben: web, windows, mac, linux, ios, android
   - linux
-developmentStatus: development    # Entwicklungsstatus (Mögliche Angaben: concept, development, beta, stable, obsolete)
+developmentStatus: stable    # Entwicklungsstatus (Mögliche Angaben: concept, development, beta, stable, obsolete)
 softwareType: "standalone/web"    # Typ (Mögliche Angaben: standalone/backend, standalone/desktop, standalone/iot, standalone/mobile, standalone/web, standalone/other, addon, library, configurationFiles)
 releaseDate: "2026-12-02"    # Veröffentlichungsdatum ihrer Software
 description:
