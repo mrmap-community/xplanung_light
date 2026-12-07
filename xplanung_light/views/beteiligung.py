@@ -221,7 +221,8 @@ class TrefferzahlMixIn:
          nicht vorab ermittelt, der Blätterblock zeigt deshalb die Seiten bis eine über
          die aktuelle und erst am Ende die korrekte Gesamtzahl,
       2. liefert ``context['anzahl']`` aus den kahlen Filter-Querysets, die die View in
-         ``self.zaehler_basis`` hinterlegt, und
+         ``self.zaehler_basis`` hinterlegt, die Zahl der Plaene dahinter aus
+         ``self.zaehler_basis_plaene`` (``context['anzahl_plaene']``), und
       3. erspart damit auch der "Anzahl"-Zeile der Vorlage die teure Abfrage.
 
     Die Trefferzahl darf aus den Querysets vor den Annotationen kommen: die Aggregate
@@ -235,8 +236,21 @@ class TrefferzahlMixIn:
     # wird von get_queryset gefuellt; leer, wenn eine View den Mixin ohne Zähler nutzt
     zaehler_basis = ()
 
+    # dieselben Filter, aber auf die Plaene eingeschraenkt — liefert die zweite Zahl
+    # (Schluessel ``anzahl_plaene``); leer, wenn eine View sie nicht anbietet
+    zaehler_basis_plaene = ()
+
     def get_context_data(self, **kwargs):
-        """Kontext um die Trefferzahl der Liste ergaenzen (Schluessel ``anzahl``)."""
+        """
+        Kontext um die Trefferzahl der Liste (Schluessel ``anzahl``) und um die Zahl
+        der Plaene hinter diesen Verfahren (Schluessel ``anzahl_plaene``) ergaenzen.
+
+        Zwei Zahlen, weil die Liste und die Karte verschiedene Einheiten zaehlen: die
+        Liste beginnt bei den Verfahren, ein Plan mit zwei laufenden Verfahren sind
+        zwei Zeilen. Die Ebenen der Karte (views.ows_beteiligungen) vereinigen
+        dieselben Verfahren auf die Geometrie des Plans — daraus wird ein Punkt. Ohne
+        die zweite Zahl hielt man die Differenz der beiden Seiten fuer einen Fehler.
+        """
         context = super().get_context_data(**kwargs)
         if self.zaehler_basis:
             context['anzahl'] = sum(basis.count()
@@ -245,6 +259,15 @@ class TrefferzahlMixIn:
             # Ausweichfall: ueber den Listenqueryset zahlen, damit die Vorlage nie ohne
             # Zahl dasteht. Langsam, aber richtig — sieht man einer View an.
             context['anzahl'] = context['object_list'].count()
+        if self.zaehler_basis_plaene:
+            # Die Summe der beiden Haelften ist richtig: BPlan und FPlan sind eigene
+            # Tabellen, ihr Nummernkreis wiederholt sich — dieselbe Zahl in beiden
+            # Haelften sind zwei verschiedene Plaene.
+            context['anzahl_plaene'] = sum(basis.count()
+                                           for basis in self.zaehler_basis_plaene)
+        else:
+            # keine Zahl, keine Aussage: die Vorlage laesst den Zusatz dann weg
+            context['anzahl_plaene'] = None
         return context
 
 
@@ -300,6 +323,13 @@ class BeteiligungenListView(TrefferzahlMixIn, ExtentUserOrgaInfo, SingleTableVie
         self.zaehler_basis = (
             beteiligungen_bplaene.values('id').distinct(),
             beteiligungen_fplaene.values('id').distinct(),
+        )
+        # Zahl der Plaene hinter diesen Verfahren — die zweite Zahl der Vorlage. Die
+        # Ebene der Karte zeichnet Plaene, keine Verfahren: zwei laufende Verfahren
+        # desselben Plans sind zwei Zeilen dieser Liste, aber ein Punkt auf der Karte.
+        self.zaehler_basis_plaene = (
+            beteiligungen_bplaene.values('bplan').distinct(),
+            beteiligungen_fplaene.values('fplan').distinct(),
         )
         beteiligungen_bplaene = beteiligungen_bplaene.distinct().annotate(
             xplan_name=F('bplan__name'), plantyp=Value('BPlan'), xplan_id=F('bplan__id'), gemeinden=organization_json_aggregation()
@@ -381,6 +411,11 @@ class BeteiligungenOrgaListView(LoginRequiredMixin, BeteiligungenListView):
         self.zaehler_basis = (
             beteiligungen_bplaene.values('id').distinct(),
             beteiligungen_fplaene.values('id').distinct(),
+        )
+        # dazu die Zahl der Plaene hinter den Verfahren (siehe BeteiligungenListView)
+        self.zaehler_basis_plaene = (
+            beteiligungen_bplaene.values('bplan').distinct(),
+            beteiligungen_fplaene.values('fplan').distinct(),
         )
         # Das distinct() uebernimmt die Aufgabe, die bisher die Vereinigung geleistet
         # hat: dieselbe Zeile mehrmals aus den Gemeinde-Sprüngen herauskommt.
@@ -483,6 +518,14 @@ class ToebUnitBeteiligungenListView(TrefferzahlMixIn, ExtentUserOrgaInfo, LoginR
         # je Verfahren hoch, sie veraendern die Zahl der Zeilen nicht — gruppiert wird
         # ueber die Kennung der Zuweisung — und die Vereinigung ist duplikatfrei.
         self.zaehler_basis = (beteiligungen_bplaene, beteiligungen_fplaene)
+        # Zahl der Plaene hinter diesen Zuweisungen — dieselben Filter, nur auf den
+        # Plan eingeschraenkt. Ein Verfahren, das zwei Einheiten derselben Reporterin
+        # zugewiesen ist, zaehlt in der Liste einmal je Zuweisung; der Plan dahinter
+        # soll nur ein Mal zaehlen (die Karte zeichnet ihn auch nur ein Mal).
+        self.zaehler_basis_plaene = (
+            beteiligungen_bplaene.values('bplanbeteiligung__bplan').distinct(),
+            beteiligungen_fplaene.values('fplanbeteiligung__fplan').distinct(),
+        )
 
         beteiligungen_bplaene = beteiligungen_bplaene.annotate(
             xplan_name=F('bplanbeteiligung__bplan__name'),
