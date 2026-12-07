@@ -386,6 +386,22 @@ form[method="get"] input[type="checkbox"] {
     accent-color: var(--color-primary);
 }
 
+/* Bearbeitungsseiten (BPlan/FPlan): Die Karte des Geltungsbereichs
+   bekam nur die Standardhoehe von django-leaflet (400 px) und blieb
+   damit kuerzer als die Zeile der Pflichtfelder – die Knopfe zum
+   Bearbeiten und Loeschen der Zeichnung fielen dadurch teilweise aus
+   der Karte heraus. Die Karte fuellt nun die volle Zeilenhoehe aus. */
+form #div_id_geltungsbereich {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+}
+form #id_geltungsbereich-map {
+    flex: 1 1 auto;
+    height: auto;
+    min-height: 400px;
+}
+
 /* Klassenlose Eingaben und Auswahlfelder (Filter und einfache Formulare) */
 form input[type="text"]:not(.form-control),
 form select:not(.form-select) {
