@@ -11,8 +11,20 @@ Gemeinde: {{ gemeinde.name }}
 <!-- https://stackoverflow.com/questions/44572682/dynamically-set-per-page-in-django-tables2 -->
 {% render_table table %}
 {% comment %}
-anzahl liefert die View über TrefferzahlMixIn: ein object_list.count() hier waere
+anzahl und anzahl_plaene liefert die View über TrefferzahlMixIn: ein object_list.count() hier waere
 dieselbe teure Abfrage noch einmal (siehe Befund in den PR-Notizen).
+Die zwei Zahlen, weil die Liste Verfahren zaehlt und die Karte Plaene zeichnet — ein
+Plan mit zwei laufenden Verfahren ist ein Punkt auf der Karte, aber zwei Zeilen hier.
 {% endcomment %}
+{% if anzahl_plaene is not None %}
+<p>Anzahl: {{ anzahl }} Verfahren ({% if anzahl_plaene == 1 %}1 Plan{% else %}{{ anzahl_plaene }} Pläne{% endif %})</p>
+{% else %}
 <p>Anzahl: {{ anzahl }}</p>
+{% endif %}
+{% if anzahl %}
+<p class="text-muted"><small>Auf der Karte (WMS „Laufende Verfahren“) zeichnet jeder Plan
+einen Punkt; Punkte, die auf dem Schirm weniger als 20 Pixel auseinanderliegen, fasst die
+Karte zu einem Symbol zusammen — die Ziffer darin ist die Zahl der Pläne in diesem Bündel.
+Weit herausgezoomt erscheinen deshalb weniger Punkte, als hier Verfahren laufen.</small></p>
+{% endif %}
 {% endblock %}

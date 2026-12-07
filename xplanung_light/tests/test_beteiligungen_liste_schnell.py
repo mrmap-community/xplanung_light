@@ -9,6 +9,11 @@ Die Trefferzahl wird jetzt getrennt und ohne die Aggregate ermittelt
 
 Die Tests halten fest, dass die billige Zahl dieselbe Treffermenge zeigt wie die teure
 und dass die TÖB-Einschränkung weiterhin genau die eigenen Zuweisungen zeigt.
+
+Die Listen weisen zwei Zahlen aus: die Zahl der Verfahren und die Zahl der Plaene
+dahinter. Beides sind verschiedene Einheiten — die Liste zählt Verfahren, die Ebenen
+der Karte vereinigen sie auf die Geometrie des Plans, ein Plan mit zwei laufenden
+Verfahren ist also eine Zeile mehr als ein Punkt. Auch das prüfen die Tests hier.
 """
 
 from datetime import timedelta
@@ -223,6 +228,96 @@ class TrefferzahlDerBeteiligungslistenTests(TestCase):
         self._login(self.admin)
         self.assertContains(self.client.get(self._url_orga(self.gemeinde_a)), "Anzahl: 3")
 
+    # --- Verfahren und Plaene sind zwei verschiedene Zahlen ------------------------
+
+    def test_zwei_verfahren_eines_plans_zwei_zeilen_ein_plan(self):
+        """
+        Was wird geprüft: An einem Plan laufen zwei Verfahren; Bürgerliste, Orga-Liste
+        und TÖB-Liste weisen neben der Zahl der Verfahren auch die Zahl der Plaene aus.
+
+        Warum: die Liste beginnt bei den Verfahren, die Ebenen der Karte vereinigen
+        dieselben Verfahren auf die Geometrie des Plans — zwei laufende Verfahren
+        desselben Plans sind zwei Zeilen hier, aber ein Punkt auf der Karte
+        (views.ows_beteiligungen). Wer „Anzahl" der Liste mit der Zahl der Punkte
+        verglich, hielt die Differenz für einen Fehler.
+
+        Erwartung: in Orga- und TÖB-Liste 4 Verfahren an 3 Plänen, in der Bürgerliste
+        5 Verfahren an 4 Plänen; auf den Seiten steht beides.
+        """
+        zweite = self._beteiligung(self.plan_nur_a)   # zweites laufendes Verfahren
+        zweite.assigned_toebs.add(self.unit_eigen)
+
+        self._login(self.reporter)
+        response = self.client.get(reverse("toebbeteiligungen-list"))
+        self.assertEqual(response.context["anzahl"], 4, "vier Zuweisungen")
+        self.assertEqual(response.context["anzahl_plaene"], 3, "drei Plaene dahinter")
+        self.assertContains(response, "Anzahl: 4 Verfahren (3 Pläne)")
+
+        self._login(self.admin)
+        response = self.client.get(self._url_orga(self.gemeinde_a))
+        self.assertEqual(response.context["anzahl"], 4)
+        self.assertEqual(response.context["anzahl_plaene"], 3)
+        self.assertContains(response, "Anzahl: 4 Verfahren (3 Pläne)")
+
+        from django.contrib.auth.models import AnonymousUser
+        from django.test import RequestFactory
+        from xplanung_light.views.beteiligung import BeteiligungenListView
+        view = BeteiligungenListView()
+        view.request = RequestFactory().get(reverse("beteiligungen"))
+        view.request.user = AnonymousUser()
+        view.get_queryset()
+        self.assertEqual(sum(basis.count() for basis in view.zaehler_basis), 5)
+        self.assertEqual(sum(basis.count() for basis in view.zaehler_basis_plaene), 4)
+
+    def test_gezaehlte_plaene_sind_die_verschiedenen_plaene_der_tabelle(self):
+        """
+        Was wird geprüft: Die gezählte Planzahl ist die Zahl der verschiedenen Plaene
+        der Tabelle, in allen drei Listen.
+
+        Warum: die zweite Zahl wird ueber zwei getrennte Haelften gezaehlt (BPlan- und
+        FPlan-Verfahren) und dann addiert. BPlan und FPlan sind eigene Tabellen mit
+        wiederholtem Nummernkreis — dieselbe Nummer in beiden Haelften sind zwei
+        Plaene, und ein Verfahren zweier Gemeinden darf nicht zweimal zaehlen.
+
+        Erwartung: anzahl_plaene ist in jeder Liste die Zahl der verschiedenen Paare
+        (Plantyp, Plan-Kennung) der angezeigten Zeilen, und nie größer als anzahl.
+        """
+        zweite = self._beteiligung(self.plan_nur_a)
+        zweite.assigned_toebs.add(self.unit_eigen)
+        anfragen = ((self.reporter, reverse("toebbeteiligungen-list")),
+                    (self.admin, reverse("beteiligungen")),
+                    (self.admin, self._url_orga(self.gemeinde_a)))
+        for benutzer, url in anfragen:
+            self._login(benutzer)
+            response = self.client.get(url)
+            self.assertEqual(response.status_code, 200, url)
+            verschiedene = {(zeile.plantyp, zeile.xplan_id)
+                            for zeile in response.context["object_list"]}
+            self.assertEqual(response.context["anzahl_plaene"], len(verschiedene), url)
+            self.assertLessEqual(response.context["anzahl_plaene"],
+                                 response.context["anzahl"], url)
+
+    def test_ein_verfahren_eines_plans_ohne_mehrzahl(self):
+        """
+        Was wird geprüft: Die „Anzahl"-Zeile für genau ein Verfahren an genau einem Plan.
+
+        Warum: die Zahl der Plaene steht in Klammern hinter der Zahl der Verfahren —
+        bei eins darf dort nicht „1 Pläne" stehen. Geprüft wird auf der TÖB-Liste,
+        deren Reporter nur die eine Zuweisung der fremden Unit sieht.
+
+        Erwartung: „Anzahl: 1 Verfahren (1 Plan)".
+        """
+        eintrag = AdminOrgaUser.objects.get(organization=self.gemeinde_a,
+                                            user=self.reporter_ohne)
+        self.unit_fremd.editors.add(eintrag)   # nur die eine Zuweisung sichtbar
+        self._login(self.reporter_ohne)
+        response = self.client.get(reverse("toebbeteiligungen-list"))
+        self.assertEqual(response.context["anzahl"], 1)
+        self.assertEqual(response.context["anzahl_plaene"], 1)
+        self.assertContains(response, "Anzahl: 1 Verfahren (1 Plan)")
+        # der Hinweis auf die gepufferte Punktkarte gehört zur Zahl dazu
+        self.assertContains(response, "die Ziffer darin ist die Zahl der Pläne")
+
     # --- Sichtbarkeit ------------------------------------------------------------
 
     def test_reporter_sieht_nur_seine_eigenen_zuweisungen(self):
@@ -259,6 +354,8 @@ class TrefferzahlDerBeteiligungslistenTests(TestCase):
         self.assertEqual(response.context["anzahl"], 0)
         self.assertEqual(response.context["object_list"].count(), 0)
         self.assertContains(response, "Anzahl: 0")
+        # ohne Verfahren ist der Hinweis auf die Punktkarte leeres Geschwätz
+        self.assertNotContains(response, "die Ziffer darin ist die Zahl der Pläne")
 
     def test_superuser_sieht_alle_zuweisungen(self):
         """
@@ -341,23 +438,28 @@ class SeitenabfragenOhneDoppelteZaehlungTests(TestCase):
 
     def test_trefferzahl_laeuft_ohne_aggregate(self):
         """
-        Was wird geprüft: Die Trefferzahl wird ohne die Aggregate gezählt.
+        Was wird geprüft: Die Trefferzahlen werden ohne die Aggregate gezählt.
 
-        Warum: die Zahl der Verfahren braucht weder die Beiträge noch die Anlagen oder
-        die Gemeinden — auf einem großen Bestand ist das der Unterschied zwischen
-        Hundertstel Sekunden und mehreren Sekunden.
+        Warum: die Zahlen brauchen weder die Beiträge noch die Anlagen oder die
+        Gemeinden — auf einem großen Bestand ist das der Unterschied zwischen
+        Hundertstel Sekunden und mehreren Sekunden. Gezählt wird beides aus den
+        kahlen Filter-Querysets: die Zahl der Verfahren und die Zahl der Plaene.
 
-        Erwartung: zwei Zählabfragen über die Zuweisungstabelle (eine je Hälfte der
-        Vereinigung), ohne GROUP BY und ohne DISTINCT.
+        Erwartung: vier Zählabfragen über die Zuweisungstabelle (je Hälfte der
+        Vereinigung eine für die Verfahren, eine für die Plaene), alle ohne GROUP BY.
+        Die Planzählung bringt ein DISTINCT über die Plan-Kennung mit — nicht über
+        die join-Zeilen, das wäre die teure Form.
         """
         response, anfragen = self._anfragen(reverse("toebbeteiligungen-list"))
         zaehler = [a for a in anfragen
                    if a.lower().lstrip().startswith("select count(*)")
                    and "assigned_toebs" in a.lower()]
-        self.assertEqual(len(zaehler), 2, "eine Zählabfrage je Hälfte der Vereinigung")
+        verfahren = [a for a in zaehler if "distinct" not in a.lower()]
+        plaene = [a for a in zaehler if "distinct" in a.lower()]
+        self.assertEqual(len(verfahren), 2, "eine Zählabfrage je Hälfte der Vereinigung")
+        self.assertEqual(len(plaene), 2, "eine Planzählabfrage je Hälfte der Vereinigung")
         for abfrage in zaehler:
             self.assertNotIn("group by", abfrage.lower())
-            self.assertNotIn("distinct", abfrage.lower())
         self.assertEqual(response.context["anzahl"], 30)
 
     def test_zaehlung_der_seiteneinteilung_erspart_sich_die_aggregate(self):
@@ -452,7 +554,8 @@ class ZaehlerOhneBasisTests(TestCase):
         Zahl dastehen. Die billige Zählung ist eine Optimierung, keine Voraussetzung
         dafür, überhaupt eine Zahl zu zeigen.
 
-        Erwartung: anzahl ist die Zahl der Zeilen des übergebenen Querysets.
+        Erwartung: anzahl ist die Zahl der Zeilen des übergebenen Querysets,
+        anzahl_plaene bleibt leer (None) — die Vorlage laesst den Zusatz dann weg.
         """
         orga = AdministrativeOrganization.objects.create(
             name="Gemeinde Xx", ls="07", ks="777", gs="000", geometry=POLYGON)
@@ -469,3 +572,5 @@ class ZaehlerOhneBasisTests(TestCase):
         context = view.get_context_data(object_list=BPlanBeteiligung.objects.all())
         self.assertEqual(context["anzahl"], BPlanBeteiligung.objects.count())
         self.assertEqual(context["anzahl"], 1)
+        # ohne Plan-Zahl bleibt die zweite Zahl leer — die Vorlage laesst den Zusatz weg
+        self.assertIsNone(context["anzahl_plaene"])
