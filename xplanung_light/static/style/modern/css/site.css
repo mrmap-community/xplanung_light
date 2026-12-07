@@ -872,6 +872,18 @@ body > table.table td img {
         height: 300px;
         align-self: auto;
     }
+    /* Die Tabelle fest unter die Karte: ohne die Aktions-Knopf-Karte
+       (oeffentliche Listen) faellt sie im Fluss zurueck und wuerde sonst
+       in die erste freie Zeile – ueber die Karte – einsortiert */
+    #bplan_list_map ~ .table-container,
+    #fplan_list_map ~ .table-container {
+        grid-row: 5;
+    }
+    /* Die "Anzahl"-Zeile entsprechend darunter */
+    #bplan_list_map ~ p,
+    #fplan_list_map ~ p {
+        grid-row: 6;
+    }
     /* Aktions-Buttons untereinander, damit sie in die schmale Spalte passen */
     #bplan_list_map ~ form ~ div:not(.table-info):not(.table-container),
     #fplan_list_map ~ form ~ div:not(.table-info):not(.table-container) {
