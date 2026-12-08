@@ -643,6 +643,22 @@ gestartet werden (als **root**).
       sudo systemctl restart gunicorn
       sudo systemctl restart xplanung-qcluster
 
+Optimierungen
++++++++++++++
+
+Das Parsen der Mapfiles mit Hilfe von mappyfile ist nativ etwas langsam. Man kann weitere Bibliotheken nutzen, die den Prozess beschleunigen.
+
+Nachinstallieren in der venv durch den Nutzer xplanung_light
+
+   .. code-block:: shell
+
+   su xplanung_light
+   cd /data/xplanung_light/
+   source .venv/bin/activate
+   pip install -U "mappyfile[lark_cython]"
+
+Noch 5 mal schneller ist mappyfile[hyperlark], das in Rust geschrieben ist. Das Paket ist aber nur nicht-kommerzielle Nutzungen kostenlos.
+
 **Weitere Infos**
 
 * https://www.howtoforge.de/anleitung/so-installierst-du-das-django-framework-unter-debian-11/
