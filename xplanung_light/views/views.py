@@ -26,6 +26,7 @@ from xplanung_light.filter import BPlanIdFilter, FPlanIdFilter
 from xplanung_light.views.obergrenzen import (max_plaene_getfeatureinfo,
                                               kuerze_feature_count,
                                               kuerze_id_parameter,
+                                              verwerfe_ows_schreibparameter,
                                               cors_erlaubnis)
 from django.http import HttpResponse
 import mapscript
@@ -261,6 +262,8 @@ def ows_beteiligungen(request):
     # Features nicht selbst begrenzen
     # (XPLANUNG_LIGHT_CONFIG['getfeatureinfo_max_plaene']).
     kuerze_feature_count(qs, max_plaene_getfeatureinfo())
+    # SLD/SLD_BODY bleiben draußen: MapServer würde die URL selbst abrufen
+    verwerfe_ows_schreibparameter(qs)
     for k, v in qs.items():
         req.setParameter(k, ','.join(v))
         # print(str(k) + "-" + str(v))
@@ -429,6 +432,8 @@ def ows_bplan_overview(request, pk: int, plan_typ='bplan'):
     plan = get_object_or_404(FPlan if plan_typ == 'fplan' else BPlan, pk=pk)
     qs = parse_qs(request.META['QUERY_STRING'])
     req = mapscript.OWSRequest()
+    # SLD/SLD_BODY bleiben draußen: MapServer würde die URL selbst abrufen
+    verwerfe_ows_schreibparameter(qs)
     for k, v in qs.items():
         req.setParameter(k, ','.join(v))
     map_file_string = ''
@@ -568,6 +573,8 @@ def ows(request, pk: int):
     # liefert, die hier komplett geparst werden müsste
     # (XPLANUNG_LIGHT_CONFIG['getfeatureinfo_max_plaene']).
     kuerze_feature_count(qs, max_plaene_getfeatureinfo())
+    # SLD/SLD_BODY bleiben draußen: MapServer würde die URL selbst abrufen
+    verwerfe_ows_schreibparameter(qs)
     for k, v in qs.items():
         if is_featureinfo and k.lower() == 'info_format' and is_featureinfo_format_html:
             v[0] = 'application/vnd.ogc.gml'
@@ -711,6 +718,8 @@ def ows_all_orgas_xplan(request, plantyp: str):
     # liefert, die hier komplett geparst werden müsste
     # (XPLANUNG_LIGHT_CONFIG['getfeatureinfo_max_plaene']).
     kuerze_feature_count(qs, max_plaene_getfeatureinfo())
+    # SLD/SLD_BODY bleiben draußen: MapServer würde die URL selbst abrufen
+    verwerfe_ows_schreibparameter(qs)
     for k, v in qs.items():
         if is_featureinfo and k.lower() == 'info_format' and is_featureinfo_format_html:
             v[0] = 'application/vnd.ogc.gml'
