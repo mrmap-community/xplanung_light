@@ -25,6 +25,11 @@ from django.conf import settings
 # Fallback, falls der Settings-Schlüssel in einer Installation fehlt
 STANDARD_OBERGRENZE = 50
 
+# Parameter, die kein Aufrufer an MapServer durchgereicht bekommen soll
+# (siehe verwerfe_ows_schreibparameter). Klein geschrieben: der Vergleich in der
+# Funktion nimmt name.lower() ab, so wie die Views es bei info_format halten.
+OWS_VERBOTENE_PARAMETER = ("sld", "sld_body")
+
 
 def max_plaene_getfeatureinfo():
     """
@@ -35,6 +40,41 @@ def max_plaene_getfeatureinfo():
     """
     return settings.XPLANUNG_LIGHT_CONFIG.get(
         'getfeatureinfo_max_plaene', STANDARD_OBERGRENZE)
+
+
+def verwerfe_ows_schreibparameter(qs):
+    """
+    Entfernt Parameter, die MapServer von einem Aufrufer keine Anweisung geben sollen.
+
+    PARAMETER:
+        qs: Dict aus parse_qs(request.META['QUERY_STRING'])
+
+    RÜCKGABE:
+        Liste der entfernten Parameternamen (leer, wenn nichts zu entfernen war).
+
+    SLD und SLD_BODY weisen MapServer eine SLD-Datei zu. Bei einer URL holt MapServer
+    sie selbst — gemessen an MapServer 8.4/libmapserver.so.2 mit einem Lauscher auf
+    127.0.0.1: die Anwendung hat die Anfrage gestellt und danach 30 s in
+    ``msHTTPExecuteRequests(): HTTP request error. HTTP: TIMEOUT of 30 seconds
+    exceeded`` gehangen. Ein anonymer Aufruf kann damit beliebige Ziele im internen
+    Netz anfragen (blind, die Antwort bleibt in MapServer) und die Arbeiterprozesse
+    blockieren, die hinter Gunicorn mit sync-Workern sitzen. MapServer bietet für
+    dieses Nachladen keinen Schalter: die in libmapserver.so.2 enthaltenen
+    Konfigurationsoptionen (MS_MAP_NO_PATH, MS_TEMPPATH und Verwandte) kennen kein
+    Gegenstück, und der im Audit vorgeschlagene Metadatenschlüssel
+    ``ows_sld_enabled`` kommt in dieser Fassung gar nicht vor (nachgesehen mit
+    ``strings``). Die Sperre muss also hier sitzen.
+
+    WFS-FILTER bleibt durchgereicht: es ist Kern von GetFeature und holt keine
+    fremde URL. MAP und TEMPLATE sind wirkungslos, weil der Mapfile-String aus den
+    eigenen Vorlagen kommt und nicht aus der Anfrage.
+    """
+    entfernt = []
+    for name in list(qs):
+        if name.lower() in OWS_VERBOTENE_PARAMETER:
+            entfernt.append(name)
+            del qs[name]
+    return entfernt
 
 
 def kuerze_feature_count(qs, max_anzahl):
