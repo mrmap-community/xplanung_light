@@ -18,8 +18,6 @@ from django.contrib import admin
 from django.conf import settings
 from django.urls import include, path
 from django.contrib.staticfiles.urls import staticfiles_urlpatterns
-from organizations.backends import invitation_backend
-from django.urls import re_path as url
 
 # Die Debug-Toolbar wird nur in der Entwicklungsumgebung installiert (dev.py). Sie hier
 # unbedingt zu importieren wuerde bedeuten: jede Produktion haette die Toolbar-App und
@@ -31,8 +29,47 @@ else:
         return []
 
 urlpatterns = [
-    url(r'^accounts/', include('organizations.urls')),
-    url(r'^invitations/', include(invitation_backend().get_urls())),
+    # Die Routen von django-organizations waren hier eingebunden: organizations.urls
+    # unter /accounts/ (elf Routen: organization_list, _add, _detail, _edit, _delete,
+    # organization_user_list, _add, _remind, _detail, _edit, _delete) und das
+    # Einladungsbackend unter /invitations/ (invitations_register). Beide sind seit dem
+    # externen Audit 9.12.2026, Befund 2, wieder entfernt. Messung vorher, an diesem
+    # Stand:
+    #
+    #   * Angemeldete Person ohne jede Rolle legte mit POST /accounts/add/ eine
+    #     Organisation an und war im selben Moment deren Eigner (OrganizationAddForm
+    #     legt OrganizationUser und OrganizationOwner fuer die anlegende Person an):
+    #     /accounts/add/ lieferte 200, das POST leitete mit 302 weiter, die Organisation
+    #     stand in der Bank.
+    #   * In dieser eigenen Organisation ist man damit Admin, also war auch POST
+    #     /accounts/<pk>/people/add/ mit einer fremden Adresse durchgaengig: eine Mail
+    #     "You've been invited!" an victim@example.net, versandt vom Absender der
+    #     Installation. Fuer die unbekannte Adresse wurden ausserdem ein inaktives
+    #     Nutzerkonto samt Invitation angelegt. Fremde Organisationen wehren sich mit
+    #     403 - der Weg fuehrt immer ueber die selbst angelegte.
+    #   * Anonym waren die Routen nicht zu erreichen (302 auf /accounts/login/), aber
+    #     /register/ loggt sofort ein: die Huerde ist eine Minute Arbeit.
+    #
+    # Entfernt ist beides ersatzlos, gemessen an den zwoelf Namen der beiden Includes:
+    #
+    #   * Keine Projektseite und keine Projekt-View benutzt einen davon. Nachgesehen mit
+    #     grep ueber *.py, *.html, *.rst und *.txt in xplanung_light/, komserv/ und
+    #     docs/: ein einziger Treffer, und das ist ein Template-Dateiname
+    #     (views/administrativeorganization.py: 'xplanung_light/organization_list.html').
+    #   * Keine Kollision: die zwoelf Namen kommen im Resolver sonst nirgends vor. Die
+    #     eigenen Organisationsrouten der App heissen anders (organization-list,
+    #     organization-update, manage-organization-users-*) und laufen weiter.
+    #   * Login, Logout und Passwort-Reset kommen aus xplanung_light.urls und liegen nur
+    #     zufaellig auch unter /accounts/ (Zeilen 35 bis 50 dort). Vorgemessen mit
+    #     resolve(): /accounts/login/, /accounts/logout/ und
+    #     /accounts/password_reset/ zeigen auf die Views des Projekts - das Include von
+    #     organizations.urls mustert diese Pfade gar nicht (nur '', 'add/' und
+    #     '<int:organization_pk>/').
+    #
+    # An der App selbst aendert sich nichts: die Modelle von django-organizations
+    # bleiben in INSTALLED_APPS (AdministrativeOrganization erbt daraus), das
+    # Admin-Interface der App und die eigenen Rollen-Views arbeiten unveraendert. Was
+    # fehlt, sind nur die beiden selbst eingebundenen Routensaetze des Pakets.
     path("pdf/", include("pdfcompress.urls")),
     path("", include("xplanung_light.urls")),
     path('admin/', admin.site.urls)
