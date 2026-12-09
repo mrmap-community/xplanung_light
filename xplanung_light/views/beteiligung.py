@@ -46,6 +46,7 @@ from django.core.exceptions import PermissionDenied
 from django.conf import settings
 from django.template.defaultfilters import filesizeformat
 from xplanung_light.views.user import ExtentUserOrgaInfo
+from xplanung_light.helper.pdf_bericht import bericht_link, bericht_text
 from django.utils import timezone
 from django.db.models import Avg, F, Q
 from django.db.models import Case, When, Value, CharField
@@ -709,8 +710,15 @@ class TipTapToReportLab:
                         elif m.type == "italic":
                             t = f"<i>{t}</i>"
                         elif m.type == "link":
-                            href = m.attrs.get("href", "#") if m.attrs else "#"
-                            t = f'<a href="{href}" color="blue"><u>{t}</u></a>'
+                            # Der Verweis kommt aus dem Rich-Text-Editor, ist also
+                            # Nutzereingabe: Schema-Prüfung und Flucht, sonst bricht er
+                            # aus dem href-Wert aus. Ein unzulässiges Ziel bleibt
+                            # schlichter Text — ein Ersatzwert wie "#" wäre für reportlab
+                            # ein internes Ziel und hätte das PDF beim Schreiben platzen
+                            # lassen (helper/pdf_bericht.py)
+                            ziel = bericht_link(m.attrs.get("href") if m.attrs else None)
+                            if ziel:
+                                t = f'<a href="{ziel}" color="blue"><u>{t}</u></a>'
                 result += t
         return result
 
@@ -997,12 +1005,12 @@ class PdfBeteiligungBeitraege(MyDocTemplate):
             content_info_content = "<font size=10><b>" + \
                 self.beteiligung.get_typ_display() + " zum Bebauungsplan</b><br/>"
             content_info_content = content_info_content + \
-                "\"" + self.beteiligung.bplan.name + "\"<br/>"
+                "\"" + bericht_text(self.beteiligung.bplan.name) + "\"<br/>"
         if self.plantyp == 'fplan':
             content_info_content = "<font size=10><b>" + \
                 self.beteiligung.get_typ_display() + " zum Flächennutzungsplan</b><br/>"
             content_info_content = content_info_content + \
-                "\"" + self.beteiligung.fplan.name + "\"<br/>"
+                "\"" + bericht_text(self.beteiligung.fplan.name) + "\"<br/>"
         # typ
         content_info_content = content_info_content + "<b>Bekanntmachung:</b> " + \
             str(self.beteiligung.bekanntmachung_datum.strftime('%Y-%m-%d')) + "<br/>"
@@ -1062,8 +1070,11 @@ class PdfBeteiligungBeitraege(MyDocTemplate):
         for beteiligung_beitrag in beteiligung_beitraege:
             # if not beteiligung_beitrag.email:
             #    beteiligung_beitrag.email = "dummy@example.com"
+            # Der Titel geht als Paragraph ins Markup und wird geflochten; die E-Mail
+            # daneben ist eine einfache Zeichenketten-Zelle, die zeichnet reportlab
+            # als Wortlaut - eine Flucht dort wäre als &lt; zu lesen
             table_grid.append([beteiligung_beitrag.id, beteiligung_beitrag.last_changed.strftime('%Y-%m-%d %H:%M'), Paragraph(
-                beteiligung_beitrag.titel, description_paragraph_style), beteiligung_beitrag.email, beteiligung_beitrag.count_attachments])
+                bericht_text(beteiligung_beitrag.titel), description_paragraph_style), beteiligung_beitrag.email, beteiligung_beitrag.count_attachments])
         total_paragraph_style = copy.deepcopy(self.style['Normal'])
         total_paragraph_style.alignment = 2
         total_paragraph_style.fontSize = 8
@@ -1092,9 +1103,9 @@ class PdfBeteiligungBeitraege(MyDocTemplate):
             # Titel, EMail, erstellt, letzte Änderung
             metadaten = ""
             metadaten = metadaten + "<b>Titel:</b> " + \
-                str(beteiligung_beitrag.titel) + "<br/>"
+                bericht_text(beteiligung_beitrag.titel) + "<br/>"
             metadaten = metadaten + "<b>EMail:</b> " + \
-                str(beteiligung_beitrag.email) + "<br/>"
+                bericht_text(beteiligung_beitrag.email) + "<br/>"
             metadaten = metadaten + "<b>Erstellt:</b> " + \
                 str(beteiligung_beitrag.created.strftime(
                     '%Y-%m-%d %H:%M')) + "<br/>"
@@ -1122,8 +1133,15 @@ class PdfBeteiligungBeitraege(MyDocTemplate):
                         'beteiligung-beitrag-attachment-download', kwargs={'plantyp': self.plantyp, 'pk': anlage.id}))
                     if settings.XPLANUNG_LIGHT_CONFIG['mapfile_force_online_resource_https']:
                         anlage_url = anlage_url.replace('http://', 'https://')
-                    content.append(ListItem(Paragraph("<link href=\"" + anlage_url + "\" color=\"blue\">" + str(anlage.id) + " - " + anlage.name + " (" +
-                                   anlage.get_typ_display() + ") - " + os.path.basename(anlage.attachment.file.name) + " (" + filesizeformat(anlage.attachment.file.size) + ")</link>")))
+                    anlage_text = (str(anlage.id) + " - " + bericht_text(anlage.name) + " (" +
+                                   anlage.get_typ_display() + ") - " +
+                                   bericht_text(os.path.basename(anlage.attachment.file.name)) + " (" +
+                                   filesizeformat(anlage.attachment.file.size) + ")")
+                    anlage_ziel = bericht_link(anlage_url)
+                    if anlage_ziel:
+                        anlage_text = ('<link href="' + anlage_ziel + '" color="blue">' +
+                                       anlage_text + "</link>")
+                    content.append(ListItem(Paragraph(anlage_text)))
                 list = ListFlowable(content, bulletType='bullet')
                 story.append(list)
             else:
@@ -1159,7 +1177,7 @@ class PdfBeteiligungBeitraege(MyDocTemplate):
                 # convert_to_elements liefert stets eine Liste (leer bei leerem Inhalt),
                 # die Prüfungen waren damit unerreichbar.
                 # table_grid.append([beteiligung_beitrag.id, beteiligung_beitrag.last_changed.strftime('%Y-%m-%d %H:%M'), Paragraph(beteiligung_beitrag.email, description_paragraph_style), bezug_beitrag_mixed, stellungnahme_mixed, Paragraph(stellungnahme.beruecksichtigung, description_paragraph_style)])
-                table_grid.append([Paragraph(str(beteiligung_beitrag.id) + " - " + str(stellungnahme.id), description_paragraph_style), Paragraph(beteiligung_beitrag.email, description_paragraph_style), Paragraph(beteiligung_beitrag.last_changed.strftime(
+                table_grid.append([Paragraph(str(beteiligung_beitrag.id) + " - " + str(stellungnahme.id), description_paragraph_style), Paragraph(bericht_text(beteiligung_beitrag.email), description_paragraph_style), Paragraph(beteiligung_beitrag.last_changed.strftime(
                     '%Y-%m-%d %H:%M'), description_paragraph_style), bezug_beitrag_mixed, stellungnahme_mixed, Paragraph(str(stellungnahme.beruecksichtigung).replace('[', '').replace(']', '').replace("'", ""), description_paragraph_style)])
         # Wechsel zu Querformat!
         story.append(Table(table_grid, repeatRows=1, colWidths=[20 * mm,  35 * mm, 20 * mm, 80 * mm, 100 * mm, 22 * mm],
