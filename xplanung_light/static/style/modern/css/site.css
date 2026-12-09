@@ -900,6 +900,13 @@ body > table.table td img {
     #fplan_list_map ~ p {
         grid-row: 6;
     }
+    /* Und der Fusszeile (Impressum, Datenschutz, "powered by") darunter:
+       ohne feste Zeile faellt sie auf den oeffentlichen Listen (keine
+       Aktions-Knopf-Karte) in die erste freie Zeile nach oben */
+    #bplan_list_map ~ footer,
+    #fplan_list_map ~ footer {
+        grid-row: 7;
+    }
     /* Aktions-Buttons untereinander, damit sie in die schmale Spalte passen */
     #bplan_list_map ~ form ~ div:not(.table-info):not(.table-container),
     #fplan_list_map ~ form ~ div:not(.table-info):not(.table-container) {

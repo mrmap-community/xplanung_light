@@ -247,7 +247,8 @@ class MapfileGenerator():
         aggregat, grenzen = funktionen
         meta = plaene.model._meta
         tabelle = connection.ops.quote_name(meta.db_table)
-        spalte = connection.ops.quote_name(meta.get_field('geltungsbereich').column)
+        spalte = connection.ops.quote_name(
+            meta.get_field('geltungsbereich').column)
         schluessel = connection.ops.quote_name(meta.pk.column)
         # Die Bedingungen des QuerySets bleiben erhalten, ohne dass seine
         # SELECT-Liste weiterverwendet wird: das Spatialite-Backend schreibt die
@@ -326,8 +327,10 @@ class MapfileGenerator():
         Die Funktion generiert einen Mapfile für die jeweils angefragte Gebietskörperschaft.
         """
         orga = AdministrativeOrganization.objects.get(pk=admin_orga_pk)
-        bplaene = BPlan.objects.filter(gemeinde=admin_orga_pk, public=True)
-        fplaene = FPlan.objects.filter(gemeinde=admin_orga_pk, public=True)
+        bplaene = BPlan.objects.filter(
+            gemeinde=admin_orga_pk, public=True).prefetch_related('attachments', 'gemeinde')
+        fplaene = FPlan.objects.filter(
+            gemeinde=admin_orga_pk, public=True).prefetch_related('attachments', 'gemeinde')
         # Datenbank Verbindung vorbereiten: bei angegebenem libpq-Dienst nur
         # "service=…", sonst die Einzelangaben ohne leere Felder. Siehe
         # verbindung_fuer_mapserver() — hier stand früher das Bank-Passwort im
@@ -387,10 +390,12 @@ class MapfileGenerator():
         # (gemessen 6,5 s gegen 123 ms bei 35.000 Plänen). Ab der eingestellten
         # Zahl von Plänen wird gar nicht mehr gerechnet: dann übernimmt das
         # Gebiet der Gebietskörperschaft, das ohnehin in der Datenbank steht.
-        schwelle = settings.XPLANUNG_LIGHT_CONFIG.get('extent_berechnung_max_plaene')
+        schwelle = settings.XPLANUNG_LIGHT_CONFIG.get(
+            'extent_berechnung_max_plaene')
         hullbox_bplaene = self._hullbox(bplaene, schwelle)
         hullbox_fplaene = self._hullbox(fplaene, schwelle)
-        extent = self._ows_extent(orga, [hullbox_bplaene, hullbox_fplaene], map["extent"])
+        extent = self._ows_extent(
+            orga, [hullbox_bplaene, hullbox_fplaene], map["extent"])
         map["web"]["metadata"]["ows_extent"] = extent
         map["extent"] = extent
         """
@@ -506,7 +511,8 @@ class MapfileGenerator():
             metadata["ows_title"] = "Umringe der Flächennutzungspläne von " + orga.name
             metadata["ows_abstract"] = "Umringe der Flächennutzungspläne von " + \
                 orga.name + " - Abstract"
-            metadata["ows_extent"] = self._ebenen_extent(orga, hullbox_fplaene, map["extent"])
+            metadata["ows_extent"] = self._ebenen_extent(
+                orga, hullbox_fplaene, map["extent"])
             metadata["wms_group_title"] = "Flächennutzungspläne"
             # TODO Metadatengenerator für "Alle BPläne der Kommune X"
             metadata["ows_metadataurl_href"] = metadata_uri.replace(
@@ -524,7 +530,8 @@ class MapfileGenerator():
                 umring_layer["connection"] = connection_string
                 umring_layer["data"] = postgis_data_klausel(
                     "geltungsbereich",
-                    "SELECT fplan.* FROM xplanung_light_fplan fplan INNER JOIN xplanung_light_fplan_gemeinde gemeinde ON fplan.id = gemeinde.fplan_id WHERE public=true AND gemeinde.administrativeorganization_id = " + str(orga.pk),
+                    "SELECT fplan.* FROM xplanung_light_fplan fplan INNER JOIN xplanung_light_fplan_gemeinde gemeinde ON fplan.id = gemeinde.fplan_id WHERE public=true AND gemeinde.administrativeorganization_id = " +
+                    str(orga.pk),
                     modell=FPlan)
             # umring_layer["data"] = "SELECT fplan.* FROM xplanung_light_fplan fplan INNER JOIN xplanung_light_fplan_gemeinde gemeinde ON fplan.id = gemeinde.fplan_id WHERE public=true AND gemeinde.administrativeorganization_id = " + str(orga.pk)
             # TODO: add active Filter when it will be available
@@ -624,7 +631,8 @@ class MapfileGenerator():
             metadata["ows_title"] = "Umringe der Bebauungspläne von " + orga.name
             metadata["ows_abstract"] = "Umringe der Bebauungspläne von " + \
                 orga.name + " - Abstract"
-            metadata["ows_extent"] = self._ebenen_extent(orga, hullbox_bplaene, map["extent"])
+            metadata["ows_extent"] = self._ebenen_extent(
+                orga, hullbox_bplaene, map["extent"])
             # TODO Metadatengenerator für "Alle BPläne der Kommune X"
             metadata["ows_metadataurl_href"] = metadata_uri.replace(
                 "/1000000/", "/" + "umring" + "/")
@@ -641,7 +649,8 @@ class MapfileGenerator():
                 umring_layer["connection"] = connection_string
                 umring_layer["data"] = postgis_data_klausel(
                     "geltungsbereich",
-                    "SELECT bplan.* FROM xplanung_light_bplan bplan INNER JOIN xplanung_light_bplan_gemeinde gemeinde ON bplan.id = gemeinde.bplan_id WHERE public = true AND gemeinde.administrativeorganization_id = " + str(orga.pk),
+                    "SELECT bplan.* FROM xplanung_light_bplan bplan INNER JOIN xplanung_light_bplan_gemeinde gemeinde ON bplan.id = gemeinde.bplan_id WHERE public = true AND gemeinde.administrativeorganization_id = " +
+                    str(orga.pk),
                     modell=BPlan)
             # TODO: add active Filter when it will be available
             umring_layer["classes"] = []
@@ -720,7 +729,8 @@ class MapfileGenerator():
         # Die frühere Vereinbarung mit ST_Union ist auch hier durch das
         # Aggregat ersetzt; der TODO-Vermerk auf feste Werte aus den Settings
         # ist damit erfüllt - die Vorgabe ist optional, s. extent_alle_organisationen.
-        vorgabe = settings.XPLANUNG_LIGHT_CONFIG.get('extent_alle_organisationen')
+        vorgabe = settings.XPLANUNG_LIGHT_CONFIG.get(
+            'extent_alle_organisationen')
         if vorgabe:
             extent = self._extent_text(vorgabe)
         else:
@@ -728,7 +738,8 @@ class MapfileGenerator():
             # als Ausweichextent, die Vorlage hat mit dem Datenbestand nichts zu
             # tun. Die Berechnung ist bei dem Aggregat eine Frage von
             # Zehntelsekunden.
-            extent = self._ows_extent(None, [self._hullbox(plaene)], map["extent"])
+            extent = self._ows_extent(
+                None, [self._hullbox(plaene)], map["extent"])
         map["web"]["metadata"]["ows_extent"] = extent
         map["extent"] = extent
         """

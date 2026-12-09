@@ -122,7 +122,7 @@ Die Gebietskörperschaften von RLP lassen sich über einen django-admin-Befehl i
 In einer neuen shell im xplanung_light Verzeichnis
 ```shell
 source .venv/bin/activate
-python3 manage.py importorganisations Kommunalverwaltungen_01.01_2025.xlsm
+python3 manage.py importorganisations Kommunalverwaltungen_01.11.2026.xlsm
 ```
 
 Der Prozess kann mehrfach gestartet werden. Das **AdministrativeOrganization**-model ist historisiert und die Objekte werden beim neuen Import aktualisiert.

@@ -119,7 +119,8 @@ werden einfach über apt installiert.
    apt install nginx git rsync binutils libproj-dev gdal-bin spatialite-bin \
    libsqlite3-mod-spatialite python3-mapscript git clamav-daemon clamav-freshclam \
    python3.13-venv python3-dev libpq-dev build-essential libmagic-dev \
-   postgresql-17 postgresql-17-postgis-3 postgresql-server-dev-17 python3-psycopg2
+   postgresql-17 postgresql-17-postgis-3 postgresql-server-dev-17 python3-psycopg2 \
+   ghostscript
 
 Nutzer
 ++++++
@@ -641,6 +642,22 @@ gestartet werden (als **root**).
       xplanung-light-manage collectstatic
       sudo systemctl restart gunicorn
       sudo systemctl restart xplanung-qcluster
+
+Optimierungen
++++++++++++++
+
+Das Parsen der Mapfiles mit Hilfe von mappyfile ist nativ etwas langsam. Man kann weitere Bibliotheken nutzen, die den Prozess beschleunigen.
+
+Nachinstallieren in der venv durch den Nutzer xplanung_light
+
+   .. code-block:: shell
+
+   su xplanung_light
+   cd /data/xplanung_light/
+   source .venv/bin/activate
+   pip install -U "mappyfile[lark_cython]"
+
+Noch 5 mal schneller ist mappyfile[hyperlark], das in Rust geschrieben ist. Das Paket ist aber nur nicht-kommerzielle Nutzungen kostenlos.
 
 **Weitere Infos**
 

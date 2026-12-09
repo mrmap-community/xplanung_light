@@ -766,7 +766,7 @@ class BPlan(XPlan):
     @property
     def rechtsstand(self):
         zahl_laufender_beteiligungen = BPlanBeteiligung.objects.filter(
-            bplan=self.pk, start_datum__lte=datetime.date.today(), end_datum__gt=datetime.date.today()).exists()
+            bplan=self.pk, start_datum__lte=datetime.date.today(), end_datum__gte=datetime.date.today()).exists()
         if zahl_laufender_beteiligungen:
             zahl_laufender_beteiligungen = 1
         else:
@@ -911,7 +911,7 @@ class FPlan(XPlan):
     @property
     def rechtsstand(self):
         zahl_laufender_beteiligungen = FPlanBeteiligung.objects.filter(
-            fplan=self.pk, start_datum__lte=datetime.date.today(), end_datum__gt=datetime.date.today()).exists()
+            fplan=self.pk, start_datum__lte=datetime.date.today(), end_datum__gte=datetime.date.today()).exists()
         if zahl_laufender_beteiligungen:
             zahl_laufender_beteiligungen = 1
         else:
