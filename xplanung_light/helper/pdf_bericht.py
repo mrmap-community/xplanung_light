@@ -38,11 +38,13 @@ Djangos Speicherpfad vertilgt die Markup-Zeichen beim Speichern (gemessen:
 
 from django.utils.html import escape
 
-# Schemata, die ein Link im Bericht bekommen darf. Ein PDF liegt als Datei bei der
-# Gemeinde und wird am Bildschirm gelesen: ein ausführbares oder eingebettetes Ziel
-# gehört nicht dazu, und ein protocolrelativer Verweis (//host/pfad) wäre ein
-# http-Ziel mit umgangenem Präfixvergleich.
-ERLAUBTE_LINK_SCHEMATA = ("http://", "https://", "mailto:")
+from xplanung_light.helper.links import ERLAUBTE_LINK_SCHEMATA, erlaubte_url
+
+# Die Liste liegt seit dem Rich-Text-Zweig (Audit-Befund 3) an einer Stelle, in
+# helper/links.py — Bericht und Template-Filter teilen sie sich, damit ein Schema
+# nicht dem einen entkommt und im anderen durchgeht. Der Name bleibt hier hergeholt,
+# weil die Tests ihn an dieser Stelle prüfen.
+__all__ = ["ERLAUBTE_LINK_SCHEMATA", "bericht_link", "bericht_text"]
 
 
 def bericht_text(wert):
@@ -98,10 +100,11 @@ def bericht_link(wert):
     kaputt, die dieser Zweig repariert. Ein leeres Ziel (``href=""``) schreibt zwar
     ein PDF, hinterlässt aber eine klickbare Fläche ohne Wirkung. Beides taugt nicht,
     ein Text ohne Anker ist die ehrliche Entsprechung von „kein Ziel".
+
+    Die Schema-Prüfung selbst liegt seit dem Rich-Text-Zweig in
+    ``helper/links.erlaubte_url``; hier wird nur das Ergebnis für reportlab geflochten.
     """
-    if not wert:
+    ziel = erlaubte_url(wert)
+    if ziel is None:
         return None
-    wert = str(wert).strip()
-    if not wert.lower().startswith(ERLAUBTE_LINK_SCHEMATA):
-        return None
-    return escape(wert)
+    return escape(ziel)

@@ -1,0 +1,1 @@
+{% load xplanung_links %}{# Eigene Fassung der gleichnamigen Vorlage aus dem Paket formset: sie lässt jedes Schema durch, auch javascript: (Audit 9.12.2026, Befund 3). Der Filter teilt sich die Erlaubnisliste mit dem PDF-Bericht, helper/links.py. #}{% with ziel=attrs.href|erlaubte_url %}<a{% if ziel %} href="{{ ziel }}"{% endif %}>{{ text }}</a>{% endwith %}
