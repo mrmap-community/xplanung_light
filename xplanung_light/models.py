@@ -1176,6 +1176,13 @@ class XPlanBeteiligung(GenericMetadata):
             return (self.end_datum - self.start_datum).days
         return 0
 
+    @property
+    def is_active(self):
+        if timezone.now().date() >= self.start_datum and timezone.now().date() <= self.end_datum:
+            return True
+        else:
+            return False
+
     def __str__(self):
         """Returns a string representation of Beteiligung."""
         return f"{self.get_typ_display()} - vom {self.bekanntmachung_datum}"

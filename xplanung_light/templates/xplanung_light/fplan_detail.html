@@ -7,11 +7,13 @@
 <h3>Flächennutzungsplan "<b>{{ fplan.name }}</b>"</h3>
 </center>
 <center>
-{% if gemeinde.coat_of_arms_url %}
-  <img width="120px" height="132px" src="{{ gemeinde.coat_of_arms_url }}">
-{% else %}
-  <p>Link zum Wappen der Gebietskörperschaft <b>{{ gemeinde.name }}</b> fehlt</p>
-{% endif %}
+{% for gemeinde in fplan.gemeinde.all %}
+  {% if gemeinde.coat_of_arms_url %}
+    <img width="120px" height="132px" src="{{ gemeinde.coat_of_arms_url }}">
+  {% else %}
+    <p>Link zum Wappen der Gebietskörperschaft <b>{{ gemeinde.name }}</b> fehlt</p>
+  {% endif %}
+{% endfor %}
 </center>
 <center>{{ fplan.gemeinde.all|join:" | " }}</center>
 <center>Wirksam seit: <b>{{ fplan.wirksamkeits_datum }}</b></center>
@@ -45,7 +47,7 @@
     </tr>
     <tr>
       <th scope="row">Nummer des Plans</th>
-      <td>{{ fplan.nummer }}</td>
+      <td>{{ fplan.nummer|default:"--" }}</td>
     </tr>
     <tr>
       <th scope="row">Kommentierende Beschreibung des Flächennutzungsplans</th>
@@ -78,7 +80,7 @@
           </tr>
           {% for anlage in fplan.attachments.all %}
           <tr>
-            <td>{% if anlage.public %}<b>Öffentlich: </b>{% else %}<b>Gesperrt: </b>{% endif %}<a href="{% url 'fplanattachment-download' pk=anlage.id %}">{{ anlage.name }} (<i>{{ anlage.get_typ_display }})</a></td>
+            <td>{% if anlage.public %}<b>Öffentlich: </b>{% else %}<b>Gesperrt: </b>{% endif %}<a href="{% url 'fplanattachment-download' pk=anlage.id %}">{{ anlage.name }} (<i>{{ anlage.get_typ_display }})</a> - {{ anlage.file.size|filesizeformat }}</td>
           </tr>
           {% endfor %}
         </table>
@@ -96,7 +98,7 @@
           </tr>
           {% for beteiligung in fplan.beteiligungen.all %}
           <tr>
-            <td>{{ beteiligung.get_typ_display }} ({{ beteiligung.start_datum }} - {{ beteiligung.end_datum }})</td>
+            <td>{{ beteiligung.get_typ_display }} ({{ beteiligung.start_datum }} - {{ beteiligung.end_datum }}){% if beteiligung.is_active %} <span class="badge bg-success">Aktiv</span><ul>{% for gemeinde in fplan.gemeinde.all %}<li><a href="{% url 'organization-bauleitplanung-list' pk=gemeinde.id %}" target="_blank">{{ gemeinde.name }}</a></li>{% endfor %}</ul>{% endif %}</td>
           </tr>
           {% endfor %}
         </table>
@@ -111,19 +113,30 @@
               <b>Historie</b>
             </thead>
           </tr>
+          {% if fplan.aufstellungsbeschluss_datum %}
           <tr>
             <th scope="row">Aufstellungsbeschluss</th>
             <td>{{ fplan.aufstellungsbeschluss_datum }}</td>
           </tr>
+          {% endif %}
           {% if fplan.planbeschluss_datum %}
           <tr>
             <th scope="row">Planbeschluss</th>
             <td>{{ fplan.planbeschluss_datum }}</td>
           </tr>
           {% endif %}
+          {% if fplan.wirksamkeits_datum %}
+          <tr>
             <th scope="row">Wirksamkeit</th>
             <td>{{ fplan.wirksamkeits_datum }}</td>
           </tr>
+          {% endif %}
+          {% if fplan.untergangs_datum %}
+          <tr>
+            <th scope="row">Untergang</th>
+            <td>{{ fplan.untergangs_datum }}</td>
+          </tr>
+          {% endif %}
         </table>
       </td>
     </tr>

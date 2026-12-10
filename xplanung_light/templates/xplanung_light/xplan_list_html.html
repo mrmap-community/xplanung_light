@@ -5,17 +5,22 @@
 {% block title %}
 {% endblock %}
 {% block content %}
+<!-- Template für die HTML_Rückgabe der GetFeatureInfo Operation der Plan-WMS -->
 {% for plan in fplan_list.qs %}
 <center>
 <h3>Flächennutzungsplan <b>"{{ plan.name }}"</b> ({{ plan.id }})</h3>
 </center>
 <center>
 {% for gemeinde in plan.gemeinde.all %}
+  {% if gemeinde.coat_of_arms_url %}
     <img width="120px" height="132px" src="{{ gemeinde.coat_of_arms_url }}">
+  {% else %}
+    <p>Link zum Wappen der Gebietskörperschaft <b>{{ gemeinde.name }}</b> fehlt</p>
+  {% endif %}
 {% endfor %}
 </center>
 <center>{{ plan.gemeinde.all|join:" | " }}</center>
-<center>Wirksam seit: <b>{{ plan.wirksamkeits_datum }}</b></center>
+<center>Wirksam seit: <b>{{ plan.wirksamkeits_datum|default:"--" }}</b></center>
 <table class="table">
   <thead>
    <!-- <tr>
@@ -24,21 +29,21 @@
     </tr> -->
   </thead>
   <tbody>
-    <!--<tr>
+    <tr>
       <th scope="row">Planart</th>
-      <td>{{ bplan.get_planart_display }}</td>
-    </tr>-->
+      <td>{{ plan.get_planart_display }}</td>
+    </tr>
     <tr>
       <th scope="row">Name des Plans</th>
       <td>{{ plan.name }}</td>
     </tr>
     <tr>
       <th scope="row">Nummer des Plans</th>
-      <td>{{ plan.nummer }}</td>
+      <td>{{ plan.nummer|default:"--" }}</td>
     </tr>
     <tr>
       <th scope="row">Beschreibung</th>
-      <td>{{ plan.beschreibung }}</td>
+      <td>{{ plan.beschreibung|default:"--" }}</td>
     </tr>
     <!--<tr>
       <th scope="row">Kommentierende Beschreibung des Bebauungsplans</th>
@@ -48,16 +53,16 @@
       <th scope="row">Amtliche(r) Gemeindeschlüssel (AGS)</th>
       <td>{% for single_gemeinde in plan.gemeinde.all %}{{ single_gemeinde.ls }}{{ single_gemeinde.ks }}{{ single_gemeinde.gs }};{% endfor %}</td>
     </tr>
-    <tr>
+    <!--<tr>
       <th scope="row">Planart</th>
       <td>{{ plan.get_planart_display }}</td>
+    </tr>-->
+    <tr>
+      <th scope="row">Rechtsstand</th>
+      <td>{{ plan.get_rechtsstand_display|default:"--" }}</td>
     </tr>
     <tr>
-      <th scope="row"><s>Rechtsstand</s></th>
-      <td></td>
-    </tr>
-    <tr>
-      <th scope="row"><s>Erstellungsmassstab</s></th>
+      <th scope="row">Erstellungsmassstab</th>
       <td>{{ plan.massstab|default:"--" }}</td>
     </tr>
     {% if plan.attachments %}
@@ -71,7 +76,7 @@
           </tr>
           {% for anlage in plan.attachments.all %}
           <tr>
-            <td>{% if anlage.public %}<b>Öffentlich: </b>{% else %}<b>Gesperrt: </b>{% endif %}<a href="{% url 'fplanattachment-download' pk=anlage.id %}">{{ anlage.name }} (<i>{{ anlage.get_typ_display }})</i></a></td>
+            <td>{% if anlage.public %}<b>Öffentlich: </b>{% else %}<b>Gesperrt: </b>{% endif %}<a href="{% url 'fplanattachment-download' pk=anlage.id %}">{{ anlage.name }} (<i>{{ anlage.get_typ_display }})</i></a> - {{ anlage.file.size|filesizeformat }}</td>
           </tr>
           {% endfor %}
         </table>
@@ -89,7 +94,7 @@
           </tr>
           {% for beteiligung in plan.beteiligungen.all %}
           <tr>
-            <td>{{ beteiligung.bekanntmachung_datum }}: <a href="">{{beteiligung.get_typ_display }}</a></td>
+            <td>{{ beteiligung.get_typ_display }} ({{ beteiligung.start_datum }} - {{ beteiligung.end_datum }}){% if beteiligung.is_active %} <span class="badge bg-success">Aktiv</span><ul>{% for gemeinde in plan.gemeinde.all %}<li><a href="{% url 'organization-bauleitplanung-list' pk=gemeinde.id %}" target="_blank">{{ gemeinde.name }}</a></li>{% endfor %}</ul>{% endif %}</td>
           </tr>
           {% endfor %}
         </table>
@@ -104,20 +109,30 @@
               <b>Historie</b>
             </thead>
           </tr>
+          {% if plan.aufstellungsbeschluss_datum %}
           <tr>
             <th scope="row">Aufstellungsbeschluss</th>
             <td>{{ plan.aufstellungsbeschluss_datum }}</td>
           </tr>
+          {% endif %}
           {% if plan.planbeschluss_datum %}
           <tr>
             <th scope="row">Planbeschluss</th>
             <td>{{ plan.planbeschluss_datum }}</td>
           </tr>
           {% endif %}
+          {% if plan.wirksamkeits_datum %}
           <tr>
             <th scope="row">Wirksamkeit</th>
             <td>{{ plan.wirksamkeits_datum }}</td>
           </tr>
+          {% endif %}
+          {% if plan.untergangs_datum %}
+          <tr>
+            <th scope="row">Untergang</th>
+            <td>{{ plan.untergangs_datum }}</td>
+          </tr>
+          {% endif %}
         </table>
       </td>
     </tr>
@@ -136,8 +151,8 @@
               <b>{{ gemeinde }}</b><br>
               {{ gemeinde.contacts.first.name }} - {{ gemeinde.contacts.first.unit }}<br>
               <a href="mailto:gemeinde.contacts.first.email">{{ gemeinde.contacts.first.email }}</a><br>
-              <b>Tel.:</b> {{ gemeinde.contacts.first.phone }}<br>
-              <b>Fax.:</b> {{ gemeinde.contacts.first.facsimile }}
+              <b>Tel.:</b> {{ gemeinde.contacts.first.phone|default:"--" }}<br>
+              <b>Fax.:</b> {{ gemeinde.contacts.first.facsimile|default:"--" }}
             </td>
           {% endfor %}
           </tr>
@@ -168,12 +183,15 @@
 </center>
 <center>
 {% for gemeinde in plan.gemeinde.all %}
+  {% if gemeinde.coat_of_arms_url %}
     <img width="120px" height="132px" src="{{ gemeinde.coat_of_arms_url }}">
+  {% else %}
+    <p>Link zum Wappen der Gebietskörperschaft <b>{{ gemeinde.name }}</b> fehlt</p>
+  {% endif %}
 {% endfor %}
 </center>
 <center>{{ plan.gemeinde.all|join:" | " }}</center>
-<center>Inkraft seit: <b>{{ plan.inkrafttretens_datum }}</b></center>
-
+<center>Inkraft seit: <b>{{ plan.inkrafttretens_datum|default:"--" }}</b></center>
 <table class="table">
   <thead>
    <!-- <tr>
@@ -182,21 +200,21 @@
     </tr> -->
   </thead>
   <tbody>
-    <!--<tr>
+    <tr>
       <th scope="row">Planart</th>
-      <td>{{ bplan.get_planart_display }}</td>
-    </tr>-->
+      <td>{{ plan.get_planart_display }}</td>
+    </tr>
     <tr>
       <th scope="row">Name des Plans</th>
       <td>{{ plan.name }}</td>
     </tr>
     <tr>
       <th scope="row">Nummer des Plans</th>
-      <td>{{ plan.nummer }}</td>
+      <td>{{ plan.nummer|default:"--" }}</td>
     </tr>
     <tr>
       <th scope="row">Beschreibung</th>
-      <td>{{ plan.beschreibung }}</td>
+      <td>{{ plan.beschreibung|default:"--"}}</td>
     </tr>
     <!--<tr>
       <th scope="row">Kommentierende Beschreibung des Bebauungsplans</th>
@@ -206,16 +224,16 @@
       <th scope="row">Amtliche(r) Gemeindeschlüssel (AGS)</th>
       <td>{% for single_gemeinde in plan.gemeinde.all %}{{ single_gemeinde.ls }}{{ single_gemeinde.ks }}{{ single_gemeinde.gs }};{% endfor %}</td>
     </tr>
-    <tr>
+    <!--<tr>
       <th scope="row">Planart</th>
       <td>{{ plan.get_planart_display }}</td>
+    </tr>-->
+    <tr>
+      <th scope="row">Rechtsstand</th>
+      <td>{{ plan.get_rechtsstand_display|default:"--" }}</td>
     </tr>
     <tr>
-      <th scope="row"><s>Rechtsstand</s></th>
-      <td></td>
-    </tr>
-    <tr>
-      <th scope="row"><s>Erstellungsmassstab</s></th>
+      <th scope="row">Erstellungsmassstab</th>
       <td>{{ plan.massstab|default:"--" }}</td>
     </tr>
     {% if plan.attachments %}
@@ -229,7 +247,7 @@
           </tr>
           {% for anlage in plan.attachments.all %}
           <tr>
-            <td>{% if anlage.public %}<b>Öffentlich: </b>{% else %}<b>Gesperrt: </b>{% endif %}<a href="{% url 'bplanattachment-download' pk=anlage.id %}">{{ anlage.name }} (<i>{{ anlage.get_typ_display }})</i></a></td>
+            <td>{% if anlage.public %}<b>Öffentlich: </b>{% else %}<b>Gesperrt: </b>{% endif %}<a href="{% url 'bplanattachment-download' pk=anlage.id %}">{{ anlage.name }} (<i>{{ anlage.get_typ_display }})</i></a> - {{ anlage.file.size|filesizeformat }}</td>
           </tr>
           {% endfor %}
         </table>
@@ -247,7 +265,7 @@
           </tr>
           {% for beteiligung in plan.beteiligungen.all %}
           <tr>
-            <td>{{ beteiligung.bekanntmachung_datum }}: <a href="">{{beteiligung.get_typ_display }}</a></td>
+            <td>{{ beteiligung.get_typ_display }} ({{ beteiligung.start_datum }} - {{ beteiligung.end_datum }}){% if beteiligung.is_active %} <span class="badge bg-success">Aktiv</span> <ul>{% for gemeinde in plan.gemeinde.all %}<li><a href="{% url 'organization-bauleitplanung-list' pk=gemeinde.id %}" target="_blank">{{ gemeinde.name }}</a></li>{% endfor %}</ul>{% endif %}</td>
           </tr>
           {% endfor %}
         </table>
@@ -262,10 +280,12 @@
               <b>Historie</b>
             </thead>
           </tr>
+          {% if plan.aufstellungsbeschluss_datum %}
           <tr>
             <th scope="row">Aufstellungsbeschluss</th>
             <td>{{ plan.aufstellungsbeschluss_datum }}</td>
           </tr>
+          {% endif %}
           {% if plan.satzungsbeschluss_datum %}
           <tr>
             <th scope="row">Satzungsbeschluss</th>
@@ -278,14 +298,24 @@
             <td>{{ plan.rechtsverordnungs_datum }}</td>
           </tr>
           {% endif %}
+          {% if plan.ausfertigungs_datum %}
           <tr>
             <th scope="row">Ausfertigung</th>
             <td>{{ plan.ausfertigungs_datum }}</td>
           </tr>
+          {% endif %}
+          {% if plan.inkrafttretens_datum %}
           <tr>
             <th scope="row">Inkrafttreten</th>
             <td>{{ plan.inkrafttretens_datum }}</td>
           </tr>
+          {% endif %}
+          {% if plan.untergangs_datum %}
+          <tr>
+            <th scope="row">Untergang</th>
+            <td>{{ plan.untergangs_datum }}</td>
+          </tr>
+          {% endif %}
         </table>
       </td>
     </tr>
@@ -304,8 +334,8 @@
               <b>{{ gemeinde }}</b><br>
               {{ gemeinde.contacts.first.name }} - {{ gemeinde.contacts.first.unit }}<br>
               <a href="mailto:gemeinde.contacts.first.email">{{ gemeinde.contacts.first.email }}</a><br>
-              <b>Tel.:</b> {{ gemeinde.contacts.first.phone }}<br>
-              <b>Fax.:</b> {{ gemeinde.contacts.first.facsimile }}
+              <b>Tel.:</b> {{ gemeinde.contacts.first.phone|default:"--" }}<br>
+              <b>Fax.:</b> {{ gemeinde.contacts.first.facsimile|default:"--" }}
             </td>
           {% endfor %}
           </tr>

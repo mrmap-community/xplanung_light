@@ -652,10 +652,10 @@ Nachinstallieren in der venv durch den Nutzer xplanung_light
 
    .. code-block:: shell
 
-   su xplanung_light
-   cd /data/xplanung_light/
-   source .venv/bin/activate
-   pip install -U "mappyfile[lark_cython]"
+      su xplanung_light
+      cd /data/xplanung_light/
+      source .venv/bin/activate
+      pip install -U "mappyfile[lark_cython]"
 
 Noch 5 mal schneller ist mappyfile[hyperlark], das in Rust geschrieben ist. Das Paket ist aber nur nicht-kommerzielle Nutzungen kostenlos.
 

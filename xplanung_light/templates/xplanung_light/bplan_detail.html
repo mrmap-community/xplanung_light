@@ -16,7 +16,7 @@
 {% endfor %}
 </center>
 <center>{{ bplan.gemeinde.all|join:" | " }}</center>
-<center>Inkraft seit: <b>{{ bplan.inkrafttretens_datum }}</b></center>
+<center>Inkraft seit: <b>{{ bplan.inkrafttretens_datum|default:"--" }}</b></center>
 {% endblock %}
 {% block content %}
 <table class="table">
@@ -47,7 +47,7 @@
     </tr>
     <tr>
       <th scope="row">Nummer des Plans</th>
-      <td>{{ bplan.nummer }}</td>
+      <td>{{ bplan.nummer|default:"--" }}</td>
     </tr>
     <tr>
       <th scope="row">Kommentierende Beschreibung des Bebauungsplans</th>
@@ -80,7 +80,7 @@
           </tr>
           {% for anlage in bplan.attachments.all %}
           <tr>
-            <td>{% if anlage.public %}<b>Öffentlich: </b>{% else %}<b>Gesperrt: </b>{% endif %}<a href="{% url 'bplanattachment-download' pk=anlage.id %}">{{ anlage.name }} (<i>{{ anlage.get_typ_display }})</a></td>
+            <td>{% if anlage.public %}<b>Öffentlich: </b>{% else %}<b>Gesperrt: </b>{% endif %}<a href="{% url 'bplanattachment-download' pk=anlage.id %}">{{ anlage.name }} (<i>{{ anlage.get_typ_display }})</a> - {{ anlage.file.size|filesizeformat }}</td>
           </tr>
           {% endfor %}
         </table>
@@ -98,7 +98,7 @@
           </tr>
           {% for beteiligung in bplan.beteiligungen.all %}
           <tr>
-            <td>{{ beteiligung.get_typ_display }} ({{ beteiligung.start_datum }} - {{ beteiligung.end_datum }})</td>
+            <td>{{ beteiligung.get_typ_display }} ({{ beteiligung.start_datum }} - {{ beteiligung.end_datum }}){% if beteiligung.is_active %} <span class="badge bg-success">Aktiv</span><ul>{% for gemeinde in bplan.gemeinde.all %}<li><a href="{% url 'organization-bauleitplanung-list' pk=gemeinde.id %}" target="_blank">{{ gemeinde.name }}</a></li>{% endfor %}</ul>{% endif %}</td>
           </tr>
           {% endfor %}
         </table>
@@ -113,10 +113,12 @@
               <b>Historie</b>
             </thead>
           </tr>
+          {% if bplan.aufstellungsbeschluss_datum %}
           <tr>
             <th scope="row">Aufstellungsbeschluss</th>
             <td>{{ bplan.aufstellungsbeschluss_datum }}</td>
           </tr>
+          {% endif %}
           {% if bplan.satzungsbeschluss_datum %}
           <tr>
             <th scope="row">Satzungsbeschluss</th>
@@ -129,14 +131,24 @@
             <td>{{ bplan.rechtsverordnungs_datum }}</td>
           </tr>
           {% endif %}
+          {% if bplan.ausfertigungs_datum %}
           <tr>
             <th scope="row">Ausfertigung</th>
             <td>{{ plan.ausfertigungs_datum }}</td>
           </tr>
+          {% endif %}
+          {% if bplan.inkrafttretens_datum %}
           <tr>
             <th scope="row">Inkrafttreten</th>
             <td>{{ bplan.inkrafttretens_datum }}</td>
           </tr>
+          {% endif %}
+          {% if bplan.untergangs_datum %}
+          <tr>
+            <th scope="row">Untergang</th>
+            <td>{{ bplan.untergangs_datum }}</td>
+          </tr>
+          {% endif %}
         </table>
       </td>
     </tr>
