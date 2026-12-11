@@ -3,6 +3,7 @@ import defusedxml.ElementTree as defused_ET
 from django import forms
 from django.contrib.gis.geos import GEOSGeometry, MultiPolygon
 from xplanung_light.helper.geometrie import ohne_tiefenachse
+from xplanung_light.helper.plan_kennung import nummer_konflikte, konflikt_meldung
 from xplanung_light.models import BPlan, FPlan, AdministrativeOrganization, BPlanSpezExterneReferenz, FPlanSpezExterneReferenz
 from io import BytesIO
 from zipfile import ZipFile
@@ -210,14 +211,29 @@ class XPlanung():
                 existing_plan.xplan_gml = self.xml_string.strip()
                 existing_plan.xplan_gml_version = xplan_version
                 if plannummer:
+                    konflikte = nummer_konflikte(
+                        type(existing_plan), plannummer, orgas, existing_plan.pk)
+                    if konflikte:
+                        raise forms.ValidationError(
+                            konflikt_meldung(plannummer, konflikte))
                     existing_plan.nummer = plannummer
                 existing_plan.save()
                 return True
             return False
+        except forms.ValidationError:
+            # Nummernkonflikt nicht im allgemeinen Fehlerfang verschlucken
+            raise
         except Exception as e:
             logger.info(
                 f"Fehler beim Speichern und Überschreiben eines vorhandenen Plans: {e}")
             pass
+        # Die Nummer muss je Gemeinde eindeutig sein
+        if plannummer:
+            konflikte = nummer_konflikte(
+                BPlan if plan_typ == 'bplan' else FPlan, plannummer, orgas)
+            if konflikte:
+                raise forms.ValidationError(
+                    konflikt_meldung(plannummer, konflikte))
         # Erstellen eines neuen BPlan-Objektes
         if plan_typ == 'bplan':
             plan = BPlan()

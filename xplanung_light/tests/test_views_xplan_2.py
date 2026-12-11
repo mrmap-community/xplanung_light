@@ -348,6 +348,7 @@ class XPlanViewTests(TestCase):
                 form = self.client.get(url).context["form"]
                 data = post_data(plan, form.fields, [self.orga])
                 data["name"] = f"{plantyp} neu"
+                data["nummer"] = f"{plantyp}-neu"
                 r = self.client.post(url, data)
                 self.assertEqual(r.status_code, 302,
                                  r.context["form"].errors if r.context else "")

@@ -10,6 +10,7 @@ from django.contrib.gis.db.models.functions import Envelope
 from django.contrib.gis.gdal.raster.source import GDALRaster
 from django.contrib.gis.gdal import SpatialReference
 from xplanung_light.helper.geometrie import ohne_tiefenachse
+from xplanung_light.helper.plan_kennung import nummer_ist_kennung, erzeuge_kennung, kennung_ist_belegt
 from django.core.files import File
 from django.core.files.base import ContentFile
 from django.utils.text import slugify
@@ -536,7 +537,9 @@ class XPlan(GenericMetadata):
     name = models.CharField(null=False, blank=False, max_length=2048,
                             verbose_name='Name des Plans', help_text='Offizieller Name des raumbezogenen Plans')
     # nummer [0..1]
-    nummer = models.CharField(max_length=56, verbose_name="Nummer des Plans.")
+    nummer = models.CharField(max_length=56, verbose_name="Nummer des Plans.",
+                              help_text="Empfohlen: Nummer.Änderung, z. B. 12.1 (Konvention in Rheinland-Pfalz). "
+                                        "Die Nummer muss je Gemeinde eindeutig sein.")
     # internalId [0..1]
     # beschreibung [0..1]
     beschreibung = models.TextField(null=True, blank=True, max_length=4096,
@@ -681,7 +684,26 @@ class BPlan(XPlan):
     # gemeinde = models.ForeignKey(AdministrativeOrganization, null=True, on_delete=models.SET_NULL)
     gemeinde = models.ManyToManyField(
         AdministrativeOrganization, blank=False, verbose_name="Gemeinde(n)")
+    # Gespeicherte Kennung für den Layernamen. Nur gesetzt, wenn die Plannummer selbst
+    # nicht als Layername taugt (Anführungszeichen, Komma, ...); bleibt danach stabil.
+    # Siehe helper/plan_kennung.py.
+    layer_kennung = models.CharField(max_length=16, null=True, blank=True, unique=True, editable=False,
+                                     verbose_name="Kennung des Layers",
+                                     help_text="Wird erzeugt, wenn die Plannummer nicht als Layername verwendet werden kann.")
     history = HistoricalRecords(m2m_fields=[gemeinde])
+
+    def save(self, *args, **kwargs):
+        if self.nummer and not self.layer_kennung and not nummer_ist_kennung(self.nummer):
+            self.layer_kennung = erzeuge_kennung(
+                self.nummer, lambda kandidat: kennung_ist_belegt(BPlan, kandidat, self.pk))
+        super().save(*args, **kwargs)
+
+    @property
+    def layer_name_teil(self):
+        """Teil des Layernamens hinter der AGS: die Nummer, sonst die gespeicherte Kennung."""
+        if self.nummer and nummer_ist_kennung(self.nummer):
+            return str(self.nummer)
+        return self.layer_kennung or None
     # planaufstellendeGemeinde [0..*], XP_Gemeinde
     # plangeber [0..*], XP_Plangeber
     # planArt [1..*], BP_PlanArt
