@@ -1,7 +1,7 @@
 
 {% extends "xplanung_light/xplan_detail_top.html" %}
 {% load l10n %}
-
+{% load file_extras %}
 {% block title %}
 <center>
 <h3>Bebauungsplan "<b>{{ bplan.name }}</b>"</h3>
@@ -69,7 +69,6 @@
       <th scope="row">Erstellungsmassstab</th>
       <td>{{ bplan.massstab|default:"--" }}</td>
     </tr>
-    {% if bplan.attachments %}
     <tr>
       <td colspan="2">
         <table class="table mb-0">
@@ -78,16 +77,20 @@
               <b>Dokumente</b>
             </thead>
           </tr>
-          {% for anlage in bplan.attachments.all %}
+          {% if bplan.attachments.all %}
+            {% for anlage in bplan.attachments.all %}
+            <tr>
+              <td>{% if anlage.public %}<b>Öffentlich: </b>{% else %}<b>Gesperrt: </b>{% endif %}{% if anlage.attachment|file_exists %}<a href="{% url 'bplanattachment-download' pk=anlage.id %}">{{ anlage.name }} (<i>{{ anlage.get_typ_display }})</a> - <i>{{ anlage.attachment|mime_type }}</i> - {{ anlage.attachment.size|filesizeformat }}{% else %}<span><i>Datei nicht gefunden!</i></span>{% endif %}</td>
+            </tr>
+            {% endfor %}
+          {% else %}
           <tr>
-            <td>{% if anlage.public %}<b>Öffentlich: </b>{% else %}<b>Gesperrt: </b>{% endif %}<a href="{% url 'bplanattachment-download' pk=anlage.id %}">{{ anlage.name }} (<i>{{ anlage.get_typ_display }})</a> - {{ anlage.file.size|filesizeformat }}</td>
+            <td>--</td>
           </tr>
-          {% endfor %}
+          {% endif %}
         </table>
       </td>
     </tr>
-    {% endif %}
-    {% if bplan.beteiligungen %}
     <tr>
       <td colspan="2">
         <table class="table mb-0">
@@ -96,15 +99,20 @@
               <b>Beteiligungsverfahren</b>
             </thead>
           </tr>
+          {% if bplan.beteiligungen.all %}
           {% for beteiligung in bplan.beteiligungen.all %}
           <tr>
             <td>{{ beteiligung.get_typ_display }} ({{ beteiligung.start_datum }} - {{ beteiligung.end_datum }}){% if beteiligung.is_active %} <span class="badge bg-success">Aktiv</span><ul>{% for gemeinde in bplan.gemeinde.all %}<li><a href="{% url 'organization-bauleitplanung-list' pk=gemeinde.id %}" target="_blank">{{ gemeinde.name }}</a></li>{% endfor %}</ul>{% endif %}</td>
           </tr>
           {% endfor %}
+          {% else %}
+            <tr>
+              <td>--</td>
+            </tr>
+          {% endif %}
         </table>
       </td>
     </tr>
-    {% endif %}
     <tr>
       <td colspan="2">
         <table class="table mb-0">
@@ -113,6 +121,7 @@
               <b>Historie</b>
             </thead>
           </tr>
+          {% if bplan.aufstellungsbeschluss_datum or  bplan.satzungsbeschluss_datum or bplan.rechtsverordnungs_datum or bplan.ausfertigungs_datum or bplan.inkrafttretens_datum or bplan.untergangs_datum %}
           {% if bplan.aufstellungsbeschluss_datum %}
           <tr>
             <th scope="row">Aufstellungsbeschluss</th>
@@ -148,6 +157,11 @@
             <th scope="row">Untergang</th>
             <td>{{ bplan.untergangs_datum }}</td>
           </tr>
+          {% endif %}
+          {% else %}
+          <tr>
+            <td>--</td>
+          </tr> 
           {% endif %}
         </table>
       </td>

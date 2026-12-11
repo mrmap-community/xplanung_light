@@ -2,6 +2,7 @@
 {% load django_bootstrap5 %}
 {% bootstrap_css %}
 {% load leaflet_tags %}
+{% load file_extras %}
 {% block title %}
 {% endblock %}
 {% block content %}
@@ -65,7 +66,6 @@
       <th scope="row">Erstellungsmassstab</th>
       <td>{{ plan.massstab|default:"--" }}</td>
     </tr>
-    {% if plan.attachments %}
     <tr>
       <td colspan="2">
         <table class="table mb-0">
@@ -74,16 +74,20 @@
               <b>Dokumente</b>
             </thead>
           </tr>
+          {% if plan.attachments.all %}
           {% for anlage in plan.attachments.all %}
           <tr>
-            <td>{% if anlage.public %}<b>Öffentlich: </b>{% else %}<b>Gesperrt: </b>{% endif %}<a href="{% url 'fplanattachment-download' pk=anlage.id %}">{{ anlage.name }} (<i>{{ anlage.get_typ_display }})</i></a> - {{ anlage.file.size|filesizeformat }}</td>
+            <td>{% if anlage.public %}<b>Öffentlich: </b>{% else %}<b>Gesperrt: </b>{% endif %}{% if anlage.attachment|file_exists %}<a href="{% url 'fplanattachment-download' pk=anlage.id %}">{{ anlage.name }} (<i>{{ anlage.get_typ_display }})</a> - <i>{{ anlage.attachment|mime_type }}</i> - {{ anlage.attachment.size|filesizeformat }}{% else %}<span><i>Datei nicht gefunden!</i></span>{% endif %}</td>
           </tr>
           {% endfor %}
+          {% else %}
+          <tr>
+            <td>--</td>
+          </tr>
+          {% endif %}
         </table>
       </td>
     </tr>
-    {% endif %}
-    {% if plan.beteiligungen %}
     <tr>
       <td colspan="2">
         <table class="table mb-0">
@@ -92,15 +96,20 @@
               <b>Beteiligungsverfahren</b>
             </thead>
           </tr>
+          {% if plan.beteiligungen.all %}
           {% for beteiligung in plan.beteiligungen.all %}
           <tr>
             <td>{{ beteiligung.get_typ_display }} ({{ beteiligung.start_datum }} - {{ beteiligung.end_datum }}){% if beteiligung.is_active %} <span class="badge bg-success">Aktiv</span><ul>{% for gemeinde in plan.gemeinde.all %}<li><a href="{% url 'organization-bauleitplanung-list' pk=gemeinde.id %}" target="_blank">{{ gemeinde.name }}</a></li>{% endfor %}</ul>{% endif %}</td>
           </tr>
           {% endfor %}
+          {% else %}
+          <tr>
+            <td>--</td>
+          </tr>
+          {% endif %}
         </table>
       </td>
     </tr>
-    {% endif %}
     <tr>
       <td colspan="2">
         <table class="table mb-0">
@@ -109,6 +118,7 @@
               <b>Historie</b>
             </thead>
           </tr>
+          {% if plan.aufstellungsbeschluss_datum or  plan.planbeschluss_datum or plan.wirksamkeits_datum or plan.untergangs_datum %}
           {% if plan.aufstellungsbeschluss_datum %}
           <tr>
             <th scope="row">Aufstellungsbeschluss</th>
@@ -131,6 +141,11 @@
           <tr>
             <th scope="row">Untergang</th>
             <td>{{ plan.untergangs_datum }}</td>
+          </tr>
+          {% endif %}
+          {% else %}
+          <tr>
+            <td>--</td>
           </tr>
           {% endif %}
         </table>
@@ -236,7 +251,6 @@
       <th scope="row">Erstellungsmassstab</th>
       <td>{{ plan.massstab|default:"--" }}</td>
     </tr>
-    {% if plan.attachments %}
     <tr>
       <td colspan="2">
         <table class="table mb-0">
@@ -245,16 +259,20 @@
               <b>Dokumente</b>
             </thead>
           </tr>
+          {% if plan.attachments.all %}
           {% for anlage in plan.attachments.all %}
           <tr>
-            <td>{% if anlage.public %}<b>Öffentlich: </b>{% else %}<b>Gesperrt: </b>{% endif %}<a href="{% url 'bplanattachment-download' pk=anlage.id %}">{{ anlage.name }} (<i>{{ anlage.get_typ_display }})</i></a> - {{ anlage.file.size|filesizeformat }}</td>
+            <td>{% if anlage.public %}<b>Öffentlich: </b>{% else %}<b>Gesperrt: </b>{% endif %}{% if anlage.attachment|file_exists %}<a href="{% url 'bplanattachment-download' pk=anlage.id %}">{{ anlage.name }} (<i>{{ anlage.get_typ_display }})</a> - <i>{{ anlage.attachment|mime_type }}</i> - {{ anlage.attachment.size|filesizeformat }}{% else %}<span><i>Datei nicht gefunden!</i></span>{% endif %}</td>
           </tr>
           {% endfor %}
+          {% else %}
+          <tr>
+            <td>--</td>
+          </tr>
+          {% endif %}
         </table>
       </td>
     </tr>
-    {% endif %}
-    {% if plan.beteiligungen %}
     <tr>
       <td colspan="2">
         <table class="table mb-0">
@@ -263,15 +281,20 @@
               <b>Beteiligungsverfahren</b>
             </thead>
           </tr>
+          {% if plan.beteiligungen.all %}
           {% for beteiligung in plan.beteiligungen.all %}
           <tr>
             <td>{{ beteiligung.get_typ_display }} ({{ beteiligung.start_datum }} - {{ beteiligung.end_datum }}){% if beteiligung.is_active %} <span class="badge bg-success">Aktiv</span> <ul>{% for gemeinde in plan.gemeinde.all %}<li><a href="{% url 'organization-bauleitplanung-list' pk=gemeinde.id %}" target="_blank">{{ gemeinde.name }}</a></li>{% endfor %}</ul>{% endif %}</td>
           </tr>
           {% endfor %}
+          {% else %}
+          <tr>
+            <td>--</td>
+          </tr>
+          {% endif %}
         </table>
       </td>
     </tr>
-    {% endif %}
     <tr>
       <td colspan="2">
         <table class="table mb-0">
@@ -280,6 +303,7 @@
               <b>Historie</b>
             </thead>
           </tr>
+          {% if plan.aufstellungsbeschluss_datum or  plan.satzungsbeschluss_datum or plan.rechtsverordnungs_datum or plan.ausfertigungs_datum or plan.inkrafttretens_datum or plan.untergangs_datum %}
           {% if plan.aufstellungsbeschluss_datum %}
           <tr>
             <th scope="row">Aufstellungsbeschluss</th>
@@ -314,6 +338,11 @@
           <tr>
             <th scope="row">Untergang</th>
             <td>{{ plan.untergangs_datum }}</td>
+          </tr>
+          {% endif %}
+          {% else %}
+          <tr>
+            <td>--</td>
           </tr>
           {% endif %}
         </table>
