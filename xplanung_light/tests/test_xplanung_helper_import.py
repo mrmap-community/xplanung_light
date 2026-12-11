@@ -161,7 +161,7 @@ class XPlanungImportTests(TestCase):
         """
         for version, ns in (("5.4", XPLAN_NS_54), ("5.1", XPLAN_NS_51)):
             with self.subTest(version=version):
-                gml = make_gml(name=f"Altversion {version}", xplan_ns=ns)
+                gml = make_gml(name=f"Altversion {version}", nummer=f"2099.{version}", xplan_ns=ns)
                 selbst = XPlanung(gml_upload(gml)).import_plan(plan_typ="bplan")
                 self.assertTrue(selbst)
                 plan = BPlan.objects.get(name=f"Altversion {version}")

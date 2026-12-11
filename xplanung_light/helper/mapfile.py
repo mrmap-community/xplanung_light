@@ -543,8 +543,9 @@ class MapfileGenerator():
         """
         for bplan in bplaene:
             layer_count = layer_count + 1
-            if bplan.nummer:
-                bplan_nummer = bplan.nummer
+            if bplan.layer_name_teil:
+                # Nummer, wenn sie als Layername taugt, sonst die gespeicherte Kennung
+                bplan_nummer = bplan.layer_name_teil
             else:
                 # Falls mehrere Bebauungspläne mit derselben Nummer vorhanden sein sollten
                 bplan_nummer = "lc_" + str(layer_count)

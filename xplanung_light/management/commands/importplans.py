@@ -8,6 +8,7 @@ from django.contrib.gis.geos import GEOSGeometry
 from django.contrib.gis.gdal import DataSource
 #from osgeo import gdal
 from django.core.management.base import BaseCommand, CommandError, CommandParser
+from xplanung_light.helper.plan_kennung import nummer_konflikte, konflikt_meldung
 from xplanung_light.models import AdministrativeOrganization, BPlan, BPlanSpezExterneReferenz, FPlan, FPlanSpezExterneReferenz
 
 class Command(BaseCommand):
@@ -219,6 +220,13 @@ class Command(BaseCommand):
                             existing_plan_query = BPlan.objects.filter(name=mandatory_fields_dict['name'], gemeinde=orga)
                         if plan_typ == 'fplan':
                             existing_plan_query = FPlan.objects.filter(name=mandatory_fields_dict['name'], gemeinde=orga)
+                        # Die Nummer muss je Gemeinde eindeutig sein - sonst Plan überspringen
+                        konflikte = nummer_konflikte(
+                            BPlan if plan_typ == 'bplan' else FPlan, mandatory_fields_dict['nummer'], [orga],
+                            existing_plan_query.get().pk if existing_plan_query.count() == 1 else None)
+                        if konflikte:
+                            print("Fehler: " + konflikt_meldung(mandatory_fields_dict['nummer'], konflikte) + " Plan wird übersprungen.")
+                            continue
                         if existing_plan_query.count() > 1:
                             print("Fehler: Mehr als ein Plan mit dem gleichen Namen in der gleichen Kommune gefunden!")   
                         if existing_plan_query.count() == 1:

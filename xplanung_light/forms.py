@@ -23,6 +23,7 @@ from django.contrib.auth.forms import UserCreationForm
 from django.contrib.auth.models import User
 from xplanung_light.models import BPlan, BPlanSpezExterneReferenz, BPlanBeteiligung, AdministrativeOrganization, Uvp, FPlanUvp
 from xplanung_light.models import FPlan, FPlanSpezExterneReferenz, FPlanBeteiligung, FPlanBeteiligungBeitrag, FPlanBeteiligungBeitragAnhang
+from xplanung_light.helper.plan_kennung import nummer_konflikte, konflikt_meldung
 from xplanung_light.models import ContactOrganization, ToebUnit, AdminOrgaUser, RequestForRole
 from xplanung_light.models import BPlanBeteiligungToebNotification, FPlanBeteiligungToebNotification
 from xplanung_light.models import BPlanBeteiligungBeitrag, BPlanBeteiligungBeitragAnhang
@@ -603,7 +604,26 @@ class OrganizationSelect2Single(autocomplete.ModelSelect2):
         return option
 
 
-class BPlanCreateForm(ModelForm):
+class NummerEindeutigMixin:
+    """
+    Die Plannummer muss je Gemeinde eindeutig sein (helper/plan_kennung.py).
+    Gilt für Anlegen und Ändern von BPlan und FPlan.
+    """
+
+    def clean(self):
+        cleaned_data = super().clean()
+        nummer = cleaned_data.get("nummer")
+        gemeinden = cleaned_data.get("gemeinde")
+        if gemeinden is None and self.instance.pk:
+            gemeinden = self.instance.gemeinde.all()
+        if nummer and gemeinden:
+            konflikte = nummer_konflikte(self._meta.model, nummer, gemeinden, self.instance.pk)
+            if konflikte:
+                self.add_error("nummer", konflikt_meldung(nummer, konflikte))
+        return cleaned_data
+
+
+class BPlanCreateForm(NummerEindeutigMixin, ModelForm):
     """
     for crispy-forms
     """
@@ -799,7 +819,7 @@ class BPlanCreateForm(ModelForm):
         # }
 
 
-class BPlanUpdateForm(ModelForm):
+class BPlanUpdateForm(NummerEindeutigMixin, ModelForm):
 
     """
     for crispy-forms
@@ -966,7 +986,7 @@ class BPlanUpdateForm(ModelForm):
                   ]
 
 
-class FPlanCreateForm(ModelForm):
+class FPlanCreateForm(NummerEindeutigMixin, ModelForm):
     """
     for crispy-forms
     """
@@ -1117,7 +1137,7 @@ class FPlanCreateForm(ModelForm):
         # }
 
 
-class FPlanUpdateForm(ModelForm):
+class FPlanUpdateForm(NummerEindeutigMixin, ModelForm):
 
     """
     for crispy-forms
