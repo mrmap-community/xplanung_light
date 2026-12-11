@@ -662,7 +662,7 @@ class BPlanTable(tables.Table):
         ogr_geom = OGRGeometry(str(value), srs=4326)
         extent = ogr_geom.extent
         # lat/lon !
-        return format_html('<i class="fa fa-search-plus" aria-hidden="true" onclick="mapGlobal.fitBounds([[{}, {}], [{}, {}]]);"></i>', extent[1], extent[0], extent[3], extent[2])
+        return format_html('<i class="fa fa-search-plus" aria-hidden="true" onclick="mapGlobal.fitBounds([[{}, {}], [{}, {}]]);getElementById(\'bplan_list_map\').focus();"></i>', extent[1], extent[0], extent[3], extent[2])
 
     def render_count_attachments(self, value, record):
         if value == 0:
@@ -725,7 +725,7 @@ class BPlanPublicTable(tables.Table):
         ogr_geom = OGRGeometry(str(value), srs=4326)
         extent = ogr_geom.extent
         # lat/lon !
-        return format_html('<i class="fa fa-search-plus" aria-hidden="true" onclick="mapGlobal.fitBounds([[{}, {}], [{}, {}]]);"></i>', extent[1], extent[0], extent[3], extent[2])
+        return format_html('<i class="fa fa-search-plus" aria-hidden="true" onclick="mapGlobal.fitBounds([[{}, {}], [{}, {}]]);getElementById(\'bplan_list_map\').focus();"></i>', extent[1], extent[0], extent[3], extent[2])
 
     class Meta:
         model = BPlan
@@ -774,7 +774,7 @@ class FPlanTable(tables.Table):
         ogr_geom = OGRGeometry(str(value), srs=4326)
         extent = ogr_geom.extent
         # lat/lon !
-        return format_html('<i class="fa fa-search-plus" aria-hidden="true" onclick="mapGlobal.fitBounds([[{}, {}], [{}, {}]]);"></i>', extent[1], extent[0], extent[3], extent[2])
+        return format_html('<i class="fa fa-search-plus" aria-hidden="true" onclick="mapGlobal.fitBounds([[{}, {}], [{}, {}]]);getElementById(\'fplan_list_map\').focus();"></i>', extent[1], extent[0], extent[3], extent[2])
 
     def render_count_attachments(self, value, record):
         if value == 0:
@@ -824,7 +824,7 @@ class FPlanPublicTable(tables.Table):
         ogr_geom = OGRGeometry(str(value), srs=4326)
         extent = ogr_geom.extent
         # lat/lon !
-        return format_html('<i class="fa fa-search-plus" aria-hidden="true" onclick="mapGlobal.fitBounds([[{}, {}], [{}, {}]]);"></i>', extent[1], extent[0], extent[3], extent[2])
+        return format_html('<i class="fa fa-search-plus" aria-hidden="true" onclick="mapGlobal.fitBounds([[{}, {}], [{}, {}]]);getElementById(\'fplan_list_map\').focus();"></i>', extent[1], extent[0], extent[3], extent[2])
 
     class Meta:
         model = FPlan
