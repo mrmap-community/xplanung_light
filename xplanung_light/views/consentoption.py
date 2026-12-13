@@ -1,3 +1,4 @@
+from django.contrib.auth.mixins import LoginRequiredMixin
 from django.http import  HttpResponseRedirect
 from django.views.generic import (CreateView, UpdateView, DeleteView)
 from xplanung_light.models import ConsentOption
@@ -12,7 +13,7 @@ from formset.views import FormViewMixin
 from datetime import datetime
 from xplanung_light.views.user import ExtentUserOrgaInfo
 
-class ConsentOptionCreateView(ExtentUserOrgaInfo, FormViewMixin, SuccessMessageMixin, CreateView):
+class ConsentOptionCreateView(LoginRequiredMixin, ExtentUserOrgaInfo, FormViewMixin, SuccessMessageMixin, CreateView):
     model = ConsentOption
     form_class = ConsentOptionForm
     template_name = "xplanung_light/consentoption_form.html"
@@ -32,11 +33,9 @@ class ConsentOptionCreateView(ExtentUserOrgaInfo, FormViewMixin, SuccessMessageM
         """
         Liefert das Formular für die ConsentOption, wenn Nutzer superuser ist.
         """
-        form = super().get_form(self.form_class)
-        if self.request.user.is_superuser:
-            return form
-        else:
-            return False
+        if not self.request.user.is_superuser:
+            raise PermissionDenied("Nutzer ist nicht der zentrale Administrator!")
+        return super().get_form(self.form_class)
 
     def form_valid(self, form):
         if self.request.user.is_superuser:
@@ -48,7 +47,7 @@ class ConsentOptionCreateView(ExtentUserOrgaInfo, FormViewMixin, SuccessMessageM
         return reverse_lazy("consentoption-list")
     
 
-class ConsentOptionUpdateView(ExtentUserOrgaInfo, FormViewMixin, SuccessMessageMixin, UpdateView):
+class ConsentOptionUpdateView(LoginRequiredMixin, ExtentUserOrgaInfo, FormViewMixin, SuccessMessageMixin, UpdateView):
     model = ConsentOption
     form_class = ConsentOptionForm
     template_name = "xplanung_light/consentoption_form.html"
@@ -68,11 +67,9 @@ class ConsentOptionUpdateView(ExtentUserOrgaInfo, FormViewMixin, SuccessMessageM
         """
         Liefert das Formular für die ConsentOption, wenn Nutzer superuser ist.
         """
-        form = super().get_form(self.form_class)
-        if self.request.user.is_superuser:
-            return form
-        else:
-            return False
+        if not self.request.user.is_superuser:
+            raise PermissionDenied("Nutzer ist nicht der zentrale Administrator!")
+        return super().get_form(self.form_class)
     
     def form_valid(self, form):
         if self.request.user.is_superuser:
@@ -98,7 +95,7 @@ class ConsentOptionListView(ExtentUserOrgaInfo, SingleTableView):
     template_name = "xplanung_light/consentoption_list.html"
 
 
-class ConsentOptionDeleteView(ExtentUserOrgaInfo, SuccessMessageMixin, DeleteView):
+class ConsentOptionDeleteView(LoginRequiredMixin, ExtentUserOrgaInfo, SuccessMessageMixin, DeleteView):
     model = ConsentOption
     success_message = "Zustimmungsoption wurde gelöscht!"
     template_name = "xplanung_light/consentoption_confirm_delete.html"

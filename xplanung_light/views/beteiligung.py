@@ -445,7 +445,7 @@ class BeteiligungenOrgaListView(LoginRequiredMixin, BeteiligungenListView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['gemeinde'] = AdministrativeOrganization.objects.get(
+        context['gemeinde'] = get_object_or_404(AdministrativeOrganization, 
             pk=self.kwargs['pk'])
         return context
 
@@ -1267,7 +1267,7 @@ class BeteiligungPdfView(DetailView):
         self.beteiligung = get_object_or_404(
             self.model, pk=kwargs['beteiligungid'], **{f"{self.plantyp}_id": kwargs['planid']})
         # self.beteiligung = self.model.objects.get(pk=kwargs['beteiligungid'])
-        self.plan = self.planmodel.objects.get(pk=kwargs['planid'])
+        self.plan = get_object_or_404(self.planmodel, pk=kwargs['planid'])
         # print(self.beteiligung)
         return super().dispatch(request, *args, **kwargs)
 

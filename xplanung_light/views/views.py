@@ -185,7 +185,7 @@ def get_beteiligung_beitrag_attachment_orig(request, **kwargs):
 
 def xplan_html(request, pk: int):
     if pk:
-        orga = AdministrativeOrganization.objects.get(pk=pk)
+        orga = get_object_or_404(AdministrativeOrganization, pk=pk)
     else:
         orga = None
     # bplan_list = BPlan.objects.filter(gemeinde=orga)
@@ -547,7 +547,7 @@ def ows(request, pk: int):
     OWS Proxy für den Mapserver, der per mapscript aufgerufen wird. Beim GetFeatureInfo wird in den Prozess eingegriffen und die HTML-Anzeige der Django Anwendung
     zurückgeliefert.
     """
-    orga = AdministrativeOrganization.objects.get(pk=pk)
+    orga = get_object_or_404(AdministrativeOrganization, pk=pk)
     req = mapscript.OWSRequest()
     """
     req.setParameter( 'SERVICE', 'WMS' )
@@ -838,7 +838,7 @@ def vg_list(request):
 
 
 def childs_map(request, pk: int):
-    orga = AdministrativeOrganization.objects.get(pk=pk)
+    orga = get_object_or_404(AdministrativeOrganization, pk=pk)
     ortsgemeinden = AdministrativeOrganization.objects.none()
     geojson = {"type": "FeatureCollection", "features": []}
     if orga.gs == '000' and not orga.vs == '00':
@@ -1251,7 +1251,7 @@ def home(request):
 
 
 def bauleitplanung_orga_html(request, pk: int):
-    orga = AdministrativeOrganization.objects.get(id=pk)
+    orga = get_object_or_404(AdministrativeOrganization, id=pk)
     bplaene = BPlan.objects.filter(
         public=True, gemeinde__id=pk, inkrafttretens_datum__lte=timezone.now())
     fplaene = FPlan.objects.filter(
@@ -1496,7 +1496,7 @@ def beitrag_authenticate(request, **kwargs):
         beitrag_model = BPlanBeteiligungBeitrag
     if kwargs['plantyp'] == 'fplan':
         beitrag_model = FPlanBeteiligungBeitrag
-    beitrag = beitrag_model.objects.get(generic_id=kwargs['generic_id'])
+    beitrag = get_object_or_404(beitrag_model, generic_id=kwargs['generic_id'])
     gast_beitrag_authenticate_form = GastBeitragAuthenticateForm(
         request.POST if request.method == "POST" else None
     )
@@ -1553,7 +1553,9 @@ def beitrag_detail(request, **kwargs):
             beitrag_model.history.filter(id=OuterRef("pk")).order_by(
                 '-history_date').values('history_date')[:1]
         )
-    ).get(generic_id=kwargs['generic_id'])
+    ).filter(generic_id=kwargs['generic_id']).first()
+    if beitrag is None:
+        raise Http404("Beitrag nicht gefunden")
     # Permissions prüfen
     # Nur admins der Gebietskörperschaften oder superuser
     access_allowed = False

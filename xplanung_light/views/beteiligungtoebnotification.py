@@ -73,7 +73,7 @@ class BeteiligungToebNotificationListView(ExtentUserOrgaInfo, SingleTableView):
                     '-history_date').values('history_date')[:1]
             )
         )
-        plan = self.reference_model.objects.get(pk=self.kwargs['planid'])
+        plan = get_object_or_404(self.reference_model, pk=self.kwargs['planid'])
         # check ob Nutzer admin einer der Gemeinden des BPlans ist
         if self.request.user.is_superuser == False:
             for gemeinde in plan.gemeinde.all():
@@ -102,9 +102,9 @@ class BeteiligungToebNotificationListView(ExtentUserOrgaInfo, SingleTableView):
         # planid = self.kwargs['planid']
         # beteiligungid = self.kwargs['beteiligungid']
         context = super().get_context_data(**kwargs)
-        context["plan"] = self.reference_model.objects.get(pk=self.planid)
+        context["plan"] = get_object_or_404(self.reference_model, pk=self.planid)
         context["plantyp"] = self.plantyp
-        context["beteiligung"] = self.parent_model.objects.get(
+        context["beteiligung"] = get_object_or_404(self.parent_model, 
             pk=self.beteiligungid)
         if context["beteiligung"].bekanntmachung_datum <= timezone.now().date() and context["beteiligung"].end_datum >= timezone.now().date():
             context["status"] = 1
@@ -203,9 +203,9 @@ class BeteiligungToebNotificationCreateView(LoginRequiredMixin, GemeindeAdminReq
         form.instance.start = timezone.now()
         # send mail
         if self.plantyp == 'bplan':
-            plan = BPlan.objects.get(id=self.planid)
+            plan = get_object_or_404(BPlan, id=self.planid)
         if self.plantyp == 'fplan':
-            plan = FPlan.objects.get(id=self.planid)
+            plan = get_object_or_404(FPlan, id=self.planid)
         # Auslesen der Kontaktstellen Informationen
         contacts = ContactOrganization.objects.filter(
             gemeinde__id__in=plan.gemeinde.values_list('id', flat=True)).distinct()

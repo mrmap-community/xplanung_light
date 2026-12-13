@@ -327,13 +327,13 @@ class BeteiligungBeitragCreateView(ExtentUserOrgaInfo, EditCollectionView):
         """
         context = super().get_context_data(**kwargs)
         context["plantyp"] = self.kwargs['plantyp']
-        context["plan"] = self.planmodel.objects.get(pk=self.kwargs['planid'])
+        context["plan"] = get_object_or_404(self.planmodel, pk=self.kwargs['planid'])
         # try except logic
         beteiligung = None
-        beteiligung = self.model.objects.get(pk=self.kwargs['pk'])
+        beteiligung = get_object_or_404(self.model, pk=self.kwargs['pk'])
         context["beteiligung"] = beteiligung
         if 'orga_id' in self.kwargs.keys():
-            orga = AdministrativeOrganization.objects.get(
+            orga = get_object_or_404(AdministrativeOrganization, 
                 pk=self.kwargs['orga_id'])
             context["orga"] = orga
         consent_options = None
@@ -377,9 +377,9 @@ class BeteiligungBeitragCreateView(ExtentUserOrgaInfo, EditCollectionView):
             # https://opensource.com/article/22/12/django-send-emails-smtp
             #
             if self.plantyp == 'bplan':
-                plan = BPlan.objects.get(id=planid)
+                plan = get_object_or_404(BPlan, id=planid)
             if self.plantyp == 'fplan':
-                plan = FPlan.objects.get(id=planid)
+                plan = get_object_or_404(FPlan, id=planid)
             # Auslesen der Kontaktstellen Informationen
             contacts = ContactOrganization.objects.filter(
                 gemeinde__id__in=plan.gemeinde.values_list('id', flat=True)).distinct()
@@ -664,12 +664,12 @@ class BeteiligungBeitragGenericUpdateView(GemeindeAdminRequiredMixin, ExtentUser
         """
         context = super().get_context_data(**kwargs)
         context["plantyp"] = self.kwargs['plantyp']
-        plan = self.planmodel.objects.get(pk=self.kwargs['planid'])
+        plan = get_object_or_404(self.planmodel, pk=self.kwargs['planid'])
         context["plan"] = plan
         # dispatch() hat die Beteiligung bereits mit get_object_or_404
         # abgesichert - ein fehlender Datensatz erreicht diese Methode nie,
         # das frühere try/except mit leerem pass war unerreichbar.
-        beteiligung = self.beteiligung_model.objects.get(
+        beteiligung = get_object_or_404(self.beteiligung_model, 
             pk=self.kwargs['beteiligungid'])
         context["beteiligung"] = beteiligung
         # context["beitrag"] = self.get_object()
@@ -817,13 +817,13 @@ class BeteiligungBeitragToebCreateView(ExtentUserOrgaInfo, LoginRequiredMixin, F
         """
         context = super().get_context_data(**kwargs)
         context["plantyp"] = self.kwargs['plantyp']
-        plan = self.planmodel.objects.get(pk=self.kwargs['planid'])
+        plan = get_object_or_404(self.planmodel, pk=self.kwargs['planid'])
         context["plan"] = plan
         # debug
         # print("get_context_data: plan name: " + plan.name)
         # dispatch() hat die Beteiligung bereits mit get_object_or_404
         # abgesichert - das try/except mit leerem pass war unerreichbar.
-        beteiligung = self.model_parent.objects.get(
+        beteiligung = get_object_or_404(self.model_parent, 
             pk=self.kwargs['beteiligungid'])
         context["beteiligung"] = beteiligung
         # Extra Context - hier wird definiert, ob create oder update aufgerufen wurde
@@ -968,11 +968,11 @@ class BeteiligungBeitragToebUpdateView(LoginRequiredMixin, ExtentUserOrgaInfo, E
         """
         context = super().get_context_data(**kwargs)
         context["plantyp"] = self.kwargs['plantyp']
-        plan = self.planmodel.objects.get(pk=self.kwargs['planid'])
+        plan = get_object_or_404(self.planmodel, pk=self.kwargs['planid'])
         context["plan"] = plan
         # dispatch() stellt über get_object() sicher, dass die Beteiligung
         # existiert - das frühere try/except mit leerem pass war unerreichbar.
-        beteiligung = self.beteiligung_model.objects.get(
+        beteiligung = get_object_or_404(self.beteiligung_model, 
             pk=self.kwargs['beteiligungid'])
         context["beteiligung"] = beteiligung
         # context["beitrag"] = self.get_object()
@@ -1068,7 +1068,7 @@ class BeteiligungBeitragToebDeleteView(LoginRequiredMixin, ExtentUserOrgaInfo, U
     """
     def get_queryset(self, **kwargs):
         qs = super().get_queryset()
-        plan = self.reference_model.objects.get(pk=self.kwargs['planid'])
+        plan = get_object_or_404(self.reference_model, pk=self.kwargs['planid'])
         # check ob Nutzer toeb reporter für die jeweilige TOEBUnit ist
         if self.request.user.is_superuser == False:
             toeb_unit_orga = ToebUnit.objects.filter(id=self.object.toeb.id).values('organization')
