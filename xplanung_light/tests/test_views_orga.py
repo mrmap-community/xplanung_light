@@ -154,26 +154,28 @@ class RegisterTests(TestCase):
         self.assertEqual(r.status_code, 200)
         self.assertTrue(r.context["form"].errors)
 
-    def test_valid_post_creates_user_and_logs_in(self):
+    def test_valid_post_creates_inactive_user_without_login(self):
         """
         Was wird geprüft:
             Gültige Registrierung mit korrektem Captcha.
 
         Warum:
-            Der neue Nutzer soll direkt angemeldet sein.
+            Das Konto muss erst über die Aktivierungsmail bestätigt werden; ein Auto-Login
+            gibt es nicht mehr (Audit-Punkt 6).
 
         Erwartung:
-            Weiterleitung auf die Startseite, Nutzer existiert, die Session enthält eine
-            Nutzer-ID.
+            Status 200 mit der Hinweisseite, Nutzer existiert inaktiv, die Session enthält
+            keine Nutzer-ID.
 
         Hinweis:
             Das Formular verlangt ein Captcha, deshalb kommen die Felder aus
-            captcha_fields().
+            captcha_fields(). Die Details der Aktivierung testet test_email_verifikation.
         """
         data = {"username": "neuer_user", "email": "neu@example.com",
                 "password1": "Sup3r-geheim-pw!", "password2": "Sup3r-geheim-pw!"}
         r = self.client.post(reverse("register"), {**data, **captcha_fields()})
-        self.assertEqual(r.status_code, 302, r.context["form"].errors if r.context else "")
-        self.assertRedirects(r, reverse("home"), fetch_redirect_response=False)
-        self.assertTrue(User.objects.filter(username="neuer_user").exists())
-        self.assertIn("_auth_user_id", self.client.session)
+        self.assertEqual(r.status_code, 200, r.context["form"].errors if r.context and "form" in r.context else "")
+        self.assertTemplateUsed(r, "registration/register_done.html")
+        user = User.objects.get(username="neuer_user")
+        self.assertFalse(user.is_active)
+        self.assertNotIn("_auth_user_id", self.client.session)

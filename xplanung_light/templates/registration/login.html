@@ -1,7 +1,11 @@
 {% extends "../xplanung_light/layout.html" %}
 {% block content %}
 {% if form.errors %}
+{% if form.non_field_errors %}
+{% for fehler in form.non_field_errors %}<p>{{ fehler }}</p>{% endfor %}
+{% else %}
 <p>Your username and password didn't match. Please try again.</p>
+{% endif %}
 {% endif %}
 {% if next %}
     {% if user.is_authenticated %}

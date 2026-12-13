@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8"/>
+    <title></title>
+</head>
+<body>
+Willkommen bei XPlanung-light, {{ username }}!<br><br>
+Bitte bestätigen Sie Ihre E-Mail-Adresse, um Ihr Konto zu aktivieren:<br><br>
+<a href="{{ activation_link }}">{{ activation_link }}</a><br><br>
+Der Link ist nur begrenzte Zeit gültig. Wenn Sie sich nicht registriert haben, können Sie diese Mail ignorieren.<br><br>
+________________________<br>
+Ihr XPlanung-light Team:<br>
+{{ metadata_contact.organization_name }}<br>
+{{ metadata_contact.phone }}<br>
+<a href="mailto:{{ metadata_contact.email }}">{{ metadata_contact.email }}</a><br>
+</body>
+</html>

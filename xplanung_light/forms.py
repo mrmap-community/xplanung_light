@@ -19,7 +19,7 @@ from django.forms.models import ModelForm
 from datetime import timedelta, datetime
 from django.utils import timezone
 from django import forms
-from django.contrib.auth.forms import UserCreationForm
+from django.contrib.auth.forms import UserCreationForm, AuthenticationForm
 from django.contrib.auth.models import User
 from xplanung_light.models import BPlan, BPlanSpezExterneReferenz, BPlanBeteiligung, AdministrativeOrganization, Uvp, FPlanUvp
 from xplanung_light.models import FPlan, FPlanSpezExterneReferenz, FPlanBeteiligung, FPlanBeteiligungBeitrag, FPlanBeteiligungBeitragAnhang
@@ -476,6 +476,9 @@ class RegistrationForm(UserCreationForm):
         """
         # Save the User model first
         user = super().save(commit=False)
+        # Konto bleibt inaktiv, bis die E-Mail-Adresse über den Link in der Aktivierungsmail
+        # bestätigt wurde (helper/aktivierung.py).
+        user.is_active = False
 
         if commit:
             user.save()
@@ -484,6 +487,32 @@ class RegistrationForm(UserCreationForm):
             profile.phone = self.cleaned_data['phone']
             profile.save()
         return user
+
+
+class AktivierungsAuthenticationForm(AuthenticationForm):
+    """
+    Login-Formular. Das Standardverhalten meldet bei einem inaktiven Konto nur "Benutzername oder
+    Passwort falsch". Wenn Nutzername und Passwort stimmen, das Konto aber noch nicht über die
+    Aktivierungsmail bestätigt wurde, sagen wir das ausdrücklich.
+    """
+
+    def clean(self):
+        try:
+            return super().clean()
+        except forms.ValidationError:
+            username = self.cleaned_data.get("username")
+            password = self.cleaned_data.get("password")
+            if username and password:
+                user = User.objects.filter(
+                    **{f"{User.USERNAME_FIELD}__iexact": username}).first()
+                if user is not None and not user.is_active and user.check_password(password):
+                    raise forms.ValidationError(
+                        "Ihr Konto ist noch nicht aktiviert. Bitte bestätigen Sie Ihre "
+                        "E-Mail-Adresse über den Link in der Mail, die wir Ihnen bei der "
+                        "Registrierung geschickt haben.",
+                        code="inactive",
+                    )
+            raise
 
 
 class UsernamePasswordResetForm(PasswordResetForm):
