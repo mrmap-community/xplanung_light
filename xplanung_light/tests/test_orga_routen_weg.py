@@ -178,9 +178,15 @@ class OrgaRoutenWegTests(TestCase):
             "username": "frisch", "email": "frisch@example.org",
             "password1": "Sup3r-geheim-pw!", "password2": "Sup3r-geheim-pw!",
             **captcha_felder()})
-        self.assertEqual(antwort.status_code, 302)
-        self.assertIn("_auth_user_id", self.client.session,
-                      "Registrierung loggt nicht mehr ein — Prämisse des Befunds geändert")
+        # Seit der E-Mail-Verifikation (Audit-Punkt 6) loggt die Registrierung nicht mehr
+        # ein. Der Angriffsweg bleibt für ein aktiviertes Konto geschlossen.
+        self.assertEqual(antwort.status_code, 200)
+        self.assertNotIn("_auth_user_id", self.client.session)
+        mail.outbox.clear()  # die Aktivierungsmail der Registrierung zählt hier nicht
+        nutzer = User.objects.get(username="frisch")
+        nutzer.is_active = True
+        nutzer.save()
+        self.client.force_login(nutzer)
         self.assertEqual(self.client.get("/accounts/add/").status_code, 404)
         anlage = self.client.post("/accounts/add/", data={
             "name": "Frisch-orga", "slug": "frisch-orga", "email": "frisch@example.org"})

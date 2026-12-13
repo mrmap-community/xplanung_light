@@ -1,0 +1,10 @@
+{% extends "../xplanung_light/layout.html" %}
+{% block content %}
+<h5>Bitte bestätigen Sie Ihre E-Mail-Adresse</h5>
+{% if mail_gesendet %}
+<p>Wir haben Ihnen eine E-Mail mit einem Bestätigungslink geschickt. Erst nach dem Aufruf des Links ist Ihr Konto aktiv und Sie können sich anmelden.</p>
+<p>Keine Mail erhalten? Bitte prüfen Sie auch Ihren Spam-Ordner.</p>
+{% else %}
+<div class="alert alert-warning">Ihr Konto wurde angelegt, die Bestätigungsmail konnte aber nicht versendet werden. Bitte wenden Sie sich an <a href="mailto:{{ metadata_contact.email }}">{{ metadata_contact.email }}</a>.</div>
+{% endif %}
+{% endblock %}

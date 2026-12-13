@@ -25,14 +25,14 @@ from xplanung_light.views.contactorganization import ContactOrganizationCreateVi
 from xplanung_light.views.toebunit import ToebUnitCreateView, ToebUnitListView, ToebUnitUpdateView, ToebUnitDeleteView, ToebUnitPublicListView
 from xplanung_light.views.orgauser import OrganizationUserFormViewAdmin, OrganizationUserFormViewToebReporter, UserOrganizationFormViewRoles
 from xplanung_light.views.beteiligungtoebnotification import BeteiligungToebNotificationCreateView, BeteiligungToebNotificationListView
-from xplanung_light.views.customuser import CustomPasswordResetView, CustomProfileUpdateView
+from xplanung_light.views.customuser import CustomPasswordResetView, CustomProfileUpdateView, CustomLoginView, register_activate
 from django.views.i18n import JavaScriptCatalog
 from xplanung_light.views.consentoption import ConsentOptionCreateView, ConsentOptionUpdateView, ConsentOptionListView, ConsentOptionDeleteView
 from django.urls import re_path as url
 # https://learndjango.com/tutorials/django-login-and-logout-tutorial
 urlpatterns = [
     path("", views.home, name="home"),
-    path("accounts/login/", auth_views.LoginView.as_view(next_page="home"), name="login"),
+    path("accounts/login/", CustomLoginView.as_view(), name="login"),
     path("accounts/logout/",
          auth_views.LogoutView.as_view(next_page="home"), name='logout'),
     path("accounts/password_change/", auth_views.PasswordChangeView.as_view(
@@ -52,6 +52,7 @@ urlpatterns = [
          CustomProfileUpdateView.as_view(), name='user_profile_update'),
     # https://dev.to/donesrom/how-to-set-up-django-built-in-registration-in-2023-41hg
     path("register/", views.register, name="register"),
+    path("register/activate/<uidb64>/<token>/", register_activate, name="register-activate"),
     path("about/", views.about, name="about"),
     path("version/", views.version, name="version"),
     path("datenschutz/", views.datenschutz, name="datenschutz"),

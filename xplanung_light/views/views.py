@@ -5,6 +5,7 @@ from django.contrib.auth.decorators import login_required
 import requests
 from django.shortcuts import render
 from xplanung_light.forms import RegistrationForm
+from xplanung_light.helper.aktivierung import sende_aktivierungsmail
 from django.contrib.gis.gdal import OGRGeometry
 from django.shortcuts import redirect
 from django.contrib.auth import login
@@ -1339,8 +1340,12 @@ def register(request):
         if form.is_valid():
             # form.save()
             user = form.save()
-            login(request, user)
-            return redirect('home')
+            # Kein Auto-Login: das Konto ist inaktiv, bis die Adresse bestätigt wurde
+            mail_gesendet = sende_aktivierungsmail(request, user)
+            return render(request, 'registration/register_done.html', {
+                'mail_gesendet': mail_gesendet,
+                'metadata_contact': settings.XPLANUNG_LIGHT_CONFIG['metadata_contact'],
+            })
         else:
             # print('form is invalid')
             pass

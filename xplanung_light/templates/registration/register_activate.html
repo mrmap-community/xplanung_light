@@ -1,0 +1,10 @@
+{% extends "../xplanung_light/layout.html" %}
+{% block content %}
+{% if validlink %}
+<h5>Konto aktiviert</h5>
+<p>Ihre E-Mail-Adresse wurde bestätigt. Sie können sich jetzt <a href="{% url 'login' %}">anmelden</a>.</p>
+{% else %}
+<h5>Link ungültig</h5>
+<p>Der Bestätigungslink ist ungültig oder abgelaufen, oder das Konto wurde bereits aktiviert. Sie können sich <a href="{% url 'login' %}">anmelden</a> oder sich bei Problemen an <a href="mailto:{{ metadata_contact.email }}">{{ metadata_contact.email }}</a> wenden.</p>
+{% endif %}
+{% endblock %}

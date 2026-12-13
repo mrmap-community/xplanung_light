@@ -11,6 +11,13 @@ from xplanung_light.views.user import ExtentUserOrgaInfo
 from xplanung_light.models import UserProfile
 from xplanung_light.forms import UserProfileUpdateForm
 from django.contrib import messages
+from django.contrib.auth import get_user_model
+from django.contrib.auth.views import LoginView
+from django.shortcuts import render
+from django.utils.encoding import force_str
+from django.utils.http import urlsafe_base64_decode
+from xplanung_light.forms import AktivierungsAuthenticationForm
+from xplanung_light.helper.aktivierung import aktivierungs_token_generator
 
 class CustomPasswordResetView(PasswordResetView):
 
@@ -57,3 +64,29 @@ class CustomProfileUpdateView(ExtentUserOrgaInfo, LoginRequiredMixin, SuccessMes
         return HttpResponseRedirect(reverse('user_profile_update', kwargs={'pk': self.get_object().id}))
     
 
+
+
+class CustomLoginView(LoginView):
+    """Login mit verständlicher Meldung für Konten, deren E-Mail-Adresse noch nicht bestätigt wurde."""
+    form_class = AktivierungsAuthenticationForm
+    next_page = "home"
+
+
+def register_activate(request, uidb64, token):
+    """
+    Aktiviert ein Konto über den Link aus der Aktivierungsmail. Ungültige, abgelaufene oder bereits
+    verwendete Links liefern eine Hinweisseite (Status 200), keinen Fehler.
+    """
+    User = get_user_model()
+    try:
+        user = User.objects.get(pk=force_str(urlsafe_base64_decode(uidb64)))
+    except (TypeError, ValueError, OverflowError, User.DoesNotExist):
+        user = None
+    validlink = user is not None and aktivierungs_token_generator.check_token(user, token)
+    if validlink:
+        user.is_active = True
+        user.save(update_fields=["is_active"])
+    return render(request, "registration/register_activate.html", {
+        "validlink": validlink,
+        "metadata_contact": settings.XPLANUNG_LIGHT_CONFIG['metadata_contact'],
+    })

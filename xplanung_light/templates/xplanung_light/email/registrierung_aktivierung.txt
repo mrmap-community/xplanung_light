@@ -1,0 +1,13 @@
+Willkommen bei XPlanung-light, {{ username }}!
+
+Bitte bestätigen Sie Ihre E-Mail-Adresse, um Ihr Konto zu aktivieren:
+
+{{ activation_link }}
+
+Der Link ist nur begrenzte Zeit gültig. Wenn Sie sich nicht registriert haben, können Sie diese Mail ignorieren.
+
+________________________
+Ihr XPlanung-light Team:
+{{ metadata_contact.organization_name }}
+{{ metadata_contact.phone }}
+{{ metadata_contact.email }}
