@@ -1,3 +1,4 @@
+from django.contrib.auth.mixins import LoginRequiredMixin
 from django.http import  HttpResponseRedirect
 from django.views.generic import (CreateView, UpdateView, DeleteView, ListView, DetailView)
 from xplanung_light.models import ToebUnit, BPlanBeteiligungBeitrag, FPlanBeteiligungBeitrag, BPlanBeteiligung, FPlanBeteiligung
@@ -15,7 +16,7 @@ from django.db import transaction
 from django.db.models import Case, When, Value, CharField
 from xplanung_light.views.user import ExtentUserOrgaInfo
 
-class ToebUnitCreateView(ExtentUserOrgaInfo, SuccessMessageMixin, CreateView):
+class ToebUnitCreateView(LoginRequiredMixin, ExtentUserOrgaInfo, SuccessMessageMixin, CreateView):
     model = ToebUnit
     form_class = ToebUnitCreateForm
 
@@ -80,7 +81,7 @@ class ToebUnitCreateView(ExtentUserOrgaInfo, SuccessMessageMixin, CreateView):
         return reverse_lazy("toebunit-list")
 
 
-class ToebUnitUpdateView(ExtentUserOrgaInfo, SuccessMessageMixin, UpdateView):
+class ToebUnitUpdateView(LoginRequiredMixin, ExtentUserOrgaInfo, SuccessMessageMixin, UpdateView):
     model = ToebUnit
     form_class = ToebUnitUpdateForm
     template_name = "xplanung_light/toebunit_form_update.html"
@@ -158,7 +159,7 @@ class ToebUnitUpdateView(ExtentUserOrgaInfo, SuccessMessageMixin, UpdateView):
         return reverse_lazy("toebunit-list")
 
 
-class ToebUnitListView(ExtentUserOrgaInfo, SuccessMessageMixin, SingleTableView):
+class ToebUnitListView(LoginRequiredMixin, ExtentUserOrgaInfo, SuccessMessageMixin, SingleTableView):
     model = ToebUnit
     table_class = ToebUnitTable
     template_name = "xplanung_light/toebunit_list.html"
@@ -189,7 +190,7 @@ class ToebUnitPublicListView(ExtentUserOrgaInfo, SuccessMessageMixin, SingleTabl
         return qs
     
 
-class ToebUnitDeleteView(ExtentUserOrgaInfo, SuccessMessageMixin, DeleteView):
+class ToebUnitDeleteView(LoginRequiredMixin, ExtentUserOrgaInfo, SuccessMessageMixin, DeleteView):
     model = ToebUnit
     success_message = "TOEB-Stelle wurde gelöscht!"
     template_name = "xplanung_light/toebunit_confirm_delete.html"

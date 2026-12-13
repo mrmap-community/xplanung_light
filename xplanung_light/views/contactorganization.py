@@ -1,3 +1,4 @@
+from django.contrib.auth.mixins import LoginRequiredMixin
 from django.http import  HttpResponseRedirect
 from django.views.generic import (CreateView, UpdateView, DeleteView)
 from xplanung_light.models import ContactOrganization
@@ -12,7 +13,7 @@ from django.contrib.gis.db.models import Extent
 from django.core.exceptions import PermissionDenied
 from xplanung_light.views.user import ExtentUserOrgaInfo
 
-class ContactOrganizationCreateView(ExtentUserOrgaInfo, SuccessMessageMixin, CreateView):
+class ContactOrganizationCreateView(LoginRequiredMixin, ExtentUserOrgaInfo, SuccessMessageMixin, CreateView):
     model = ContactOrganization
     form_class = ContactOrganizationCreateForm
     template_name = "xplanung_light/contact_form.html"
@@ -57,7 +58,7 @@ class ContactOrganizationCreateView(ExtentUserOrgaInfo, SuccessMessageMixin, Cre
         return reverse_lazy("contact-list")
     
 
-class ContactOrganizationUpdateView(ExtentUserOrgaInfo, SuccessMessageMixin, UpdateView):
+class ContactOrganizationUpdateView(LoginRequiredMixin, ExtentUserOrgaInfo, SuccessMessageMixin, UpdateView):
     model = ContactOrganization
     form_class = ContactOrganizationUpdateForm
     template_name = "xplanung_light/contact_form_update.html"
@@ -120,7 +121,7 @@ class ContactOrganizationUpdateView(ExtentUserOrgaInfo, SuccessMessageMixin, Upd
         return reverse_lazy("contact-list")
     
     
-class ContactOrganizationListView(ExtentUserOrgaInfo, SingleTableView):
+class ContactOrganizationListView(LoginRequiredMixin, ExtentUserOrgaInfo, SingleTableView):
     model = ContactOrganization
     table_class = ContactOrganizationTable
     template_name = "xplanung_light/contact_list.html"
@@ -139,7 +140,7 @@ class ContactOrganizationListView(ExtentUserOrgaInfo, SingleTableView):
         return qs
 
 
-class ContactOrganizationDeleteView(ExtentUserOrgaInfo, SuccessMessageMixin, DeleteView):
+class ContactOrganizationDeleteView(LoginRequiredMixin, ExtentUserOrgaInfo, SuccessMessageMixin, DeleteView):
     model = ContactOrganization
     success_message = "Kontaktorganisation wurde gelöscht!"
     template_name = "xplanung_light/contact_confirm_delete.html"

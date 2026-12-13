@@ -26,7 +26,7 @@ class AdministrativeOrganizationAutocomplete(autocomplete.Select2QuerySetView):
         return qs
 
 
-class AdministrativeOrganizationPublishingListView(ExtentUserOrgaInfo, SingleTableView):
+class AdministrativeOrganizationPublishingListView(LoginRequiredMixin, ExtentUserOrgaInfo, SingleTableView):
     """
     Tabellen View zur Auflistung der Pläne der einzelnen Gebietskörperschaften (AdministrativeOrganization) mit den 
     Zugriffspunkten der jeweiligen die OGC-Dienste 

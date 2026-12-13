@@ -97,7 +97,7 @@ class ConsentOptionCoverageTests(TestCase):
 
         self.assertIsInstance(form, ConsentOptionForm)
 
-    def test_create_get_form_returns_false_for_non_superuser(self):
+    def test_create_get_form_raises_for_non_superuser(self):
         """
         Was wird geprüft:
             get_form() der Anlegen-Ansicht für einen normalen Nutzer.
@@ -106,12 +106,14 @@ class ConsentOptionCoverageTests(TestCase):
             Nur der zentrale Administrator darf Einwilligungen anlegen.
 
         Erwartung:
-            Es wird kein Formular geliefert (False).
+            PermissionDenied (403) - früher wurde False geliefert, das führte
+            beim Rendern zu einem 500er.
         """
         view = ConsentOptionCreateView()
         view.request = self._request(self.user)
 
-        self.assertFalse(view.get_form())
+        with self.assertRaises(PermissionDenied):
+            view.get_form()
 
     def test_create_form_valid_saves_for_superuser(self):
         """
@@ -202,18 +204,19 @@ class ConsentOptionCoverageTests(TestCase):
 
         self.assertIsInstance(view.get_form(), ConsentOptionForm)
 
-    def test_update_get_form_returns_false_for_non_superuser(self):
+    def test_update_get_form_raises_for_non_superuser(self):
         """
         Was wird geprüft:
             get_form() der Bearbeiten-Ansicht für einen normalen Nutzer.
 
         Erwartung:
-            Es wird kein Formular geliefert (False).
+            PermissionDenied (403) statt False (das führte zu einem 500er).
         """
         view = ConsentOptionUpdateView()
         view.request = self._request(self.user)
 
-        self.assertFalse(view.get_form())
+        with self.assertRaises(PermissionDenied):
+            view.get_form()
 
     def test_update_get_object_allows_superuser(self):
         """
