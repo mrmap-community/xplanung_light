@@ -67,7 +67,7 @@ if ! "${SPHINX_MULTIVERSION:-sphinx-multiversion}" "${ZUSATZ[@]}" --dump-metadat
 fi
 FASSUNGEN="$("$PYTHON" -c 'import json,sys; print(len(json.load(open(sys.argv[1]))))' \
                "$METADATEN" 2>/dev/null || echo 0)"
-if [ "${FASSUNGEN:-0}" -lt 2 ]; then
+if [[ "${FASSUNGEN:-0}" -lt 2 ]]; then
   einzelbau "nur eine Referenz ($FASSUNGEN) — es gibt noch keinen Versionstag, siehe RELEASING.md"
 fi
 
@@ -85,7 +85,7 @@ rm -rf "$BAU"
 # zwei Adressen sind im Netz die übliche Quelle für Verwirrung in Suchmaschinen.
 # ---------------------------------------------------------------------------
 AKTUELLE_BAU="$BAU/$AKTUELLE_FASSUNG"
-if [ ! -d "$AKTUELLE_BAU" ]; then
+if [[ ! -d "$AKTUELLE_BAU" ]]; then
   echo "build-versionen: $AKTUELLE_FASSUNG wurde nicht gebaut — es gibt nur die Verzeichnisse der Fassungen." >&2
   exit 0
 fi
