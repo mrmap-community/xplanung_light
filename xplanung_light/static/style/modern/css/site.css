@@ -402,6 +402,22 @@ form #id_geltungsbereich-map {
     min-height: 400px;
 }
 
+/* Beteiligungsuebersicht – Kartenansicht (Umschaltung Liste/Karte):
+   die Karte bekommt eine eigene Hoehe statt der Standard-400 px von
+   django-leaflet, auf schmalen Bildschirmen etwas weniger. Die unsichtbaren
+   Klickflaechen (GeoJSON ueber den MapServer-Symbolen) zeigen den Zeiger */
+#beteiligungen_list_map {
+    height: 630px;
+}
+.beteiligungen-klickflaeche {
+    cursor: pointer;
+}
+@media (max-width: 991.98px) {
+    #beteiligungen_list_map {
+        height: 378px;
+    }
+}
+
 /* Klassenlose Eingaben und Auswahlfelder (Filter und einfache Formulare) */
 form input[type="text"]:not(.form-control),
 form select:not(.form-select) {

@@ -41,6 +41,7 @@ from django.db.models import JSONField, CharField, Func, Aggregate
 from datetime import datetime
 from django.urls import reverse
 import json
+from django.contrib.gis.geos import GEOSGeometry
 import os
 from django.core.exceptions import PermissionDenied
 from django.conf import settings
@@ -332,6 +333,9 @@ class BeteiligungenListView(TrefferzahlMixIn, ExtentUserOrgaInfo, SingleTableVie
             beteiligungen_bplaene.values('bplan').distinct(),
             beteiligungen_fplaene.values('fplan').distinct(),
         )
+        # Grundlage fuer die Klickflaechen der Kartenansicht (siehe _karte_klickflaechen):
+        # dieselben Querysets wie unten, nur noch ohne die Annotationen
+        self._karten_basis = (beteiligungen_bplaene, beteiligungen_fplaene)
         beteiligungen_bplaene = beteiligungen_bplaene.distinct().annotate(
             xplan_name=F('bplan__name'), plantyp=Value('BPlan'), xplan_id=F('bplan__id'), gemeinden=organization_json_aggregation()
         )
@@ -346,6 +350,73 @@ class BeteiligungenListView(TrefferzahlMixIn, ExtentUserOrgaInfo, SingleTableVie
         beteiligungen_plaene = beteiligungen_bplaene.union(
             beteiligungen_fplaene, all=True).order_by('end_datum')
         return beteiligungen_plaene
+
+    def get_context_data(self, **kwargs):
+        """Kontext um die Grundlagen der Kartenansicht ergaenzen.
+
+        Die Schluessel der Ebenen entsprechen denen der Planlisten
+        (views/xplan.py), damit die Vorlage dasselbe Muster fuer Grund- und
+        Overlay-Ebenen verwenden kann. ``markers`` enthaelt die
+        Geltungsbereiche der Treffer als GeoJSON; die Vorlage legt sie als
+        unsichtbare Klickflaechen ueber die MapServer-Karte, damit ein Klick
+        auf ein Verfahren dessen Offentliche Seite in einem neuen Fenster oeffnet.
+        """
+        context = super().get_context_data(**kwargs)
+        if 'further_base_layers' in settings.XPLANUNG_LIGHT_CONFIG:
+            context['further_base_layers'] = settings.XPLANUNG_LIGHT_CONFIG['further_base_layers']
+        if 'overlay_layers' in settings.XPLANUNG_LIGHT_CONFIG:
+            context['overlay_layers'] = settings.XPLANUNG_LIGHT_CONFIG['overlay_layers']
+        context['markers'] = self._karte_klickflaechen()
+        return context
+
+    def _karte_klickflaechen(self):
+        """Geltungsbereiche aller Treffer als GeoJSON-FeatureCollection.
+
+        Aufbau wie in den Planlisten (views/xplan.py): eine FeatureCollection
+        mit vereinfachten Geometrien (simplify beschleunigt den View
+        erheblich). Die sichtbare Darstellung uebernimmt der WMS des
+        MapServers (mit seinen Symbolen); diese Flaechen liegen darueber und
+        dienen nur dem Klick. Pro Verfahren wird eine Zeile gezahlt, weil
+        dasselbe Verfahren mehreren Gemeinden zugeordnet sein kann
+        (ManyToManyField).
+        """
+        grundlage = getattr(self, '_karten_basis', None)
+        featurecollection = {}
+        featurecollection['type'] = "FeatureCollection"
+        featurecollection['crs'] = {}
+        featurecollection['crs']['type'] = "name"
+        featurecollection['crs']['properties'] = {}
+        featurecollection['crs']['properties']['name'] = "EPSG:4326"
+        featurecollection['features'] = []
+        if not grundlage:
+            return featurecollection
+        for abfrage, id_feld, name_feld, plantyp in (
+                (grundlage[0], 'bplan__id', 'bplan__name', 'bplan'),
+                (grundlage[1], 'fplan__id', 'fplan__name', 'fplan')):
+            for treffer in abfrage.values(
+                    plan_id=F(id_feld), name=F(name_feld),
+                    geometrie=F(plantyp + '__geltungsbereich')).distinct():
+                if treffer['geometrie'] is None:
+                    continue
+                feature = {}
+                feature['type'] = "Feature"
+                feature['id'] = treffer['plan_id']
+                feature['properties'] = {}
+                feature['properties']['id'] = treffer['plan_id']
+                feature['properties']['pk'] = treffer['plan_id']
+                feature['properties']['name'] = treffer['name']
+                feature['properties']['plantyp'] = plantyp
+                # Alternativ - geometry ueber geos vereinfachen ;-)
+                geosgeometry = GEOSGeometry(treffer['geometrie'])
+                # Zaehle die Stuetzpunkte der generalisierten Geometrie, wenn unter 5,
+                # dann sollte die Geometrie so ausgeliefert werden, wie sie ist
+                if geosgeometry.simplify(0.0005).num_coords >= 5:
+                    feature['geometry'] = json.loads(
+                        geosgeometry.simplify(0.0005).json)
+                else:
+                    feature['geometry'] = json.loads(geosgeometry.json)
+                featurecollection['features'].append(feature)
+        return featurecollection
 
 
 class BeteiligungenOrgaListView(LoginRequiredMixin, BeteiligungenListView):
