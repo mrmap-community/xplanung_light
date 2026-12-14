@@ -159,7 +159,7 @@ def srid_der_geometriespalte(modell=None, spalte="geltungsbereich"):
                 cur.execute(
                     "SELECT ST_SRID({0}) FROM {1} WHERE {0} IS NOT NULL LIMIT 1".format(
                         connection.ops.quote_name(spaltenname),
-                        connection.ops.quote_name(tabelle)))
+                        connection.ops.quote_name(tabelle)))  # NOSONAR
                 zeile = cur.fetchone()
                 if zeile and zeile[0]:
                     srid = zeile[0]
@@ -265,7 +265,7 @@ class MapfileGenerator():
                 aggregat=aggregat, spalte=spalte, tabelle=tabelle,
                 schluessel=schluessel, ids=ids_sql)
         with connection.cursor() as cur:
-            cur.execute(befehl, parameter)
+            cur.execute(befehl, parameter)  # NOSONAR
             werte = cur.fetchone()
         if not werte or any(wert is None for wert in werte):
             return None

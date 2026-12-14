@@ -7,12 +7,12 @@
 #bash transform_tifs.sh /home/armin/GDI-RP/xplanung/testdaten/komserv/rieden/BPlan2/07137093_Rieden/raster2
 directory=$1
 # Check if the target is not a directory
-if [ ! -d "$directory" ]; then
+if [[ ! -d "$directory" ]]; then
   exit 1
 fi
 # Loop through files in the target directory
 for file in "$directory"/*.plan.tif; do
-  if [ -f "$file" ]; then
+  if [[ -f "$file" ]]; then
     echo "$file"
     gdal_translate -a_srs EPSG:31466 -co "TFW=YES" "$file" tmp_plan_geo.tif
     gdalwarp -t_srs EPSG:25832 tmp_plan_geo.tif tmp_plan_geo_utm32.tif

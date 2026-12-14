@@ -51,4 +51,4 @@ sphinxcontrib-mermaid==2.1.1
 # streichen — oder conf.py um 'myst_parser' in extensions ergänzen. Zwischen den
 # Python-Fassungen ist es eine andere Fassung (3.0.1 auf 3.9, 4.0.1 auf
 # 3.11+), gleichgültig, weil nichts daraus gebaut wird.
-myst-parser
+#myst-parser

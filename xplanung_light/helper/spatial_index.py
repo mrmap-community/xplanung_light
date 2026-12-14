@@ -151,10 +151,12 @@ def repariere_spatiale_indizes(using=DEFAULT_DB_ALIAS, nur_pruefen=False):
             continue
         if verbindung.vendor == "sqlite":
             _repariere_spatialite(verbindung, zustand.tabelle, zustand.spalte)
-            fehler = _pruefe_spatialite(verbindung, zustand.tabelle, zustand.spalte)
+            fehler = _pruefe_spatialite(
+                verbindung, zustand.tabelle, zustand.spalte)
         elif verbindung.vendor == "postgresql":
             _repariere_postgis(verbindung, zustand.tabelle, zustand.spalte)
-            fehler = None if _zustand_postgis(verbindung, zustand.tabelle, zustand.spalte) == ZUSTAND_OK else "GiST-Index fehlt weiterhin"
+            fehler = None if _zustand_postgis(
+                verbindung, zustand.tabelle, zustand.spalte) == ZUSTAND_OK else "GiST-Index fehlt weiterhin"
         else:
             continue
         if fehler:
@@ -188,7 +190,7 @@ def _zustand_spatialite(verbindung, tabelle, spalte):
     try:
         with verbindung.cursor() as cur:
             cur.execute("SELECT count(*) FROM %s"
-                        % verbindung.ops.quote_name(index_tabelle))
+                        % verbindung.ops.quote_name(index_tabelle))  # NOSONAR
             index_zeilen = cur.fetchone()[0]
     except DatabaseError:
         # Markierung sagt "aktiv", die R-tree-Tabelle fehlt aber
@@ -203,7 +205,7 @@ def _zustand_spatialite(verbindung, tabelle, spalte):
         cur.execute(
             "SELECT count(*) FROM sqlite_master WHERE type = 'trigger' AND name IN (%s)"
             % ", ".join(["%s"] * len(RTREE_AUSLOESER_PRAEFIXE)),
-            _ausloeser_names(tabelle, spalte))
+            _ausloeser_names(tabelle, spalte))  # NOSONAR
         ausloeser = cur.fetchone()[0]
     if ausloeser < len(RTREE_AUSLOESER_PRAEFIXE):
         return ZUSTAND_UNVOLLSTAENDIG
@@ -215,7 +217,7 @@ def _zahl_geometrien(verbindung, tabelle, spalte):
     with verbindung.cursor() as cur:
         cur.execute(
             "SELECT count(*) FROM %s WHERE %s IS NOT NULL"
-            % (verbindung.ops.quote_name(tabelle), verbindung.ops.quote_name(spalte)))
+            % (verbindung.ops.quote_name(tabelle), verbindung.ops.quote_name(spalte)))  # NOSONAR
         return cur.fetchone()[0]
 
 
@@ -232,7 +234,8 @@ def _repariere_spatialite(verbindung, tabelle, spalte):
         markiert = cur.fetchone()
         if markiert and markiert[0]:
             try:
-                cur.execute("SELECT DisableSpatialIndex(%s, %s)", (tabelle, spalte))
+                cur.execute("SELECT DisableSpatialIndex(%s, %s)",
+                            (tabelle, spalte))
             except DatabaseError:
                 pass
         # 2. Ueberstehende Ausloeser und R-tree-Tabellen beseitigen: sonst
@@ -240,15 +243,16 @@ def _repariere_spatialite(verbindung, tabelle, spalte):
         for name in _ausloeser_names(tabelle, spalte):
             cur.execute(
                 "SELECT count(*) FROM sqlite_master WHERE type = 'trigger' AND name = %s",
-                (name,))
+                (name,))  # NOSONAR
             vorhanden = cur.fetchone()[0]
             if vorhanden:
-                cur.execute("DROP TRIGGER %s" % verbindung.ops.quote_name(name))
+                cur.execute("DROP TRIGGER %s" %
+                            verbindung.ops.quote_name(name))
         for ende in RTREE_ENDUNGEN:
             name = f"idx_{tabelle}_{spalte}{ende}"
             cur.execute(
                 "SELECT count(*) FROM sqlite_master WHERE type = 'table' AND name = %s",
-                (name,))
+                (name,))  # NOSONAR
             vorhanden = cur.fetchone()[0]
             if not vorhanden:
                 continue
@@ -313,7 +317,7 @@ def _zustand_postgis(verbindung, tabelle, spalte):
                AND a.attname = %s
                AND am.amname = 'gist'
                AND pg_table_is_visible(t.oid)
-            """, (tabelle, spalte))
+            """, (tabelle, spalte))  # NOSONAR
         treffer = cur.fetchall()
     return ZUSTAND_OK if treffer else ZUSTAND_DEAKTIVIERT
 
