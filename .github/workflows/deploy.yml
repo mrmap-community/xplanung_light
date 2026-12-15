@@ -53,7 +53,7 @@ jobs:
 
       - name: Sphinx Abhängigkeiten installieren
         run: |
-          pip install --only-binary :all: -r docs/requirements.txt
+          pip install -r docs/requirements.txt
 
       - name: Sphinx Dokumentation bauen
         run: |

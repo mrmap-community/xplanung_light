@@ -32,7 +32,7 @@ jobs:
         
         # 1. Entfernt mapscript aus den requirements, damit pip nichts zerstört
         sed -i '/mapscript/d' requirements.txt
-        pip install --only-binary :all: -r requirements.txt
+        pip install -r requirements.txt
         
         # 2. DEINE METHODE: Wir kopieren das saubere, systemweite Mapscript direkt ins venv
         # Unter Ubuntu 24.04 liegen die Python 3.12 Systempakete in dist-packages
