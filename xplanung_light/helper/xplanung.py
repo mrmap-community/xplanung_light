@@ -146,6 +146,25 @@ class XPlanung():
                 "gml:featureMember/" + path_element + "/xplan:nummer", ns).text
         except Exception as e:
             logger.info(f"Plannummer nicht im GML gefunden: {e}")
+        # Wirksamkeitsdatum: der vollvektorielle Plan-OWS zeichnet nur
+        # wirksame Plaene (views/vollvektoriell.py) — ohne Uebernahme aus
+        # dem GML bliebe ein frisch importierter Plan fuer immer 404, weil
+        # das Formular das Datum nicht abfragt (gemessen am Beispiel
+        # Alt-Hamborn). XP_Plan fuehrt inkrafttretensDatum, FP_Plan
+        # wirksamkeitsDatum.
+        if plan_typ == 'bplan':
+            datum_feld, datum_tag = ("inkrafttretens_datum",
+                                     "xplan:inkrafttretensDatum")
+        else:
+            datum_feld, datum_tag = ("wirksamkeits_datum",
+                                     "xplan:wirksamkeitsDatum")
+        try:
+            plan_datum = datetime.datetime.strptime(
+                root.find("gml:featureMember/" + path_element + "/" + datum_tag,
+                          ns).text.strip(), "%Y-%m-%d").date()
+        except (AttributeError, ValueError) as e:
+            logger.info(f"Wirksamkeitsdatum nicht im GML gefunden: {e}")
+            plan_datum = None
         geltungsbereich_element = root.find(
             "gml:featureMember/" + path_element + "/xplan:raeumlicherGeltungsbereich/*", ns)
         geltungsbereich_text = ET.tostring(
@@ -223,6 +242,10 @@ class XPlanung():
                 existing_plan.geltungsbereich = geometry
                 existing_plan.xplan_gml = self.xml_string.strip()
                 existing_plan.xplan_gml_version = xplan_version
+                if plan_datum:
+                    # kein Ueberschreiben mit None: ein von der Verwaltung
+                    # gepflegtes Datum bleibt erhalten
+                    setattr(existing_plan, datum_feld, plan_datum)
                 if plannummer:
                     konflikte = nummer_konflikte(
                         type(existing_plan), plannummer, orgas, existing_plan.pk)
@@ -255,6 +278,8 @@ class XPlanung():
         plan.name = name
         plan.planart = planart
         plan.geltungsbereich = geometry
+        if plan_datum:
+            setattr(plan, datum_feld, plan_datum)
         plan.save()
         plan.gemeinde.set(orgas)
         #

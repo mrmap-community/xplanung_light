@@ -10,7 +10,6 @@ Planattributen wirken damit sofort, und die Berechtigung faellt mit der
 Objektberechtigung des Plans zusammen. Plaene ohne (renderbares) GML antworten
 mit 404 — der Dienst publiziert nur, was er wirklich zeichnen kann.
 """
-import datetime
 import threading
 from urllib.parse import parse_qs
 
@@ -25,7 +24,7 @@ import mapscript
 from django.apps import apps
 
 from xplanung_light.helper.vollvektoriell import (
-    gml_datei_fuer_plan, generate_mapfile_plan)
+    gml_datei_fuer_plan, generate_mapfile_plan, plan_wirksam)
 from xplanung_light.models import BPlan, FPlan
 from xplanung_light.views.views import verwerfe_ows_schreibparameter
 
@@ -39,11 +38,10 @@ _DISPATCH_SPERRE = threading.Lock()
 
 
 def _wirksam(plan, plantyp):
-    """Sichtbarkeitsregel des WMS (Falle: nur wirksame Plaene zeichnen)."""
-    heute = datetime.date.today()
-    if plantyp == 'bplan':
-        return bool(plan.inkrafttretens_datum and plan.inkrafttretens_datum <= heute)
-    return bool(plan.wirksamkeits_datum and plan.wirksamkeits_datum <= heute)
+    """Sichtbarkeitsregel des WMS (Falle: nur wirksame Plaene zeichnen) —
+    dieselbe Regel, mit der helper/vollvektoriell.py den Link auf der
+    Detailseite steuert, damit beide nicht auseinanderlaufen."""
+    return plan_wirksam(plan)
 
 
 def ows_plan(request, pk: int, plantyp: str):
