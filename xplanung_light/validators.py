@@ -22,6 +22,20 @@ def namespace(element):
     return m.group(0) if m else ''
 
 
+# Unterstuetzte XPlanung-Fassungen fuer die GML-Validierung: 5.1 bis 5.4
+# und 6.0 (der Namespace 6/0 deckt auch 6.1 ab). Import und Proxy lesen
+# Version und Namespace aus dem Dokument selbst, daher genuegt diese eine
+# Stelle - die fruhere, noch engere Whitelist (nur 5.1/5.4/6.0) hatte
+# gueltige 5.2-Dateien (Beispiel Alt-Hamborn) abgelehnt.
+XPLAN_UNTERSTUETZTE_ROOT_ELEMENTE = {
+    "{http://www.xplanung.de/xplangml/5/1}XPlanAuszug",
+    "{http://www.xplanung.de/xplangml/5/2}XPlanAuszug",
+    "{http://www.xplanung.de/xplangml/5/3}XPlanAuszug",
+    "{http://www.xplanung.de/xplangml/5/4}XPlanAuszug",
+    "{http://www.xplanung.de/xplangml/6/0}XPlanAuszug",
+}
+
+
 def validate_xplan_attachment_mimetype(value):
     value.seek(0)
     mime = magic.from_buffer(
@@ -357,9 +371,13 @@ def bplan_content_validator(xplan_file):
         ET.register_namespace("gml", "http://www.opengis.net/gml/3.2")
         root = defused_ET.fromstring(xml_string)
         root_element_name = root.tag.__str__()
-        supported_element_names = ["{http://www.xplanung.de/xplangml/6/0}XPlanAuszug",
-                                   "{http://www.xplanung.de/xplangml/5/4}XPlanAuszug", "{http://www.xplanung.de/xplangml/5/1}XPlanAuszug"]
-        if root_element_name not in supported_element_names:
+        # Gueltig sind die XPlanung-Fassungen 5.1 bis 5.4 und 6.0 (der
+        # Namespace 6/0 deckt auch 6.1 ab): Import und Proxy lesen Version
+        # und Namespace aus dem Dokument selbst. Die fruhere Whitelist
+        # (nur 5.1/5.4/6.0) schloss gueltige Dateien wie 5.2 (Beispiel
+        # Alt-Hamborn) aus (gemessen am Importformular); aeltere Fassungen
+        # wie 4/0 bleiben abgelehnt.
+        if root_element_name not in XPLAN_UNTERSTUETZTE_ROOT_ELEMENTE:
             validation_error_messages.append(forms.ValidationError(
                 "XML-Dokument mit root-Element *" + root_element_name + "* wird nicht unterstützt!"))
         else:
@@ -511,9 +529,9 @@ def fplan_content_validator(xplan_file):
         ET.register_namespace("gml", "http://www.opengis.net/gml/3.2")
         root = defused_ET.fromstring(xml_string)
         root_element_name = root.tag.__str__()
-        supported_element_names = ["{http://www.xplanung.de/xplangml/6/0}XPlanAuszug",
-                                   "{http://www.xplanung.de/xplangml/5/4}XPlanAuszug", "{http://www.xplanung.de/xplangml/5/1}XPlanAuszug", ]
-        if root_element_name not in supported_element_names:
+        # Gueltig sind die XPlanung-Fassungen 5.1 bis 5.4 und 6.0
+        # (siehe xplan_content_validator)
+        if root_element_name not in XPLAN_UNTERSTUETZTE_ROOT_ELEMENTE:
             validation_error_messages.append(forms.ValidationError(
                 "XML-Dokument mit root-Element *" + root_element_name + "* wird nicht unterstützt!"))
         else:

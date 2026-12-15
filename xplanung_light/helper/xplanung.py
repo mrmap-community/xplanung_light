@@ -31,6 +31,23 @@ class XPlanung():
         m = re.match(r'\{.*\}', element.tag)
         return m.group(0) if m else ''
 
+    @staticmethod
+    def xplan_version_aus_namespace(root):
+        """Versionsstring (z. B. '5.2') aus dem XPlan-Namespace des
+        Dokuments, sonst None.
+
+        Die feste Zuordnung kannte nur 5.1/5.4/6.0 — gültige Fassungen wie
+        5.2 (Beispiel Alt-Hamborn) fielen dadurch durchs Raster: der Import
+        wies sie als "nicht unterstützt" ab bzw. ließ xplan_version
+        ungebunden. Proxy und Validierung lesen den Namespace inzwischen
+        aus dem Dokument, also kann auch die Version daraus abgeleitet
+        werden."""
+        ns = str(root.tag).split('}')[0].strip('{')
+        praefix = 'http://www.xplanung.de/xplangml/'
+        if ns.startswith(praefix):
+            return ns[len(praefix):].replace('/', '.', 1)
+        return None
+
     def __init__(self, context_file):
         """Constructor method ...
         """
@@ -102,13 +119,9 @@ class XPlanung():
             path_element = 'xplan:BP_Plan'
         if plan_typ == 'fplan':
             path_element = 'xplan:FP_Plan'
-        # check for version
-        if self.namespace(root).strip('{').strip('}') == 'http://www.xplanung.de/xplangml/6/0':
-            xplan_version = '6.0'
-        if self.namespace(root).strip('{').strip('}') == 'http://www.xplanung.de/xplangml/5/4':
-            xplan_version = '5.4'
-        if self.namespace(root).strip('{').strip('}') == 'http://www.xplanung.de/xplangml/5/1':
-            xplan_version = '5.1'
+        # check for version - aus dem Namespace abgeleitet (5.1/5.2/5.3/5.4/6.0),
+        # siehe xplan_version_aus_namespace
+        xplan_version = self.xplan_version_aus_namespace(root) or '6.0'
         # <xplan:XPlanAuszug xmlns:xplan="http://www.xplanung.de/xplangml/6/0" xmlns:gml="http://www.opengis.net/gml/3.2" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:wfs="http://www.opengis.net/wfs" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xsi:schemaLocation="http://www.xplanung.de/xplangml/6/0 http://repository.gdi-de.org/schemas/de.xleitstelle.xplanung/6.0/XPlanung-Operationen.xsd" gml:id="GML_080e46d4-9a9f-4f1d-8f3b-f17f79228417">
         ns = {
             'xplan': self.namespace(root).strip('{').strip('}'),
@@ -378,7 +391,8 @@ class XPlanung():
                 #
                 existing_plan.geltungsbereich = geometry
                 existing_plan.xplan_gml = self.xml_string.strip()
-                existing_plan.xplan_gml_version = "6.0"
+                existing_plan.xplan_gml_version = (
+                    self.xplan_version_aus_namespace(root) or "6.0")
                 id = existing_plan.save()
                 # print("Plan ID (update): " + str(existing_plan.id))
                 # Anhänge abspeichern, wenn welche dabei sind - prüfen, ob sie schon existieren
@@ -401,7 +415,7 @@ class XPlanung():
         plan.save()
         plan.gemeinde.set(orgas)
         plan.xplan_gml = self.xml_string.strip()
-        plan.xplan_gml_version = "6.0"
+        plan.xplan_gml_version = self.xplan_version_aus_namespace(root) or "6.0"
         try:
             plan.save()
             # print("Plan ID (inserted): " + str(plan.id))
