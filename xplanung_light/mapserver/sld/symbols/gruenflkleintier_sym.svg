@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!--
+  #%L
+  xplan-webservices-workspaces - Modul zur Gruppierung aller Workspaces
+  %%
+  Copyright (C) 2008 - 2025 Freie und Hansestadt Hamburg, developed by lat/lon gesellschaft für raumbezogene Informationssysteme mbH
+  %%
+  This program is free software: you can redistribute it and/or modify
+  it under the terms of the GNU Affero General Public License as published by
+  the Free Software Foundation, either version 3 of the License, or
+  (at your option) any later version.
+  
+  This program is distributed in the hope that it will be useful,
+  but WITHOUT ANY WARRANTY; without even the implied warranty of
+  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  GNU General Public License for more details.
+  
+  You should have received a copy of the GNU Affero General Public License
+  along with this program.  If not, see <http://www.gnu.org/licenses/>.
+  #L%
+  -->
+
+<!-- Created with Inkscape (http://www.inkscape.org/) -->
+
+<svg
+   version="1.0"
+   width="100%"
+   height="100%"
+   viewBox="-5 -3.5 100 100"
+   id="svg2"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <defs
+     id="defs4">
+    <style
+       type="text/css"
+       id="style6" />
+  </defs>
+  <g
+     id="use13"
+     transform="matrix(10.503516,0,0,10.503516,45,46.5)">
+    <g
+       aria-label="KT"
+       id="text10"
+       style="font-weight:100;font-size:4px;text-anchor:middle">
+      <path
+         d="m -1.6865234,-1.4160156 h 0.1933593 v 1.25585935 L -0.15722656,-1.4160156 H 0.10253906 L -1.3466797,-0.05078125 0.19824219,1.5 H -0.05761719 L -1.4931641,0.06054687 V 1.5 h -0.1933593 z"
+         id="path14" />
+      <path
+         d="M 0.02246094,-1.4160156 H 2.2900391 v 0.1601562 H 1.2548828 V 1.5 H 1.0576172 V -1.2558594 H 0.02246094 Z"
+         id="path16" />
+    </g>
+  </g>
+</svg>

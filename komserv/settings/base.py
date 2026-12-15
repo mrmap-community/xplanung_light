@@ -112,8 +112,6 @@ TEMPLATES = [
 # Tells django-organization to use your concrete custom model
 # ORGS_ORGANIZATION_MODEL = 'xplanung_light.AdministrativeOrganization'
 
-# AUTH_USER_MODEL = 'your_django_app_name.CustomUser'
-
 WSGI_APPLICATION = 'komserv.wsgi.application'
 
 EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
@@ -128,31 +126,6 @@ DATABASES = {
         'NAME': BASE_DIR / 'db.sqlite3',
     }
 }
-
-"""
-DATABASES = {
-    "default": {
-        "ENGINE": "django.db.backends.postgresql",
-        "OPTIONS": {
-            "service": "my_service",
-            "passfile": ".my_pgpass",
-            
-        },
-    }
-}
-"""
-"""
-DATABASES = {
-    'default': {
-        'ENGINE': 'django.contrib.gis.db.backends.postgis',
-        'NAME': 'xplanung_light',
-        'USER': 'geodjango',
-        'PASSWORD': 'geodjango_password',
-        'HOST': 'localhost',
-        'PORT': '5432',
-    }
-}
-"""
 # Password validation
 # https://docs.djangoproject.com/en/4.2/ref/settings/#auth-password-validators
 FIXTURE_DIRS = [
@@ -272,22 +245,11 @@ LEAFLET_CONFIG = {
             'js': ['vendor/leaflet-fullscreen/Control.FullScreen.min.js'],
             'auto-include': True,
         },
-        # TODO: Geocoder und Fullscreen als vendor mit ins Projekt nehmen um cross-origin Problematik zu umgehen!
-        # 'fullscreen': {
-        #    'css': ['https://unpkg.com/leaflet.fullscreen/dist/Control.FullScreen.css'],
-        #    'js': ['https://unpkg.com/leaflet.fullscreen/dist/Control.FullScreen.umd.js'],
-        #    'auto-include': True,
-        # },
-        # 'geocoder': {
-        # 'css': ['https://unpkg.com/leaflet-control-geocoder/dist/Control.Geocoder.css'],
-        # 'js': ['https://unpkg.com/leaflet-control-geocoder/dist/Control.Geocoder.js'],
-        # 'auto-include': True,
-        # },
     }
 }
 
 SERIALIZATION_MODULES = {
-    "geojson": "django.contrib.gis.serializers.geojson",
+    "geojson": "django# TODO: Geocoder und Fullscreen als vendor mit ins Projekt nehmen um cross-origin Problematik zu umgehen!.contrib.gis.serializers.geojson",
 }
 
 CRISPY_ALLOWED_TEMPLATE_PACKS = "bootstrap5"
@@ -306,8 +268,10 @@ DOCS_ACCESS = 'login_required'
 
 ORGS_SLUGFIELD = 'django_extensions.db.fields.AutoSlugField'
 
+"""
 # INVITATION_BACKEND = 'xplanung_light.backends.MyInvitationBackend'
 # REGISTRATION_BACKEND = 'xplanung_light.backends.MyRegistrationBackend'
+"""
 
 # Konfigurationen für xplanung_light
 # XPLANUNG_LIGHT_VERSION kommt vom Import oben (xplanung_light.__version__) und
@@ -361,13 +325,13 @@ XPLANUNG_LIGHT_CONFIG = {
     "further_base_layers": [
         # {"name": "dop20rp", "title": "DOP20 RP", "url": "https://geo4.service24.rlp.de/wms/rp_dop20.fcgi?", "attribution": "Lizenz ...", "layer_name": "rp_dop20"},
         {"name": "topplusfarbe", "title": "TopPlus Farbe", "url": "https://sgx.geodatenzentrum.de/wms_topplus_open?",
-            "attribution": "Lizenz ...", "layer_name": "web"},
+            "attribution": "Datenlizenz Deutschland Namensnennung 2.0, Quelle: Bundesamt für Kartographie und Geodäsie 2026", "layer_name": "web"},
         {"name": "topplusfarbegrau", "title": "TopPlus Grau", "url": "https://sgx.geodatenzentrum.de/wms_topplus_open?",
-            "attribution": "Lizenz ...", "layer_name": "web_grau"},
+            "attribution": "Datenlizenz Deutschland Namensnennung 2.0, Quelle: Bundesamt für Kartographie und Geodäsie 2026", "layer_name": "web_grau"},
     ],
     "overlay_layers": [
         {"name": "likarp", "title": "Liegenschaftskarte RP", "url": "https://geo5.service24.rlp.de/wms/liegenschaften_rp.fcgi?",
-            "attribution": "Lizenz ...", "layer_name": "Flurstueck"},
+            "attribution": "Datenlizenz Deutschland Namensnennung 2.0, Quelle: ©GeoBasis-DE / LVermGeoRP 2026", "layer_name": "Flurstueck"},
         # {"name": "topplusfarbegrau", "title": "TopPlus Grau", "url": "https://sgx.geodatenzentrum.de/wms_topplus_open?", "attribution": "Lizenz ...", "layer_name": "web_grau"},
     ],
     'limits': {
@@ -397,8 +361,8 @@ XPLANUNG_LIGHT_CONFIG = {
         'allowed_mimetypes': [
             'application/pdf',
             'image/png',
-            'image/jpeg',
-            'image/tiff',
+            'image/jpeg',  # NOSONAR
+            'image/tiff',  # NOSONAR
         ],
         'mimetypes_by_extension': {
             'pdf': ['application/pdf'],

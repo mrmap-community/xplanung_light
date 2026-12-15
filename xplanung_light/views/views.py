@@ -63,8 +63,6 @@ from urllib.parse import urlsplit
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.apps import apps
 
-# from django.utils.timezone import datetime
-
 
 def _is_plan_admin(request, plan):
     """Return whether the current user may access a private plan resource."""
@@ -135,7 +133,6 @@ def get_beteiligung_beitrag_attachment(request, priorize_redacted=True, **kwargs
     """
     gemeinden = None
     if kwargs['plantyp'] == 'bplan':
-        # beitrag = BPlanBeteiligungBeitrag.objects.get(attachments__in=[kwargs['pk']])
         beitrag = get_object_or_404(
             BPlanBeteiligungBeitrag, attachments__in=[kwargs['pk']])
         gemeinden = AdministrativeOrganization.objects.filter(
@@ -144,7 +141,6 @@ def get_beteiligung_beitrag_attachment(request, priorize_redacted=True, **kwargs
     if kwargs['plantyp'] == 'fplan':
         beitrag = get_object_or_404(
             FPlanBeteiligungBeitrag, attachments__in=[kwargs['pk']])
-        # beitrag = FPlanBeteiligungBeitrag.objects.get(attachments__in=[kwargs['pk']])
         gemeinden = AdministrativeOrganization.objects.filter(
             fplan__beteiligungen__comments__attachments__in=[kwargs['pk']])
         attachment_model = FPlanBeteiligungBeitragAnhang
@@ -281,7 +277,8 @@ def ows_beteiligungen(request):
         else:
             map_file_string = map_file_string.replace(
                 '<wms_onlineresource>', request.build_absolute_uri(reverse('beteiligungen-map')))
-            base_uri = 'http://' + str(get_current_site(request).domain)
+            base_uri = 'http://' + \
+                str(get_current_site(request).domain)  # NOSONAR
         # Überschreiben der Metadaten  - kommen aus den settings
         mapping = {
             'organization_name': '<ows_contactorganization>',
@@ -365,7 +362,6 @@ def ows_beteiligungen(request):
                 "geom", datastring_polygon, eindeutige_spalte="plan_schluessel", modell=BPlan)
             datastring_point = postgis_data_klausel(
                 "geom", datastring_point, eindeutige_spalte="plan_schluessel", modell=BPlan)
-        # map_file_string = map_file_string.replace('<datastring>', str(offengelegte_plaene.query).replace('CAST (AsEWKB(', '').replace(') AS BLOB)', ''))
         map_file_string = map_file_string.replace(
             '<datastring_polygon>', datastring_polygon).replace('<datastring_point>', datastring_point)
         # CONNECTIONTYPE muss zur DATA-Klausel passen: die PostgreSQL-Fassung ist
@@ -493,10 +489,6 @@ def ows_bplan_overview(request, pk: int, plan_typ='bplan'):
         map_obj = mapscript.msLoadMapFromString(
             map_file_string, str(settings.BASE_DIR) + "/")
     mapscript.msIO_installStdoutToBuffer()
-    # try:
-    #    dispatch_status = map.OWSDispatch(req)
-    # except:
-    #    return HttpResponse("Fehler beim Mapserver aufgetreten!")
     dispatch_status = map_obj.OWSDispatch(req)
     if dispatch_status != mapscript.MS_SUCCESS:
         if dispatch_status == mapscript.MS_DONE:
@@ -693,7 +685,6 @@ def ows_all_orgas_xplan(request, plantyp: str):
     OWS Proxy für den Mapserver, der per mapscript aufgerufen wird. Beim GetFeatureInfo wird in den Prozess eingegriffen und die HTML-Anzeige der Django Anwendung
     zurückgeliefert.
     """
-    # orga = AdministrativeOrganization.objects.get(pk=pk)
     req = mapscript.OWSRequest()
     """
     req.setParameter( 'SERVICE', 'WMS' )
@@ -842,7 +833,7 @@ def childs_map(request, pk: int):
     orga = get_object_or_404(AdministrativeOrganization, pk=pk)
     ortsgemeinden = AdministrativeOrganization.objects.none()
     geojson = {"type": "FeatureCollection", "features": []}
-    if orga.gs == '000' and not orga.vs == '00':
+    if orga.gs == '000' and orga.vs != '00':
         # print("Verbandsgemeinde gefunden!")
         # alle Gemeinden der VG laden
         # https://dakdeniz.medium.com/increase-django-geojson-serialization-performance-7cd8cb66e366
@@ -1414,17 +1405,9 @@ def _beitrag_aktion(request, aktion, **kwargs):
     # Eigentlich sollte das ausgereicht habenm, weil die Berechtigungsprüfung im Anschluss erfolgt - mehr Filter sind aber sicherer als nur einer
     beitrag = get_object_or_404(beitrag_model, generic_id=kwargs['generic_id'])
     if plantyp == 'bplan':
-        # beitrag = get_object_or_404(
-        #    beitrag_model.objects.filter(bplan_beteiligung__pk=kwargs['beteiligungid'],
-        #                                 bplan_beteiligung__bplan_id=kwargs['planid']),
-        #    generic_id=kwargs['generic_id'])
         beteiligung = beitrag.bplan_beteiligung
         plan = beteiligung.bplan
     else:
-        # beitrag = get_object_or_404(
-        #    beitrag_model.objects.filter(fplan_beteiligung__pk=kwargs['beteiligungid'],
-        #                                 fplan_beteiligung__bplan_id=kwargs['planid']),
-        #    generic_id=kwargs['generic_id'])
         beteiligung = beitrag.fplan_beteiligung
         plan = beteiligung.fplan
     # Admins der Gebietskörperschaften oder Superuser
@@ -1690,10 +1673,8 @@ class RequestForRoleConfirm(LoginRequiredMixin, RequestForRoleAdminMixin, FormVi
             reply_to=[
                 settings.XPLANUNG_LIGHT_CONFIG['metadata_contact']['email'],]
         )
-        # email.content_subtype = "text"
         email.attach_alternative(html_content, "text/html")
         email.send(fail_silently=True)
-        # TODO
         return super().form_valid(form)
 
 

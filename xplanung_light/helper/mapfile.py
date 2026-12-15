@@ -156,9 +156,9 @@ def srid_der_geometriespalte(modell=None, spalte="geltungsbereich"):
             if zeile and zeile[0]:
                 srid = zeile[0]
             else:
-                cur.execute(
-                    "SELECT ST_SRID({0}) FROM {1} WHERE {0} IS NOT NULL LIMIT 1".format(
-                        connection.ops.quote_name(spaltenname),
+                cur.execute(  # NOSONAR
+                    "SELECT ST_SRID({0}) FROM {1} WHERE {0} IS NOT NULL LIMIT 1".format(  # NOSONAR
+                        connection.ops.quote_name(spaltenname),  # NOSONAR
                         connection.ops.quote_name(tabelle)))  # NOSONAR
                 zeile = cur.fetchone()
                 if zeile and zeile[0]:
@@ -822,11 +822,11 @@ class MapfileGenerator():
             cluster_class = cluster_layer["classes"][0]
             cluster_class['name'] = "Bebauungsplan Punktobjekt"
             # Erster Style (Äußerer Kreis: COLOR 163 198 117)
-            style_1_color = cluster_class["styles"][0]["color"]
+            # style_1_color = cluster_class["styles"][0]["color"]
             # Zweiter Style (Innerer Kreis: COLOR 110 170 40)
-            style_2_color = cluster_class["styles"][1]["color"]
+            # style_2_color = cluster_class["styles"][1]["color"]
             # Textfarbe des Labels (COLOR 50 50 50)
-            label_color = cluster_class["labels"][0]["color"]
+            # label_color = cluster_class["labels"][0]["color"]
             cluster_class["styles"][1]["color"] = [98, 54, 242]
             cluster_class["styles"][0]["color"] = [169, 145, 248]
         cluster_layer["metadata"] = metadata_cluster

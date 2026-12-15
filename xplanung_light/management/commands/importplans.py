@@ -6,7 +6,6 @@ import csv
 from django.utils.dateparse import parse_date
 from django.contrib.gis.geos import GEOSGeometry
 from django.contrib.gis.gdal import DataSource
-# from osgeo import gdal
 from django.core.management.base import BaseCommand, CommandError, CommandParser
 from xplanung_light.helper.plan_kennung import nummer_konflikte, konflikt_meldung
 from xplanung_light.models import AdministrativeOrganization, BPlan, BPlanSpezExterneReferenz, FPlan, FPlanSpezExterneReferenz

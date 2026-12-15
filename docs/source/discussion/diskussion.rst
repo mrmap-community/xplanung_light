@@ -43,7 +43,7 @@ Beispielplan: https://opendata-duisburg.de/sites/default/files/780%20Alt-Hamborn
 Lokale Ablage der SLDs aus der GDI-DE-Registry
 
 .. code-block:: shell
-    
+   
    wget -r https://repository.gdi-de.org/style/de.xleitstelle.xplanung/
 
 .. note::
@@ -52,35 +52,104 @@ Lokale Ablage der SLDs aus der GDI-DE-Registry
 
    .. code-block:: cfg
 
-      #
-      LAYER
-        NAME "BP_StrassenVerkehrsFlaeche"
-        TYPE POLYGON
-        CONNECTIONTYPE OGR
-        CONNECTION "/opt/mapserver/data/780_Alt-Hamborn.gml"
-        DATA "BP_StrassenVerkehrsFlaeche"
-        METADATA
-            WMS_TITLE       "BP_StrassenVerkehrsFlaeche"
-            WMS_SRS         "EPSG:25832"
-            WMS_ABSTRACT    "Testpolygon"
-            "wms_extent"    "344972.646 5706529.6654 345513.2002 5706833.653"
+      MAP
+        # ...
+        WEB
+          METADATA
+            "wms_enable_request" "*"
+          END
+          # Das Muster prueft den ROHEN xlink:href-Wert der ExternalGraphic
+          # (z. B. "symbols/RROP/RROP_S_Wassersport.svg"), nicht den
+          # aufgeloesten Pfad — und es MUSS im WEB-Block des MAP stehen,
+          # ein VALIDATION auf Layer-Ebene wird nicht gelesen (gemessen
+          # MapServer 8.4).
+          VALIDATION
+            "sld_external_graphic" "^symbols/[a-zA-Z0-9_\-\.\/]+\.(png|jpg|svg)$"
+          END
         END
-        VALIDATION
-            "sld_external_graphic" "^/opt/mapserver/data/repository.gdi-de.org/style/de.xleitstelle.xplanung/svg/home/user/mapserver/symbols/[a-zA-Z0-9_\-\.]+\.(png|jpg|svg)$"
-        END
-        PROJECTION
-            "init=epsg:25832"
-        END
-	    STYLEITEM "sld:///opt/mapserver/data/repository.gdi-de.org/style/de.xleitstelle.xplanung/index.sld"
-        CLASS
-            NAME "BP_StrassenVerkehrsFlaeche"
-            STYLE
-                OUTLINECOLOR 0 255 0 
-                WIDTH 2 
-            END 
-        END
-    END
-    #
+        # ...
+        LAYER
+          NAME "BP_StrassenVerkehrsFlaeche"
+          TYPE POLYGON
+          CONNECTIONTYPE OGR
+          CONNECTION "/opt/mapserver/data/780_Alt-Hamborn.gml"
+          DATA "BP_StrassenVerkehrsFlaeche"
+          METADATA
+              WMS_TITLE       "BP_StrassenVerkehrsFlaeche"
+              WMS_SRS         "EPSG:25832"
+              WMS_ABSTRACT    "Testpolygon"
+              "wms_extent"    "344972.646 5706529.6654 345513.2002 5706833.653"
+          END
+          PROJECTION
+              "init=epsg:25832"
+          END
+          STYLEITEM "sld:///opt/mapserver/data/repository.gdi-de.org/style/de.xleitstelle.xplanung/index.sld"
+          CLASS
+              NAME "BP_StrassenVerkehrsFlaeche"
+              STYLE
+                  OUTLINECOLOR 0 255 0 
+                  WIDTH 2 
+              END 
+          END
+      END
+
+.. warning::
+
+   Zwei Fallen beim ``STYLEITEM "sld://"`` (beide gemessen mit MapServer 8.4):
+
+   1. **Layer-Auswahl ueber den NamedLayer-Namen.** MapServer waehlt den
+      ``<sld:NamedLayer>`` dessen ``<sld:Name>`` dem Layernamen entspricht;
+      die Namen der ``FeatureTypeStyle`` spielen keine Rolle. Passt kein Name,
+      wird der erste NamedLayer benutzt — und dann bekommen *alle* Layer *alle*
+      Regeln des Files gestapelt, das zuletzt Gezeichnete bestimmt das Bild.
+      Ein SLD mit vielen Objektarten muss deshalb pro Objektart einen eigenen
+      NamedLayer fuehren (so liefern es die mitgelieferten Dateien).
+   2. **Fehlende ExternalGraphic bricht die ganze Anfrage ab.** Verweist ein
+      ``xlink:href`` auf eine fehlende Datei, scheitert die GetMap-Anfrage mit
+      einer Web-Application Error — nicht nur der betroffene Layer fehlt.
+      Der Regressionstest ``tests/test_sld_dateien.py`` prueft alle Verweise.
+
+Mitgelieferte SLD-Dateien
+"""""""""""""""""""""""""
+
+Da die SLD-Dateien der GDI-DE-Registry nur einen kleinen Teil der Objektarten
+abdecken, liegen im Repo unter ``xplanung_light/mapserver/sld/`` aus den
+SE-Dateien des XPlanBox-Projekts erzeugte SLD-Dateien bei:
+
+* ``xplanung.sld`` — Sammeldatei mit allen 278 Objektarten der Planarten
+  BPlan, FPlan, LPlan, RPlan und SO (je Planart ein ``NamedLayer``),
+* ``bp.sld``, ``fp.sld``, ``lp.sld``, ``rp.sld``, ``so.sld`` — dasselbe nach
+  Planarten getrennt,
+* ``symbols/`` — die zugehoerigen SVG-/PNG-Symbole aus dem XPlanBox-Projekt
+  (Lizenz: AGPL v3, lat/lon gesellschaft für raumbezogene
+  Informationssysteme mbH — Herkunftsvermerk in den Dateien belassen),
+* ``se_nach_sld.py`` — der Konverter, mit dem die Dateien nach
+  Katalog-/Stil-Updates neu erzeugt werden koennen,
+* ``UMWANDLUNGSBERICHT.txt`` — mitgelieferte Naeherungen und die 12
+  Objektarten ohne nutzbare Regel (reine Deko-Vorlagen wie ``XP_LTO``).
+
+Einbindung im mapfile (Pfade an die eigene Installation anpassen):
+
+.. code-block:: cfg
+
+   STYLEITEM "sld:///pfad/zum/projekt/xplanung_light/mapserver/sld/xplanung.sld"
+
+Darstellung des Beispielplans 780 Alt-Hamborn mit diesen SLD-Dateien:
+
+.. image:: ../media/xplan_sld_vollvektoriell.png
+
+Bewusste Naeherungen der Umwandlung (Details in ``UMWANDLUNGSBERICHT.txt``
+und in der Kopfzeile des Konverters):
+
+* Attributfilter der SE-Regeln (``xplan:typ``, ``xplan:stylesheetId``, …)
+  entfallen — diese deegree-internen Felder existieren nicht in den
+  OGR-GML-Attributen, die MapServer bedient. Pro Objektart wird die erste
+  Regel mit nutzbaren Symbolizierern dargestellt.
+* ``GraphicStroke`` (Rand-Schraffuren), ``sed:PerpendicularOffset`` und die
+  TextSymbolizer der SE-Dateien (leere Etiketten, Text zieht deegree aus
+  ``xplan:schriftinhalt``) entfallen.
+* SE-Strichbreiten stehen in Metern und waeren im WMS in 25832 unsichtbar;
+  sie werden auf 1..10 px begrenzt.
 
 Darstellung des Mapserver WMS in QGIS
 """""""""""""""""""""""""""""""""""""
@@ -89,5 +158,9 @@ Darstellung des Mapserver WMS in QGIS
 Varianten
 """""""""
 
-* Transformation der xml-Files aus dem XPlanBox-Projekt oder aus den qml-Files des XPlan-Reader nach SLD - Nutzung von **Geostyler-cli**: https://github.com/geostyler/geostyler-cli
+* Transformation der xml-Files aus dem XPlanBox-Projekt nach SLD — im Repo
+  mitgeliefert: ``xplanung_light/mapserver/sld/se_nach_sld.py`` (eigener
+  Konverter; die qml-Files des XPlan-Reader koennen damit nicht gewandelt
+  werden, fuer einen SE-Parser kam **Geostyler-cli** https://github.com/geostyler/geostyler-cli
+  nicht in Frage — er beherrscht SE 1.1 nicht)
 * Definition eigener Styles für die jeweiligen Layer - das sind sehr viele ;-)

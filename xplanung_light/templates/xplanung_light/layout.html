@@ -1,6 +1,6 @@
 
 <!DOCTYPE html>
-<html>
+<html lang="de">
 <head>
     <meta charset="utf-8"/>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -26,15 +26,14 @@
     <script type="module" src="{% static 'formset/js/django-formset.js' %}"></script>
     <link href="{% static 'formset/css/bootstrap5-extra.css' %}" rel="stylesheet">
     <link href="{% static 'formset/css/collections.css' %}" rel="stylesheet">
-    <!--<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">-->
     <!-- https://django-formset.fly.dev/installation/ -->
     <link rel="stylesheet" href="{% static 'vendor/fontawesome-4.7.0/css/font-awesome.min.css' %}">
     <!-- JS für autocomplete - in eigenes template auslagern - das nur für die templates verwendet wird, die das benötigen -->
-     <!--
+    <!--
     <script src="{% static 'vendor/jquery-3.4.1/jquery.min.js' %}"></script>
     <script src="{% static 'vendor/select2-4.0.13/js/select2.full.js' %}"></script>
     <link href="{% static 'vendor/select2-4.0.13/css/select2.min.css' %}" rel="stylesheet">
-    -->
+    --> 
 </head>
 <body>
     <!-- https://getbootstrap.com/docs/5.0/components/navbar/ -->
@@ -65,8 +64,6 @@
                   <li class="dropdown-item"><a class="nav-link" aria-current="page" href="{% url 'organization-list' %}">Meine Gebietskörperschaften</a></li>
                   <li class="dropdown-item"><a class="nav-link" aria-current="page" href="{% url 'contact-list' %}">Meine Kontaktstellen</a></li>
                   <li class="dropdown-item"><a class="nav-link" aria-current="page" href="{% url 'toebunit-list' %}">Meine TOEB</a></li>
-                  <!-- <li class="dropdown-item"><a class="nav-link" aria-current="page" href="{% url 'organization-publishing-list' %}">Übersicht Schnittstellen</a></li> -->
-                  <!--<li><hr class="dropdown-divider"></li>-->
                 </ul>
               </li>
               <li class="nav-item">
@@ -102,12 +99,7 @@
                   {% if user.is_superuser or user_is_admin %}
                       <li class="dropdown-item"><a class="nav-link" aria-current="page" href="{% url 'requestforrole-admin-list' %}">Eingang</a></li>
                   {% endif %}
-
                       <li class="dropdown-item"><a class="nav-link" aria-current="page" href="{% url 'requestforrole-list' %}">Meine Anträge</a></li>
-
-                  <!-- <li class="dropdown-item"><a class="nav-link" aria-current="page" href="{% url 'contact-list' %}">Meine Kontaktstellen</a></li>-->
-                  <!-- <li class="dropdown-item"><a class="nav-link" aria-current="page" href="{% url 'organization-publishing-list' %}">Übersicht Schnittstellen</a></li> -->
-                  <!--<li><hr class="dropdown-divider"></li>-->
                 </ul>
               </li>
               {% if user.is_superuser or user_is_admin %}
