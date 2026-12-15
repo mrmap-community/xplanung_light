@@ -10,7 +10,16 @@ hierher. Das Verfahren steht in `RELEASING.md`.
 
 ## [Unreleased]
 
-(nichts)
+### Added
+
+- **SLD-Dateien fuer die vollvektoriellen Plaene** unter
+  `xplanung_light/mapserver/sld/`: aus den SE-Dateien des XPlanBox-Projekts
+  erzeugte Styles fuer 278 Objektarten (Sammeldatei `xplanung.sld` plus je
+  Planart `bp/fp/lp/rp/so.sld`), zugehoerige SVG-/PNG-Symbole, der Konverter
+  `se_nach_sld.py` fuer spaetere Katalog-Updates und ein Umwandlungsbericht.
+  Einbindung ueber `STYLEITEM "sld://…"` im mapfile; die Doku
+  (Diskussionsseite) beschreibt die zwei gemessenen MapServer-Fallen bei
+  NamedLayer-Auswahl und `sld_external_graphic`-VALIDATION.
 
 ## [1.0.0] – 2026-12-02
 
