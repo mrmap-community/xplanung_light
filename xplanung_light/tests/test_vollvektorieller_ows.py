@@ -2,22 +2,25 @@
 """
 Tests des vollvektoriellen Plan-OWS (/bplan/<pk>/ows/, /fplan/<pk>/ows/).
 
-Was wird geprüft: Dass der Plan-OWS nur öffentliche, wirksame Pläne mit
-öffentlichem GML-Anhang bedient, dass GetCapabilities genau die Objektarten
-des GML listet, für die das mitgelieferte SLD eine Zeichenvorschrift hat —
-und dass nicht renderbare Objektarten (BP_TextAbschnitt ohne Geometrie,
-BP_Plan ohne SLD-Regel) gerade NICHT als Layer erscheinen.
+Was wird geprüft: Dass der Plan-OWS nur öffentliche, wirksame Pläne mit im
+Modell hinterlegtem XPlanung-GML bedient (dieselbe Objektberechtigung wie
+der Plan selbst, kein separater Anhang), dass GetCapabilities genau die
+Objektarten des GML listet, für die das mitgelieferte SLD eine
+Zeichenvorschrift hat — und dass nicht renderbare Objektarten
+(BP_TextAbschnitt ohne Geometrie, BP_Plan ohne SLD-Regel) gerade NICHT als
+Layer erscheinen.
 
-Warum: Der Dienst zeichnet aus dem hochgeladenen XPlanung-GML mit den
-mitgelieferten SLD-Dateien. Ein Plan ohne GML oder mit einem GML ohne
-zeichnetbare Objekte soll keinen leeren Dienst publizieren — Portale
-würden ihn sonst als nutzbare Karte anzeigen. Die Rechtekette (public-Plan,
-Wirksamkeit, public-Anhang) darf nicht aufweichen.
+Warum: Der Dienst zeichnet aus dem am Plan gespeicherten GML, aufgefrischt
+um die aktuellen Datenbank-Attribute (derselbe Stand wie die Proxy-Route
+/bplan/<pk>/xplan/), mit den mitgelieferten SLD-Dateien. Ein Plan ohne GML
+oder mit einem GML ohne zeichnetbare Objekte soll keinen leeren Dienst
+publizieren — Portale würden ihn sonst als nutzbare Karte anzeigen. Die
+Rechtekette (public-Plan, Wirksamkeit) darf nicht aufweichen.
 
 Erwartung: GetCapabilities nennt BP_BaugebietsTeilFlaeche und
 BP_StrassenVerkehrsFlaeche, aber weder BP_TextAbschnitt noch BP_Plan;
-ohne GML, ohne public-Anhang oder ohne Wirksamkeit antwortet der Endpunkt
-mit 404; GetMap liefert ein PNG.
+ohne GML, ohne public oder ohne Wirksamkeit antwortet der Endpunkt mit 404;
+GetMap liefert ein PNG.
 """
 import datetime
 import os
@@ -25,15 +28,13 @@ import re
 import tempfile
 
 from django.core.cache import cache
-from django.core.files.uploadedfile import SimpleUploadedFile
 from django.contrib.gis.geos import GEOSGeometry
 from django.test import TestCase, override_settings
 from unittest import mock
 
 from xplanung_light.helper.vollvektoriell import (
-    ebenen_aus_gml, gml_anhang_fuer_plan, gpkg_fuer_anhang,
-    renderbare_objektarten)
-from xplanung_light.models import BPlan, BPlanSpezExterneReferenz
+    ebenen_aus_gml, gpkg_fuer_datei, renderbare_objektarten)
+from xplanung_light.models import BPlan
 from xplanung_light.tests.test_mapfile import mapserver_sitzungen_schliessen
 
 BEISPIEL_GML = os.path.join(os.path.dirname(os.path.abspath(__file__)),
@@ -43,20 +44,18 @@ GELTUNGSBEREICH = ("POLYGON((6.767 51.4886, 6.767 51.4916, 6.7747 51.4916, "
                    "6.7747 51.4886, 6.767 51.4886))")
 
 
-def plan_mit_gml(public_plan=True, public_anhang=True, wirksam=True):
-    """BPlan mit öffentlichem GML-Anhang als Plananlage (kein Test)."""
-    plan = BPlan.objects.create(
+def gml_text():
+    with open(BEISPIEL_GML, encoding="utf-8") as quell:
+        return quell.read()
+
+
+def plan_mit_gml(public_plan=True, wirksam=True):
+    """BPlan mit XPlanung-GML im Modell (kein Test)."""
+    return BPlan.objects.create(
         name="780 Alt-Hamborn", nummer="780", planart="10000", public=public_plan,
         geltungsbereich=GEOSGeometry(GELTUNGSBEREICH),
-        inkrafttretens_datum=(datetime.date(2020, 1, 1) if wirksam else None))
-    anhang = BPlanSpezExterneReferenz.objects.create(
-        name="Plan-GML", typ="1000", public=public_anhang, bplan=plan)
-    with open(BEISPIEL_GML, "rb") as quell:
-        anhang.attachment = SimpleUploadedFile(
-            "780_Alt-Hamborn.gml", quell.read(),
-            content_type="application/gml+xml")
-    anhang.save()
-    return plan, anhang
+        inkrafttretens_datum=(datetime.date(2020, 1, 1) if wirksam else None),
+        xplan_gml=gml_text(), xplan_gml_version="5.2")
 
 
 def capabilities(client, plan):
@@ -64,26 +63,13 @@ def capabilities(client, plan):
                       {"SERVICE": "WMS", "VERSION": "1.3.0", "REQUEST": "GetCapabilities"})
 
 
-class _StempelStorage:
-    """Storage-Stub mit fester Aenderungszeit (reproduzierbarer Cache-Key)."""
+def leere_caches():
+    """Mapfile- und Verfügbarkeits-Cache leeren.
 
-    def get_modified_time(self, name):
-        return datetime.datetime(2026, 1, 1, tzinfo=datetime.timezone.utc)
-
-
-def stub_anhang(pfad, generic_id=1):
-    """Minimaler Anhang fuer die Helfer der GPKG-Zwischenablage.
-
-    Die Helfer benoetigen nur attachment.path und den Stempel
-    (generic_id + Storage-Aenderungszeit). Ein echtes Modell wuerde unter
-    override_settings(MEDIA_ROOT=...) seinen Anhangspfad in den leeren
-    Zielordner verbiegen — der Stub haelt den Pfad fest."""
-    datei = type("F", (), {
-        "path": pfad,
-        "name": os.path.basename(pfad),
-        "storage": _StempelStorage(),
-    })()
-    return type("A", (), {"generic_id": generic_id, "attachment": datei})()
+    Der LocMemCache überlebt TestCase-Grenzen, die GML- und GPKG-Dateien
+    löscht der tearDown — ein alter Mapfile-Eintrag würde dann auf eine
+    längst gelöschte Zwischenablage zeigen (im Voll-Lauf beobachtet)."""
+    cache.clear()
 
 
 class EbenenAusGmlTests(TestCase):
@@ -113,46 +99,39 @@ class PlanOwsZugriffTests(TestCase):
     """Der Endpunkt bedient nur öffentliche, wirksame Pläne mit GML."""
 
     def tearDown(self):
-        # Anhangsdateien von allen Läufen aufräumen (MEDIA_ROOT/uploads)
-        for anhang in BPlanSpezExterneReferenz.objects.all():
-            anhang.attachment.delete(save=False)
-            anhang.delete()
-        # GPKG-Zwischenablagen, die die Views unter MEDIA_ROOT anlegen
         from django.conf import settings
         import shutil
-        shutil.rmtree(os.path.join(str(settings.MEDIA_ROOT),
-                                   "ows_vektorcache"), ignore_errors=True)
+        # GML- und GPKG-Zwischenablagen, die die Views unter MEDIA_ROOT
+        # anlegen, und die Mapfile-Cache-Einträge, die auf sie zeigen
+        for ordner in ("ows_vektorcache", "ows_gmlcache"):
+            shutil.rmtree(os.path.join(str(settings.MEDIA_ROOT),
+                                       ordner), ignore_errors=True)
+        leere_caches()
 
-    def test_404_ohne_gml_anhang(self):
-        """Ein Plan ohne GML-Anhang publiziert keinen leeren Dienst."""
+    def test_404_ohne_xplan_gml(self):
+        """Ein Plan ohne GML im Modell publiziert keinen leeren Dienst."""
         plan = BPlan.objects.create(
             name="Ohne GML", nummer="1", planart="10000", public=True,
             geltungsbereich=GEOSGeometry(GELTUNGSBEREICH),
             inkrafttretens_datum=datetime.date(2020, 1, 1))
         self.assertEqual(capabilities(self.client, plan).status_code, 404)
 
-    def test_404_wenn_anhang_nicht_public(self):
-        """Ein nicht öffentlicher GML-Anhang macht den Dienst nicht anonym
-        zugänglich."""
-        plan, _ = plan_mit_gml(public_anhang=False)
-        self.assertEqual(capabilities(self.client, plan).status_code, 404)
-
     def test_404_wenn_plan_nicht_wirksam(self):
         """Ohne Inkrafttretensdatum (Aufstellungsbeschluss-Plan) bleibt der
         Dienst zu — wie im Kommune-OWS (Falle 5.2)."""
-        plan, _ = plan_mit_gml(wirksam=False)
+        plan = plan_mit_gml(wirksam=False)
         self.assertEqual(capabilities(self.client, plan).status_code, 404)
 
     def test_404_wenn_plan_nicht_public(self):
         """Anonyme sehen den Vektordienst eines nicht öffentlichen Plans
-        nicht."""
-        plan, _ = plan_mit_gml(public_plan=False)
+        nicht — die Berechtigung fällt mit der Objektberechtigung."""
+        plan = plan_mit_gml(public_plan=False)
         self.assertEqual(capabilities(self.client, plan).status_code, 404)
 
     def test_capabilities_nur_renderbare_objektarten(self):
         """GetCapabilities listet die Objektarten des GML mit
         Zeichenvorschrift, aber nicht das geometrielose BP_TextAbschnitt."""
-        plan, _ = plan_mit_gml()
+        plan = plan_mit_gml()
         antwort = capabilities(self.client, plan)
         self.assertEqual(antwort.status_code, 200)
         inhalt = antwort.content.decode()
@@ -165,14 +144,17 @@ class PlanOwsZugriffTests(TestCase):
         (End-to-End-Nachweis, dass STYLEITEM, sld_external_graphic-VALIDATION
         und die Neuprojektion aus dem GML-CRS 25832 zusammenwirken).
         WMS 1.3.0 erwartet bei CRS=EPSG:4326 die Achsenreihenfolge lat,lon."""
-        plan, _ = plan_mit_gml()
+        plan = plan_mit_gml()
         antwort = self.client.get("/bplan/%d/ows/" % plan.pk, {
             "SERVICE": "WMS", "VERSION": "1.3.0", "REQUEST": "GetMap",
             "LAYERS": "BP_BaugebietsTeilFlaeche,BP_StrassenVerkehrsFlaeche",
             "BBOX": "51.4886,6.767,51.4916,6.7747", "WIDTH": "300", "HEIGHT": "300",
             "CRS": "EPSG:4326", "FORMAT": "image/png", "STYLES": ","})
         mapserver_sitzungen_schliessen()
-        self.assertEqual(antwort.status_code, 200)
+        # Der 400-Body traegt die MapServer-Meldung — ohne sie ist ein
+        # nur-im-CI auftretender Fehler nicht zu diagnostizieren.
+        self.assertEqual(antwort.status_code, 200,
+                         antwort.content[:500].decode(errors="replace"))
         self.assertEqual(antwort["Content-Type"], "image/png")
         self.assertTrue(antwort.content.startswith(b"\x89PNG"))
         # Ein leeres weisses PNG bliebe deutlich unter 5 kB — die gezeichneten
@@ -185,7 +167,7 @@ class PlanOwsZugriffTests(TestCase):
         nur, wenn ein renderbares GML vorhanden ist — Bürger sehen den
         Vektordienst nicht bei Plänen, die nicht gezeichnet werden können."""
         from django.urls import reverse
-        plan, _ = plan_mit_gml()
+        plan = plan_mit_gml()
         antwort = self.client.get(reverse("bplan-detail", kwargs={"pk": plan.pk}))
         self.assertEqual(antwort.status_code, 200)
         self.assertIn(reverse("bplan-ows", kwargs={"pk": plan.pk}),
@@ -204,14 +186,15 @@ class PlanOwsZugriffTests(TestCase):
         ab, der nach msIO_installStdoutToBuffer auftrat und den Prozess
         haengen liess (gemessen auf dem Dev-Server). Da die Zeichenvorschrift
         aus dem SLD kommt, muss der Dienst leere STYLES akzeptieren."""
-        plan, _ = plan_mit_gml()
+        plan = plan_mit_gml()
         antwort = self.client.get("/bplan/%d/ows/" % plan.pk, {
             "SERVICE": "WMS", "VERSION": "1.3.0", "REQUEST": "GetMap",
             "LAYERS": "BP_BaugebietsTeilFlaeche",
             "BBOX": "51.4886,6.767,51.4916,6.7747", "WIDTH": "150", "HEIGHT": "150",
             "CRS": "EPSG:4326", "FORMAT": "image/png"})
         mapserver_sitzungen_schliessen()
-        self.assertEqual(antwort.status_code, 200)
+        self.assertEqual(antwort.status_code, 200,
+                         antwort.content[:500].decode(errors="replace"))
         self.assertEqual(antwort["Content-Type"], "image/png")
         self.assertTrue(antwort.content.startswith(b"\x89PNG"))
 
@@ -219,7 +202,7 @@ class PlanOwsZugriffTests(TestCase):
         """Ein unbekannter Layer fuehrt zu 400 mit MapServer-Meldung statt zu
         einem 500 — und der stdout-Puffer wird entladen, der naechste Request
         auf demselben Prozess funktioniert normal."""
-        plan, _ = plan_mit_gml()
+        plan = plan_mit_gml()
         antwort = self.client.get("/bplan/%d/ows/" % plan.pk, {
             "SERVICE": "WMS", "VERSION": "1.3.0", "REQUEST": "GetMap",
             "LAYERS": "XP_GIBT_ES_NICHT",
@@ -232,25 +215,27 @@ class PlanOwsZugriffTests(TestCase):
             "SERVICE": "WMS", "VERSION": "1.3.0", "REQUEST": "GetCapabilities"})
         self.assertEqual(folge.status_code, 200)
 
-    def test_neuester_public_anhang_gewinnt(self):
-        """Bei mehreren GML-Anhängen entscheidet der neueste public-Anhang
-        (Nachlieferung); ein nicht öffentlicher neuerer Anhang gewinnt nicht."""
-        plan, alt = plan_mit_gml()
-        neu = BPlanSpezExterneReferenz.objects.create(
-            name="Nachlieferung", typ="1000", public=True, bplan=plan)
-        with open(BEISPIEL_GML, "rb") as quell:
-            neu.attachment = SimpleUploadedFile(
-                "nachlieferung.gml", quell.read(),
-                content_type="application/gml+xml")
-        neu.save()
-        self.assertEqual(gml_anhang_fuer_plan(plan).pk, neu.pk)
-        privat = BPlanSpezExterneReferenz.objects.create(
-            name="Versehenlich privat", typ="1000", public=False, bplan=plan)
-        self.assertEqual(gml_anhang_fuer_plan(plan).pk, neu.pk)
+    def test_verwalterattribut_wirkt_auf_die_gml_datei(self):
+        """Der Dienst zeichnet denselben Stand wie die Proxy-Route: ueberschreibt
+        der Verwalter ein Planattribut (hier die Nummer), erscheint der neue
+        Wert im gezeichneten GML — es wird nicht unveraendert aus dem
+        Modellfeld gezeichnet, sondern mit den aktuellen Datenbankwerten
+        aufgefrischt, und der neue Inhalt bekommt einen neuen Stempel."""
+        from xplanung_light.helper.vollvektoriell import gml_datei_fuer_plan
+        plan = plan_mit_gml()
+        pfad_alt, stempel_alt = gml_datei_fuer_plan(plan)
+        plan.nummer = "780-NEU"
+        plan.save()
+        pfad_neu, stempel_neu = gml_datei_fuer_plan(plan)
+        self.assertNotEqual(stempel_alt, stempel_neu)
+        self.assertNotEqual(pfad_alt, pfad_neu)
+        with open(pfad_neu, encoding="utf-8") as datei:
+            text = datei.read()
+        self.assertIn("780-NEU", text)
 
 
 class GpkgZwischenablageTests(TestCase):
-    """Umwandlung des GML in ein GeoPackage mit Raumindex (Performance).
+    """Umwandlung des Plan-GML in ein GeoPackage mit Raumindex (Performance).
 
     Was wird geprüft: generate_mapfile_plan zeichnet aus der GPKG-Zwischen-
     ablage, wenn ogr2ogr verfuegbar ist, und faellt auf das GML zurueck,
@@ -266,18 +251,21 @@ class GpkgZwischenablageTests(TestCase):
         cls.plan = BPlan.objects.create(
             name="GPKG-Plan", nummer="781", planart="10000", public=True,
             geltungsbereich=GEOSGeometry(GELTUNGSBEREICH),
-            inkrafttretens_datum=datetime.date(2020, 1, 1))
+            inkrafttretens_datum=datetime.date(2020, 1, 1),
+            xplan_gml=gml_text(), xplan_gml_version="5.2")
 
     def tearDown(self):
         from django.conf import settings
         import shutil
-        shutil.rmtree(os.path.join(str(settings.MEDIA_ROOT),
-                                   "ows_vektorcache"), ignore_errors=True)
+        for ordner in ("ows_vektorcache", "ows_gmlcache"):
+            shutil.rmtree(os.path.join(str(settings.MEDIA_ROOT),
+                                       ordner), ignore_errors=True)
+        leere_caches()
 
-    def _mapfile(self, anhang):
+    def _mapfile(self):
         from xplanung_light.helper.vollvektoriell import generate_mapfile_plan
         return generate_mapfile_plan(
-            self.plan, anhang, "http://test/bplan/%s/ows/" % self.plan.pk)
+            self.plan, "http://test/bplan/%s/ows/" % self.plan.pk)
 
     def test_gpkg_wird_genutzt(self):
         """Was: CONNECTION im Mapfile bei verfuegbarem ogr2ogr. Warum:
@@ -285,7 +273,7 @@ class GpkgZwischenablageTests(TestCase):
         MEDIA_ROOT/ows_vektorcache, CONNECTION nennt sie."""
         with tempfile.TemporaryDirectory() as ordner:
             with override_settings(MEDIA_ROOT=ordner):
-                mapfile = self._mapfile(stub_anhang(BEISPIEL_GML))
+                mapfile = self._mapfile()
                 self.assertIsNotNone(mapfile)
                 self.assertIn('.gpkg"', mapfile)
                 self.assertNotIn('.gml"', mapfile)
@@ -293,7 +281,7 @@ class GpkgZwischenablageTests(TestCase):
                 self.assertEqual(1, len(dateien))
                 self.assertTrue(dateien[0].endswith(".gpkg"))
                 # zweiter Aufruf nutzt dieselbe Datei (kein Neu-Umwandeln)
-                self._mapfile(stub_anhang(BEISPIEL_GML))
+                self._mapfile()
                 self.assertEqual(1, len(os.listdir(
                     os.path.join(ordner, "ows_vektorcache"))))
 
@@ -306,26 +294,29 @@ class GpkgZwischenablageTests(TestCase):
                 with mock.patch(
                         "xplanung_light.helper.vollvektoriell.shutil.which",
                         return_value=None):
-                    self.assertIsNone(gpkg_fuer_anhang(stub_anhang(BEISPIEL_GML)))
-                    mapfile = self._mapfile(stub_anhang(BEISPIEL_GML))
+                    self.assertIsNone(gpkg_fuer_datei(BEISPIEL_GML))
+                    mapfile = self._mapfile()
                 self.assertIsNotNone(mapfile)
                 self.assertIn('.gml"', mapfile)
                 self.assertNotIn(".gpkg", mapfile)
                 self.assertFalse(os.path.exists(
                     os.path.join(ordner, "ows_vektorcache")))
 
-    def test_neuer_anhang_entwertet_gpkg(self):
-        """Was: GPKG-Bestand nach Nachlieferung eines neuen Anhangs. Warum:
-        der Cache-Key traegt den Anhangs-Stempel, ein neuer Upload darf
-        nicht die alte Zwischenablage wiederbenutzen. Erwartung: genau eine
-        GPKG-Datei mit neuem Namen, die alte ist geloescht."""
+    def test_attributanderung_entwertet_gpkg(self):
+        """Was: GPKG-Bestand nach Attributaenderung des Verwalters. Warum:
+        der Stempel ist der Content-Hash des Proxy-GML — ein geaendertes
+        Planattribut darf nicht die alte Zwischenablage wiederbenutzen.
+        Erwartung: genau eine GPKG-Datei mit neuem Namen, die alte ist
+        geloescht."""
         with tempfile.TemporaryDirectory() as ordner:
             cache_dir = os.path.join(ordner, "ows_vektorcache")
             with override_settings(MEDIA_ROOT=ordner):
-                self._mapfile(stub_anhang(BEISPIEL_GML, generic_id=1))
+                self._mapfile()
                 erste = sorted(os.listdir(cache_dir))
-                # Nachlieferung: neuer Anhang (neue Kennung) derselben Quelle
-                self._mapfile(stub_anhang(BEISPIEL_GML, generic_id=2))
+                # Verwalteraenderung: andere Nummer -> anderer GML-Text
+                self.plan.nummer = "781a"
+                self.plan.save()
+                self._mapfile()
                 zweite = sorted(os.listdir(cache_dir))
                 self.assertEqual(1, len(zweite),
                                  "alte GPKG-Datei muss entfernt sein")
@@ -347,8 +338,7 @@ class Geometrie25DTests(TestCase):
         """Was: Beispiel-GML mit srsDimension=3 und posList-Tripeln.
         Warum: s. Klassen-Docstring. Erwartung: die renderbaren Ebenen
         werden gefunden, insbesondere BP_BaugebietsTeilFlaeche."""
-        with open(BEISPIEL_GML, encoding="utf-8") as datei:
-            text = datei.read()
+        text = gml_text()
         text = text.replace('srsDimension="2"', 'srsDimension="3"')
 
         def _tripel(match):

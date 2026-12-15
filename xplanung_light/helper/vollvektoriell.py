@@ -1,13 +1,18 @@
 # -*- coding: utf-8 -*-
 """Helfer fuer den vollvektoriellen Plan-OWS.
 
-Ein Plan gilt als vollvektoriell, wenn ein oeffentlicher GML-Anhang existiert
-und dieser per GDAL Objektarten mit Geometrie und Features enthaelt, fuer die
-das mitgelieferte SLD eine Zeichenvorschrift hat (NamedLayer). Was nicht
-gerendert werden kann, erscheint nicht als Layer — der Dienst publiziert nur,
-was er zeichnet.
+Quelle ist das am Plan gespeicherte XPlanung-GML (`XPlan.xplan_gml`),
+aufgefrischt um die aktuellen Datenbank-Attribute — exakt das Dokument, das
+auch die Proxy-Route `/bplan/<pk>/xplan/` ausliefert. Damit gilt fuer den
+Vektordienst dieselbe Objektberechtigung wie fuer den Plan selbst (public +
+Wirksamkeit), und Attributaenderungen des Verwalters sind sofort gezeichnet.
+Ein Plan gilt als vollvektoriell, wenn sein GML per GDAL Objektarten mit
+Geometrie und Features enthaelt, fuer die das mitgelieferte SLD eine
+Zeichenvorschrift hat (NamedLayer). Was nicht gerendert werden kann,
+erscheint nicht als Layer — der Dienst publiziert nur, was er zeichnet.
 """
 import hashlib
+import logging
 import os
 import re
 import shutil
@@ -17,6 +22,8 @@ from xml.etree import ElementTree as ET
 from django.conf import settings
 from django.contrib.gis.gdal import DataSource
 from django.core.cache import cache
+
+logger = logging.getLogger(__name__)
 
 # Geometrietyp-Namen aus GDAL auf MapServer-TYPE abgebildet
 TYP_KARTE = {"Polygon": "POLYGON", "LineString": "LINE", "Point": "POINT"}
@@ -51,35 +58,78 @@ def renderbare_objektarten(sld_pfad=SLD_PFAD):
     return objektarten
 
 
-def gml_anhang_fuer_plan(plan):
-    """Neuester oeffentlicher GML-Anhang des Plans, sonst None.
+def gml_text_fuer_plan(plan):
+    """Aktuelles XPlanung-GML des Plans als Text — derselbe Stand, den die
+    Proxy-Route `/bplan/<pk>/xplan/` ausliefert.
 
-    Mehrere GML-Anhaenge (Nachlieferung): der neueste public-Anhang gewinnt.
-    GenericMetadata fuehrt kein Zeitstempel-Feld, also entscheidet die id.
-    Defensiv gegen Attrappen ohne attachments-Beziehung (Detailseiten-Tests
-    arbeiten mit SimpleNamespace-Plaenen).
-    """
-    attachments = getattr(plan, "attachments", None)
-    if attachments is None:
+    Basis ist das beim Import gespeicherte Original (`xplan_gml`); der Proxy
+    ueberschreibt plan-level-Attribute (Name, Nummer, Datumswerte, Anlagen)
+    mit den aktuellen Datenbankwerten, so dass Verwalteraenderungen gezeichnet
+    werden. Scheitert die Attributauffrischung (defektes XML, unbekannte
+    Struktur), wird notfalls das unbearbeitete Original gezeichnet — der
+    Dienst bleibt dadurch benutzbar, die Ablehnung wird protokolliert.
+    Liefert None, wenn der Plan kein GML traegt."""
+    if not getattr(plan, "xplan_gml", None):
         return None
-    for anhang in attachments.filter(public=True).order_by("-id"):
-        name = anhang.attachment.name or ""
-        if name.lower().endswith(".gml"):
-            if anhang.attachment.storage.exists(name):
-                return anhang
-    return None
-
-
-def anhangs_stempel(anhang):
-    """Aenderungsstand eines Anhangs fuer den Mapfile-Cache-Schluessel:
-    generic_id plus Dateiaenderungszeit (ein Ueberschreiben entwertet den
-    Cache, ohne dass ein Zeitstempel-Feld noetig waere)."""
+    from xplanung_light.helper.xplanung import XPlanung
     try:
-        geaendert = anhang.attachment.storage.get_modified_time(
-            anhang.attachment.name)
-        return "%s_%s" % (anhang.generic_id, int(geaendert.timestamp()))
+        if plan._meta.model_name == "bplan":
+            return XPlanung.proxy_bplan_gml(plan.pk)
+        return XPlanung.proxy_fplan_gml(plan.pk)
     except Exception:
-        return str(anhang.generic_id)
+        logger.warning(
+            "Plan-OWS: Attributauffrischung fuer %s %s fehlgeschlagen, "
+            "zeichne Original-GML", plan._meta.model_name, plan.pk,
+            exc_info=True)
+        return plan.xplan_gml
+
+
+# Das Proxy-GML liegt pro Anfrage neu berechnet vor; MapServer/OGR lesen
+# aber nur Dateien. Der Text landet daher unter MEDIA_ROOT/ows_gmlcache,
+# der Dateistempel ist der Content-Hash — eine Attributaenderung des
+# Verwalters aendert Text, Stempel und damit alle Cache-Ebenen auf einmal.
+GML_VERZEICHNIS = "ows_gmlcache"
+
+
+def gml_datei_fuer_plan(plan):
+    """(Pfad, Stempel) des aktuellen Plan-GML als Datei, sonst None.
+
+    Alte Dateistände desselben Plans werden entfernt; das Schreiben laeuft
+    ueber eine temporaere Datei, damit zwei Worker, die denselben Plan
+    gleichzeitig bedienen, nie ein halbes GML lesen."""
+    text = gml_text_fuer_plan(plan)
+    if not text:
+        return None
+    stempel = hashlib.md5(text.encode("utf-8")).hexdigest()[:16]
+    praefix = "%s_%s_" % (plan._meta.model_name, plan.pk)
+    verzeichnis = os.path.join(str(settings.MEDIA_ROOT), GML_VERZEICHNIS)
+    dateiname = "%s%s.gml" % (praefix, stempel)
+    ziel = os.path.join(verzeichnis, dateiname)
+    try:
+        os.makedirs(verzeichnis, exist_ok=True)
+        for alt in os.listdir(verzeichnis):
+            if (alt.startswith(praefix) and alt.endswith(".gml")
+                    and alt != dateiname):
+                try:
+                    os.remove(os.path.join(verzeichnis, alt))
+                except OSError:
+                    pass
+        if not os.path.exists(ziel):
+            temporar = "%s.tmp%d" % (ziel, os.getpid())
+            try:
+                with open(temporar, "w", encoding="utf-8") as datei:
+                    datei.write(text)
+                os.replace(temporar, ziel)
+            except OSError:
+                if os.path.exists(temporar):
+                    try:
+                        os.remove(temporar)
+                    except OSError:
+                        pass
+                raise
+    except OSError:
+        return None
+    return ziel, stempel
 
 
 # Umwandlung nach GeoPackage: gemessen an einem realistischen XPlanGML
@@ -92,33 +142,39 @@ GPKG_VERZEICHNIS = "ows_vektorcache"
 GPKG_UMWANDLUNGS_TIMEOUT = 120  # Sekunden
 
 
-def gpkg_fuer_anhang(anhang):
-    """Pfad einer GeoPackage-Zwischenablage des GML-Anhangs, sonst None.
+def gpkg_fuer_datei(gml_pfad):
+    """Pfad einer GeoPackage-Zwischenablage des Plan-GML, sonst None.
 
-    Die Datei bleibt liegen, bis der Anhang sich aendert (Stempel im Namen);
-    alte Stempel derselben Quelle werden geloescht. Scheitert die Umwandlung
-    (kein ogr2ogr, Zeitlimit, defektes GML), liefert None zurueck und der
-    Aufrufer zeichnet direkt aus dem GML — der Dienst bleibt in jedem Fall
-    benutzbar.
+    Die Datei bleibt liegen, bis das GML sich aendert — der Content-Stempel
+    steckt im GML-Dateinamen und damit auch im GPKG-Namen; alte Stempel
+    desselben Plans werden geloescht. Scheitert die Umwandlung (kein
+    ogr2ogr, Zeitlimit, defektes GML), liefert None zurueck und der
+    Aufrufer zeichnet direkt aus dem GML — der Dienst bleibt in
+    jedem Fall benutzbar.
     """
-    quelle = os.path.abspath(anhang.attachment.path)
+    quelle = os.path.abspath(gml_pfad)
     if not os.path.exists(quelle):
         return None
     ogr2ogr = shutil.which("ogr2ogr")
     if ogr2ogr is None:
         return None
-    kuerzel = hashlib.md5(quelle.encode("utf-8")).hexdigest()[:16]
-    stempel_hash = hashlib.md5(
-        anhangs_stempel(anhang).encode("utf-8")).hexdigest()[:12]
+    # Name aus dem GML-Dateinamen abgeleitet (Plan-Kennung + Content-
+    # stempel) — dieselbe Praefix-Logik wie im GML-Cache, damit sich der
+    # Bestand pro Plan aufraeumen laesst. Ein Hash der Quellpfad-Kennung
+    # wie frueher funktioniert nicht mehr, weil jede GML-Version ihren
+    # eigenen Stempel im Namen traegt und die alte Datei sonst unzugeordnet
+    # liegen bliebe (im Voll-Lauf gemessen: zwei GPKG-Dateien).
+    basis = os.path.splitext(os.path.basename(quelle))[0]
+    praefix = basis.rsplit("_", 1)[0] + "_"
     verzeichnis = os.path.join(str(settings.MEDIA_ROOT), GPKG_VERZEICHNIS)
-    dateiname = "%s_%s.gpkg" % (kuerzel, stempel_hash)
+    dateiname = "%s.gpkg" % basis
     ziel = os.path.join(verzeichnis, dateiname)
     if os.path.exists(ziel):
         return ziel
     try:
         os.makedirs(verzeichnis, exist_ok=True)
         for alt in os.listdir(verzeichnis):
-            if (alt.startswith(kuerzel + "_") and alt.endswith(".gpkg")
+            if (alt.startswith(praefix) and alt.endswith(".gpkg")
                     and alt != dateiname):
                 try:
                     os.remove(os.path.join(verzeichnis, alt))
@@ -168,7 +224,14 @@ def ebenen_aus_gml(gml_pfad, objektarten=None):
             continue
         if not ebene.num_feat:
             continue
-        geometrie_typ = ebene.geom_type.name if ebene.geom_type else None
+        try:
+            geometrie_typ = ebene.geom_type.name if ebene.geom_type else None
+        except Exception:
+            # Layer ohne Geometriespalte (z. B. eine GPKG-Tabelle ohne
+            # Geometrie, die ogr2ogr aus einem Attribut-Objekttyp erzeugt) —
+            # GDAL wirft fuer sie "Invalid OGR Integer Type"; zeichnen
+            # laesst sich daraus nichts, also weiter zur naechsten Ebene.
+            continue
         # XPlanGML fuehrt oft eine Tiefenachse mit (srsDimension="3"); GDAL
         # meldet dann Polygon25D/LineString25D/Point25D. MapServer ignoriert
         # Z — die Achse darf die Ebene nicht ausfiltern (Importe streichen
@@ -198,20 +261,21 @@ def _extent_text(plan):
 
 def ows_verfuegbar_fuer_plan(plan):
     """True, wenn der vollvektorielle Plan-OWS diesen Plan zeichnen kann:
-    oeffentlicher Plan, oeffentlicher GML-Anhang, mindestens eine renderbare
+    oeffentlicher Plan, GML im Modell, mindestens eine renderbare
     Objektart. Das Ergebnis wird kurz gecacht, damit die Plan-Detailseite
     nicht bei jedem Aufruf das GML oeffnet. Defensiv gegen Attrappen ohne
     oeffentlichkeits-Feld: ohne Nachweis kein Link."""
     if not getattr(plan, "public", False):
         return False
-    anhang = gml_anhang_fuer_plan(plan)
-    if anhang is None:
+    datei = gml_datei_fuer_plan(plan)
+    if datei is None:
         return False
-    schluessel = "plan_ows_verfuegbar_%s_%s" % (plan.pk, anhangs_stempel(anhang))
+    gml_pfad, stempel = datei
+    schluessel = "plan_ows_verfuegbar_%s_%s" % (plan.pk, stempel)
     wert = cache.get(schluessel)
     if wert is None:
         wert = bool(ebenen_aus_gml(
-            gpkg_fuer_anhang(anhang) or anhang.attachment.path))
+            gpkg_fuer_datei(gml_pfad) or gml_pfad))
         cache.set(schluessel, wert, 60)
     return wert
 
@@ -242,19 +306,24 @@ def _vorlagen_laden():
     return _VORLAGEN_PUFFER["map"], _VORLAGEN_PUFFER["layer"]
 
 
-def generate_mapfile_plan(plan, anhang, ows_uri):
+def generate_mapfile_plan(plan, ows_uri):
     """Mapfile-String fuer den vollvektoriellen Plan-OWS.
 
-    Liefert None zurueck, wenn das GML keine renderbare Ebene enthaelt —
-    der View antwortet dann mit 404, statt einen leeren Dienst zu publizieren.
+    Liefert None zurueck, wenn das GML des Plans keine renderbare Ebene
+    enthaelt — der View antwortet dann mit 404, statt einen leeren Dienst
+    zu publizieren.
     """
     import copy
 
     import mappyfile
+    datei = gml_datei_fuer_plan(plan)
+    if datei is None:
+        return None
+    gml_pfad, stempel = datei
     # Wenn moeglich aus der GeoPackage-Zwischenablage zeichnen (R-Raumindex,
     # gemessen ~100x schneller als das GML bei realistischen Dateigroessen);
     # sonst direkt aus dem GML.
-    quell_pfad = gpkg_fuer_anhang(anhang) or anhang.attachment.path
+    quell_pfad = gpkg_fuer_datei(gml_pfad) or gml_pfad
     ebenen = ebenen_aus_gml(quell_pfad)
     if not ebenen:
         return None

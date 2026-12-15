@@ -466,12 +466,12 @@ class XPlanung():
     def proxy_bplan_gml(bplan_id):
         # print("proxy_bplan_gml")
         bplan = BPlan.objects.get(pk=bplan_id)
-        if bplan.xplan_gml_version == '6.0':
-            xplan_namespace = 'http://www.xplanung.de/xplangml/6/0'
-        if bplan.xplan_gml_version == '5.4':
-            xplan_namespace = 'http://www.xplanung.de/xplangml/5/4'
-        if bplan.xplan_gml_version == '5.1':
-            xplan_namespace = 'http://www.xplanung.de/xplangml/5/1'
+        root = defused_ET.fromstring(str(bplan.xplan_gml))
+        # Namespace aus dem Dokument selbst ableiten: der Import setzt
+        # xplan_gml_version auf 5.1/5.4/6.0, Bestandsdaten koennen aber
+        # weitere Versionen fuehren (z. B. 5.2) — die starre
+        # Versionszuordnung liess xplan_namespace dann ungebunden.
+        xplan_namespace = str(root.tag).split('}')[0].strip('{')
         # for exporting gml with right namespace
         ET.register_namespace("gml", "http://www.opengis.net/gml/3.2")
         ET.register_namespace("xplan", xplan_namespace)
@@ -481,7 +481,6 @@ class XPlanung():
         ET.register_namespace("xsd", "http://www.w3.org/2001/XMLSchema")
         ET.register_namespace("wfs", "http://www.opengis.net/wfs")
         # print(bplan.xplan_gml)
-        root = defused_ET.fromstring(str(bplan.xplan_gml))
         # check for version
         # <xplan:XPlanAuszug xmlns:xplan="http://www.xplanung.de/xplangml/6/0" xmlns:gml="http://www.opengis.net/gml/3.2" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:wfs="http://www.opengis.net/wfs" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xsi:schemaLocation="http://www.xplanung.de/xplangml/6/0 http://repository.gdi-de.org/schemas/de.xleitstelle.xplanung/6.0/XPlanung-Operationen.xsd" gml:id="GML_080e46d4-9a9f-4f1d-8f3b-f17f79228417">
         ns = {
@@ -630,12 +629,9 @@ class XPlanung():
     def proxy_fplan_gml(plan_id):
         # print("proxy_fplan_gml")
         fplan = FPlan.objects.get(pk=plan_id)
-        if fplan.xplan_gml_version == '6.0':
-            xplan_namespace = 'http://www.xplanung.de/xplangml/6/0'
-        if fplan.xplan_gml_version == '5.4':
-            xplan_namespace = 'http://www.xplanung.de/xplangml/5/4'
-        if fplan.xplan_gml_version == '5.1':
-            xplan_namespace = 'http://www.xplanung.de/xplangml/5/1'
+        root = defused_ET.fromstring(str(fplan.xplan_gml))
+        # Namespace aus dem Dokument selbst ableiten (siehe proxy_bplan_gml)
+        xplan_namespace = str(root.tag).split('}')[0].strip('{')
         # for exporting gml with right namespace
         ET.register_namespace("gml", "http://www.opengis.net/gml/3.2")
         ET.register_namespace("xplan", xplan_namespace)
@@ -645,7 +641,6 @@ class XPlanung():
         ET.register_namespace("xsd", "http://www.w3.org/2001/XMLSchema")
         ET.register_namespace("wfs", "http://www.opengis.net/wfs")
         # print(bplan.xplan_gml)
-        root = defused_ET.fromstring(str(fplan.xplan_gml))
         # check for version
         # <xplan:XPlanAuszug xmlns:xplan="http://www.xplanung.de/xplangml/6/0" xmlns:gml="http://www.opengis.net/gml/3.2" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:wfs="http://www.opengis.net/wfs" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xsi:schemaLocation="http://www.xplanung.de/xplangml/6/0 http://repository.gdi-de.org/schemas/de.xleitstelle.xplanung/6.0/XPlanung-Operationen.xsd" gml:id="GML_080e46d4-9a9f-4f1d-8f3b-f17f79228417">
         ns = {
