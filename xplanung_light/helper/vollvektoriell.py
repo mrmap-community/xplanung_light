@@ -117,9 +117,28 @@ def _beschriftungsregel(objektart):
     return regel
 
 
-def sld_fuer_mapfile(sld_pfad=SLD_PFAD):
+def _ebenen_mit_feld(quell_pfad, feldname):
+    """Namen der Ebenen der Datenquelle, die das Attribut feldname fuehren.
+
+    MapServer verweigert das Zeichnen einer OGR-Ebene komplett, wenn eine
+    Class-Expression — etwa der dynamische Text einer Beschriftungsregel —
+    auf ein fehlendes Attribut zeigt: "msOGRLayerInitItemInfo(): OGR
+    error. Invalid Field name: aufschrift" (gemessen MapServer 8.4, am
+    Beispielplan ohne aufschrift im Layer XP_PPO). Beschriftungsregeln
+    kommen deshalb nur fuer Ebenen ins SLD, die das Attribut wirklich
+    haben; dafuer fuehrt jede Datenquelle ihre eigene SLD-Variante."""
+    try:
+        ds = DataSource(quell_pfad)
+        return frozenset(
+            ebene.name for ebene in ds
+            if feldname.lower() in [n.lower() for n in ebene.fields])
+    except Exception:
+        return frozenset()
+
+
+def sld_fuer_mapfile(sld_pfad=SLD_PFAD, beschriftete_ebenen=frozenset()):
     """Pfad einer SLD-Kopie, in der jeder NamedLayer-Name einmal vorkommt
-    und die Praesentationsobjekte eine Beschriftungsregel haben.
+    und die Ebenen aus beschriftete_ebenen eine Beschriftungsregel haben.
 
     Die XPlan-SLD legt jeden Praesentationsobjekt-Typ je Planart neu an —
     bp_/fp_/lp_/rp_/so_xp_ppo heissen alle XP_PPO und unterscheiden sich
@@ -147,10 +166,14 @@ def sld_fuer_mapfile(sld_pfad=SLD_PFAD):
             gruppen.setdefault(name, []).append(named_layer)
         duplikate = {n: nls for n, nls in gruppen.items() if len(nls) > 1}
         # Praesentationsobjekte ohne jede Textregel bekommen die Beschriftung
-        # aus aufschrift ergaenzt (siehe _beschriftungsregel)
+        # aus aufschrift ergaenzt (siehe _beschriftungsregel) — aber nur fuer
+        # Ebenen, deren Daten das Attribut fuehren (siehe _ebenen_mit_feld),
+        # sonst verweigert MapServer den Layer komplett
         ohne_text = {}
         for name, nls in gruppen.items():
             if name not in BESCHRIFTETE_OBJEKTARTEN:
+                continue
+            if name not in beschriftete_ebenen:
                 continue
             if any(t for nl in nls for t in nl.iter(SLD_NS + "TextSymbolizer")):
                 continue
@@ -177,7 +200,8 @@ def sld_fuer_mapfile(sld_pfad=SLD_PFAD):
                             ("ogc", "http://www.opengis.net/ogc"),
                             ("xlink", "http://www.w3.org/1999/xlink")):
             ET.register_namespace(praefix, ns)
-        stempel = hashlib.sha1(inhalt).hexdigest()[:16]
+        stempel = hashlib.sha1(inhalt + ",".join(
+            sorted(beschriftete_ebenen)).encode("utf-8")).hexdigest()[:16]
         verzeichnis = os.path.join(str(settings.MEDIA_ROOT), SLD_VERZEICHNIS)
         os.makedirs(verzeichnis, exist_ok=True)
         ziel = os.path.join(verzeichnis, "%s_%s.sld" % (
@@ -673,7 +697,8 @@ def generate_mapfile_plan(plan, ows_uri):
     map["web"]["metadata"]["ows_contactorganization"] = gemeinden
 
     map["layers"] = []
-    sld_pfad = "sld://" + sld_fuer_mapfile()
+    sld_pfad = "sld://" + sld_fuer_mapfile(
+        beschriftete_ebenen=_ebenen_mit_feld(quell_pfad, "aufschrift"))
     extents = ebenen_extents(quell_pfad)
     for ebenenname, typ, srid in ebenen:
         # copy.deepcopy statt mappyfile.loads(mappyfile.dumps(...)):
