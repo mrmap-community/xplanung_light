@@ -1405,17 +1405,9 @@ def _beitrag_aktion(request, aktion, **kwargs):
     # Eigentlich sollte das ausgereicht habenm, weil die Berechtigungsprüfung im Anschluss erfolgt - mehr Filter sind aber sicherer als nur einer
     beitrag = get_object_or_404(beitrag_model, generic_id=kwargs['generic_id'])
     if plantyp == 'bplan':
-        # beitrag = get_object_or_404(
-        #    beitrag_model.objects.filter(bplan_beteiligung__pk=kwargs['beteiligungid'],
-        #                                 bplan_beteiligung__bplan_id=kwargs['planid']),
-        #    generic_id=kwargs['generic_id'])
         beteiligung = beitrag.bplan_beteiligung
         plan = beteiligung.bplan
     else:
-        # beitrag = get_object_or_404(
-        #    beitrag_model.objects.filter(fplan_beteiligung__pk=kwargs['beteiligungid'],
-        #                                 fplan_beteiligung__bplan_id=kwargs['planid']),
-        #    generic_id=kwargs['generic_id'])
         beteiligung = beitrag.fplan_beteiligung
         plan = beteiligung.fplan
     # Admins der Gebietskörperschaften oder Superuser
@@ -1681,10 +1673,8 @@ class RequestForRoleConfirm(LoginRequiredMixin, RequestForRoleAdminMixin, FormVi
             reply_to=[
                 settings.XPLANUNG_LIGHT_CONFIG['metadata_contact']['email'],]
         )
-        # email.content_subtype = "text"
         email.attach_alternative(html_content, "text/html")
         email.send(fail_silently=True)
-        # TODO
         return super().form_valid(form)
 
 
