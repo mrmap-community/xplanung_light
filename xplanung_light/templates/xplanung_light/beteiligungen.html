@@ -5,16 +5,21 @@
 {% endblock %}
 {% load render_table from django_tables2 %}
 {% block content %}
+<!-- add boostrap form css - if wished -->
+{% load django_bootstrap5 %}
+{% if markers %}
+{# Die Kartenansicht samt Umschaltung erscheint nur, wenn die View die #}
+{# Geltungsbereiche als Klickflaechen mitliefert (BeteiligungenListView). #}
+{# Die TÖB-Liste nutzt dieselbe Vorlage und bleibt ohne markers unveraendert. #}
 {{ markers|json_script:"markers-data" }}
 {% leaflet_css plugins="ALL" %}
 {% leaflet_js plugins="ALL" %}
-<!-- add boostrap form css - if wished -->
-{% load django_bootstrap5 %}
 {# Umschaltung zwischen Listen- und Kartenansicht #}
 <div class="btn-group mb-3" role="group" aria-label="Ansicht der Beteiligungsverfahren umschalten">
     <button type="button" class="btn btn-primary" id="beteiligungen_ansicht_liste" aria-pressed="true">Liste</button>
     <button type="button" class="btn btn-outline-primary" id="beteiligungen_ansicht_karte" aria-pressed="false">Karte</button>
 </div>
+{% endif %}
 <div id="beteiligungen_liste">
 <!-- https://stackoverflow.com/questions/44572682/dynamically-set-per-page-in-django-tables2 -->
 {% render_table table %}
@@ -36,8 +41,11 @@ Karte zu einem Symbol zusammen — die Ziffer darin ist die Zahl der Pläne in d
 Weit herausgezoomt erscheinen deshalb weniger Punkte, als hier Verfahren laufen.</small></p>
 {% endif %}
 </div>
+{% if markers %}
 <div id="beteiligungen_karte" hidden>
-    {% leaflet_map "beteiligungen_list_map" callback="window.map_init_beteiligungen" %}
+    {# csp_nonce leer: ohne django-csp wuerde django-leaflet (ab 0.34) sonst #}
+    {# nonce="None" ausgeben; auf dieser Seite darf "None" nicht erscheinen. #}
+    {% leaflet_map "beteiligungen_list_map" callback="window.map_init_beteiligungen" csp_nonce="" %}
 </div>
 <script>
 var mapGlobal = null;
@@ -132,4 +140,5 @@ function map_init_beteiligungen (map, options) {
     knopfKarte.addEventListener("click", function () { ansicht(true); });
 })();
 </script>
+{% endif %}
 {% endblock %}
