@@ -180,6 +180,18 @@ class PlanOwsZugriffTests(TestCase):
         self.assertNotIn(reverse("bplan-ows", kwargs={"pk": ohne.pk}),
                          antwort.content.decode())
 
+    def test_detailseite_ohne_link_ohne_wirksamkeit(self):
+        """Was: Plan mit GML, aber ohne inkrafttretens_datum. Warum: der
+        Endpunkt antwortet fuer nicht wirksame Plaene mit 404 — die
+        Detailseite darf dann nicht auf ihn verlinken (Alt-Hamborn-Fall:
+        Link sichtbar, Dienst 404). Erwartung: kein bplan-ows-Link."""
+        from django.urls import reverse
+        plan = plan_mit_gml(wirksam=False)
+        antwort = self.client.get(reverse("bplan-detail", kwargs={"pk": plan.pk}))
+        self.assertEqual(antwort.status_code, 200)
+        self.assertNotIn(reverse("bplan-ows", kwargs={"pk": plan.pk}),
+                         antwort.content.decode())
+
     def test_getmap_ohne_styles_parameter(self):
         """Clients wie Leaflet senden STYLES= (leer), was parse_qs schluckt —
         MapServer 8.4 lehnte ein GetMap ohne STYLES bisher mit MapServerError
@@ -510,3 +522,56 @@ class GemischteUndKurvenGeometrienTests(TestCase):
             self.assertEqual(ebenen.get("BP_BaugebietsTeilFlaeche"), "POLYGON")
         finally:
             os.unlink(pfad)
+
+
+class SldZusammenfassungTests(TestCase):
+    """SLD ohne duplizierte NamedLayer-Namen (der XP_PPO-Phantom-Fall).
+
+    Was wird geprüft: sld_fuer_mapfile liefert eine Kopie des mitgelieferten
+    SLD, in der jeder NamedLayer-Name einmal vorkommt, und der Plan-OWS
+    benutzt sie — ohne dass dabei Ebenen verlorengehen. Warum: die XPlan-SLD
+    fuehrt XP_PPO/XP_FPO/XP_LPO je fuenfmal (eine Regel je Planart) und
+    LP_RasterplanAenderung zweimal; MapServer's STYLEITEM "sld://" klont die
+    Ebene je weiteren gleichnamigen NamedLayer (gemessen MapServer 8.4:
+    92 Phantom-Ebenen ohne Name und Style in den GetCapabilities — QGIS
+    brach daran ab, das WebGIS zeichnete nur die erste Regel). Erwartung:
+    GetCapabilities nennt genau die Objektarten des GML plus den
+    Dienst-Wurzellayer, keine Hex-Namen; XP_PPO traegt alle fuenf Regeln.
+    """
+
+    def test_sld_fuer_mapfile_ohne_duplikate(self):
+        """Was: die zusammengefasste SLD-Kopie. Warum: sie ist die
+        Grundlage aller Plan-Mapfiles. Erwartung: keine duplizierten
+        NamedLayer-Namen, XP_PPO weiterhin vorhanden, Ablage unter
+        MEDIA_ROOT/ows_sldcache."""
+        from xml.etree import ElementTree as ET
+        from xplanung_light.helper.vollvektoriell import (
+            sld_fuer_mapfile, SLD_PFAD, SLD_NS)
+        with tempfile.TemporaryDirectory() as ordner:
+            with override_settings(MEDIA_ROOT=ordner):
+                pfad = sld_fuer_mapfile()
+                self.assertNotEqual(pfad, SLD_PFAD,
+                                    "das mitgelieferte SLD hat Duplikate, "
+                                    "es muss eine Kopie geliefert werden")
+                self.assertIn("ows_sldcache", pfad)
+                namen = [nl.find(SLD_NS + "Name").text for nl in
+                         ET.parse(pfad).getroot().iter(SLD_NS + "NamedLayer")]
+        self.assertEqual(len(namen), len(set(namen)))
+        self.assertIn("XP_PPO", namen)
+        self.assertIn("LP_RasterplanAenderung", namen)
+
+    def test_getcapabilities_ohne_phantom_ebenen(self):
+        """Was: GetCapabilities des Beispielplans. Warum: mit dem
+        Original-SLD erzeugte MapServer Phantom-Ebenen mit Hex-Namen
+        (6b21638f_10ad9_23 ...) statt die XP_PPO-Regeln in eine Ebene zu
+        legen. Erwartung: genau eine Ebene je Objektart des GML plus
+        Wurzellayer, kein Hex-Name, XP_PPO mit allen Regeln."""
+        plan = plan_mit_gml()
+        leere_caches()
+        antwort = capabilities(self.client, plan)
+        self.assertEqual(antwort.status_code, 200)
+        inhalt = antwort.content.decode()
+        erwartete_ebenen = {name for name, _, _ in ebenen_aus_gml(BEISPIEL_GML)}
+        self.assertEqual(inhalt.count("<Layer"), len(erwartete_ebenen) + 1)
+        self.assertNotRegex(inhalt, r'Name="[0-9a-f]{6,}_[0-9a-f]+_\d+"')
+        self.assertIn("XP_PPO", inhalt)

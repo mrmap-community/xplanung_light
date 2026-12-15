@@ -130,6 +130,36 @@ class XPlanungImportTests(TestCase):
         AdministrativeOrganization.objects.create(
             name=GEMEINDE_NAME, ls=AGS[:2], ks=AGS[2:5], gs=AGS[5:8])
 
+    def test_import_plan_uebernimmt_inkrafttretensdatum(self):
+        """
+        Was wird geprüft:
+            import_plan mit einem GML, das xplan:inkrafttretensDatum führt
+            (bzw. es nicht führt).
+
+        Warum:
+            Der vollvektorielle Plan-OWS zeichnet nur wirksame Plaene
+            (views/vollvektoriell.py). Uebernimmt der Import das Datum nicht
+            aus dem GML, bleibt jeder importierte Plan dafuer 404 — beim
+            Beispiel Alt-Hamborn (Namespace 5.2) genau dieser Fall.
+
+        Erwartung:
+            Mit Element steht inkrafttretens_datum auf dem Datum, ohne
+            Element bleibt es None (Verwaltung kann es nachtragen).
+        """
+        import datetime
+        from xplanung_light.models import BPlan
+        gml = make_gml(
+            name="Wirksamer Plan", nummer="2099.9",
+            extra_elemente="<xplan:inkrafttretensDatum>2015-11-30"
+                           "</xplan:inkrafttretensDatum>")
+        self.assertTrue(XPlanung(gml_upload(gml)).import_plan())
+        plan = BPlan.objects.get(name="Wirksamer Plan")
+        self.assertEqual(plan.inkrafttretens_datum, datetime.date(2015, 11, 30))
+        ohne = make_gml(name="Datumloser Plan", nummer="2099.8")
+        self.assertTrue(XPlanung(gml_upload(ohne)).import_plan())
+        self.assertIsNone(
+            BPlan.objects.get(name="Datumloser Plan").inkrafttretens_datum)
+
     def test_get_orgas_bekaennt_unbekannte_gemeinde_verletzung_ein(self):
         """
         Was wird geprüft:

@@ -11,6 +11,7 @@ Geometrie und Features enthaelt, fuer die das mitgelieferte SLD eine
 Zeichenvorschrift hat (NamedLayer). Was nicht gerendert werden kann,
 erscheint nicht als Layer — der Dienst publiziert nur, was er zeichnet.
 """
+import datetime
 import hashlib
 import logging
 import os
@@ -60,6 +61,72 @@ def renderbare_objektarten(sld_pfad=SLD_PFAD):
                 objektarten.add(name_el.text.strip())
         cache.set(schluessel, objektarten, 3600)
     return objektarten
+
+
+# Kopie des SLD ohne duplizierte NamedLayer-Namen (s. sld_fuer_mapfile)
+SLD_VERZEICHNIS = "ows_sldcache"
+
+
+def sld_fuer_mapfile(sld_pfad=SLD_PFAD):
+    """Pfad einer SLD-Kopie, in der jeder NamedLayer-Name einmal vorkommt.
+
+    Die XPlan-SLD legt jeden Praesentationsobjekt-Typ je Planart neu an —
+    bp_/fp_/lp_/rp_/so_xp_ppo heissen alle XP_PPO und unterscheiden sich
+    nur im MaxScaleDenominator. MapServer's STYLEITEM "sld://" verschaltet
+    gleichnamige NamedLayer nicht zu einer Ebene mit mehreren Regeln,
+    sondern klont die Ebene je weiteren NamedLayer (gemessen MapServer
+    8.4: XP_PPO erzeugte 92 Phantom-Ebenen mit Hex-Namen ohne Name und
+    Style in den GetCapabilities — QGIS brach daran ab, das WebGIS
+    zeichnete nur die erste Regel). Hier werden die Regeln gleichnamiger
+    NamedLayer in den ersten NamedLayer umgesetzt; die zusammengefasste
+    Ebene traegt damit alle Regeln und waehlt das Symbol nach Massstab.
+    Ohne Duplikate oder bei Parsefehlern wird der Originalpfad
+    zurueckgegeben — der Dienst bleibt in jedem Fall benutzbar. Die
+    Kopie liegt, nach Content-Stempel benannt, unter
+    MEDIA_ROOT/ows_sldcache.
+    """
+    try:
+        with open(sld_pfad, "rb") as quell:
+            inhalt = quell.read()
+        wurzel = ET.fromstring(inhalt)
+        gruppen = {}
+        for named_layer in wurzel.iter(SLD_NS + "NamedLayer"):
+            name_el = named_layer.find(SLD_NS + "Name")
+            name = (name_el.text or "").strip() if name_el is not None else ""
+            gruppen.setdefault(name, []).append(named_layer)
+        duplikate = {n: nls for n, nls in gruppen.items() if len(nls) > 1}
+        if not duplikate:
+            return sld_pfad
+        eltern = {kind: vater for vater in wurzel.iter() for kind in vater}
+        for nls in duplikate.values():
+            ziel_fts = nls[0].find(".//" + SLD_NS + "FeatureTypeStyle")
+            if ziel_fts is None:
+                continue
+            for named_layer in nls[1:]:
+                for fts in named_layer.iter(SLD_NS + "FeatureTypeStyle"):
+                    for regel in list(fts.findall(SLD_NS + "Rule")):
+                        ziel_fts.append(regel)
+                vater = eltern.get(named_layer)
+                if vater is not None:
+                    vater.remove(named_layer)
+        for praefix, ns in (("sld", "http://www.opengis.net/sld"),
+                            ("ogc", "http://www.opengis.net/ogc"),
+                            ("xlink", "http://www.w3.org/1999/xlink")):
+            ET.register_namespace(praefix, ns)
+        stempel = hashlib.sha1(inhalt).hexdigest()[:16]
+        verzeichnis = os.path.join(str(settings.MEDIA_ROOT), SLD_VERZEICHNIS)
+        os.makedirs(verzeichnis, exist_ok=True)
+        ziel = os.path.join(verzeichnis, "%s_%s.sld" % (
+            os.path.splitext(os.path.basename(sld_pfad))[0], stempel))
+        if not os.path.exists(ziel):
+            temporar = "%s.tmp%d" % (ziel, os.getpid())
+            ET.ElementTree(wurzel).write(temporar, encoding="utf-8")
+            os.replace(temporar, ziel)
+        return ziel
+    except Exception:
+        logger.warning("SLD-Zusammenfassung fehlgeschlagen, Original "
+                       "wird verwendet", exc_info=True)
+        return sld_pfad
 
 
 def gml_text_fuer_plan(plan):
@@ -376,13 +443,33 @@ def _extent_text(plan):
     return " ".join("%.6f" % w for w in plan.geltungsbereich.extent)
 
 
+def plan_wirksam(plan):
+    """Sichtbarkeitsregel des Plan-OWS: nur wirksame Plaene zeichnen.
+
+    BPlans fuehren das Datum des Inkrafttretens (inkrafttretens_datum),
+    FPlans das der Wirksamkeit (wirksamkeits_datum). Der Import uebernimmt
+    beide aus dem GML (xplan:inkrafttretensDatum bzw.
+    xplan:wirksamkeitsDatum); Plaene ohne Datum bleiben unsichtbar, bis
+    die Verwaltung es nachtraegt.
+    """
+    feld = ("wirksamkeits_datum" if type(plan).__name__ == "FPlan"
+            else "inkrafttretens_datum")
+    datum = getattr(plan, feld, None)
+    return bool(datum and datum <= datetime.date.today())
+
+
 def ows_verfuegbar_fuer_plan(plan):
     """True, wenn der vollvektorielle Plan-OWS diesen Plan zeichnen kann:
-    oeffentlicher Plan, GML im Modell, mindestens eine renderbare
-    Objektart. Das Ergebnis wird kurz gecacht, damit die Plan-Detailseite
+    oeffentlicher und wirksamer Plan, GML im Modell, mindestens eine
+    renderbare Objektart. Das Ergebnis wird kurz gecacht, damit die Plan-Detailseite
     nicht bei jedem Aufruf das GML oeffnet. Defensiv gegen Attrappen ohne
-    oeffentlichkeits-Feld: ohne Nachweis kein Link."""
+    oeffentlichkeits-Feld: ohne Nachweis kein Link. Die Wirksamkeitspruefung
+    muss hier stehen, sonst verlinkt die Detailseite auf einen Dienst, der
+    in views/vollvektoriell.py mit 404 antwortet (gemessen am Beispiel
+    Alt-Hamborn: Plan ohne inkrafttretens_datum)."""
     if not getattr(plan, "public", False):
+        return False
+    if not plan_wirksam(plan):
         return False
     datei = gml_datei_fuer_plan(plan)
     if datei is None:
@@ -460,6 +547,7 @@ def generate_mapfile_plan(plan, ows_uri):
     map["web"]["metadata"]["ows_contactorganization"] = gemeinden
 
     map["layers"] = []
+    sld_pfad = "sld://" + sld_fuer_mapfile()
     for ebenenname, typ, srid in ebenen:
         # copy.deepcopy statt mappyfile.loads(mappyfile.dumps(...)):
         # jedes loads parse den Template-Text neu (gemessen 0,19 s je Layer,
@@ -470,7 +558,7 @@ def generate_mapfile_plan(plan, ows_uri):
         layer["type"] = typ
         layer["connection"] = quell_pfad
         layer["data"] = ebenenname
-        layer["styleitem"] = "sld://" + SLD_PFAD
+        layer["styleitem"] = sld_pfad
         layer["projection"] = ["init=epsg:%d" % srid]
         layer["metadata"]["wms_title"] = ebenenname
         layer["metadata"]["wms_extent"] = extent
