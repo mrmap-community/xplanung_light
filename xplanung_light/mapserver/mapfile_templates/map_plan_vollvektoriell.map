@@ -1,0 +1,39 @@
+MAP
+    STATUS      ON
+    SIZE        450 400
+    EXTENT      7.293677 50.325436 7.303848 50.331546
+    UNITS       METERS
+    IMAGECOLOR  255 255 255
+    IMAGETYPE   png
+    PROJECTION
+        "init=epsg:4326"
+    END
+    WEB
+        IMAGEPATH   "/tmp/"
+        IMAGEURL    "/tmp/"
+        METADATA
+            "wms_enable_request"                "*"
+            "wms_feature_info_mime_type"        "text/html"
+            # Die Zeichenvorschrift kommt aus dem SLD (STYLEITEM), nicht aus
+            # benannten Styles — Clients wie Leaflet senden STYLES= (leer),
+            # das MapServer 8.4 sonst als fehlend ablehnt (gemessen).
+            "wms_allow_getmap_without_styles"   "true"
+            "ows_enable_request"                "*"
+            "ows_name"                          "PlanOWS"
+            "ows_title"                         "Vollvektorieller Plan"
+            "ows_onlineresource"                "http://127.0.0.1:8000/"
+            "ows_srs"                           "EPSG:4326 EPSG:25832 EPSG:31466 EPSG:31467 EPSG:3857"
+            "ows_extent"                        "7.293677 50.325436 7.303848 50.331546"
+            "ows_contactorganization"           ""
+            "ows_abstract"                      "Vollvektorielle Darstellung des Plans aus dem hochgeladenen XPlanung-GML"
+            "ows_keywordlist"                   "XPlanung,Vollvektoriell"
+        END
+        # Das Muster prueft den ROHEN xlink:href-Wert der ExternalGraphic im
+        # SLD (z. B. "symbols/RROP/RROP_S_Wassersport.svg") und MUSS im
+        # WEB-Block des MAP stehen — ein VALIDATION auf Layer-Ebene wird von
+        # MapServer nicht gelesen (gemessen MapServer 8.4).
+        VALIDATION
+            "sld_external_graphic" "^symbols/[a-zA-Z0-9_\-\.\/]+\.(png|jpg|svg)$"
+        END
+    END
+END
