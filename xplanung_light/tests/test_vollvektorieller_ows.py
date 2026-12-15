@@ -675,47 +675,93 @@ class SldZusammenfassungTests(TestCase):
         self.assertIn("XP_PPO", inhalt)
 
 
-class EbenenExtentTests(TestCase):
-    """Eigener wms_extent je Ebene (Zoom-to-Layer der Clients).
+class SldSichtbarkeitTests(TestCase):
+    """Nachbearbeitete SLD-Kopie: sichtbare Punktsymbole, keine
+    Massstabsgrenzen bei Praesentationsobjekten, Einheits-Extent.
 
-    Was wird geprüft: generate_mapfile_plan setzt wms_extent je Layer auf
-    den (um 2 % vergroesserten) Extent der Ebenengeometrien in EPSG:4326,
-    nicht fuer alle auf den Geltungsbereich des Plans. Warum: Clients wie
-    QGIS und WebGIS zoomen ueber den Layer-Extent — war der immer der
-    Geltungsbereich, sprangen punkthaft gefuellte Ebenen (XP_PTO, XP_PPO)
-    weit ueber ihre Objekte hinaus. Erwartung: die Extente unterscheiden
-    sich je Ebene und liegen innerhalb des Plan-Extents; die Messung
-    stammt aus der Datenquelle (OGR_L_GetExtent, bei der GPKG der
-    gepflegte R-Tree-Wert — kein Geometrie-Durchsuchen).
+    Was wird geprüft: die von sld_fuer_mapfile erzeugte Kopie fuellt die
+    Platzhalterkreise der XP_*Praesentationsobjekte (fill-opacity 0 -> 1),
+    entfernt deren MaxScaleDenominator und beschriftet jede Ebene mit
+    aufschrift-Attribut — auch Flaechen. generate_mapfile_plan setzt
+    wms_extent aller Layer auf den Geltungsbereich des Plans.
+    Warum: im WebGIS waren XP_PTO/XP_PPO unsichtbar (Kreise mit
+    fill-opacity 0; XP_PTO hatte nur die bp-Regel mit max 2500 und fiel
+    damit in den Massstaeben eines FPlan ganz aus), und die Aufschriften
+    stecken im FPlan auf den Flaechen, nicht auf den Praesentations-
+    objekten. Erwartung: keine fill-opacity 0 und keine
+    MaxScaleDenominator mehr in den XP_*PO-Regeln, Textregel auch fuer
+    eine Flaechenebene, alle wms_extent gleich dem Plan-Extent.
     """
 
-    def _extente(self):
-        import re
+    def _wurzel(self, **kwargs):
+        from xml.etree import ElementTree as ET
+        from xplanung_light.helper.vollvektoriell import sld_fuer_mapfile
+        with tempfile.TemporaryDirectory() as ordner:
+            with override_settings(MEDIA_ROOT=ordner):
+                return ET.parse(sld_fuer_mapfile(**kwargs)).getroot()
+
+    def _regeln(self, wurzel, ebenenname):
+        from xplanung_light.helper.vollvektoriell import SLD_NS
+        for nl in wurzel.iter(SLD_NS + "NamedLayer"):
+            n = nl.find(SLD_NS + "Name")
+            if n is not None and n.text == ebenenname:
+                return list(nl.iter(SLD_NS + "Rule"))
+        return []
+
+    def test_praesentationsobjekte_sichtbar_ohne_massstabsgrenze(self):
+        for ebene in ("XP_PPO", "XP_PTO"):
+            regeln = self._regeln(self._wurzel(), ebene)
+            self.assertTrue(regeln, ebene)
+            for regel in regeln:
+                self.assertIsNone(
+                    regel.find(
+                        "{http://www.opengis.net/sld}MaxScaleDenominator"),
+                    "%s: Massstabsgrenze entfernt die Regel" % ebene)
+                for css in regel.iter(
+                        "{http://www.opengis.net/sld}CssParameter"):
+                    if css.get("name") == "fill-opacity":
+                        self.assertNotEqual(
+                            (css.text or "").strip(), "0",
+                            "%s: unsichtbares Symbol" % ebene)
+
+    def test_ppo_regeln_nach_entfernen_der_grenzen_entdupliziert(self):
+        """Was: die XP_PPO-Regeln der Kopie. Warum: die fuenf
+        Planart-Regeln waren nach Entfernen der Massstabsgrenzen
+        inhaltlich gleich — doppelte deckeln sich nur unnoetig.
+        Erwartung: eine Kreisregel (plus Beschriftung, falls uebergeben)."""
+        regeln = [r for r in self._regeln(self._wurzel(), "XP_PPO")
+                  if r.find("{http://www.opengis.net/sld}PointSymbolizer")
+                  is not None]
+        self.assertEqual(len(regeln), 1)
+
+    def test_beschriftung_auch_fuer_flaechenebene(self):
+        """Was: sld_fuer_mapfile mit beschriftete_ebenen={"FP_Gruen"}.
+        Warum: im FPlan-Beispiel fuehren 55 FP_Gruen-Flaechen eine
+        aufschrift — Beschriftung darf nicht auf Praesentationsobjekte
+        beschraenkt sein. Erwartung: Textregel fp_gruen_beschriftung mit
+        PropertyName aufschrift."""
+        from xml.etree import ElementTree as ET
+        from xplanung_light.helper.vollvektoriell import SLD_NS, OGC_NS
+        wurzel = self._wurzel(beschriftete_ebenen={"FP_Gruen"})
+        regeln = [r for r in self._regeln(wurzel, "FP_Gruen")
+                  if (r.find(SLD_NS + "Name") is not None
+                      and r.find(SLD_NS + "Name").text
+                      == "fp_gruen_beschriftung")]
+        self.assertEqual(len(regeln), 1)
+        eigenschaft = regeln[0].find(
+            ".//" + SLD_NS + "TextSymbolizer//" + OGC_NS + "PropertyName")
+        self.assertEqual(eigenschaft.text, "aufschrift")
+
+    def test_wms_extent_ist_ueberall_der_geltungsbereich(self):
+        """Was: alle wms_extent-Werte des Mapfiles. Warum: der Extent je
+        Ebene sprang in Clients an den Planobjekten vorbei — gewuenscht
+        ist der Geltungsbereich des Plans fuer alle Layer. Erwartung:
+        alle Werte identisch."""
         plan = plan_mit_gml()
+        import re
         from xplanung_light.helper.vollvektoriell import generate_mapfile_plan
         mapfile = generate_mapfile_plan(
             plan, "http://test/bplan/%d/ows/" % plan.pk)
-        return re.findall(r'"wms_extent"\s+"([^"]*)"', mapfile)
-
-    def test_extent_je_ebene_statt_planextent_fuer_alle(self):
-        """Was: alle wms_extent-Werte des Mapfiles. Warum: ein Einheits-
-        extent fuer alle Ebenen vereitelt Zoom-to-Layer. Erwartung:
-        mindestens die Haelfte der Ebenen hat einen eigenen Extent."""
-        extente = self._extente()
+        extente = re.findall(r'"wms_extent"\s+"([^"]*)"', mapfile)
         self.assertGreater(len(extente), 5)
-        self.assertGreater(len(set(extente)), len(extente) // 2)
-
-    def test_punkt_ebene_extent_kleiner_als_plan(self):
-        """Was: der XP_PPO-Extent gegen den Geltungsbereich des Plans.
-        Warum: die Punkte bedecken nur einen Bruchteil des Plangebiets —
-        der Ebenen-Extent muss deutlich enger sein. Erwartung: Breite und
-        Hoehe des XP_PPO-Extents unter der Haelfte des Plan-Extents."""
-        extente = self._extente()
-        plan_breite = 6.7747 - 6.767
-        ppo = [e for e in extente][3]  # 0=ows_extent des MAP, dann je Layer
-        # Zuverlaessig: der kleinste Ebenen-Extent ist der der Punkte
-        def _span(b):
-            x1, y1, x2, y2 = (float(w) for w in b.split())
-            return x2 - x1, y2 - y1
-        breiten = [_span(e)[0] for e in extente[1:]]
-        self.assertLess(min(breiten), plan_breite / 2)
+        self.assertEqual(len(set(extente)), 1)
