@@ -699,8 +699,11 @@ class XPlanDetailView(PublicOrGemeindeAdminRequiredMixin, DetailView):
         from xplanung_light.helper.vollvektoriell import ows_verfuegbar_fuer_plan
         plan = context[self.model_name_lower]
         if ows_verfuegbar_fuer_plan(plan):
+            # Mit GetCapabilities-Parametern, damit der Link direkt in
+            # beliebige WMS-Clients (Leaflet, QGIS, ...) haengbar ist.
             context["plan_ows_url"] = reverse(
-                "%s-ows" % self.model_name_lower, kwargs={"pk": plan.pk})
+                "%s-ows" % self.model_name_lower, kwargs={"pk": plan.pk}) + \
+                "?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetCapabilities"
         else:
             context["plan_ows_url"] = None
         # Geometrien

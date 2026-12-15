@@ -28,6 +28,8 @@ from xplanung_light.models import (
 
 XPLAN_NS_60 = "http://www.xplanung.de/xplangml/6/0"
 XPLAN_NS_54 = "http://www.xplanung.de/xplangml/5/4"
+XPLAN_NS_53 = "http://www.xplanung.de/xplangml/5/3"
+XPLAN_NS_52 = "http://www.xplanung.de/xplangml/5/2"
 XPLAN_NS_51 = "http://www.xplanung.de/xplangml/5/1"
 GML_NS = "http://www.opengis.net/gml/3.2"
 
@@ -146,20 +148,24 @@ class XPlanungImportTests(TestCase):
         with self.assertRaises(forms.ValidationError):
             mit_helfer.get_orgas()
 
-    def test_import_plan_erkennt_versionen_54_und_51(self):
+    def test_import_plan_erkennt_versionen_54_51_52_und_53(self):
         """
         Was wird geprüft:
-            Import von GML-Dokumenten mit den Namespace-URIs 5.4 und 5.1.
+            Import von GML-Dokumenten mit den Namespace-URIs 5.4, 5.1, 5.2
+            und 5.3.
 
         Warum:
-            import_planmerkt die Dokumentversion über den Namespace; nur die
-            6.0-Variante war bisher durchgetestet.
+            import_plan merkt die Dokumentversion über den Namespace; die
+            feste Zuordnung kannte nur 5.1/5.4/6.0 — 5.2-Dateien (Beispiel
+            Alt-Hamborn) wurden von der Validierung als "nicht unterstützt"
+            abgelehnt (gemessen am Importformular).
 
         Erwartung:
-            Beide Pläne werden angelegt und tragen "5.4" bzw. "5.1" als
+            Alle Pläne werden angelegt und tragen die jeweilige Fassung als
             xplan_gml_version.
         """
-        for version, ns in (("5.4", XPLAN_NS_54), ("5.1", XPLAN_NS_51)):
+        for version, ns in (("5.4", XPLAN_NS_54), ("5.1", XPLAN_NS_51),
+                            ("5.2", XPLAN_NS_52), ("5.3", XPLAN_NS_53)):
             with self.subTest(version=version):
                 gml = make_gml(name=f"Altversion {version}", nummer=f"2099.{version}", xplan_ns=ns)
                 selbst = XPlanung(gml_upload(gml)).import_plan(plan_typ="bplan")

@@ -21,12 +21,16 @@ from xml.etree import ElementTree as ET
 
 from django.conf import settings
 from django.contrib.gis.gdal import DataSource
+from django.contrib.gis.gdal.prototypes import ds as ds_capi, geom as geom_capi
 from django.core.cache import cache
 
 logger = logging.getLogger(__name__)
 
 # Geometrietyp-Namen aus GDAL auf MapServer-TYPE abgebildet
 TYP_KARTE = {"Polygon": "POLYGON", "LineString": "LINE", "Point": "POINT"}
+
+# MapServer-TYPE auf ogr2ogr -nlt durchgereicht (Nachkonvertierung, s. u.)
+TYP_OGR2OGR = {"POLYGON": "POLYGON", "LINE": "LINESTRING", "POINT": "POINT"}
 
 SLD_PFAD = os.path.normpath(os.path.join(
     os.path.dirname(os.path.abspath(__file__)),
@@ -151,7 +155,16 @@ def gpkg_fuer_datei(gml_pfad):
     ogr2ogr, Zeitlimit, defektes GML), liefert None zurueck und der
     Aufrufer zeichnet direkt aus dem GML — der Dienst bleibt in
     jedem Fall benutzbar.
+
+    Die Dateien liegen unbefristet (Content-Hash-Cache, kein TTL) und
+    wachsen mit der Zahl der Plan-GML-Versionen; das Verzeichnis kann man
+    jederzeit von Hand leeren, die Dateien werden bei der naechsten
+    Anfrage neu erzeugt. Ueber settings.OWS_VEKTOR_GPKG_CACHE = False
+    laesst sich die Zwischenablage ganz abschalten — dann zeichnet
+    MapServer direkt aus dem GML (gemessen rund hundertmal langsamer).
     """
+    if not getattr(settings, "OWS_VEKTOR_GPKG_CACHE", True):
+        return None
     quelle = os.path.abspath(gml_pfad)
     if not os.path.exists(quelle):
         return None
@@ -188,6 +201,7 @@ def gpkg_fuer_datei(gml_pfad):
                 [ogr2ogr, "-f", "GPKG", temporar, quelle],
                 check=True, capture_output=True,
                 timeout=GPKG_UMWANDLUNGS_TIMEOUT)
+            _gpkg_mischtypen_ergaenzen(temporar, quelle, ogr2ogr)
             os.replace(temporar, ziel)
             return ziel
         except (subprocess.SubprocessError, OSError):
@@ -199,6 +213,126 @@ def gpkg_fuer_datei(gml_pfad):
             return None
     except OSError:
         return None
+
+
+def _gpkg_mischtypen_ergaenzen(gpkg_pfad, quelle, ogr2ogr):
+    """Ebenen nachziehen, denen die Umwandlung die Geometrie gelassen hat.
+
+    Der GML-Treiber deklariert Ebenen mit gemischten Geometrien und
+    Tiefenachse als "Unknown|25D" (0x80000000); der GPKG-Treiber kann mit
+    diesem Typ nichts anfangen und legt die Ebene ohne Geometriespalte an —
+    am FNP Neustadt betraf das 8 von 23 Ebenen (FP_Gruen, FP_Landwirt-
+    schaft, SO_Strassenverkehr ...). Fuer diese Ebenen laeuft ogr2ogr mit
+    explizitem -nlt nach; der Typ kommt aus der Feature-Stichprobe
+    (geometrie_typ_aus_ebene). -nlt PROMOTE_TO_MULTI reicht nicht, es
+    ueberschreibt ein Unknown nicht (gemessen)."""
+    try:
+        quell_ds = DataSource(quelle)
+        ziel_ds = DataSource(gpkg_pfad)
+    except Exception:
+        return
+    fehlend = []
+    for ebene in quell_ds:
+        typ = geometrie_typ_aus_ebene(ebene)
+        if not typ or not ebene.num_feat:
+            continue
+        try:
+            ziel_ebene = ziel_ds[ebene.name]
+            if ziel_ebene.geom_type is not None:
+                continue
+        except Exception:
+            # Ebene fehlt ganz oder hat keine Geometriespalte (GDAL:
+            # "Invalid OGR Integer Type") — beides muss nachgezogen werden
+            pass
+        fehlend.append((ebene.name, TYP_OGR2OGR[typ]))
+    for name, nlt in fehlend:
+        try:
+            subprocess.run(
+                [ogr2ogr, "-f", "GPKG", "-append", "-overwrite",
+                 "-nlt", nlt, gpkg_pfad, quelle, name],
+                check=True, capture_output=True,
+                timeout=GPKG_UMWANDLUNGS_TIMEOUT)
+        except (subprocess.SubprocessError, OSError):
+            # Ohne Nachzug fehlt die Ebene im Dienst — besser als ein
+            # halbfertiges GPKG; die naechste Anfrage versucht es erneut.
+            continue
+
+
+def _typ_ohne_endung(typ):
+    """Geometrietyp-Name ohne Tiefenachsen-Endung (Polygon25D -> Polygon).
+
+    XPlanGML fuehrt oft eine Tiefenachse mit (srsDimension="3"); GDAL meldet
+    dann Polygon25D/LineString25D/Point25D. MapServer ignoriert Z — die Achse
+    darf die Ebene nicht ausfiltern (Importe streichen sie vor dem Speichern,
+    rohe GML-Anhaenge nicht)."""
+    typ = str(typ or "")
+    for _ in range(2):  # maximal zwei Endungen (z. B. "ZM")
+        for endung in ("25D", "3D", "ZM", "M", "Z"):
+            if typ.endswith(endung):
+                typ = typ[:-len(endung)]
+                break
+    return typ
+
+
+def _karte_typ(name):
+    """MapServer-TYPE aus einem Geometrienamen — auch gemischten oder
+    Kurven-Namen — oder None.
+
+    Der GML-Treiber meldet fuer Ebenen mit gemischten Geometrien
+    "Unknown (any)" und fuer Kurven "Curve Polygon"; beides steht nicht in
+    TYP_KARTE. MapServer zeichnet Kurven als Linienzug, ein Polygon bleibt
+    ein Polygon (POLYGON/SURFACE vor CURVE pruefen: "Curve Polygon"
+    enthaelt beides, MultiSurface ist flechenhaft)."""
+    name = _typ_ohne_endung(str(name).replace("_", "")).upper()
+    if "POLYGON" in name or "SURFACE" in name:
+        return "POLYGON"
+    if "LINE" in name or "CURVE" in name:
+        return "LINE"
+    if "POINT" in name:
+        return "POINT"
+    return None
+
+
+def geometrie_typ_aus_ebene(ebene):
+    """MapServer-TYPE ('POLYGON'/'LINE'/'POINT') einer Ebene oder None,
+    wenn daraus nicht gezeichnet werden kann.
+
+    Reicht der deklarierte Typ nicht aus (Unknown/gemischt/Kurve),
+    entscheiden die ersten Features der Ebene — beim FNP Neustadt waren so
+    14 von 23 Ebenen deklariert "Unknown (any)" bzw. "Curve Polygon" und
+    fielen sonst ersatzlos weg."""
+    try:
+        deklariert = ebene.geom_type.name if ebene.geom_type else None
+    except Exception:
+        # Layer ohne Geometriespalte (z. B. eine GPKG-Tabelle ohne
+        # Geometrie, die ogr2ogr aus einem Attribut-Objekttyp erzeugt) —
+        # GDAL wirft fuer sie "Invalid OGR Integer Type"; ebenso unbekann-
+        # te Enum-Werte wie Unknown|25D. Beides entscheidet die Stichprobe.
+        deklariert = None
+    typ = TYP_KARTE.get(_typ_ohne_endung(deklariert))
+    if typ:
+        return typ
+    # Unbekannt/gemischt/Kurve: die Features entscheiden lassen. Ueber die
+    # Django-Feature-API (feature.geom_type) liefen Kurven- und
+    # MultiSurface-Typen als "Unknown" auf — GEOS kennt sie nicht. Also der
+    # Roh-Geometriename von OGR (OGR_F_GetGeometryRef +
+    # OGR_G_GetGeometryName), der heisst CURVEPOLYGON, MULTISURFACE, ...
+    try:
+        for i, feature in enumerate(ebene):
+            if i >= 10:
+                break
+            try:
+                geometrie = ds_capi.get_feat_geom_ref(feature.ptr)
+                if not geometrie:
+                    continue
+                typ = _karte_typ(geom_capi.get_geom_name(geometrie))
+            except Exception:
+                continue
+            if typ:
+                return typ
+    except Exception:
+        return None
+    return None
 
 
 def ebenen_aus_gml(gml_pfad, objektarten=None):
@@ -224,24 +358,7 @@ def ebenen_aus_gml(gml_pfad, objektarten=None):
             continue
         if not ebene.num_feat:
             continue
-        try:
-            geometrie_typ = ebene.geom_type.name if ebene.geom_type else None
-        except Exception:
-            # Layer ohne Geometriespalte (z. B. eine GPKG-Tabelle ohne
-            # Geometrie, die ogr2ogr aus einem Attribut-Objekttyp erzeugt) —
-            # GDAL wirft fuer sie "Invalid OGR Integer Type"; zeichnen
-            # laesst sich daraus nichts, also weiter zur naechsten Ebene.
-            continue
-        # XPlanGML fuehrt oft eine Tiefenachse mit (srsDimension="3"); GDAL
-        # meldet dann Polygon25D/LineString25D/Point25D. MapServer ignoriert
-        # Z — die Achse darf die Ebene nicht ausfiltern (Importe streichen
-        # sie vor dem Speichern, rohe GML-Anhaenge nicht).
-        for _ in range(2):  # maximal zwei Endungen (z. B. "ZM")
-            for endung in ("25D", "3D", "ZM", "M", "Z"):
-                if geometrie_typ and geometrie_typ.endswith(endung):
-                    geometrie_typ = geometrie_typ[:-len(endung)]
-                    break
-        typ = TYP_KARTE.get(geometrie_typ)
+        typ = geometrie_typ_aus_ebene(ebene)
         if typ is None:
             continue
         try:
