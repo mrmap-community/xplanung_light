@@ -285,6 +285,22 @@ class GpkgZwischenablageTests(TestCase):
                 self.assertEqual(1, len(os.listdir(
                     os.path.join(ordner, "ows_vektorcache"))))
 
+    def test_schalter_stellt_zwischenablage_ab(self):
+        """Was: settings.OWS_VEKTOR_GPKG_CACHE = False. Warum: die
+        Zwischenablage soll abschaltbar sein (Dateibestand, Debug); der
+        Dienst muss dann trotzdem aus dem GML zeichnen. Erwartung:
+        CONNECTION nennt das GML, keine GPKG-Datei."""
+        with tempfile.TemporaryDirectory() as ordner:
+            with override_settings(MEDIA_ROOT=ordner,
+                                   OWS_VEKTOR_GPKG_CACHE=False):
+                self.assertIsNone(gpkg_fuer_datei(BEISPIEL_GML))
+                mapfile = self._mapfile()
+            self.assertIsNotNone(mapfile)
+            self.assertIn('.gml"', mapfile)
+            self.assertNotIn(".gpkg", mapfile)
+            self.assertFalse(os.path.exists(
+                os.path.join(ordner, "ows_vektorcache")))
+
     def test_fallback_ohne_ogr2ogr(self):
         """Was: Verhalten ohne ogr2ogr im PATH. Warum: die Umwandlung ist
         optional — ohne sie muss der Dienst trotzdem aus dem GML zeichnen.
@@ -361,5 +377,136 @@ class Geometrie25DTests(TestCase):
             self.assertTrue(ebenen,
                             "25D-Geometrien duerfen nicht herausgefiltert werden")
             self.assertIn("BP_BaugebietsTeilFlaeche", {e[0] for e in ebenen})
+        finally:
+            os.unlink(pfad)
+
+
+def text_mit_tiefenachse(text):
+    """posListe auf Tripel mit srsDimension="3" stellen (25D-GML)."""
+    text = text.replace('srsDimension="2"', 'srsDimension="3"')
+
+    def _tripel(match):
+        zahlen = match.group(1).split()
+        neu = []
+        for i in range(0, len(zahlen) - 1, 2):
+            neu.extend([zahlen[i], zahlen[i + 1], "0"])
+        return '<gml:posList srsDimension="3">' + " ".join(neu) + "</gml:posList>"
+
+    text, anzahl = re.subn(
+        r'<gml:posList[^>]*>([\s\d.\-]+?)</gml:posList>', _tripel, text)
+    assert anzahl > 0, "Beispiel-GML ohne posList?"
+    return text
+
+
+class GemischteUndKurvenGeometrienTests(TestCase):
+    """Ebenen mit gemischten oder Kurven-Geometrien (der FNP-Neustadt-Fall).
+
+    Was wird geprüft: ebene_aus_gml und die GPKG-Zwischenablage mit Ebenen,
+    die der GML-Treiber als "Unknown" (gemischt) bzw. "CurvePolygon"
+    deklariert. Warum: der FNP Neustadt fuehrt 23 Ebenen, gezeigt wurden
+    nur 9 — alle Mischtyp- und Kurvenebenen (FP_Gruen, SO_Strassenverkehr,
+    FP_WaldFlaeche ...) fielen heraus, weil nur Polygon/Linie/Punkt
+    durchgelassen wurde; ogr2ogr legte diese Ebenen in der Zwischenablage
+    sogar ohne Geometriespalte an.
+    Erwartung: die Ebenen erscheinen mit dem Typ ihrer Features (POLYGON),
+    auch nach dem Umweg ueber die GPKG.
+    """
+
+    def _gml_mit_kurven(self, nur_erstes=False, tiefenachse=False):
+        """Stellt die Polygonkonturen des BP_BaugebietsTeilFlaeche auf
+        Kurvenringe um (gml:Ring mit gml:curveMember/gml:Curve, wie im
+        FNP Neustadt) — mit einem Kurvenring unter lauter Polygonen wird
+        die Ebene als "Unknown" deklariert, mit nur Kurvenringen als
+        "CurvePolygon"."""
+        text = gml_text()
+        block_muster = re.compile(
+            r"<xplan:BP_BaugebietsTeilFlaeche\b.*?</xplan:BP_BaugebietsTeilFlaeche>",
+            re.S)
+        aussen_muster = re.compile(r"<gml:exterior>.*?</gml:exterior>", re.S)
+        ersetzt = [0]
+
+        def _kurvenring(match):
+            posliste = re.search(
+                r"<gml:posList[^>]*>([\s\d.\-]+?)</gml:posList>",
+                match.group(0))
+            if posliste is None:
+                return match.group(0)
+            zahlen = posliste.group(1).split()
+            if len(zahlen) < 6:
+                return match.group(0)
+            # Der Ring muss geschlossen bleiben: der Linienzug laeuft bis
+            # zum vorletzten Punkt, der Bogen (circularArc3Points — ohne
+            # ihn linearisiert GDAL den Linienzug zum Polygon) fuehrt von
+            # dort ueber eine Ausbuchtung zum Startpunkt zurueck.
+            start_x, start_y = float(zahlen[0]), float(zahlen[1])
+            vor_x, vor_y = float(zahlen[-4]), float(zahlen[-3])
+            mittel_x = (start_x + vor_x) / 2 + 5
+            mittel_y = (start_y + vor_y) / 2 + 5
+            linienzug = " ".join(zahlen[:-2])
+            bogen = "%s %s %s %s %s %s" % (
+                vor_x, vor_y, mittel_x, mittel_y, start_x, start_y)
+            return ('<gml:exterior><gml:Ring><gml:curveMember>'
+                    '<gml:Curve srsName="EPSG:25832"><gml:segments>'
+                    '<gml:LineStringSegment><gml:posList>%s</gml:posList>'
+                    '</gml:LineStringSegment>'
+                    '<gml:ArcString interpolation="circularArc3Points">'
+                    '<gml:posList>%s</gml:posList></gml:ArcString>'
+                    '</gml:segments></gml:Curve></gml:curveMember>'
+                    '</gml:Ring></gml:exterior>'
+                    % (linienzug, bogen))
+
+        def _block(match):
+            if nur_erstes and ersetzt[0]:
+                return match.group(0)
+            neu = aussen_muster.sub(_kurvenring, match.group(0), count=1)
+            if neu != match.group(0):
+                ersetzt[0] += 1
+            return neu
+
+        text = block_muster.sub(_block, text)
+        self.assertGreater(ersetzt[0], 0, "Kein Polygon umgestellt?")
+        if tiefenachse:
+            text = text_mit_tiefenachse(text)
+        with tempfile.NamedTemporaryFile(suffix=".gml", delete=False) as tmp:
+            tmp.write(text.encode("utf-8"))
+            return tmp.name
+
+    def test_gemischte_ebene_wird_polygon(self):
+        """Was: ein CurvePolygon unter lauter Polygonen (Ebene deklariert
+        "Unknown"). Warum: Feature-Stichprobe statt deklariertem Typ.
+        Erwartung: BP_BaugebietsTeilFlaeche zeichnet als POLYGON."""
+        pfad = self._gml_mit_kurven(nur_erstes=True)
+        try:
+            ebenen = {name: typ for name, typ, _ in ebenen_aus_gml(pfad)}
+            self.assertEqual(ebenen.get("BP_BaugebietsTeilFlaeche"), "POLYGON")
+        finally:
+            os.unlink(pfad)
+
+    def test_nur_kurven_ebene_wird_polygon(self):
+        """Was: Ebene ausschliesslich aus CurvePolygons (deklariert
+        "CurvePolygon"). Warum: Kurven zeichnet MapServer als Linienzug,
+        ein Polygon bleibt ein Polygon. Erwartung: POLYGON, nicht LINE."""
+        pfad = self._gml_mit_kurven(nur_erstes=False)
+        try:
+            ebenen = {name: typ for name, typ, _ in ebenen_aus_gml(pfad)}
+            self.assertEqual(ebenen.get("BP_BaugebietsTeilFlaeche"), "POLYGON")
+        finally:
+            os.unlink(pfad)
+
+    def test_gpkg_verliert_mischtyp_ebene_nicht(self):
+        """Was: GPKG-Umwandlung einer Mischtyp-Ebene mit Tiefenachse
+        (deklariert "Unknown|25D"). Warum: der GPKG-Treiber kann mit dem
+        Typ nichts anfangen und legte die Ebene ohne Geometriespalte an —
+        der Nachzug mit explizitem -nlt muss sie retten. Erwartung: die aus
+        der Zwischenablage gelesenen Ebenen enthalten BP_Baugebiets-
+        TeilFlaeche als POLYGON."""
+        pfad = self._gml_mit_kurven(nur_erstes=True, tiefenachse=True)
+        try:
+            with tempfile.TemporaryDirectory() as ordner:
+                with override_settings(MEDIA_ROOT=ordner):
+                    gpkg = gpkg_fuer_datei(pfad)
+                    self.assertIsNotNone(gpkg)
+                    ebenen = {name: typ for name, typ, _ in ebenen_aus_gml(gpkg)}
+            self.assertEqual(ebenen.get("BP_BaugebietsTeilFlaeche"), "POLYGON")
         finally:
             os.unlink(pfad)
