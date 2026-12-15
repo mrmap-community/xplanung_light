@@ -2,9 +2,12 @@
 """OWS-Proxy pro Plan: vollvektorielle Darstellung aus dem XPlanung-GML.
 
 Zusaetzlich zum OWS pro Kommune (`/organization/<pk>/ows/`) erhalten Plaene
-mit hochgeladenem, oeffentlichem GML-Anhang einen eigenen Dienst
+mit im Modell hinterlegtem XPlanung-GML (`xplan_gml`) einen eigenen Dienst
 (`/bplan/<pk>/ows/`, `/fplan/<pk>/ows/`), der die Objektarten des GML mit den
-mitgelieferten SLD-Dateien zeichnet. Plaene ohne (renderbares) GML antworten
+mitgelieferten SLD-Dateien zeichnet. Gezeichnet wird derselbe Stand, den die
+Proxy-Route `/bplan/<pk>/xplan/` ausliefert — Verwalteraenderungen an
+Planattributen wirken damit sofort, und die Berechtigung faellt mit der
+Objektberechtigung des Plans zusammen. Plaene ohne (renderbares) GML antworten
 mit 404 — der Dienst publiziert nur, was er wirklich zeichnen kann.
 """
 import datetime
@@ -22,7 +25,7 @@ import mapscript
 from django.apps import apps
 
 from xplanung_light.helper.vollvektoriell import (
-    anhangs_stempel, gml_anhang_fuer_plan, generate_mapfile_plan)
+    gml_datei_fuer_plan, generate_mapfile_plan)
 from xplanung_light.models import BPlan, FPlan
 from xplanung_light.views.views import verwerfe_ows_schreibparameter
 
@@ -47,7 +50,7 @@ def ows_plan(request, pk: int, plantyp: str):
     """OWS-Proxy fuer die vollvektoriellen Ebenen eines einzelnen Plans.
 
     Anonym zugaenglich wie der Kommune-OWS, aber nur fuer oeffentliche und
-    wirksame Plaene mit oeffentlichem GML-Anhang; sonst 404.
+    wirksame Plaene mit XPlanung-GML im Modell; sonst 404.
     """
     if plantyp not in ('bplan', 'fplan'):
         raise Http404("Unbekannter Plantyp")
@@ -55,20 +58,20 @@ def ows_plan(request, pk: int, plantyp: str):
                              pk=pk, public=True)
     if not _wirksam(plan, plantyp):
         raise Http404("Plan ist nicht wirksam")
-    anhang = gml_anhang_fuer_plan(plan)
-    if anhang is None:
-        raise Http404("Kein oeffentliches XPlanung-GML vorhanden")
+    datei = gml_datei_fuer_plan(plan)
+    if datei is None:
+        raise Http404("Kein XPlanung-GML vorhanden")
+    _, stempel = datei
 
     ows_uri = request.build_absolute_uri(reverse(
         '%s-ows' % plantyp, kwargs={"pk": pk}))
-    # Cache-Key fuehrt Anhangs-PK und Aenderungsstand mit: ein neuer Upload
-    # (oder Ueberschreiben/Loeschen) wirkt sofort, die 20-Sekunden-Frist
-    # bleibt wie bei den uebrigen Mapfiles.
-    schluessel = "mapfile_plan_%s_%s_%s_%s" % (
-        plantyp, pk, anhang.pk, anhangs_stempel(anhang))
+    # Cache-Key fuehrt den Content-Stempel des GML mit: eine Attribut-
+    # aenderung des Verwaltets (oder ein neuer Import) aendert den Schluessel,
+    # die 20-Sekunden-Frist bleibt wie bei den uebrigen Mapfiles.
+    schluessel = "mapfile_plan_%s_%s_%s" % (plantyp, pk, stempel)
     mapfile = cache.get(schluessel)
     if mapfile is None:
-        mapfile = generate_mapfile_plan(plan, anhang, ows_uri)
+        mapfile = generate_mapfile_plan(plan, ows_uri)
         if mapfile is None:
             raise Http404("GML enthaelt keine renderbaren Objektarten")
         cache.set(schluessel, mapfile,
