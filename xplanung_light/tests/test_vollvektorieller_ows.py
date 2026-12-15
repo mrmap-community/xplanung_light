@@ -560,26 +560,55 @@ class SldZusammenfassungTests(TestCase):
         self.assertIn("XP_PPO", namen)
         self.assertIn("LP_RasterplanAenderung", namen)
 
-    def test_beschriftungsregel_fuer_praesentationsobjekte(self):
-        """Was: die zusammengefasste SLD-Kopie. Warum: se_nach_sld.py hat
-        die TextSymbolizer der SE-Vorlagen verworfen — ohne Ersatz gibt es
-        im Plan-OWS keine Beschriftung. Erwartung: XP_PPO fuehrt eine
-        Textregel, deren Text aus dem Attribut aufschrift kommt."""
+    def test_beschriftungsregel_nur_mit_attribut(self):
+        """Was: die zusammengefasste SLD-Kopie einmal ohne und einmal mit
+        beschrifteten Ebenen. Warum: se_nach_sld.py hat die TextSymbolizer
+        der SE-Vorlagen verworfen — ohne Ersatz gibt es keine Beschriftung;
+        verweist die dynamische Textregel aber auf ein fehlendes Attribut,
+        verweigert MapServer den Layer komplett ("Invalid Field name:
+        aufschrift", gemessen 8.4). Erwartung: Regel mit PropertyName
+        aufschrift nur fuer uebergebene Ebenen, sonst keine Textregel."""
         from xml.etree import ElementTree as ET
         from xplanung_light.helper.vollvektoriell import (
             sld_fuer_mapfile, SLD_NS, OGC_NS)
         with tempfile.TemporaryDirectory() as ordner:
             with override_settings(MEDIA_ROOT=ordner):
-                pfad = sld_fuer_mapfile()
-                wurzel = ET.parse(pfad).getroot()
-        regeln = [r for r in wurzel.iter(SLD_NS + "Rule")
-                  if (r.find(SLD_NS + "Name") is not None
-                      and r.find(SLD_NS + "Name").text == "xp_ppo_beschriftung")]
+                ohne = ET.parse(sld_fuer_mapfile()).getroot()
+                mit = ET.parse(sld_fuer_mapfile(
+                    beschriftete_ebenen={"XP_PPO"})).getroot()
+
+        def _regel(wurzel, name):
+            return [r for r in wurzel.iter(SLD_NS + "Rule")
+                    if (r.find(SLD_NS + "Name") is not None
+                        and r.find(SLD_NS + "Name").text == name)]
+
+        self.assertEqual(_regel(ohne, "xp_ppo_beschriftung"), [])
+        regeln = _regel(mit, "xp_ppo_beschriftung")
         self.assertEqual(len(regeln), 1)
         eigenschaft = regeln[0].find(
             ".//" + SLD_NS + "TextSymbolizer//" + OGC_NS + "PropertyName")
         self.assertIsNotNone(eigenschaft)
         self.assertEqual(eigenschaft.text, "aufschrift")
+        # XP_PTO wurde nicht uebergeben — keine Regel dafuer
+        self.assertEqual(_regel(mit, "xp_pto_beschriftung"), [])
+
+    def test_getmap_ppo_ohne_aufschrift_feld(self):
+        """Was: GetMap auf XP_PPO des Beispielplans, dessen XP_PPO kein
+        aufschrift-Attribut fuehrt. Warum: eine Textregel auf ein
+        fehlendes Attribut liess MapServer den kompletten Layer ablehnen
+        ("msOGRLayerInitItemInfo(): OGR error. Invalid Field name:
+        aufschrift") — gemeldet aus dem WebGIS. Erwartung: 200 mit PNG,
+        die Beschriftungsregel fehlt im Mapfile-SLD."""
+        plan = plan_mit_gml()
+        antwort = self.client.get("/bplan/%d/ows/" % plan.pk, {
+            "SERVICE": "WMS", "VERSION": "1.3.0", "REQUEST": "GetMap",
+            "LAYERS": "XP_PPO",
+            "BBOX": "51.4886,6.767,51.4916,6.7747", "WIDTH": "300", "HEIGHT": "300",
+            "CRS": "EPSG:4326", "FORMAT": "image/png", "STYLES": ""})
+        mapserver_sitzungen_schliessen()
+        self.assertEqual(antwort.status_code, 200,
+                         antwort.content[:500].decode(errors="replace"))
+        self.assertTrue(antwort.content.startswith(b"\x89PNG"))
 
     def test_external_graphic_aus_karte_pfad(self):
         """Was: eine ExternalGraphic "symbols/bauverbotszone.png" (Datei
