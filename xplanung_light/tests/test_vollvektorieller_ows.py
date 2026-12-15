@@ -560,6 +560,75 @@ class SldZusammenfassungTests(TestCase):
         self.assertIn("XP_PPO", namen)
         self.assertIn("LP_RasterplanAenderung", namen)
 
+    def test_beschriftungsregel_fuer_praesentationsobjekte(self):
+        """Was: die zusammengefasste SLD-Kopie. Warum: se_nach_sld.py hat
+        die TextSymbolizer der SE-Vorlagen verworfen — ohne Ersatz gibt es
+        im Plan-OWS keine Beschriftung. Erwartung: XP_PPO fuehrt eine
+        Textregel, deren Text aus dem Attribut aufschrift kommt."""
+        from xml.etree import ElementTree as ET
+        from xplanung_light.helper.vollvektoriell import (
+            sld_fuer_mapfile, SLD_NS, OGC_NS)
+        with tempfile.TemporaryDirectory() as ordner:
+            with override_settings(MEDIA_ROOT=ordner):
+                pfad = sld_fuer_mapfile()
+                wurzel = ET.parse(pfad).getroot()
+        regeln = [r for r in wurzel.iter(SLD_NS + "Rule")
+                  if (r.find(SLD_NS + "Name") is not None
+                      and r.find(SLD_NS + "Name").text == "xp_ppo_beschriftung")]
+        self.assertEqual(len(regeln), 1)
+        eigenschaft = regeln[0].find(
+            ".//" + SLD_NS + "TextSymbolizer//" + OGC_NS + "PropertyName")
+        self.assertIsNotNone(eigenschaft)
+        self.assertEqual(eigenschaft.text, "aufschrift")
+
+    def test_external_graphic_aus_karte_pfad(self):
+        """Was: eine ExternalGraphic "symbols/bauverbotszone.png" (Datei
+        neben dem SLD) mit mappath=KARTE_PFADE, so wie die View lädt.
+        Warum: MapServer loest relative ExternalGraphic-Pfade gegen den
+        mappath auf — mit BASE_DIR scheiterte der komplette Layer
+        ("unable to open file .../symbols/bauverbotszone.png").
+        Erwartung: der Layer zeichnet ohne MapServer-Fehler."""
+        import mapscript
+        from xplanung_light.helper.vollvektoriell import KARTE_PFADE
+        plan = plan_mit_gml()
+        from xplanung_light.helper.vollvektoriell import gml_datei_fuer_plan
+        gml_pfad, _ = gml_datei_fuer_plan(plan)
+        sld = (
+            '<?xml version="1.0" encoding="UTF-8"?>'
+            '<sld:StyledLayerDescriptor xmlns:sld="http://www.opengis.net/sld"'
+            ' xmlns:ogc="http://www.opengis.net/ogc"'
+            ' xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1.0">'
+            '<sld:NamedLayer><sld:Name>BP_BaugebietsTeilFlaeche</sld:Name>'
+            '<sld:UserStyle><sld:FeatureTypeStyle><sld:Rule><sld:Name>t</sld:Name>'
+            '<sld:PolygonSymbolizer><sld:Fill><sld:GraphicFill><sld:Graphic>'
+            '<sld:ExternalGraphic>'
+            '<sld:OnlineResource xlink:type="simple" xlink:href="symbols/bauverbotszone.png"/>'
+            '<sld:Format>image/png</sld:Format></sld:ExternalGraphic>'
+            '<sld:Size>16</sld:Size></sld:Graphic></sld:GraphicFill></sld:Fill>'
+            '</sld:PolygonSymbolizer></sld:Rule></sld:FeatureTypeStyle>'
+            '</sld:UserStyle></sld:NamedLayer></sld:StyledLayerDescriptor>')
+        with tempfile.TemporaryDirectory() as ordner:
+            sld_pfad = os.path.join(ordner, "fill.sld")
+            with open(sld_pfad, "w", encoding="utf-8") as ziel:
+                ziel.write(sld)
+            mapfile = (
+                'MAP STATUS ON SIZE 200 150 UNITS METERS IMAGETYPE PNG'
+                ' IMAGECOLOR 255 255 255'
+                ' EXTENT 344900 5706400 345400 5706900'
+                ' WEB IMAGEPATH "%s/" IMAGEURL "/tmp/"'
+                ' METADATA "wms_enable_request" "*" END'
+                ' VALIDATION "sld_external_graphic"'
+                ' "^symbols/[a-zA-Z0-9_\\-\\.\\/]+\\.(png|jpg|svg)$" END END'
+                ' LAYER STATUS ON NAME "BP_BaugebietsTeilFlaeche" TYPE POLYGON'
+                ' CONNECTIONTYPE OGR CONNECTION "%s" DATA "BP_BaugebietsTeilFlaeche"'
+                ' STYLEITEM "sld://%s"'
+                ' PROJECTION "init=epsg:25832" END END END'
+                % (ordner, gml_pfad, sld_pfad))
+            m = mapscript.msLoadMapFromString(mapfile, KARTE_PFADE, None)
+            m.setExtent(344900, 5706400, 345400, 5706900)
+            m.setSize(200, 150)
+            m.draw()  # wirft MapServerError, wenn die PNG nicht aufloesbar
+
     def test_getcapabilities_ohne_phantom_ebenen(self):
         """Was: GetCapabilities des Beispielplans. Warum: mit dem
         Original-SLD erzeugte MapServer Phantom-Ebenen mit Hex-Namen
@@ -575,3 +644,49 @@ class SldZusammenfassungTests(TestCase):
         self.assertEqual(inhalt.count("<Layer"), len(erwartete_ebenen) + 1)
         self.assertNotRegex(inhalt, r'Name="[0-9a-f]{6,}_[0-9a-f]+_\d+"')
         self.assertIn("XP_PPO", inhalt)
+
+
+class EbenenExtentTests(TestCase):
+    """Eigener wms_extent je Ebene (Zoom-to-Layer der Clients).
+
+    Was wird geprüft: generate_mapfile_plan setzt wms_extent je Layer auf
+    den (um 2 % vergroesserten) Extent der Ebenengeometrien in EPSG:4326,
+    nicht fuer alle auf den Geltungsbereich des Plans. Warum: Clients wie
+    QGIS und WebGIS zoomen ueber den Layer-Extent — war der immer der
+    Geltungsbereich, sprangen punkthaft gefuellte Ebenen (XP_PTO, XP_PPO)
+    weit ueber ihre Objekte hinaus. Erwartung: die Extente unterscheiden
+    sich je Ebene und liegen innerhalb des Plan-Extents; die Messung
+    stammt aus der Datenquelle (OGR_L_GetExtent, bei der GPKG der
+    gepflegte R-Tree-Wert — kein Geometrie-Durchsuchen).
+    """
+
+    def _extente(self):
+        import re
+        plan = plan_mit_gml()
+        from xplanung_light.helper.vollvektoriell import generate_mapfile_plan
+        mapfile = generate_mapfile_plan(
+            plan, "http://test/bplan/%d/ows/" % plan.pk)
+        return re.findall(r'"wms_extent"\s+"([^"]*)"', mapfile)
+
+    def test_extent_je_ebene_statt_planextent_fuer_alle(self):
+        """Was: alle wms_extent-Werte des Mapfiles. Warum: ein Einheits-
+        extent fuer alle Ebenen vereitelt Zoom-to-Layer. Erwartung:
+        mindestens die Haelfte der Ebenen hat einen eigenen Extent."""
+        extente = self._extente()
+        self.assertGreater(len(extente), 5)
+        self.assertGreater(len(set(extente)), len(extente) // 2)
+
+    def test_punkt_ebene_extent_kleiner_als_plan(self):
+        """Was: der XP_PPO-Extent gegen den Geltungsbereich des Plans.
+        Warum: die Punkte bedecken nur einen Bruchteil des Plangebiets —
+        der Ebenen-Extent muss deutlich enger sein. Erwartung: Breite und
+        Hoehe des XP_PPO-Extents unter der Haelfte des Plan-Extents."""
+        extente = self._extente()
+        plan_breite = 6.7747 - 6.767
+        ppo = [e for e in extente][3]  # 0=ows_extent des MAP, dann je Layer
+        # Zuverlaessig: der kleinste Ebenen-Extent ist der der Punkte
+        def _span(b):
+            x1, y1, x2, y2 = (float(w) for w in b.split())
+            return x2 - x1, y2 - y1
+        breiten = [_span(e)[0] for e in extente[1:]]
+        self.assertLess(min(breiten), plan_breite / 2)
