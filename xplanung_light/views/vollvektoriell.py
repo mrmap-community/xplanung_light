@@ -24,7 +24,7 @@ import mapscript
 from django.apps import apps
 
 from xplanung_light.helper.vollvektoriell import (
-    gml_datei_fuer_plan, generate_mapfile_plan, plan_wirksam)
+    gml_datei_fuer_plan, generate_mapfile_plan, plan_wirksam, KARTE_PFADE)
 from xplanung_light.models import BPlan, FPlan
 from xplanung_light.views.views import verwerfe_ows_schreibparameter
 
@@ -91,12 +91,14 @@ def ows_plan(request, pk: int, plantyp: str):
     # paralleles GetMap waehrend des Ladens endete mit SIGSEGV.
     with _DISPATCH_SPERRE:
         config = apps.get_app_config('xplanung_light')
+        # mappath ist das SLD-Verzeichnis: ExternalGraphic referenzieren
+        # "symbols/..." relativ (siehe helper KARTE_PFADE)
         if config.mapserver_config:
             map_obj = mapscript.msLoadMapFromString(
-                mapfile, str(settings.BASE_DIR) + "/", config.mapserver_config)
+                mapfile, KARTE_PFADE, config.mapserver_config)
         else:
             map_obj = mapscript.msLoadMapFromString(
-                mapfile, str(settings.BASE_DIR) + "/", None)
+                mapfile, KARTE_PFADE, None)
         mapscript.msIO_installStdoutToBuffer()
         try:
             try:

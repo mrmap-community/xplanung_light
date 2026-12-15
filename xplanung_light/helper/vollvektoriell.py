@@ -36,6 +36,16 @@ TYP_OGR2OGR = {"POLYGON": "POLYGON", "LINE": "LINESTRING", "POINT": "POINT"}
 SLD_PFAD = os.path.normpath(os.path.join(
     os.path.dirname(os.path.abspath(__file__)),
     "../mapserver/sld/xplanung.sld"))
+# MapServer loest die relativen xlink:href der ExternalGraphic im SLD
+# ("symbols/x.svg") gegen den Pfad auf, der msLoadMapFromString als
+# mappath uebergeben wird — nicht gegen den SLD-Pfad. Die Symbole liegen
+# neben dem SLD, also muss dorthin gezeigt werden (gemessen MapServer
+# 8.4: mit BASE_DIR als mappath scheiterte der komplette Layer an
+# "unable to open file <BASE_DIR>/symbols/bauverbotszone.png").
+KARTE_PFADE = os.path.dirname(SLD_PFAD) + os.sep
+FONTS_LIST = os.path.normpath(os.path.join(
+    os.path.dirname(os.path.abspath(__file__)),
+    "../mapserver/fonts/fonts.list"))
 TEMPLAT_DIR = os.path.normpath(os.path.join(
     os.path.dirname(os.path.abspath(__file__)),
     "../mapserver/mapfile_templates"))
@@ -66,9 +76,50 @@ def renderbare_objektarten(sld_pfad=SLD_PFAD):
 # Kopie des SLD ohne duplizierte NamedLayer-Namen (s. sld_fuer_mapfile)
 SLD_VERZEICHNIS = "ows_sldcache"
 
+# Objektarten, die nach XPlanung das Textattribut aufschrift fuehren
+BESCHRIFTETE_OBJEKTARTEN = {"XP_PPO", "XP_PTO", "XP_FPO", "XP_LPO"}
+OGC_NS = "{http://www.opengis.net/ogc}"
+
+
+def _beschriftungsregel(objektart):
+    """Textregel fuer die Praesentationsobjekte.
+
+    Die SE-Vorlagen der XPlanBox fuehrten TextSymbolizer; se_nach_sld.py
+    hat sie verworfen ("leere Etiketten", deegree zog den Text aus
+    xplan:schriftinhalt) — ohne Ersatz gibt es im Plan-OWS keinerlei
+    Beschriftung. Der Text kommt aus dem Attribut aufschrift, das
+    XP_*Praesentationsobjekte nach XPlanung dafuer vorsehen; fehlt das
+    Attribut in den Daten oder ist es leer, zeichnet MapServer nichts."""
+    regel = ET.Element(SLD_NS + "Rule")
+    name = ET.SubElement(regel, SLD_NS + "Name")
+    name.text = "%s_beschriftung" % objektart.lower()
+    text = ET.SubElement(regel, SLD_NS + "TextSymbolizer")
+    label = ET.SubElement(text, SLD_NS + "Label")
+    prop = ET.SubElement(label, OGC_NS + "PropertyName")
+    prop.text = "aufschrift"
+    font = ET.SubElement(text, SLD_NS + "Font")
+    for art, wert in (("FontFamily", "arial"), ("FontStyle", "Normal"),
+                      ("FontSize", "10")):
+        element = ET.SubElement(font, SLD_NS + art)
+        literal = ET.SubElement(element, OGC_NS + "Literal")
+        literal.text = wert
+    fuellung = ET.SubElement(text, SLD_NS + "Fill")
+    css = ET.SubElement(fuellung, SLD_NS + "CssParameter")
+    css.set("name", "fill")
+    css.text = "#000000"
+    halo = ET.SubElement(text, SLD_NS + "Halo")
+    radius = ET.SubElement(halo, SLD_NS + "HaloRadius")
+    radius.text = "1"
+    halo_fuellung = ET.SubElement(halo, SLD_NS + "HaloFill")
+    css_weiss = ET.SubElement(halo_fuellung, SLD_NS + "CssParameter")
+    css_weiss.set("name", "fill")
+    css_weiss.text = "#ffffff"
+    return regel
+
 
 def sld_fuer_mapfile(sld_pfad=SLD_PFAD):
-    """Pfad einer SLD-Kopie, in der jeder NamedLayer-Name einmal vorkommt.
+    """Pfad einer SLD-Kopie, in der jeder NamedLayer-Name einmal vorkommt
+    und die Praesentationsobjekte eine Beschriftungsregel haben.
 
     Die XPlan-SLD legt jeden Praesentationsobjekt-Typ je Planart neu an —
     bp_/fp_/lp_/rp_/so_xp_ppo heissen alle XP_PPO und unterscheiden sich
@@ -95,7 +146,16 @@ def sld_fuer_mapfile(sld_pfad=SLD_PFAD):
             name = (name_el.text or "").strip() if name_el is not None else ""
             gruppen.setdefault(name, []).append(named_layer)
         duplikate = {n: nls for n, nls in gruppen.items() if len(nls) > 1}
-        if not duplikate:
+        # Praesentationsobjekte ohne jede Textregel bekommen die Beschriftung
+        # aus aufschrift ergaenzt (siehe _beschriftungsregel)
+        ohne_text = {}
+        for name, nls in gruppen.items():
+            if name not in BESCHRIFTETE_OBJEKTARTEN:
+                continue
+            if any(t for nl in nls for t in nl.iter(SLD_NS + "TextSymbolizer")):
+                continue
+            ohne_text[name] = nls[0]
+        if not duplikate and not ohne_text:
             return sld_pfad
         eltern = {kind: vater for vater in wurzel.iter() for kind in vater}
         for nls in duplikate.values():
@@ -109,6 +169,10 @@ def sld_fuer_mapfile(sld_pfad=SLD_PFAD):
                 vater = eltern.get(named_layer)
                 if vater is not None:
                     vater.remove(named_layer)
+        for name, ziel in ohne_text.items():
+            fts = ziel.find(".//" + SLD_NS + "FeatureTypeStyle")
+            if fts is not None:
+                fts.append(_beschriftungsregel(name))
         for praefix, ns in (("sld", "http://www.opengis.net/sld"),
                             ("ogc", "http://www.opengis.net/ogc"),
                             ("xlink", "http://www.w3.org/1999/xlink")):
@@ -443,6 +507,64 @@ def _extent_text(plan):
     return " ".join("%.6f" % w for w in plan.geltungsbereich.extent)
 
 
+def ebenen_extents(quell_pfad):
+    """wms_extent je Ebene als "minx miny maxx maxy" in EPSG:4326.
+
+    Clients (QGIS, WebGIS) zoomen damit die Objektart passgenau an — der
+    Geltungsbereich des Plans allein ist fuer punkthaft gefuellte Ebenen
+    wie XP_PTO viel zu weit. Gemessen wird der Layer-Extent direkt aus
+    der Datenquelle (OGR_L_GetExtent, bei der GPKG der gepflegte
+    R-Tree-Wert — billiger als jede Geometrie-Durchsuchung), mit 2 %
+    Luft um die Geometrien, damit Beschriftungen am Rand nicht
+    abgeschnitten werden. Scheitert die Messung (leere Ebene,
+    GDAL-Fehler, ungueltige Deklaration), fehlt die Ebene in der Karte
+    und der Aufrufer faellt auf den Plan-Extent zurueck.
+    """
+    from django.contrib.gis.gdal import (
+        CoordTransform, OGRGeometry, SpatialReference)
+    from django.contrib.gis.gdal.envelope import OGREnvelope
+    try:
+        ds = DataSource(quell_pfad)
+    except Exception:
+        return {}
+    umrechnungen = {}
+    ergebnis = {}
+    for ebene in ds:
+        try:
+            if not ebene.num_feat:
+                continue
+            kanten = OGREnvelope()
+            ds_capi.get_extent(ebene.ptr, kanten, 1)
+            minx, miny, maxx, maxy = (
+                kanten.MinX, kanten.MinY, kanten.MaxX, kanten.MaxY)
+            if not (maxx > minx and maxy > miny):
+                continue
+            try:
+                srid = ebene.srs.srid
+            except Exception:
+                srid = 4326
+            if srid and srid != 4326:
+                if srid not in umrechnungen:
+                    umrechnungen[srid] = CoordTransform(
+                        SpatialReference(srid), SpatialReference(4326))
+                unten = OGRGeometry("POINT(%r %r)" % (minx, miny), srid)
+                oben = OGRGeometry("POINT(%r %r)" % (maxx, maxy), srid)
+                unten.transform(umrechnungen[srid])
+                oben.transform(umrechnungen[srid])
+                minx, miny = unten.x, unten.y
+                maxx, maxy = oben.x, oben.y
+            # 2 % Luft, mindestens ~5 m — sonst liegt der Extent bei
+            # linienfoermigen Ebenen (Hoehe oder Breite null) auf den
+            # Geometrien und Zoom-to-Layer beschneidet die Symbole
+            luft_x = max((maxx - minx) * 0.02, 0.00005)
+            luft_y = max((maxy - miny) * 0.02, 0.00005)
+            ergebnis[ebene.name] = " ".join("%.6f" % w for w in (
+                minx - luft_x, miny - luft_y, maxx + luft_x, maxy + luft_y))
+        except Exception:
+            continue
+    return ergebnis
+
+
 def plan_wirksam(plan):
     """Sichtbarkeitsregel des Plan-OWS: nur wirksame Plaene zeichnen.
 
@@ -539,6 +661,10 @@ def generate_mapfile_plan(plan, ows_uri):
 
     map = copy.deepcopy(map)
     map["extent"] = extent
+    # Schriftnamen aus dem SLD ("arial") schlagen in der mitgelieferten
+    # fonts.list nach — ohne FONTSET fiele MapServer auf die eingebaute
+    # Vektorschrift zurueck
+    map["fontset"] = FONTS_LIST
     map["web"]["metadata"]["ows_name"] = "PlanOWS.%s" % plan.pk
     map["web"]["metadata"]["ows_title"] = "Vollvektorieller Plan: %s" % plan.name
     map["web"]["metadata"]["ows_onlineresource"] = ows_uri
@@ -548,6 +674,7 @@ def generate_mapfile_plan(plan, ows_uri):
 
     map["layers"] = []
     sld_pfad = "sld://" + sld_fuer_mapfile()
+    extents = ebenen_extents(quell_pfad)
     for ebenenname, typ, srid in ebenen:
         # copy.deepcopy statt mappyfile.loads(mappyfile.dumps(...)):
         # jedes loads parse den Template-Text neu (gemessen 0,19 s je Layer,
@@ -561,7 +688,9 @@ def generate_mapfile_plan(plan, ows_uri):
         layer["styleitem"] = sld_pfad
         layer["projection"] = ["init=epsg:%d" % srid]
         layer["metadata"]["wms_title"] = ebenenname
-        layer["metadata"]["wms_extent"] = extent
+        # eigener Extent je Ebene (Zoom-to-Layer der Clients), sonst der
+        # Geltungsbereich des Plans
+        layer["metadata"]["wms_extent"] = extents.get(ebenenname, extent)
         map["layers"].append(layer)
 
     return mappyfile.dumps(map)
