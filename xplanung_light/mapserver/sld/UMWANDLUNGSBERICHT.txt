@@ -1,0 +1,290 @@
+BP_AbgrabungsFlaeche                          entfernt: GraphicStroke
+BP_AbstandsFlaeche                            entfernt: GraphicStroke
+BP_AbstandsMass                               entfernt: GraphicStroke
+BP_AbweichungVonBaugrenze                     
+BP_AbweichungVonUeberbaubarerGrundstuecksFlaeche 
+BP_AbweichungVonUeberbaubererGrundstuecksFlaeche 
+BP_AnpflanzungBindungErhaltung                entfernt: GraphicStroke
+BP_AufschuettungsFlaeche                      entfernt: GraphicStroke
+BP_AusgleichsFlaeche                          
+BP_AusgleichsMassnahme                        
+BP_Baugebiet                                  
+BP_BaugebietsTeilFlaeche                      
+BP_BauGrenze                                  
+BP_BauLinie                                   
+BP_Bereich                                    
+BP_BereichOhneEinAusfahrtLinie                KEINE nutzbare Regel (1 Regeln)
+BP_BesondererNutzungszweckFlaeche             
+BP_BodenschaetzeFlaeche                       KEINE nutzbare Regel (1 Regeln)
+BP_DenkmalschutzEinzelanlage                  
+BP_DenkmalschutzEnsembleFlaeche               
+BP_EinfahrtsbereichLinie                      
+BP_EinfahrtPunkt                              
+BP_EingriffsBereich                           
+BP_ErhaltungsBereichFlaeche                   
+BP_ErneuerbareEnergieFlaeche                  
+BP_FestsetzungNachLandesrecht                 
+BP_FirstRichtungsLinie                        
+BP_FlaecheOhneFestsetzung                     
+BP_FoerderungsFlaeche                         entfernt: GraphicStroke
+BP_FreiFlaeche                                entfernt: GraphicStroke
+BP_GebaeudeFlaeche                            
+BP_GebaeudeStellung                           
+BP_GemeinschaftsanlagenFlaeche                
+BP_GemeinschaftsanlagenZuordnung              
+BP_GemeinbedarfsFlaeche                       
+BP_GenerischesObjekt                          
+BP_GewaesserFlaeche                           
+BP_GruenFlaeche                               
+BP_HoehenFestsetzung                          
+BP_HoehenMass                                 
+BP_ImmissionsortLaerm                         
+BP_Immissionsschutz                           entfernt: GraphicStroke
+BP_KennzeichnungsFlaeche                      
+BP_KleintierhaltungFlaeche                    
+BP_LuftreinhalteFlaeche                       entfernt: GraphicStroke
+BP_Landwirtschaft                             
+BP_LandwirtschaftsFlaeche                     
+BP_NatuerlicherKlimaschutz                    
+BP_NebenanlagenAusschlussFlaeche              
+BP_NebenanlagenFlaeche                        
+BP_NichtUeberbaubareGrundstuecksflaeche       
+BP_NutzungsartenGrenze                        
+BP_PersGruppenBestimmteFlaeche                entfernt: GraphicStroke
+BP_Plan                                       
+BP_RasterplanAenderung                        
+BP_RegelungVergnuegungsstaetten               
+BP_RekultivierungsFlaeche                     
+BP_RichtungssektorGrenze                      
+BP_Schutzgebiet                               
+BP_SchutzPflegeEntwicklungsFlaeche            entfernt: GraphicStroke
+BP_SchutzPflegeEntwicklungsMassnahme          entfernt: GraphicStroke
+BP_Sichtflaeche                               
+BP_SpezielleBauweise                          
+BP_SpielSportanlagenFlaeche                   entfernt: GraphicStroke
+BP_StrassenbegrenzungsLinie                   
+BP_Strassenkoerper                            entfernt: GraphicStroke
+BP_StrassenVerkehrsFlaeche                    
+BP_TechnischeMassnahmenFlaeche                entfernt: GraphicStroke
+BP_TextAbschnittFlaeche                       
+BP_TextlicheFestsetzungsFlaeche               
+BP_UeberbaubareGrundstuecksFlaeche            
+BP_UnverbindlicheVormerkung                   
+BP_Veraenderungssperre                        
+BP_VerEntsorgung                              
+BP_VerkehrsflaecheBesondererZweckbestimmung   
+BP_WaldFlaeche                                
+BP_Wegerecht                                  
+BP_WohngebaeudeFlaeche                        
+BP_WasserwirtschaftsFlaeche                   
+XP_FPO                                        
+XP_LPO                                        
+XP_LTO                                        KEINE nutzbare Regel (1 Regeln)
+XP_PPO                                        
+XP_PTO                                        
+BP_ZentralerVersorgungsbereich                
+BP_ZusatzkontingentLaerm                      
+BP_ZusatzkontingentLaermFlaeche               
+FP_Abgrabung                                  
+FP_AbgrabungsFlaeche                          entfernt: GraphicStroke
+FP_AnpassungKlimawandel                       
+FP_AufschuettungsFlaeche                      entfernt: GraphicStroke
+FP_Aufschuettung                              entfernt: GraphicStroke
+FP_AusgleichsFlaeche                          
+FP_BebauungsFlaeche                           
+FP_Bereich                                    
+FP_Bodenschaetze                              
+FP_BodenschaetzeFlaeche                       KEINE nutzbare Regel (1 Regeln)
+FP_DarstellungNachLandesrecht                 
+FP_FlaecheOhneDarstellung                     
+FP_Gemeinbedarf                               
+FP_Gewaesser                                  
+FP_Gruen                                      
+FP_KeineZentrAbwasserBeseitigungFlaeche       entfernt: GraphicStroke
+FP_Kennzeichnung                              
+FP_Landwirtschaft                             
+FP_LandwirtschaftsFlaeche                     
+FP_NatuerlicherKlimaschutz                    
+FP_NutzungsbeschraenkungsFlaeche              
+FP_Nutzungsbeschraenkung                      
+FP_Plan                                       
+FP_PrivilegiertesVorhaben                     
+FP_RasterplanAenderung                        
+FP_SchutzPflegeEntwicklung                    
+FP_SpielSportanlage                           
+FP_Strassenverkehr                            
+FP_TextAbschnitt                              
+FP_TextAbschnittFlaeche                       
+FP_TextlicheDarstellungsFlaeche               
+FP_UnverbindlicheVormerkung                   
+FP_VerEntsorgung                              
+FP_VorbehalteFlaeche                          
+FP_WaldFlaeche                                
+FP_Wasserwirtschaft                           
+XP_FPO                                        
+XP_LPO                                        
+XP_LTO                                        KEINE nutzbare Regel (1 Regeln)
+XP_PPO                                        
+XP_PTO                                        KEINE nutzbare Regel (1 Regeln)
+FP_ZentralerVersorgungsbereich                
+LP_Abgrenzung                                 entfernt: GraphicStroke
+LP_AllgGruenflaeche                           
+LP_AnpflanzungBindungErhaltung                entfernt: GraphicStroke
+LP_Ausgleich                                  entfernt: GraphicStroke
+LP_Bereich                                    
+LP_BiotopverbundBiotopvernetzung              
+LP_Biotopverbundflaeche                       
+LP_Bodenschutzrecht                           entfernt: GraphicStroke
+LP_Denkmalschutzrecht                         
+LP_Eingriffsregelung                          
+LP_ErholungFreizeit                           entfernt: GraphicStroke
+LP_Forstrecht                                 entfernt: GraphicStroke
+LP_GenerischesObjekt                          
+LP_Landschaftsbild                            
+LP_NutzungsAusschluss                         entfernt: GraphicStroke
+LP_NutzungserfordernisRegelung                entfernt: GraphicStroke
+LP_Plan                                       
+LP_PlanerischeVertiefung                      entfernt: GraphicStroke
+LP_RasterplanAenderung                        
+LP_RasterplanAenderung                        
+LP_SchutzBestimmterTeileVonNaturUndLandschaft 
+LP_SchutzobjektBundesrecht                    
+LP_SchutzobjektInternatRecht                  
+LP_SchutzPflegeEntwicklung                    entfernt: GraphicStroke
+LP_SonstigesRecht                             
+LP_TextAbschnitt                              
+LP_TextAbschnittObjekt                        
+LP_WasserrechtGemeingebrEinschraenkungNaturschutz 
+LP_WasserrechtSchutzgebiet                    
+LP_WasserrechtSonstige                        
+LP_WasserrechtWirtschaftAbflussHochwSchutz    
+XP_FPO                                        
+XP_LPO                                        
+XP_LTO                                        KEINE nutzbare Regel (1 Regeln)
+XP_PPO                                        
+XP_PTO                                        KEINE nutzbare Regel (1 Regeln)
+LP_ZieleErfordernisseMassnahmen               
+LP_ZuBegruenendeGrundstueckflaeche            
+LP_Zwischennutzung                            entfernt: GraphicStroke
+LP_NRW_Biotopschutz                           
+LP_NRW_Brachflaeche                           
+LP_NRW_ElementeKulturlandschaft               
+LP_NRW_ForstlicheFestsetzung                  
+LP_NRW_PflegeAnpflanzung                      
+LP_NRW_PflegeLandschaftsbild                  
+LP_NRW_SchutzobjektLandesrecht                
+LP_NRW_SonstigeMassnahme                      
+LP_NRW_StrukturenElementeBesiedelterBereich   
+LP_NRW_TemporaererLandschaftsschutz           
+LP_NRW_VerpflichtungWRRL                      
+RP_Achse                                      
+RP_Bereich                                    
+RP_Bodenschutz                                
+RP_Einzelhandel                               
+RP_Energieversorgung                          
+RP_Entsorgung                                 
+RP_Erholung                                   
+RP_ErneuerbareEnergie                         
+RP_Forstwirtschaft                            
+RP_Freiraum                                   
+RP_FreizeitErholung                           
+RP_Funktionszuweisung                         
+RP_GemeindeFunktionSiedlungsentwicklung       
+RP_GenerischesObjekt                          
+RP_Gewaesser                                  
+RP_Grenze                                     
+RP_GruenzugGruenzaesur                        
+RP_Hochwasserschutz                           
+RP_IndustrieGewerbe                           
+RP_Klimaschutz                                
+RP_Kommunikation                              
+RP_KulturellesSachgut                         
+RP_Kulturlandschaft                           
+RP_LaermschutzBauschutz                       
+RP_Laermschutzbereich                         
+RP_Luftverkehr                                
+RP_Landwirtschaft                             
+RP_NaturschutzrechtlichesSchutzgebiet         
+RP_NaturLandschaft                            
+RP_Plan                                       
+RP_Planungsraum                               
+RP_RadwegWanderweg                            
+RP_Raumkategorie                              
+RP_Rohstoff                                   
+RP_Rohstoffsicherung                          
+RP_Schienenverkehr                            
+RP_Siedlung                                   
+RP_SonstigerFreiraumschutz                    
+RP_SonstigeInfrastruktur                      
+RP_SonstigerFreiraumstruktur                  
+RP_SonstigerSiedlungsbereich                  
+RP_SonstigeSiedlungsstruktur                  
+RP_SonstVerkehr                               
+RP_SozialeInfrastruktur                       
+RP_Sperrgebiet                                
+RP_Sportanlage                                
+RP_Strassenverkehr                            
+RP_TextAbschnitt                              
+RP_Verkehr                                    
+RP_VorbHochwasserschutz                       
+RP_Wasserschutz                               
+RP_Wasserverkehr                              
+RP_Windenergienutzung                         
+RP_WohnenSiedlung                             
+RP_Wasserwirtschaft                           
+XP_FPO                                        
+XP_LPO                                        
+XP_LTO                                        KEINE nutzbare Regel (1 Regeln)
+XP_PPO                                        
+XP_PTO                                        KEINE nutzbare Regel (1 Regeln)
+RP_ZentralerOrt                               
+RP_NRW_ASB                                    
+RP_NRW_AufschuettungAblagerung                
+RP_NRW_Forstwirtschaft                        
+RP_NRW_FreiraumAgrarbereich                   
+RP_NRW_GIB                                    
+RP_NRW_GrundwasserGewaesserschutz             
+RP_NRW_Laermschutzzone                        
+RP_NRW_Landschaftsschutz                      
+RP_NRW_Luftverkehr                            
+RP_NRW_Naturschutz                            
+RP_NRW_OberflaechenGewaesser                  
+RP_NRW_OberflaechennaheBodenschaetze          
+RP_NRW_Schienenverkehr                        
+RP_NRW_SonstigeInfrastruktur                  
+RP_NRW_SonstigerSiedlungsbereich              
+RP_NRW_SonstVerkehr                           
+RP_NRW_SonstigeZweckbindung                   
+RP_NRW_Strassenverkehr                        
+RP_NRW_Ueberschwemmungsbereich                
+RP_NRW_Wasserverkehr                          
+RP_NRW_Zeitlinie                              
+SO_Baubeschraenkung                           
+SO_Bauverbotszone                             
+SO_Bereich                                    
+SO_Bodenschutzrecht                           entfernt: GraphicStroke
+SO_Denkmalschutzrecht                         
+SO_Festpunkt                                  
+SO_Forstrecht                                 
+SO_Gebiet                                     
+SO_Gelaendemorphologie                        
+SO_Gewaesser                                  
+SO_Grenze                                     
+SO_Luftverkehrsrecht                          
+SO_Plan                                       
+SO_Schienenverkehrsrecht                      
+SO_SchutzgebietNaturschutzrecht               
+SO_SchutzgebietSonstigesRecht                 
+SO_SchutzgebietWasserrecht                    entfernt: GraphicStroke
+SO_Sichtflaeche                               
+SO_SonstigesRecht                             
+SO_Strassenverkehr                            
+SO_Strassenverkehrsrecht                      
+SO_TextAbschnittFlaeche                       
+SO_Wasserrecht                                
+SO_Wasserwirtschaft                           
+XP_FPO                                        
+XP_LPO                                        
+XP_LTO                                        KEINE nutzbare Regel (1 Regeln)
+XP_PPO                                        
+XP_PTO                                        KEINE nutzbare Regel (1 Regeln)

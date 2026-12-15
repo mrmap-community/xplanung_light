@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!--
+  #%L
+  xplan-webservices-workspaces - Modul zur Gruppierung aller Workspaces
+  %%
+  Copyright (C) 2008 - 2025 Freie und Hansestadt Hamburg, developed by lat/lon gesellschaft für raumbezogene Informationssysteme mbH
+  %%
+  This program is free software: you can redistribute it and/or modify
+  it under the terms of the GNU Affero General Public License as published by
+  the Free Software Foundation, either version 3 of the License, or
+  (at your option) any later version.
+  
+  This program is distributed in the hope that it will be useful,
+  but WITHOUT ANY WARRANTY; without even the implied warranty of
+  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  GNU General Public License for more details.
+  
+  You should have received a copy of the GNU Affero General Public License
+  along with this program.  If not, see <http://www.gnu.org/licenses/>.
+  #L%
+  -->
+
+<svg
+   width="400"
+   height="400"
+   version="1.1"
+   id="svg10"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <defs
+     id="defs14" />
+  <title
+     id="title2">SVG</title>
+  <style
+     type="text/css"
+     id="style4"><![CDATA[
+  text {font-size:60px; text-anchor:middle;}
+ ]]></style>
+  <polygon
+     points="0 63 0 137 400 137 400 63"
+     stroke="#64C800"
+     stroke-width="1px"
+     fill="#64C800"
+     id="polygon6" />
+  <polygon
+     points="0 263 0 337 400 337 400 263"
+     stroke="#64C800"
+     stroke-width="1px"
+     fill="#64C800"
+     id="polygon8" />
+</svg>
