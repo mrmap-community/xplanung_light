@@ -91,6 +91,12 @@
         </table>
       </td>
     </tr>
+    {% if plan_ows_url %}
+    <tr>
+      <th scope="row">Vollvektorieller Plan</th>
+      <td><a href="{{ plan_ows_url }}">WMS-Dienst des Plans</a> — zeichnet die Objektarten des XPlanung-GML nach der XPlan-Zeichenvorschrift (SLD)</td>
+    </tr>
+    {% endif %}
     <tr>
       <td colspan="2">
         <table class="table mb-0">

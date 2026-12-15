@@ -1,5 +1,6 @@
 from django.urls import path, re_path, include
 from xplanung_light.views import views
+from xplanung_light.views.vollvektoriell import ows_plan
 from django.contrib.auth import views as auth_views
 from xplanung_light.views.bplan import BPlanCreateView, BPlanUpdateView, BPlanDeleteView, BPlanListView, BPlanDetailView, BPlanListViewHtml
 from xplanung_light.views.bplan import BPlanPublicListView
@@ -247,6 +248,11 @@ urlpatterns = [
     # Organisationen
     # WMS / WFS pro Organisation
     path("organization/<int:pk>/ows/", views.ows, name="ows"),
+    # Vollvektorieller WMS pro Plan (nur mit oeffentlichem XPlanung-GML)
+    path("bplan/<int:pk>/ows/", ows_plan,
+         kwargs={"plantyp": "bplan"}, name="bplan-ows"),
+    path("fplan/<int:pk>/ows/", ows_plan,
+         kwargs={"plantyp": "fplan"}, name="fplan-ows"),
     # Pfad für Verbandsgemeinden - zur Generierung der Liste/Karte der Gebietsköperschaften
     path("organization/<int:pk>/childs_map/",
          views.childs_map, name="childs-map"),

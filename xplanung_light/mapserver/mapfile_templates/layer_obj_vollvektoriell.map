@@ -1,0 +1,23 @@
+LAYER
+    STATUS      ON
+    NAME        "BP_BaugebietsTeilFlaeche"
+    TYPE        POLYGON
+    CONNECTIONTYPE OGR
+    CONNECTION  "/pfad/zum/plan.gml"
+    DATA        "BP_BaugebietsTeilFlaeche"
+    # Zeichenvorschrift aus dem SLD des Repos: MapServer waehlt den NamedLayer
+    # dessen sld:Name dem LAYER-NAMEN entspricht (die FeatureTypeStyle-Namen
+    # werden ignoriert — gemessen MapServer 8.4). Der Helfer setzt NAME, TYPE,
+    # CONNECTION und DATA je Objektart aus dem GML.
+    STYLEITEM   "sld:///pfad/zum/xplanung.sld"
+    PROCESSING  "CLOSE_CONNECTION=DEFER"
+    PROJECTION
+        "init=epsg:4326"
+    END
+    METADATA
+        "wms_title"                 "BP_BaugebietsTeilFlaeche"
+        "wms_srs"                   "EPSG:4326 EPSG:25832 EPSG:31466 EPSG:31467 EPSG:3857"
+        "wms_extent"                "7.293677 50.325436 7.303848 50.331546"
+        "gml_include_items"         "all"
+    END
+END
