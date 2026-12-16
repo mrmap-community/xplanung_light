@@ -1,0 +1,89 @@
+{% extends "admin/base_site.html" %}
+
+{% block title %}OWS-Zwischenablagen{% endblock %}
+
+{% block content %}
+<div id="content-main">
+  <div class="module">
+    <h2>Zwischenablagen des vollvektoriellen Plan-OWS</h2>
+    <p>
+      Der Plan-OWS (<code>/bplan/&lt;pk&gt;/ows/</code>) legt unter
+      <code>{{ media_root }}</code> drei Zwischenablagen an: das aus dem Modell
+      erzeugte Plan-GML, die GeoPackage-Umwandlung davon (Raumindex, rund
+      hundertmal schneller als das GML) und die je Plan zusammengefasste SLD.
+      Gelöscht werden kann von hier nur, was der Code selbst dorthin schreibt —
+      die Einträge stammen aus <code>helper/vollvektoriell.py</code>, nicht aus
+      einer Verzeichnisliste.
+    </p>
+    <p>
+      Leeren ist jederzeit gefahrlos: die Dateien werden beim nächsten Zugriff
+      neu geschrieben. Nur der erste Kartenaufruf danach ist entsprechend langsamer.
+    </p>
+
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">Verzeichnis</th>
+          <th scope="col">Dateien</th>
+          <th scope="col">Volumen</th>
+          <th scope="col">älteste Datei</th>
+          <th scope="col">verwaiste Temp-Dateien</th>
+          <th scope="col">Aktion</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for eintrag in eintraege %}
+        <tr>
+          <th scope="row"><code>{{ eintrag.name }}</code></th>
+          <td>{{ eintrag.dateien }}</td>
+          <td>{{ eintrag.groesse }}</td>
+          <td>
+            {% if eintrag.aeltestes %}{{ eintrag.aeltestes|date:"d.m.Y H:i" }}{% else %}—{% endif %}
+          </td>
+          <td>
+            {% if eintrag.temp_zahl %}
+              {{ eintrag.temp_zahl }} ({{ eintrag.temp_groesse }})
+            {% else %}
+              keine
+            {% endif %}
+          </td>
+          <td>
+            {% if eintrag.existiert and eintrag.dateien %}
+            <form method="post" style="display:inline">
+              {% csrf_token %}
+              <input type="hidden" name="verzeichnis" value="{{ eintrag.name }}">
+              <input type="hidden" name="aktion" value="temp">
+              <input type="hidden" name="bestaetigt" value="1">
+              <button type="submit" title="Löscht nur *.tmp&lt;pid&gt;-Dateien, die älter als {{ temp_frist_minuten }} Minuten sind — die hinterlässt ein Worker, wenn er beim Schreiben getötet wird.">
+                Temp-Dateien löschen
+              </button>
+            </form>
+            <form method="post" style="display:inline"
+                  onsubmit="return confirm('{{ eintrag.name }} wirklich vollständig leeren?');">
+              {% csrf_token %}
+              <input type="hidden" name="verzeichnis" value="{{ eintrag.name }}">
+              <input type="hidden" name="aktion" value="alles">
+              <label>
+                <input type="checkbox" name="bestaetigt" value="1"> bestätigen
+              </label>
+              <button type="submit">Alles leeren</button>
+            </form>
+            {% else %}
+              <span class="quiet">leer</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+
+    <p class="quiet">
+      Verwaiste Temp-Dateien erkennt die Oberfläche an Namen der Form
+      <code>…gpkg.tmp4711</code>; jünger als {{ temp_frist_minuten }} Minuten
+      wird nichts angefasst, weil ein laufender Worker genau so eine Datei
+      gerade erst beschreibt. Ein regelmäßiger Aufräumlauf (cron oder
+      django-q) ist für die Folge vorgesehen und hier bewusst nicht eingebaut.
+    </p>
+  </div>
+</div>
+{% endblock %}

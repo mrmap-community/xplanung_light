@@ -19,6 +19,8 @@ from django.conf import settings
 from django.urls import include, path
 from django.contrib.staticfiles.urls import staticfiles_urlpatterns
 
+from xplanung_light.views.ows_zwischenablagen import ows_zwischenablagen
+
 # Die Debug-Toolbar wird nur in der Entwicklungsumgebung installiert (dev.py). Sie hier
 # unbedingt zu importieren wuerde bedeuten: jede Produktion haette die Toolbar-App und
 # ihre Routen, auch wenn sie nie eingeschaltet ist.
@@ -72,6 +74,18 @@ urlpatterns = [
     # fehlt, sind nur die beiden selbst eingebundenen Routensaetze des Pakets.
     path("pdf/", include("pdfcompress.urls")),
     path("", include("xplanung_light.urls")),
+    # Die Verwaltungsoberflaeche fuer die OWS-Zwischenablagen. Sie MUSS vor
+    # path('admin/', ...) stehen: das admin-Routenmuster mustert alles unter
+    # /admin/ und wuerde den Pfad sonst als Modell-Pk von xplanung_light
+    # lesen (und mit 404 ablehnen). admin.site.admin_view uebernimmt die
+    # Personal-Pruefung (has_permission) und haengt csrf_protect sowie
+    # never_cache selbst an — im Django-Quelltext nachgelesen, nicht
+    # vorausgesetzt. Angemeldete ohne is_staff antworten deshalb mit 302 auf
+    # die Admin-Login-Seite, nicht mit 403; getestet wird der POST, weil er
+    # loescht (tests/test_admin_ows_zwischenablagen.py).
+    path('admin/xplanung_light/ows-zwischenablagen/',
+         admin.site.admin_view(ows_zwischenablagen),
+         name='xplanung-ows-zwischenablagen'),
     path('admin/', admin.site.urls)
 ]
 urlpatterns += staticfiles_urlpatterns() + debug_toolbar_urls()

@@ -1,0 +1,26 @@
+{% extends "admin/base.html" %}
+{% load i18n %}
+{#  Eigene Fassung von Djangos admin/base_site.html, damit der Admin-Index #}
+{#  einen Weg zu den OWS-Zwischenablagen zeigt. Die drei Blöcke sind        #}
+{#  wörtlich übernommen — nur nav-global, das bei Django leer ist, trägt    #}
+{#  den Link. Nach einem Django-Upgrade die Blöcke mit                          #}
+{#  django/contrib/admin/templates/admin/base_site.html abgleichen.          #}
+{#  Auflösung: xplanung_light steht in INSTALLED_APPS vor                    #}
+{#  django.contrib.admin und gewinnt damit gegen Djangos eigene Datei.       #}
+
+{% block title %}{% if subtitle %}{{ subtitle }} | {% endif %}{{ title }} | {{ site_title|default:_('Django site admin') }}{% endblock %}
+
+{% block branding %}
+<div id="site-name"><a href="{% url 'admin:index' %}">{{ site_header|default:_('Django administration') }}</a></div>
+{% if user.is_anonymous %}
+  {% include "admin/color_theme_toggle.html" %}
+{% endif %}
+{% endblock %}
+
+{% block nav-global %}
+  {% if request.resolver_match.view_name == 'admin:index' %}
+  <div id="xplanung-ows-tools" style="margin-top:.5em">
+    <a href="{% url 'xplanung-ows-zwischenablagen' %}">OWS-Zwischenablagen leeren</a>
+  </div>
+  {% endif %}
+{% endblock %}
