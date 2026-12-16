@@ -1,0 +1,36 @@
+# erzeugt aus den SE-Vorlagen der XPlanBox — Herkunft: xplan-webservices (lat/lon), AGPL v3
+# SIZEUNITS: METERS
+  CLASS
+    NAME "BP_Nebenanlagen_Einschr_nkungsfl_che_typ_gA_0"
+    METADATA
+      "se_geometrie" "A"
+      "se_felder" "typ"
+      "se_sizeunits" "METERS"
+    END
+    EXPRESSION ("[typ]" = "1000")
+    MAXSCALEDENOM 2500
+    STYLE
+      OUTLINECOLOR "#000000"
+      OPACITY 100
+      WIDTH 0.2
+      LINECAP BUTT
+      LINEJOIN MITER
+    END
+  END
+  CLASS
+    NAME "BP_Nebenanlagen_Ausschlussfl_che_typ_gA_1"
+    METADATA
+      "se_geometrie" "A"
+      "se_felder" "typ"
+      "se_sizeunits" "METERS"
+    END
+    EXPRESSION ("[typ]" = "2000")
+    MAXSCALEDENOM 2500
+    STYLE
+      OUTLINECOLOR "#000000"
+      OPACITY 100
+      WIDTH 0.2
+      LINECAP BUTT
+      LINEJOIN MITER
+    END
+  END

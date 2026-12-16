@@ -1,0 +1,15 @@
+# erzeugt aus den SE-Vorlagen der XPlanBox — Herkunft: xplan-webservices (lat/lon), AGPL v3
+# SIZEUNITS: METERS
+  CLASS
+    NAME "BP_Schutz_Pflege_und_Entwicklungsfl_che_flaechenschluss_gS_0"
+    METADATA
+      "se_geometrie" "S"
+      "se_felder" "flaechenschluss"
+      "se_sizeunits" "METERS"
+    END
+    EXPRESSION (("[flaechenschluss]" = "true"))
+    MAXSCALEDENOM 25000
+    STYLE
+      COLOR "#ffffff"
+    END
+  END

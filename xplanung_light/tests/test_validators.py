@@ -95,6 +95,21 @@ class XPlanValidatorsTests(TestCase):
         except ValidationError as e:
             self.fail(f"fplan_content_validator hat das Original-GML fälschlicherweise abgelehnt: {e}")
 
+    def test_content_validator_akzeptiert_xplanung_52(self):
+        """Prüft, dass das Beispiel-GML 5.2 (Namespace xplangml/5/2, wie
+        780_Alt-Hamborn) vom Inhalts-Validator akzeptiert wird — die
+        fruhere Whitelist (nur 5.1/5.4/6.0) lehnte es am Importformular als
+        "nicht unterstützt" ab, obwohl Import und Proxy damit umgehen."""
+        from xplanung_light.tests.test_bplan_content_validator_negative import (
+            build_gml, upload)
+        try:
+            bplan_content_validator(
+                upload(build_gml(namespace='http://www.xplanung.de/xplangml/5/2')))
+        except ValidationError as e:
+            self.fail(
+                "bplan_content_validator hat das 5.2-GML fälschlicherweise "
+                f"abgelehnt: {e}")
+
     def test_content_validators_raise_error_on_corrupted_binary_data(self):
         """Prüft, ob Binärdaten als korruptes XML erkannt werden."""
         corrupted_data = b'\xff\xd8\xff\xe0\x00\x10JFIF\x00\x01'

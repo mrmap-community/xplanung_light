@@ -1,0 +1,285 @@
+# erzeugt aus den SE-Vorlagen der XPlanBox — Herkunft: xplan-webservices (lat/lon), AGPL v3
+# SIZEUNITS: METERS
+  CLASS
+    NAME "BP_Beschriftung_schriftinhaltstylesh_gA_0"
+    METADATA
+      "se_geometrie" "A"
+      "se_felder" "schriftinhalt,stylesheetId"
+      "se_sizeunits" "METERS"
+    END
+    MAXSCALEDENOM 2500
+    LABEL
+      TEXT "[schriftinhalt]"
+      TYPE TRUETYPE
+      FONT "arial"
+      SIZE 10
+      COLOR "#000000"
+      POSITION CC
+      MAXOVERLAPANGLE 360.0
+    END
+  END
+  CLASS
+    NAME "Zzwingend_schriftinhaltstylesh_gA_1"
+    METADATA
+      "se_geometrie" "A"
+      "se_felder" "schriftinhalt,stylesheetId"
+      "se_sizeunits" "METERS"
+    END
+    MAXSCALEDENOM 2500
+    STYLE
+      SYMBOL "xplan_circle"
+    END
+  END
+  CLASS
+    NAME "bebauungsArt_E_D_H_schriftinhaltstylesh_gA_2"
+    METADATA
+      "se_geometrie" "A"
+      "se_felder" "schriftinhalt,stylesheetId"
+      "se_sizeunits" "METERS"
+    END
+    MAXSCALEDENOM 2500
+    STYLE
+      SYMBOL "xplan_triangle"
+      SIZE 5
+    END
+  END
+  CLASS
+    NAME "bebauungsArt_ED_EH_DH_Rh_schriftinhaltstylesh_gA_3"
+    METADATA
+      "se_geometrie" "A"
+      "se_felder" "schriftinhalt,stylesheetId"
+      "se_sizeunits" "METERS"
+    END
+    MAXSCALEDENOM 2500
+    STYLE
+      SYMBOL "xplan_triangle"
+    END
+  END
+  CLASS
+    NAME "Massnahme_AGB_NUB_ARS_schriftinhaltstylesh_gA_4"
+    METADATA
+      "se_geometrie" "A"
+      "se_felder" "schriftinhalt,stylesheetId"
+      "se_sizeunits" "METERS"
+    END
+    MAXSCALEDENOM 2500
+    STYLE
+      SYMBOL "xplan_triangle"
+      ANGLE -180.0
+    END
+  END
+  CLASS
+    NAME "Massnahme_NW_EG_FG_OW_RZ_AB_GB_SF_HF_TR_schriftinhaltstylesh_gA_5"
+    METADATA
+      "se_geometrie" "A"
+      "se_felder" "schriftinhalt,stylesheetId"
+      "se_sizeunits" "METERS"
+    END
+    MAXSCALEDENOM 2500
+    STYLE
+      SYMBOL "xplan_triangle"
+      ANGLE -180.0
+    END
+  END
+  CLASS
+    NAME "Massnahme_H_M_schriftinhaltstylesh_gA_6"
+    METADATA
+      "se_geometrie" "A"
+      "se_felder" "schriftinhalt,stylesheetId"
+      "se_sizeunits" "METERS"
+    END
+    MAXSCALEDENOM 2500
+    STYLE
+      SYMBOL "xplan_triangle"
+      ANGLE -180.0
+    END
+  END
+  CLASS
+    NAME "Denkmalschutz_Ensemble_stylesheetId_gA_7"
+    METADATA
+      "se_geometrie" "A"
+      "se_felder" "stylesheetId"
+      "se_sizeunits" "METERS"
+    END
+    EXPRESSION (("[stylesheetId]" like "%270879d6-1f4c-4142-bb81-a01582ced3ea"))
+    MAXSCALEDENOM 2500
+    STYLE
+      SYMBOL "svg_denkmalschens_sym"
+    END
+  END
+  CLASS
+    NAME "Denkmalschutz_Einzelanlage_stylesheetId_gA_8"
+    METADATA
+      "se_geometrie" "A"
+      "se_felder" "stylesheetId"
+      "se_sizeunits" "METERS"
+    END
+    EXPRESSION (("[stylesheetId]" like "%4e16ebce-7e44-4dc1-9413-bfa1877744c0"))
+    MAXSCALEDENOM 2500
+    STYLE
+      SYMBOL "svg_denkmalscheinzelanl_sym"
+    END
+  END
+  CLASS
+    NAME "Erhaltungsgebiet_stylesheetId_gA_9"
+    METADATA
+      "se_geometrie" "A"
+      "se_felder" "stylesheetId"
+      "se_sizeunits" "METERS"
+    END
+    EXPRESSION ((("[stylesheetId]" like "%58a6eef1-8785-422e-8c28-3f976e8d59d9") OR ("[stylesheetId]" like "%126fd59c-b30d-4c4a-ab12-58839c113e5e")))
+    MAXSCALEDENOM 2500
+    STYLE
+      SYMBOL "svg_erhaltungsber_sym"
+    END
+  END
+  CLASS
+    NAME "Naturschutzgebiet_stylesheetId_gA_10"
+    METADATA
+      "se_geometrie" "A"
+      "se_felder" "stylesheetId"
+      "se_sizeunits" "METERS"
+    END
+    EXPRESSION (("[stylesheetId]" like "%8d0b6b30-16ea-4214-b3fe-14a6c6e72b44"))
+    MAXSCALEDENOM 2500
+    STYLE
+      SYMBOL "svg_schutzgebnatur_sym"
+    END
+  END
+  CLASS
+    NAME "Nationalpark_stylesheetId_gA_11"
+    METADATA
+      "se_geometrie" "A"
+      "se_felder" "stylesheetId"
+      "se_sizeunits" "METERS"
+    END
+    EXPRESSION (("[stylesheetId]" like "%3b9fac16-aea1-44cd-ba2a-da83ddaea3b3"))
+    MAXSCALEDENOM 2500
+    STYLE
+      SYMBOL "svg_schutzgebnatpark_sym"
+    END
+  END
+  CLASS
+    NAME "Landschaftsschutzgebiet_stylesheetId_gA_12"
+    METADATA
+      "se_geometrie" "A"
+      "se_felder" "stylesheetId"
+      "se_sizeunits" "METERS"
+    END
+    EXPRESSION (("[stylesheetId]" like "%19939af3-c633-4b03-8b3e-5d1bf6897f83"))
+    MAXSCALEDENOM 2500
+    STYLE
+      SYMBOL "svg_schutzgeblandsch_sym"
+    END
+  END
+  CLASS
+    NAME "Naturpark_stylesheetId_gA_13"
+    METADATA
+      "se_geometrie" "A"
+      "se_felder" "stylesheetId"
+      "se_sizeunits" "METERS"
+    END
+    EXPRESSION (("[stylesheetId]" like "%2c37b984-548a-4ab8-afb1-299e01657e3c"))
+    MAXSCALEDENOM 2500
+    STYLE
+      SYMBOL "svg_schutzgebnaturpark_sym"
+    END
+  END
+  CLASS
+    NAME "Naturdenkmal_stylesheetId_gA_14"
+    METADATA
+      "se_geometrie" "A"
+      "se_felder" "stylesheetId"
+      "se_sizeunits" "METERS"
+    END
+    EXPRESSION (("[stylesheetId]" like "%351247db-35ee-451d-ab75-fcd34c41add3"))
+    MAXSCALEDENOM 2500
+    STYLE
+      SYMBOL "svg_schutzgebnaturdenk_sym"
+    END
+  END
+  CLASS
+    NAME "Gesch_tzter_Landschaftsbestandteil_stylesheetId_gA_15"
+    METADATA
+      "se_geometrie" "A"
+      "se_felder" "stylesheetId"
+      "se_sizeunits" "METERS"
+    END
+    EXPRESSION (("[stylesheetId]" like "%ce9c9973-cd85-4db4-a14a-41a275273203"))
+    MAXSCALEDENOM 2500
+    STYLE
+      SYMBOL "svg_schutzgebgeschla_sym"
+    END
+  END
+  CLASS
+    NAME "FP_Beschriftung_schriftinhalt_gA_16"
+    METADATA
+      "se_geometrie" "A"
+      "se_felder" "schriftinhalt"
+      "se_sizeunits" "METERS"
+    END
+    MAXSCALEDENOM 10000
+    LABEL
+      TEXT "[schriftinhalt]"
+      TYPE TRUETYPE
+      FONT "arial"
+      SIZE 10
+      COLOR "#000000"
+      POSITION CC
+      MAXOVERLAPANGLE 360.0
+    END
+  END
+  CLASS
+    NAME "LP_Beschriftung_schriftinhalt_gA_17"
+    METADATA
+      "se_geometrie" "A"
+      "se_felder" "schriftinhalt"
+      "se_sizeunits" "METERS"
+    END
+    MAXSCALEDENOM 100000
+    LABEL
+      TEXT "[schriftinhalt]"
+      TYPE TRUETYPE
+      FONT "arial"
+      SIZE 10
+      COLOR "#000000"
+      POSITION CC
+      MAXOVERLAPANGLE 360.0
+    END
+  END
+  CLASS
+    NAME "RP_Beschriftung_schriftinhalt_gA_18"
+    METADATA
+      "se_geometrie" "A"
+      "se_felder" "schriftinhalt"
+      "se_sizeunits" "METERS"
+    END
+    MAXSCALEDENOM 100000
+    LABEL
+      TEXT "[schriftinhalt]"
+      TYPE TRUETYPE
+      FONT "arial"
+      SIZE 10
+      COLOR "#000000"
+      POSITION CC
+      MAXOVERLAPANGLE 360.0
+    END
+  END
+  CLASS
+    NAME "SO_Beschriftung_schriftinhalt_gA_19"
+    METADATA
+      "se_geometrie" "A"
+      "se_felder" "schriftinhalt"
+      "se_sizeunits" "METERS"
+    END
+    MAXSCALEDENOM 100000
+    LABEL
+      TEXT "[schriftinhalt]"
+      TYPE TRUETYPE
+      FONT "arial"
+      SIZE 10
+      COLOR "#000000"
+      POSITION CC
+      MAXOVERLAPANGLE 360.0
+    END
+  END

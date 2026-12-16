@@ -1,0 +1,384 @@
+# erzeugt aus den SE-Vorlagen der XPlanBox — Herkunft: xplan-webservices (lat/lon), AGPL v3
+# SIZEUNITS: METERS
+  CLASS
+    NAME "FP_Gr_nfl_che_Privat_nutzungsformvonGeneh_gS_0"
+    METADATA
+      "se_geometrie" "S"
+      "se_felder" "nutzungsform,vonGenehmigungAusgenommen"
+      "se_sizeunits" "METERS"
+    END
+    MAXSCALEDENOM 50000
+    STYLE
+      COLOR "#7fc643"
+      OPACITY 100
+    END
+    STYLE
+      OUTLINECOLOR "#000000"
+      OPACITY 100
+      WIDTH 1.0
+    END
+  END
+  CLASS
+    NAME "FP_Gr_nfl_che_ffentlich_nutzungsformvonGeneh_gS_1"
+    METADATA
+      "se_geometrie" "S"
+      "se_felder" "nutzungsform,vonGenehmigungAusgenommen"
+      "se_sizeunits" "METERS"
+    END
+    MAXSCALEDENOM 50000
+    STYLE
+      COLOR "#80e41b"
+      OPACITY 100
+    END
+    STYLE
+      OUTLINECOLOR "#000000"
+      OPACITY 100
+      WIDTH 1.0
+    END
+  END
+  CLASS
+    NAME "FP_Gr_nfl_che_nutzungsformvonGeneh_gS_2"
+    METADATA
+      "se_geometrie" "S"
+      "se_felder" "nutzungsform,vonGenehmigungAusgenommen"
+      "se_sizeunits" "METERS"
+    END
+    MAXSCALEDENOM 50000
+    STYLE
+      COLOR "#80e41b"
+      OPACITY 100
+    END
+    STYLE
+      OUTLINECOLOR "#000000"
+      OPACITY 100
+      WIDTH 1.0
+    END
+  END
+  CLASS
+    NAME "FP_Parkanlage_besondereZweckbestim_gP_3"
+    METADATA
+      "se_geometrie" "P"
+      "se_felder" "besondereZweckbestimmung,zweckbestimmung"
+      "se_sizeunits" "METERS"
+    END
+    MAXSCALEDENOM 50000
+    STYLE
+      SYMBOL "xplan_circle"
+      COLOR "#000000"
+      OPACITY 0
+      SIZE 70
+    END
+  END
+  CLASS
+    NAME "FP_Dauerkleingarten_besondereZweckbestim_gP_4"
+    METADATA
+      "se_geometrie" "P"
+      "se_felder" "besondereZweckbestimmung,zweckbestimmung"
+      "se_sizeunits" "METERS"
+    END
+    MAXSCALEDENOM 50000
+    STYLE
+      SYMBOL "xplan_circle"
+      COLOR "#000000"
+      OPACITY 0
+      SIZE 70
+    END
+  END
+  CLASS
+    NAME "FP_Sportplatz_besondereZweckbestim_gP_5"
+    METADATA
+      "se_geometrie" "P"
+      "se_felder" "besondereZweckbestimmung,zweckbestimmung"
+      "se_sizeunits" "METERS"
+    END
+    MAXSCALEDENOM 50000
+    STYLE
+      SYMBOL "xplan_circle"
+      COLOR "#000000"
+      OPACITY 0
+      SIZE 70
+    END
+    STYLE
+      SYMBOL "xplan_circle"
+      COLOR "#000000"
+      OPACITY 0
+      SIZE 50
+    END
+  END
+  CLASS
+    NAME "FP_Spielplatz_besondereZweckbestim_gP_6"
+    METADATA
+      "se_geometrie" "P"
+      "se_felder" "besondereZweckbestimmung,zweckbestimmung"
+      "se_sizeunits" "METERS"
+    END
+    MAXSCALEDENOM 50000
+    STYLE
+      SYMBOL "xplan_circle"
+      COLOR "#000000"
+      OPACITY 0
+      SIZE 70
+    END
+  END
+  CLASS
+    NAME "FP_Zeltplatz_besondereZweckbestim_gP_7"
+    METADATA
+      "se_geometrie" "P"
+      "se_felder" "besondereZweckbestimmung,zweckbestimmung"
+      "se_sizeunits" "METERS"
+    END
+    MAXSCALEDENOM 50000
+    STYLE
+      SYMBOL "xplan_circle"
+      COLOR "#000000"
+      OPACITY 0
+      SIZE 70
+    END
+  END
+  CLASS
+    NAME "FP_Badeplatz_besondereZweckbestim_gP_8"
+    METADATA
+      "se_geometrie" "P"
+      "se_felder" "besondereZweckbestimmung,zweckbestimmung"
+      "se_sizeunits" "METERS"
+    END
+    MAXSCALEDENOM 50000
+    STYLE
+      SYMBOL "xplan_circle"
+      COLOR "#000000"
+      OPACITY 0
+      SIZE 70
+    END
+  END
+  CLASS
+    NAME "FP_Freizeit_und_Erholung_besondereZweckbestim_gP_9"
+    METADATA
+      "se_geometrie" "P"
+      "se_felder" "besondereZweckbestimmung,zweckbestimmung"
+      "se_sizeunits" "METERS"
+    END
+    MAXSCALEDENOM 50000
+    STYLE
+      SYMBOL "xplan_circle"
+      COLOR "#000000"
+      OPACITY 0
+      SIZE 70
+    END
+  END
+  CLASS
+    NAME "FP_Spezielle_Gr_nfl_che_besondereZweckbestim_gP_10"
+    METADATA
+      "se_geometrie" "P"
+      "se_felder" "besondereZweckbestimmung,zweckbestimmung"
+      "se_sizeunits" "METERS"
+    END
+    MAXSCALEDENOM 50000
+    STYLE
+      SYMBOL "xplan_circle"
+      COLOR "#000000"
+      OPACITY 0
+      SIZE 70
+    END
+    STYLE
+      SYMBOL "xplan_circle"
+      COLOR "#000000"
+      OPACITY 100
+      SIZE 50
+    END
+  END
+  CLASS
+    NAME "FP_Friedhof_besondereZweckbestim_gP_11"
+    METADATA
+      "se_geometrie" "P"
+      "se_felder" "besondereZweckbestimmung,zweckbestimmung"
+      "se_sizeunits" "METERS"
+    END
+    MAXSCALEDENOM 50000
+    STYLE
+      SYMBOL "xplan_circle"
+      COLOR "#000000"
+      OPACITY 0
+      SIZE 70
+    END
+  END
+  CLASS
+    NAME "FP_Sonstiges_besondereZweckbestim_gP_12"
+    METADATA
+      "se_geometrie" "P"
+      "se_felder" "besondereZweckbestimmung,zweckbestimmung"
+      "se_sizeunits" "METERS"
+    END
+    MAXSCALEDENOM 50000
+    STYLE
+      SYMBOL "xplan_circle"
+      COLOR "#000000"
+      OPACITY 0
+      SIZE 70
+    END
+    STYLE
+      SYMBOL "xplan_circle"
+      COLOR "#000000"
+      OPACITY 100
+      SIZE 50
+    END
+  END
+  CLASS
+    NAME "FP_Skateanlage_besondereZweckbestim_gP_13"
+    METADATA
+      "se_geometrie" "P"
+      "se_felder" "besondereZweckbestimmung,zweckbestimmung"
+      "se_sizeunits" "METERS"
+    END
+    MAXSCALEDENOM 50000
+    STYLE
+      SYMBOL "xplan_circle"
+      COLOR "#000000"
+      OPACITY 0
+      SIZE 70
+    END
+  END
+  CLASS
+    NAME "FP_Erholungsg_rten_besondereZweckbestim_gP_14"
+    METADATA
+      "se_geometrie" "P"
+      "se_felder" "besondereZweckbestimmung"
+      "se_sizeunits" "METERS"
+    END
+    EXPRESSION (("[besondereZweckbestimmung]" = "12000"))
+    MAXSCALEDENOM 50000
+    STYLE
+      SYMBOL "xplan_circle"
+      COLOR "#000000"
+      OPACITY 0
+      SIZE 70
+    END
+    STYLE
+      SYMBOL "xplan_circle"
+      COLOR "#000000"
+      OPACITY 100
+      SIZE 50
+    END
+  END
+  CLASS
+    NAME "FP_Golfplatz_besondereZweckbestim_gP_15"
+    METADATA
+      "se_geometrie" "P"
+      "se_felder" "besondereZweckbestimmung"
+      "se_sizeunits" "METERS"
+    END
+    EXPRESSION (("[besondereZweckbestimmung]" = "14004"))
+    MAXSCALEDENOM 50000
+    STYLE
+      SYMBOL "xplan_circle"
+      COLOR "#000000"
+      OPACITY 0
+      SIZE 70
+    END
+    STYLE
+      SYMBOL "xplan_circle"
+      COLOR "#000000"
+      OPACITY 100
+      SIZE 50
+    END
+  END
+  CLASS
+    NAME "FP_Bolzplatz_besondereZweckbestim_gP_16"
+    METADATA
+      "se_geometrie" "P"
+      "se_felder" "besondereZweckbestimmung"
+      "se_sizeunits" "METERS"
+    END
+    EXPRESSION (("[besondereZweckbestimmung]" = "16000"))
+    MAXSCALEDENOM 50000
+    STYLE
+      SYMBOL "xplan_circle"
+      COLOR "#000000"
+      OPACITY 0
+      SIZE 70
+    END
+  END
+  CLASS
+    NAME "FP_Kleintierhaltung_besondereZweckbestim_gP_17"
+    METADATA
+      "se_geometrie" "P"
+      "se_felder" "besondereZweckbestimmung"
+      "se_sizeunits" "METERS"
+    END
+    EXPRESSION (("[besondereZweckbestimmung]" = "22000"))
+    MAXSCALEDENOM 50000
+    STYLE
+      SYMBOL "xplan_circle"
+      COLOR "#000000"
+      OPACITY 0
+      SIZE 70
+    END
+    STYLE
+      SYMBOL "xplan_circle"
+      COLOR "#000000"
+      OPACITY 100
+      SIZE 50
+    END
+  END
+  CLASS
+    NAME "FP_Strassenbegleitgr_n_besondereZweckbestim_gP_18"
+    METADATA
+      "se_geometrie" "P"
+      "se_felder" "besondereZweckbestimmung"
+      "se_sizeunits" "METERS"
+    END
+    EXPRESSION (("[besondereZweckbestimmung]" = "24000"))
+    MAXSCALEDENOM 50000
+    STYLE
+      SYMBOL "xplan_circle"
+      COLOR "#000000"
+      OPACITY 0
+      SIZE 70
+    END
+    STYLE
+      SYMBOL "xplan_circle"
+      COLOR "#000000"
+      OPACITY 100
+      SIZE 50
+    END
+  END
+  CLASS
+    NAME "FP_B_schungsfl_che_besondereZweckbestim_gP_19"
+    METADATA
+      "se_geometrie" "P"
+      "se_felder" "besondereZweckbestimmung"
+      "se_sizeunits" "METERS"
+    END
+    EXPRESSION (("[besondereZweckbestimmung]" = "24001"))
+    MAXSCALEDENOM 50000
+    STYLE
+      SYMBOL "xplan_circle"
+      COLOR "#000000"
+      OPACITY 0
+      SIZE 70
+    END
+    STYLE
+      SYMBOL "xplan_circle"
+      COLOR "#000000"
+      OPACITY 100
+      SIZE 50
+    END
+  END
+  CLASS
+    NAME "FP_VonGenehmigungAusgenommen_vonGenehmigungAusgen_gS_20"
+    METADATA
+      "se_geometrie" "S"
+      "se_felder" "vonGenehmigungAusgenommen"
+      "se_sizeunits" "METERS"
+    END
+    EXPRESSION (("[vonGenehmigungAusgenommen]" = "true"))
+    MAXSCALEDENOM 50000
+    STYLE
+      COLOR "#ffffff"
+      OPACITY 100
+    END
+    STYLE
+      OUTLINECOLOR "#000000"
+      OPACITY 100
+      WIDTH 1.0
+    END
+  END

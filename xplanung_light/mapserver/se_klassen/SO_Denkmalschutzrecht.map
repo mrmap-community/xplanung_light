@@ -1,0 +1,115 @@
+# erzeugt aus den SE-Vorlagen der XPlanBox — Herkunft: xplan-webservices (lat/lon), AGPL v3
+# SIZEUNITS: METERS
+  CLASS
+    NAME "SO_Denkmalschutzrecht_Flaeche_immer_gS_0"
+    METADATA
+      "se_geometrie" "S"
+      "se_felder" ""
+      "se_sizeunits" "METERS"
+    END
+    MAXSCALEDENOM 2500
+    STYLE
+      OUTLINECOLOR "#000000"
+      OPACITY 100
+      WIDTH 2
+      OFFSET -1 -99
+      LINECAP BUTT
+      LINEJOIN MITER
+    END
+    STYLE
+      OUTLINECOLOR "#e0335b"
+      OPACITY 100
+      WIDTH 1.6
+      OFFSET -1 -99
+      LINECAP BUTT
+      LINEJOIN MITER
+    END
+    STYLE
+      OUTLINECOLOR "#000000"
+      OPACITY 100
+      WIDTH 2
+      OFFSET -1 -99
+      LINECAP BUTT
+      LINEJOIN MITER
+      PATTERN
+        0.2 5.0
+      END
+    END
+  END
+  CLASS
+    NAME "BP_Denkmalschutzrecht_Linie_immer_gL_1"
+    METADATA
+      "se_geometrie" "L"
+      "se_felder" ""
+      "se_sizeunits" "METERS"
+    END
+    MAXSCALEDENOM 2500
+    STYLE
+      OUTLINECOLOR "#000000"
+      OPACITY 100
+      WIDTH 2
+      LINECAP BUTT
+      LINEJOIN MITER
+    END
+    STYLE
+      OUTLINECOLOR "#e0335b"
+      OPACITY 100
+      WIDTH 1.6
+      LINECAP BUTT
+      LINEJOIN MITER
+    END
+    STYLE
+      OUTLINECOLOR "#000000"
+      OPACITY 100
+      WIDTH 2
+      LINECAP BUTT
+      LINEJOIN MITER
+      PATTERN
+        0.2 5.0
+      END
+    END
+  END
+  CLASS
+    NAME "BP_Denkmalschutzrecht_Punkt_Ensemble_artDerFestlegung_gP_2"
+    METADATA
+      "se_geometrie" "P"
+      "se_felder" "artDerFestlegung"
+      "se_sizeunits" "METERS"
+    END
+    EXPRESSION (("[artDerFestlegung]" = "1000"))
+    MAXSCALEDENOM 2500
+    STYLE
+      SYMBOL "xplan_circle"
+      COLOR "#000000"
+      OPACITY 0
+      SIZE 7
+    END
+    STYLE
+      SYMBOL "xplan_circle"
+      COLOR "#000000"
+      OPACITY 100
+      SIZE 5
+    END
+  END
+  CLASS
+    NAME "BP_Denkmalschutzrecht_Punkt_Einzelanlage_artDerFestlegung_gP_3"
+    METADATA
+      "se_geometrie" "P"
+      "se_felder" "artDerFestlegung"
+      "se_sizeunits" "METERS"
+    END
+    EXPRESSION (("[artDerFestlegung]" = "1100"))
+    MAXSCALEDENOM 25000
+    STYLE
+      SYMBOL "xplan_square"
+      COLOR "#000000"
+      OPACITY 0
+      SIZE 7
+    END
+    STYLE
+      SYMBOL "xplan_circle"
+      COLOR "#000000"
+      OPACITY 100
+      SIZE 5
+    END
+  END

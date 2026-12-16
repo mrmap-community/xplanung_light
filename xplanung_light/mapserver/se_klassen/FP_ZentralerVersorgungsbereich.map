@@ -1,0 +1,36 @@
+# erzeugt aus den SE-Vorlagen der XPlanBox — Herkunft: xplan-webservices (lat/lon), AGPL v3
+# SIZEUNITS: METERS
+  CLASS
+    NAME "FP_Zentraler_Versorgungsbereich_vonGenehmigungAusgen_gS_0"
+    METADATA
+      "se_geometrie" "S"
+      "se_felder" "vonGenehmigungAusgenommen"
+      "se_sizeunits" "METERS"
+    END
+    STYLE
+      OUTLINECOLOR "#b1b1b1"
+      OPACITY 100
+      WIDTH 1.5
+      LINECAP BUTT
+      LINEJOIN ROUND
+    END
+  END
+  CLASS
+    NAME "FP_VonGenehmigungAusgenommen_vonGenehmigungAusgen_gS_1"
+    METADATA
+      "se_geometrie" "S"
+      "se_felder" "vonGenehmigungAusgenommen"
+      "se_sizeunits" "METERS"
+    END
+    EXPRESSION (("[vonGenehmigungAusgenommen]" = "true"))
+    MAXSCALEDENOM 100000
+    STYLE
+      COLOR "#ffffff"
+      OPACITY 100
+    END
+    STYLE
+      OUTLINECOLOR "#000000"
+      OPACITY 100
+      WIDTH 1.0
+    END
+  END

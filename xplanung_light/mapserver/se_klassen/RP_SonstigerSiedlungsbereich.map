@@ -1,0 +1,13 @@
+# erzeugt aus den SE-Vorlagen der XPlanBox — Herkunft: xplan-webservices (lat/lon), AGPL v3
+# SIZEUNITS: PIXELS
+  CLASS
+    NAME "SonstigerSiedlungsbereich_immer_gA_0"
+    METADATA
+      "se_geometrie" "A"
+      "se_felder" ""
+      "se_sizeunits" "PIXELS"
+    END
+    STYLE
+      OUTLINECOLOR "#000000"
+    END
+  END

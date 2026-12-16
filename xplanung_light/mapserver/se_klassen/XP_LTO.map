@@ -1,0 +1,79 @@
+# erzeugt aus den SE-Vorlagen der XPlanBox — Herkunft: xplan-webservices (lat/lon), AGPL v3
+# SIZEUNITS: METERS
+  CLASS
+    NAME "BP_Beschriftung_schriftinhalt_gA_0"
+    METADATA
+      "se_geometrie" "A"
+      "se_felder" "schriftinhalt"
+      "se_sizeunits" "METERS"
+    END
+    LABEL
+      TEXT "[schriftinhalt]"
+      TYPE TRUETYPE
+      FONT "arialbold"
+      SIZE 8.0
+      COLOR "#000000"
+      OUTLINECOLOR "#ffffff"
+      OUTLINEWIDTH 0.3
+      POSITION CC
+      MAXOVERLAPANGLE 360.0
+    END
+  END
+  CLASS
+    NAME "FP_Beschriftung_schriftinhalt_gA_1"
+    METADATA
+      "se_geometrie" "A"
+      "se_felder" "schriftinhalt"
+      "se_sizeunits" "METERS"
+    END
+    LABEL
+      TEXT "[schriftinhalt]"
+      TYPE TRUETYPE
+      FONT "arialbold"
+      SIZE 8.0
+      COLOR "#000000"
+      OUTLINECOLOR "#ffffff"
+      OUTLINEWIDTH 0.3
+      POSITION CC
+      MAXOVERLAPANGLE 360.0
+    END
+  END
+  CLASS
+    NAME "RP_Beschriftung_schriftinhalt_gA_2"
+    METADATA
+      "se_geometrie" "A"
+      "se_felder" "schriftinhalt"
+      "se_sizeunits" "METERS"
+    END
+    MAXSCALEDENOM 2500
+    LABEL
+      TEXT "[schriftinhalt]"
+      TYPE TRUETYPE
+      FONT "arialbold"
+      SIZE 8.0
+      COLOR "#000000"
+      OUTLINECOLOR "#ffffff"
+      OUTLINEWIDTH 0.3
+      POSITION CC
+      MAXOVERLAPANGLE 360.0
+    END
+  END
+  CLASS
+    NAME "SO_Beschriftung_schriftinhalt_gA_3"
+    METADATA
+      "se_geometrie" "A"
+      "se_felder" "schriftinhalt"
+      "se_sizeunits" "METERS"
+    END
+    LABEL
+      TEXT "[schriftinhalt]"
+      TYPE TRUETYPE
+      FONT "arialbold"
+      SIZE 8.0
+      COLOR "#000000"
+      OUTLINECOLOR "#ffffff"
+      OUTLINEWIDTH 0.3
+      POSITION CC
+      MAXOVERLAPANGLE 360.0
+    END
+  END

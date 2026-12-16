@@ -1,0 +1,271 @@
+# erzeugt aus den SE-Vorlagen der XPlanBox — Herkunft: xplan-webservices (lat/lon), AGPL v3
+# SIZEUNITS: METERS
+  CLASS
+    NAME "LP_SchutzBestimmterTeileVonNaturUndLandschaft_Flaeche_flaechenschluss_gS_0"
+    METADATA
+      "se_geometrie" "S"
+      "se_felder" "flaechenschluss"
+      "se_sizeunits" "METERS"
+    END
+    EXPRESSION (("[flaechenschluss]" = "true"))
+    MAXSCALEDENOM 25000
+    STYLE
+      COLOR "#ffffff"
+    END
+  END
+  CLASS
+    NAME "LP_SchutzBestimmterTeileVonNaturUndLandschaft_Linie_immer_gL_1"
+    METADATA
+      "se_geometrie" "L"
+      "se_felder" ""
+      "se_sizeunits" "METERS"
+    END
+    MAXSCALEDENOM 25000
+    STYLE
+      OUTLINECOLOR "#4dae38"
+      OPACITY 100
+      WIDTH 3
+      OFFSET -1.5 -99
+      LINECAP BUTT
+      LINEJOIN MITER
+    END
+    STYLE
+      OUTLINECOLOR "#000000"
+      OPACITY 100
+      WIDTH 0.2
+      LINECAP BUTT
+      LINEJOIN MITER
+    END
+  END
+  CLASS
+    NAME "Naturschutzgebiet_artDerFestlegung_gP_2"
+    METADATA
+      "se_geometrie" "P"
+      "se_felder" "artDerFestlegung"
+      "se_sizeunits" "METERS"
+    END
+    EXPRESSION (("[artDerFestlegung]" = "1000"))
+    MAXSCALEDENOM 2500
+    STYLE
+      SYMBOL "xplan_circle"
+      COLOR "#000000"
+      SIZE 3
+    END
+    STYLE
+      SYMBOL "xplan_circle"
+      COLOR "#000000"
+      OPACITY 0
+      SIZE 5
+    END
+  END
+  CLASS
+    NAME "Nationalpark_artDerFestlegung_gP_3"
+    METADATA
+      "se_geometrie" "P"
+      "se_felder" "artDerFestlegung"
+      "se_sizeunits" "METERS"
+    END
+    EXPRESSION (("[artDerFestlegung]" = "1100"))
+    MAXSCALEDENOM 2500
+    STYLE
+      SYMBOL "xplan_circle"
+      COLOR "#000000"
+      OPACITY 100
+      SIZE 3
+    END
+    STYLE
+      SYMBOL "xplan_circle"
+      COLOR "#000000"
+      OPACITY 0
+      SIZE 5
+    END
+  END
+  CLASS
+    NAME "Biosph_renreservat_artDerFestlegung_gP_4"
+    METADATA
+      "se_geometrie" "P"
+      "se_felder" "artDerFestlegung"
+      "se_sizeunits" "METERS"
+    END
+    EXPRESSION (("[artDerFestlegung]" = "1200"))
+    MAXSCALEDENOM 2500
+    STYLE
+      SYMBOL "xplan_circle"
+      COLOR "#000000"
+      OPACITY 100
+      SIZE 5
+    END
+  END
+  CLASS
+    NAME "Landschaftsschutzgebiet_artDerFestlegung_gP_5"
+    METADATA
+      "se_geometrie" "P"
+      "se_felder" "artDerFestlegung"
+      "se_sizeunits" "METERS"
+    END
+    EXPRESSION (("[artDerFestlegung]" = "1300"))
+    MAXSCALEDENOM 2500
+    STYLE
+      SYMBOL "xplan_circle"
+      COLOR "#000000"
+      SIZE 3
+    END
+    STYLE
+      SYMBOL "xplan_circle"
+      COLOR "#000000"
+      OPACITY 0
+      SIZE 5
+    END
+  END
+  CLASS
+    NAME "Naturpark_artDerFestlegung_gP_6"
+    METADATA
+      "se_geometrie" "P"
+      "se_felder" "artDerFestlegung"
+      "se_sizeunits" "METERS"
+    END
+    EXPRESSION (("[artDerFestlegung]" = "1400"))
+    MAXSCALEDENOM 2500
+    STYLE
+      SYMBOL "xplan_circle"
+      COLOR "#000000"
+      OPACITY 100
+      SIZE 3
+    END
+    STYLE
+      SYMBOL "xplan_circle"
+      COLOR "#000000"
+      OPACITY 0
+      SIZE 5
+    END
+  END
+  CLASS
+    NAME "Naturdenkmal_artDerFestlegung_gP_7"
+    METADATA
+      "se_geometrie" "P"
+      "se_felder" "artDerFestlegung"
+      "se_sizeunits" "METERS"
+    END
+    EXPRESSION (("[artDerFestlegung]" = "1500"))
+    MAXSCALEDENOM 2500
+    STYLE
+      SYMBOL "xplan_circle"
+      COLOR "#000000"
+      OPACITY 100
+      SIZE 3
+    END
+    STYLE
+      SYMBOL "xplan_circle"
+      COLOR "#000000"
+      OPACITY 0
+      SIZE 5
+    END
+  END
+  CLASS
+    NAME "Gesch_tzter_Landschaftsbestandteil_artDerFestlegung_gP_8"
+    METADATA
+      "se_geometrie" "P"
+      "se_felder" "artDerFestlegung"
+      "se_sizeunits" "METERS"
+    END
+    EXPRESSION (("[artDerFestlegung]" = "1600"))
+    MAXSCALEDENOM 2500
+    STYLE
+      SYMBOL "xplan_circle"
+      COLOR "#000000"
+      OPACITY 100
+      SIZE 3
+    END
+    STYLE
+      SYMBOL "xplan_circle"
+      COLOR "#000000"
+      OPACITY 0
+      SIZE 5
+    END
+  END
+  CLASS
+    NAME "Gesetzlich_gesch_tztes_Biotop_artDerFestlegung_gP_9"
+    METADATA
+      "se_geometrie" "P"
+      "se_felder" "artDerFestlegung"
+      "se_sizeunits" "METERS"
+    END
+    EXPRESSION (("[artDerFestlegung]" = "1700"))
+    MAXSCALEDENOM 2500
+    STYLE
+      SYMBOL "xplan_circle"
+      COLOR "#000000"
+      OPACITY 100
+      SIZE 3
+    END
+    STYLE
+      SYMBOL "xplan_circle"
+      COLOR "#000000"
+      OPACITY 0
+      SIZE 5
+    END
+  END
+  CLASS
+    NAME "Natura_2000_artDerFestlegung_gP_10"
+    METADATA
+      "se_geometrie" "P"
+      "se_felder" "artDerFestlegung"
+      "se_sizeunits" "METERS"
+    END
+    EXPRESSION (("[artDerFestlegung]" = "1800"))
+    MAXSCALEDENOM 2500
+    STYLE
+      SYMBOL "xplan_circle"
+      COLOR "#000000"
+      OPACITY 0
+      SIZE 7
+    END
+  END
+  CLASS
+    NAME "Gebiet_gemeinschaftlicher_Bedeutung_artDerFestlegung_gP_11"
+    METADATA
+      "se_geometrie" "P"
+      "se_felder" "artDerFestlegung"
+      "se_sizeunits" "METERS"
+    END
+    EXPRESSION (("[artDerFestlegung]" = "18000"))
+    MAXSCALEDENOM 2500
+    STYLE
+      SYMBOL "xplan_circle"
+      COLOR "#000000"
+      OPACITY 0
+      SIZE 7
+    END
+  END
+  CLASS
+    NAME "Europ_isches_Vogelschutzgebiet_artDerFestlegung_gP_12"
+    METADATA
+      "se_geometrie" "P"
+      "se_felder" "artDerFestlegung"
+      "se_sizeunits" "METERS"
+    END
+    EXPRESSION (("[artDerFestlegung]" = "18001"))
+    MAXSCALEDENOM 2500
+    STYLE
+      SYMBOL "xplan_circle"
+      COLOR "#000000"
+      OPACITY 0
+      SIZE 7
+    END
+  END
+  CLASS
+    NAME "Sonstiges_Schutzgebiet_artDerFestlegung_gP_13"
+    METADATA
+      "se_geometrie" "P"
+      "se_felder" "artDerFestlegung"
+      "se_sizeunits" "METERS"
+    END
+    EXPRESSION (("[artDerFestlegung]" = "9999"))
+    MAXSCALEDENOM 25000
+    STYLE
+      SYMBOL "xplan_circle"
+      COLOR "#000000"
+      OPACITY 100
+      SIZE 3
+    END
+  END

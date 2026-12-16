@@ -1,0 +1,32 @@
+# erzeugt aus den SE-Vorlagen der XPlanBox — Herkunft: xplan-webservices (lat/lon), AGPL v3
+# SIZEUNITS: METERS
+  CLASS
+    NAME "LP_Bodenschutzrecht_immer_gS_0"
+    METADATA
+      "se_geometrie" "S"
+      "se_felder" ""
+      "se_sizeunits" "METERS"
+    END
+    STYLE
+      OUTLINECOLOR "#b03060"
+      OPACITY 100
+      WIDTH 7.5
+      OFFSET -3.75 -99
+      LINECAP BUTT
+      LINEJOIN MITER
+    END
+    STYLE
+      SYMBOL "xplan_x"
+      COLOR "#000000"
+      SIZE 6
+      GAP -26.0
+      OFFSET -3.75 -99
+    END
+    STYLE
+      OUTLINECOLOR "#000000"
+      OPACITY 100
+      WIDTH 1.5
+      LINECAP BUTT
+      LINEJOIN ROUND
+    END
+  END

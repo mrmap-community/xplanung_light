@@ -12,6 +12,20 @@ hierher. Das Verfahren steht in `RELEASING.md`.
 
 ### Added
 
+- **Vollvektorieller Plan-OWS**: zusätzliche OWS-Endpunkte pro Plan
+  (`/bplan/<pk>/ows/`, `/fplan/<pk>/ows/`). Pläne mit öffentlichem
+  XPlanung-GML-Anhang bekommen einen eigenen WMS, der die Objektarten des
+  GML mit den mitgelieferten SLD-Dateien zeichnet. Die Ebenen werden
+  dynamisch aus dem GML gebaut — nur Objektarten mit Geometrie, Features
+  und Zeichenvorschrift erscheinen; ein Plan ohne renderbares GML antwortet
+  mit 404, statt einen leeren Dienst zu publizieren. Für die Darstellung
+  wird das GML einmal in eine GeoPackage-Zwischenablage
+  (`MEDIA_ROOT/ows_vektorcache`) umgewandelt und mit deren Raumindex
+  gezeichnet (gemessen ~100x schneller bei 18-MB-Dateien); ohne `ogr2ogr`
+  oder bei Fehlern zeichnet der Dienst direkt aus dem GML. Das `MEDIA_ROOT`
+  muss beschreibbar sein (ausserdem legt OGR einen `.gfs`-Schema-Cache
+  neben die GML-Datei). Die Plan-Detailseite
+  verlinkt den Dienst, wenn er verfügbar ist.
 - **SLD-Dateien fuer die vollvektoriellen Plaene** unter
   `xplanung_light/mapserver/sld/`: aus den SE-Dateien des XPlanBox-Projekts
   erzeugte Styles fuer 278 Objektarten (Sammeldatei `xplanung.sld` plus je

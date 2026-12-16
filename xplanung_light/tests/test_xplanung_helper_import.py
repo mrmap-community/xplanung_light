@@ -28,6 +28,8 @@ from xplanung_light.models import (
 
 XPLAN_NS_60 = "http://www.xplanung.de/xplangml/6/0"
 XPLAN_NS_54 = "http://www.xplanung.de/xplangml/5/4"
+XPLAN_NS_53 = "http://www.xplanung.de/xplangml/5/3"
+XPLAN_NS_52 = "http://www.xplanung.de/xplangml/5/2"
 XPLAN_NS_51 = "http://www.xplanung.de/xplangml/5/1"
 GML_NS = "http://www.opengis.net/gml/3.2"
 
@@ -128,6 +130,36 @@ class XPlanungImportTests(TestCase):
         AdministrativeOrganization.objects.create(
             name=GEMEINDE_NAME, ls=AGS[:2], ks=AGS[2:5], gs=AGS[5:8])
 
+    def test_import_plan_uebernimmt_inkrafttretensdatum(self):
+        """
+        Was wird geprüft:
+            import_plan mit einem GML, das xplan:inkrafttretensDatum führt
+            (bzw. es nicht führt).
+
+        Warum:
+            Der vollvektorielle Plan-OWS zeichnet nur wirksame Plaene
+            (views/vollvektoriell.py). Uebernimmt der Import das Datum nicht
+            aus dem GML, bleibt jeder importierte Plan dafuer 404 — beim
+            Beispiel Alt-Hamborn (Namespace 5.2) genau dieser Fall.
+
+        Erwartung:
+            Mit Element steht inkrafttretens_datum auf dem Datum, ohne
+            Element bleibt es None (Verwaltung kann es nachtragen).
+        """
+        import datetime
+        from xplanung_light.models import BPlan
+        gml = make_gml(
+            name="Wirksamer Plan", nummer="2099.9",
+            extra_elemente="<xplan:inkrafttretensDatum>2015-11-30"
+                           "</xplan:inkrafttretensDatum>")
+        self.assertTrue(XPlanung(gml_upload(gml)).import_plan())
+        plan = BPlan.objects.get(name="Wirksamer Plan")
+        self.assertEqual(plan.inkrafttretens_datum, datetime.date(2015, 11, 30))
+        ohne = make_gml(name="Datumloser Plan", nummer="2099.8")
+        self.assertTrue(XPlanung(gml_upload(ohne)).import_plan())
+        self.assertIsNone(
+            BPlan.objects.get(name="Datumloser Plan").inkrafttretens_datum)
+
     def test_get_orgas_bekaennt_unbekannte_gemeinde_verletzung_ein(self):
         """
         Was wird geprüft:
@@ -146,20 +178,24 @@ class XPlanungImportTests(TestCase):
         with self.assertRaises(forms.ValidationError):
             mit_helfer.get_orgas()
 
-    def test_import_plan_erkennt_versionen_54_und_51(self):
+    def test_import_plan_erkennt_versionen_54_51_52_und_53(self):
         """
         Was wird geprüft:
-            Import von GML-Dokumenten mit den Namespace-URIs 5.4 und 5.1.
+            Import von GML-Dokumenten mit den Namespace-URIs 5.4, 5.1, 5.2
+            und 5.3.
 
         Warum:
-            import_planmerkt die Dokumentversion über den Namespace; nur die
-            6.0-Variante war bisher durchgetestet.
+            import_plan merkt die Dokumentversion über den Namespace; die
+            feste Zuordnung kannte nur 5.1/5.4/6.0 — 5.2-Dateien (Beispiel
+            Alt-Hamborn) wurden von der Validierung als "nicht unterstützt"
+            abgelehnt (gemessen am Importformular).
 
         Erwartung:
-            Beide Pläne werden angelegt und tragen "5.4" bzw. "5.1" als
+            Alle Pläne werden angelegt und tragen die jeweilige Fassung als
             xplan_gml_version.
         """
-        for version, ns in (("5.4", XPLAN_NS_54), ("5.1", XPLAN_NS_51)):
+        for version, ns in (("5.4", XPLAN_NS_54), ("5.1", XPLAN_NS_51),
+                            ("5.2", XPLAN_NS_52), ("5.3", XPLAN_NS_53)):
             with self.subTest(version=version):
                 gml = make_gml(name=f"Altversion {version}", nummer=f"2099.{version}", xplan_ns=ns)
                 selbst = XPlanung(gml_upload(gml)).import_plan(plan_typ="bplan")

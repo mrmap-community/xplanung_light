@@ -1,0 +1,26 @@
+# erzeugt aus den SE-Vorlagen der XPlanBox — Herkunft: xplan-webservices (lat/lon), AGPL v3
+# SIZEUNITS: METERS
+  CLASS
+    NAME "BP_Luftreinhaltefl_che_immer_gA_0"
+    METADATA
+      "se_geometrie" "A"
+      "se_felder" ""
+      "se_sizeunits" "METERS"
+    END
+    MAXSCALEDENOM 25000
+    STYLE
+      SYMBOL "xplan_triangle"
+      COLOR "#000000"
+      OPACITY 0
+      SIZE 2
+      GAP -4.5
+      OFFSET -1.2 -99
+    END
+    STYLE
+      OUTLINECOLOR "#000000"
+      OPACITY 100
+      WIDTH 0.75
+      LINECAP ROUND
+      LINEJOIN ROUND
+    END
+  END

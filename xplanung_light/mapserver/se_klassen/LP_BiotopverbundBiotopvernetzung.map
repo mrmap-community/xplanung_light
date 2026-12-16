@@ -1,0 +1,45 @@
+# erzeugt aus den SE-Vorlagen der XPlanBox — Herkunft: xplan-webservices (lat/lon), AGPL v3
+# SIZEUNITS: METERS
+  CLASS
+    NAME "LP_BiotopverbundBiotopvernetzung_Flaeche_immer_gS_0"
+    METADATA
+      "se_geometrie" "S"
+      "se_felder" ""
+      "se_sizeunits" "METERS"
+    END
+    MAXSCALEDENOM 50000
+    STYLE
+      OUTLINECOLOR "#000000"
+      OPACITY 100
+      WIDTH 1.0
+    END
+  END
+  CLASS
+    NAME "LP_BiotopverbundBiotopvernetzung_Linie_immer_gL_1"
+    METADATA
+      "se_geometrie" "L"
+      "se_felder" ""
+      "se_sizeunits" "METERS"
+    END
+    MAXSCALEDENOM 50000
+    STYLE
+      OUTLINECOLOR "#000000"
+      OPACITY 100
+      WIDTH 1.0
+    END
+  END
+  CLASS
+    NAME "LP_BiotopverbundBiotopvernetzung_Punkt_immer_gP_2"
+    METADATA
+      "se_geometrie" "P"
+      "se_felder" ""
+      "se_sizeunits" "METERS"
+    END
+    MAXSCALEDENOM 50000
+    STYLE
+      SYMBOL "xplan_triangle"
+      COLOR "#000000"
+      OPACITY 100
+      SIZE 7
+    END
+  END

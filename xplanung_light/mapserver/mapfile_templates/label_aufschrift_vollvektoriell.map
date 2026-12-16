@@ -1,0 +1,27 @@
+    # Beschriftung aus dem Attribut aufschrift (XPlanung fuehrt es nicht nur
+    # an Praesentationsobjekten). Die SE-Vorlagen der XPlanBox enthalten
+    # TextSymbolizer nur fuer diese — ohne dieses LABEL blieben Flaechen und
+    # Linien im Stil "mapfile" ohne Text. Leere Aufschriften zeichnet
+    # MapServer von sich aus nicht, ein Filter auf das Attribut ist nicht
+    # noetig (und gefaehrlich: eine Expression auf ein fehlendes Feld
+    # entlaesst den ganzen Layer, siehe helper/_klasse_zur_ebene).
+    #
+    # Das Fragment wird in jede Regel gehaengt, die noch keinen Text mitbringt
+    # (helper/_klasse_vervollstaendigen): MapServer zeichnet ein Feature mit
+    # genau EINER Klasse — eine eigene CLASS allein fuer die Beschriftung
+    # wird nie ausgewaehlt, sobald vorher eine Regel passt.
+    LABEL
+      TEXT "[aufschrift]"
+      TYPE TRUETYPE
+      FONT "arial"
+      # Groesse in Layer-Gruendeinheiten: die SE-Ebenen rechnen in Metern
+      # (SIZEUNITS METERS), 8 entsprechen damit im ueblichen
+      # Planansichtsmassstab etwa 10 Bildpunkten
+      SIZE 8
+      POSITION CC
+      COLOR 0 0 0
+      OUTLINECOLOR 255 255 255
+      OUTLINEWIDTH 1
+      MAXOVERLAPANGLE 360.0
+      PARTIALS FALSE
+    END
