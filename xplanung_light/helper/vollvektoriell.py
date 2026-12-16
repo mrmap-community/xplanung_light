@@ -17,6 +17,7 @@ import logging
 import os
 import re
 import shutil
+import sqlite3
 import subprocess
 from xml.etree import ElementTree as ET
 
@@ -763,6 +764,152 @@ def _klasse_zur_ebene(meta, typ, felder):
     return True
 
 
+# ---------------------------------------------------------------------------
+# Was MapServer 8.4 in CLASS EXPRESSION tatsaechlich parst
+#
+# Gemessen am vom Generator erzeugten Mapfile von Plan 69 (Ebene XP_PPO, 46
+# Punkte), gezaehlt ueber die PNG-Groesse; Eichpunkte: 1582 B = kein Feature,
+# 10630 B = alle 46. Erlaubt sind =, !=, AND, OR, NOT und "in" mit GENAU EINEM
+# Wert ("in (\"a\",\"b\")" wird abgelehnt); Feldverweise muessen in
+# Anfuehrungszeichen stehen. Abgelehnt wird — und zwar nicht etwa nur die
+# Regel, sondern mit "msEvalExpression: Expression parser error" die ganze
+# Ebene, die Anfrage endet bei 0 Bytes Bild:
+#     like in jeder Form, =~, IS NULL, BETWEEN, [feld] ohne Anfuehrungszeichen
+# Zwei Folgen bestimmen die Gegenmittel:
+#   * `=` kennt keine Wildcards: '("[stylesheetId]" = "Symbol*")' trifft 0 von
+#     14 Punkten, "= \"9999%haltestelle%\"" ebenfalls 0. Die like-Muster der
+#     SE-Vorlagen lassen sich also nicht mechanisch umschreiben, sondern nur
+#     gegen die in den Daten wirklich vorhandenen Werte eintauschen.
+#   * Eine Klasse OHNE Ausdruck trifft ALLES (10630 B, so viel wie die
+#     Volldarstellung). Ein unparbarer Ausdruck darf deshalb nicht bloss
+#     gestrichen werden — die Klasse muss als Ganzes entfallen.
+# Der Vergleich ist ausserdem gross-/kleinschreibungsempfindlich:
+# '("[stylesheetId]" = "symbolparkanlage")' trifft die 14 Punkte nicht.
+AUSDRUCK_ZEILE = re.compile(r"(?m)^([ \t]*)EXPRESSION[ \t]+(.*)$")
+# Schluesselworte, die der Parser nicht kennt — gesucht, nachdem die
+# zitierten Textwerte entfernt sind, damit "= \"a like b\"" nicht taeuscht
+_UNPARBAR = re.compile(r"(?i)\b(?:like|between)\b|=~|\bis\s+null\b")
+_UNZITIERTES_FELD = re.compile(r"\[[^\]]+\]")
+_ZITAT = re.compile(r'"[^"]*"')
+_LIKE_VERGLEICH = re.compile(r'(?i)"\[([^\]]+)\]"\s+like\s+"([^"]*)"')
+# Obergrenze der Werteliste, die ein uebersetztes Muster fuellen darf: eine
+# Expression mit tausenden Vergleichspartnern kostet bei jeder Anfrage
+# Parse-Zeit, und keine Zeichenvorschrift meint so viele Varianten.
+WERT_OBERGRENZE = 40
+
+_WERTE_PUFFER = {}
+
+
+def _werte_fuer_feld(quell_pfad, ebenenname, feld):
+    """Die Werte, die ein Attribut in den Daten wirklich hat; None, wenn sie
+    nicht zu ermitteln sind.
+
+    Der "mapfile"-Stil zeichnet aus dem GeoPackage, das der Generator selbst
+    angelegt hat — die Attributwerte liegen damit in einer SQLite-Datei und
+    sind ohne GDAL-Aufruf gezaehlt (gemessen 3 ms fuer stylesheetId von
+    Plan 69). Tabellen- und Spaltennamen behandelt SQLite gross-/klein-
+    egal. Gepuffert pro Prozess nach Aenderungszeit der Datei, weil
+    derselbe Plan bei jeder Kartenanfrage durch diesen Weg geht."""
+    try:
+        stempel = os.path.getmtime(quell_pfad)
+    except OSError:
+        return None
+    schluessel = (quell_pfad, stempel, ebenenname.lower(), feld.lower())
+    if schluessel in _WERTE_PUFFER:
+        return _WERTE_PUFFER[schluessel]
+    werte = None
+    try:
+        bank = sqlite3.connect("file:%s?mode=ro" % quell_pfad, uri=True)
+        try:
+            werte = [zeile[0] for zeile in bank.execute(
+                'SELECT DISTINCT "%s" FROM "%s"'
+                % (feld.replace('"', '""'), ebenenname.replace('"', '""')))]
+        finally:
+            bank.close()
+    except Exception:
+        logger.debug("Attributwerte von %s.%s nicht ermittelbar",
+                     ebenenname, feld, exc_info=True)
+    if werte is not None and werte == [feld]:
+        # SQLite deutet einen unbekannten Doppelwort-Ausdruck als Textliteral
+        # und liefert dann den Spaltennamen zurueck — nicht als Wert werten,
+        # sonst entsteht ein Ausdruck, der nach dem Feldnamen selbst filtert
+        werte = None
+    _WERTE_PUFFER[schluessel] = werte
+    return werte
+
+
+def _wie_like(wert, muster):
+    """SQL-LIKE-Deutung eines Musters gegen einen Wert: % fuer beliebige, _
+    fuer einzelne Zeichen, Gross-/Kleinschreibung beachtet (gemessen: auch
+    MapServers `=` vergleicht gross-/kleinschreibungsempfindlich)."""
+    try:
+        return re.match("^%s$" % "".join(
+            ".*" if z == "%" else "." if z == "_" else re.escape(z)
+            for z in muster), wert) is not None
+    except re.error:
+        return False
+
+
+def _klasse_zulaessig(text, quell_pfad, ebenenname, felder):
+    """CLASS-Text in einer Form, die MapServer parst — oder None.
+
+    Der Konverter der SE-Vorlagen schreibt Filter, die MapServer 8.4 in einer
+    CLASS nicht akzeptiert. Bis hierher reichte das bis in die Produktion:
+    /bplan/69/ows/mapfile/ antwortete mit "msEvalExpression: Expression
+    parser error. Failed to parse expression: (\"[stylesheetId]\" like
+    \"%…\")" und zeichnete kaum etwas, weil ein einziger unparbarer Ausdruck
+    die ganze Ebene entlaesst (FPlan 17 zeigte denselben Schaden).
+
+    Gerettet wird, was eine Bedeutung hat: ein `like` auf ein Attribut, das
+    die Daten fuehren, wird gegen die tatsaechlich vorhandenen Werte
+    getauscht — als ODER-Kette von `=`, weil `in` nur einen Wert annimmt
+    (gemessen: 15 von 46 Punkten, genau wie das Muster meint). Entfallen
+    muss alles andere Unparbare (=~, IS NULL, BETWEEN, unzitiertes [feld])
+    sowie jede like-Regel, deren Muster auf keinen Wert der Daten passt;
+    dazu zaehlen die 32 UUID-Muster der Vorlagen, die kein Plan fuehrt."""
+    treffer = AUSDRUCK_ZEILE.search(text)
+    if not treffer:
+        return text                      # Regel ohne Ausdruck: zeichnet alles
+    einrueckung, ausdruck = treffer.group(1), treffer.group(2).strip()
+    gescheitert = False
+
+    def ersetze(match):
+        nonlocal gescheitert
+        feld, muster = match.group(1), match.group(2)
+        if feld.lower() not in felder:
+            gescheitert = True
+            return ""
+        werte = _werte_fuer_feld(quell_pfad, ebenenname, feld)
+        if werte is None:
+            gescheitert = True
+            return ""
+        passende = sorted({w for w in werte
+                           if w is not None and _wie_like(w, muster)})
+        if not passende or len(passende) > WERT_OBERGRENZE:
+            gescheitert = True
+            return ""
+        if any('"' in w or "\n" in w for w in passende):
+            # MapServer-Texte werden in einfache Anfuehrungszeichen gesetzt;
+            # wie (und ob) ein eingebettetes Zeichen zu escapen waere, ist
+            # nicht gemessen — statt eines ratenden Ausdrucks entfaellt die
+            # Regel, die einen solchen Wert filtern will
+            gescheitert = True
+            return ""
+        # in Klammern: der Vergleich steht oft in NOT (...) oder einer OR-Kette
+        return "(%s)" % " OR ".join('"%s" = "%s"' % ("[" + feld + "]", w)
+                                    for w in passende)
+
+    if _LIKE_VERGLEICH.search(ausdruck):
+        ausdruck = _LIKE_VERGLEICH.sub(ersetze, ausdruck)
+        if gescheitert:
+            return None
+    ohne_werte = _ZITAT.sub("''", ausdruck)
+    if _UNPARBAR.search(ohne_werte) or _UNZITIERTES_FELD.search(ohne_werte):
+        return None
+    return (text[:treffer.start()] + einrueckung + "EXPRESSION " + ausdruck
+            + text[treffer.end():])
+
+
 _FRAGMENT_PUFFER = {}
 
 # Zeilen, die einen STYLE- bzw. LABEL-Block einer Regel eroeffnen (der
@@ -900,17 +1047,30 @@ def _mapfile_stil_se_klassen(plan, ows_uri, kontext):
         # (siehe _ebenen_mit_feld)
         label_text = (_fragment("label_aufschrift_vollvektoriell.map")
                       if "aufschrift" in felder else "")
-        klassen_texte, meter = [], False
+        klassen_texte, meter, verworfen = [], False, 0
         for meta, text in _klassen_datei(ebenenname):
             if not _klasse_zur_ebene(meta, typ, felder):
                 continue
+            zulaessig = _klasse_zulaessig(text, quell_pfad, ebenenname, felder)
+            if zulaessig is None:
+                # Ausdruck, den MapServer nicht parst. Die Klasse muss als
+                # Ganzes entfallen: eine Klasse ohne Ausdruck trifft alles
+                # (gemessen 10630 B wie die Volldarstellung)
+                verworfen += 1
+                continue
             klassen_texte.append(
-                _klasse_vervollstaendigen(text, label_text, stil_text))
+                _klasse_vervollstaendigen(zulaessig, label_text, stil_text))
             if meta.get("se_sizeunits") == "METERS":
                 meter = True
+        if verworfen:
+            logger.info("%s: %d Regel(n) mit von MapServer 8.4 nicht "
+                        "parbarem Ausdruck entfallen", ebenenname, verworfen)
         if not klassen_texte:
             # keine passende Zeichenvorschrift: der Layer koennte nichts
             # zeichnen und soll deshalb auch nicht publiziert werden
+            if verworfen:
+                logger.warning("%s: alle Regeln entfallen, der Layer wird "
+                               "nicht publiziert", ebenenname)
             continue
         layer = copy.deepcopy(layer_vorlage)
         # Zeichenvorschrift kommt aus den CLASS-Bloecken, nicht aus dem SLD
