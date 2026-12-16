@@ -572,6 +572,20 @@ def symbole_schreiben(symbole_ordner, ausgabe):
   END
 """
     zeilen = [basis]
+    # MapServer loest den IMAGE-Pfad einer SYMBOLSET gegen das Verzeichnis der
+    # SYMBOLSET-Datei selbst auf, NICHT gegen den mappath des Maps. Gemessen an
+    # der mitgefuehrten se_klassen/symbole_xplan.sym mit mappath sld/:
+    #   msPreloadSVGSymbol(): Renderer error. failed to load svg file
+    #     .../mapserver/se_klassen/symbols/abgrabungbs_sym.svg
+    # Ein hartgeschriebenes "symbols/..." greift also nur, wenn die Bilder
+    # neben der .sym liegen — die liegen aber mit den SLD-Dateien in sld/symbols/
+    # (dorthin zeigen auch die xlink:href der SLDs, der Ordner kann nicht
+    # umziehen). Deshalb der Weg aus dem Ausgabeordner heraus, aus dem Layout
+    # berechnet und nicht geraten: fuer die mitgefuehrte Anordnung ergibt das
+    # "../sld/symbols". Nach dem Fix zeichnet MapServer das SVG (gemessen 687 B
+    # PNG gegen Abbruch vorher); vorher war der Schaden groesser als ein
+    # fehlendes Symbol — ein nicht ladbares SVG wirft die gesamte Kartenanfrage.
+    rel = os.path.relpath(symbole_ordner, ausgabe).replace(os.sep, "/")
     for pfad in sorted(glob.glob(os.path.join(symbole_ordner, "*.svg"))
                        + glob.glob(os.path.join(symbole_ordner, "*.png"))):
         name = os.path.basename(pfad)
@@ -579,8 +593,8 @@ def symbole_schreiben(symbole_ordner, ausgabe):
             continue
         stil = re.sub(r"[^a-z0-9]", "_", os.path.splitext(name)[0]).lower()
         typ = "SVG" if name.lower().endswith(".svg") else "PIXMAP"
-        zeilen.append('  SYMBOL\n    NAME "svg_%s"\n    TYPE %s\n    IMAGE "symbols/%s"\n  END'
-                      % (stil, typ, name))
+        zeilen.append('  SYMBOL\n    NAME "svg_%s"\n    TYPE %s\n    IMAGE "%s/%s"\n  END'
+                      % (stil, typ, rel, name))
     zeilen.append("END")
     with open(os.path.join(ausgabe, "symbole_xplan.sym"), "w",
               encoding="utf-8") as f:
