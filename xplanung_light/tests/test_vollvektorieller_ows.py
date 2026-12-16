@@ -25,11 +25,12 @@ GetMap liefert ein PNG.
 import datetime
 import os
 import re
+import sqlite3
 import tempfile
 
 from django.core.cache import cache
 from django.contrib.gis.geos import GEOSGeometry
-from django.test import TestCase, override_settings
+from django.test import SimpleTestCase, TestCase, override_settings
 from unittest import mock
 
 from xplanung_light.helper.vollvektoriell import (
@@ -1046,3 +1047,231 @@ class SeKlassenTests(TestCase):
                               "Ebene %s fuehrt Feld %s nicht" % (ebene, ausdruck))
                 geprueft += 1
         self.assertGreater(geprueft, 0, "Mapfile ohne Filter — Test prueft nichts")
+
+
+class KlassenAusdruckTests(SimpleTestCase):
+    """Die Class-Ausdrücke des Stils "mapfile" in der Form, die MapServer parst.
+
+    Was wird geprüft: Dass der Generator jede Regel verwirft, deren Ausdruck
+    MapServer 8.4 nicht parsen kann (`=~`, `IS NULL`, `BETWEEN`, unzitiertes
+    Feldverweis), dass `like`-Filter gegen die in den Daten tatsächlich
+    vorhandenen Werte getauscht werden, dass eine Regel ohne passenden Wert
+    entfällt, und dass die erlaubten Operatoren unangetastet bleiben.
+
+    Warum: Die Produktion antwortete auf /bplan/69/ows/mapfile/ und
+    /fplan/17/ows/mapfile/ mit »msEvalExpression: Expression parser error.
+    Failed to parse expression: ("[stylesheetId]" like "%…")« und zeichnete
+    kaum etwas — ein einziger unparbarer Ausdruck entlässt bei MapServer die
+    ganze Ebene (gemessen: 0 Bytes PNG statt 2959 B). Von den 34 like-Mustern
+    der SE-Vorlagen sind 32 Totgut, sie filtern auf UUIDs der
+    XPlanBox-Symbolbibliothek, die kein Plan führt. `=` kennt keine Wildcards
+    (gemessen: '("[stylesheetId]" = "Symbol*")' trifft 0 von 14 Punkten), eine
+    Übersetzung ist deshalb nur gegen die echten Werte möglich — die ODER-Kette
+    von `=` ist gemessen korrekt (15 von 46 Punkten, ebenso in NOT und
+    verschachtelt). Und eine Klasse OHNE Ausdruck trifft alles (gemessen so
+    viel wie die Volldarstellung): der Ausdruck darf nicht bloß gestrichen
+    werden, die Klasse muss als Ganzes entfallen.
+
+    Erwartung: kein Ausdruck nennt eine abgelehnte Form; ein Muster, das echte
+    Werte trifft, wird zur ODER-Kette von `=`; alles andere fällt ersatzlos
+    weg, ohne dass eine klassenlose Ebene übrig bleibt.
+    """
+
+    def setUp(self):
+        self.ordner = tempfile.TemporaryDirectory(prefix="ows_ausdruck_")
+
+    def tearDown(self):
+        self.ordner.cleanup()
+
+    def quelle(self, werte_pro_feld, ebene="XP_PPO"):
+        """SQLite-Datei in der Form der GeoPackage-Zwischenablage."""
+        pfad = os.path.join(self.ordner.name, "plan.gpkg")
+        bank = sqlite3.connect(pfad)
+        spalten = ", ".join('"%s" TEXT' % f for f in werte_pro_feld)
+        bank.execute('CREATE TABLE "%s" (fid INTEGER PRIMARY KEY, %s)'
+                     % (ebene, spalten))
+        zeilen = max(len(w) for w in werte_pro_feld.values())
+        for i in range(zeilen):
+            werte = [liste[i] if i < len(liste) else None
+                     for liste in werte_pro_feld.values()]
+            bank.execute('INSERT INTO "%s" VALUES (%d, %s)'
+                         % (ebene, i + 1, ", ".join("?" * len(werte))), werte)
+        bank.commit()
+        bank.close()
+        return pfad
+
+    @staticmethod
+    def klasse(ausdruck):
+        return ('  CLASS\n    NAME "t"\n    METADATA\n      "se_felder" "stylesheetId"\n'
+                '    END\n    EXPRESSION %s\n    STYLE\n      COLOR 0 0 0\n    END\n  END'
+                % ausdruck)
+
+    def test_like_muster_wird_gegen_echte_werte_getauscht(self):
+        """Ein Muster, das echte Werte trifft, wird zur ODER-Kette von `=` —
+        MapServer kann weder like noch Wildcards in `=`."""
+        from xplanung_light.helper.vollvektoriell import _klasse_zulaessig
+        pfad = self.quelle({"stylesheetId": [None, "SymbolParkanlage", "SymbolAbwasser"]})
+        ergebnis = _klasse_zulaessig(
+            self.klasse('((("[stylesheetId]" like "%Parkanlage")))'),
+            pfad, "XP_PPO", {"stylesheetid"})
+        self.assertIsNotNone(ergebnis)
+        self.assertNotIn("like", ergebnis.lower())
+        self.assertIn('"[stylesheetId]" = "SymbolParkanlage"', ergebnis)
+        self.assertNotIn("SymbolAbwasser", ergebnis)   # nur der passende Wert
+
+    def test_like_ohne_passenden_wert_entfaellt_die_klasse(self):
+        """Der Produktionsfall: die SE-Regel filtert auf eine UUID, die kein
+        Plan führt. Bleiben würde ein Ausdruck, den MapServer nicht parsen."""
+        from xplanung_light.helper.vollvektoriell import _klasse_zulaessig
+        pfad = self.quelle({"stylesheetId": [None, "SymbolParkanlage"]})
+        self.assertIsNone(_klasse_zulaessig(
+            self.klasse('(("[stylesheetId]" like "%ce9c9973-cd85-4db4-a14a-41a275273203"))'),
+            pfad, "XP_PPO", {"stylesheetid"}))
+
+    def test_unparbare_operatoren_entfallen(self):
+        """Alles, was der Parser von CLASS EXPRESSION nicht kennt, muss weg —
+        inklusive des unzitierten Feldverweises."""
+        from xplanung_light.helper.vollvektoriell import _klasse_zulaessig
+        pfad = self.quelle({"stylesheetId": ["a"]})
+        for kaputt in ('("[stylesheetId]" =~ /a/)',
+                       '("[stylesheetId]" IS NULL)',
+                       '("[stylesheetId]" BETWEEN "a" AND "z")',
+                       '([stylesheetId] = "a")'):
+            with self.subTest(ausdruck=kaputt):
+                self.assertIsNone(_klasse_zulaessig(
+                    self.klasse(kaputt), pfad, "XP_PPO", {"stylesheetid"}))
+
+    def test_erlaubte_operatoren_bleiben_unveraendert(self):
+        """Was MapServer parsen kann, darf der Generator nicht umschreiben."""
+        from xplanung_light.helper.vollvektoriell import _klasse_zulaessig
+        pfad = self.quelle({"stylesheetId": ["a"]})
+        for okay in ('("[stylesheetId]" = "a")',
+                     '("[stylesheetId]" != "a")',
+                     '("[stylesheetId]" = "a" AND "[stylesheetId]" != "b")',
+                     '(("[stylesheetId]" = "a") OR ("[stylesheetId]" = "b"))',
+                     '(NOT ("[stylesheetId]" = "a"))',
+                     '("[stylesheetId]" in ("a"))'):
+            text = self.klasse(okay)
+            with self.subTest(ausdruck=okay):
+                self.assertEqual(
+                    _klasse_zulaessig(text, pfad, "XP_PPO", {"stylesheetid"}), text)
+
+    def test_like_wort_in_einem_textwert_ist_kein_operator(self):
+        """Das Schluesselwort in einem zitierten Wert ist Teil des Werts,
+        nicht der Operator — die Regel darf nicht entfallen."""
+        from xplanung_light.helper.vollvektoriell import _klasse_zulaessig
+        pfad = self.quelle({"stylesheetId": ["a like b"]})
+        text = self.klasse('("[stylesheetId]" = "a like b")')
+        self.assertEqual(_klasse_zulaessig(text, pfad, "XP_PPO", {"stylesheetid"}),
+                         text)
+
+    def test_klasse_ohne_ausdruck_bleibt(self):
+        """Eine Regel ohne Ausdruck zeichnet alles — sie darf nicht wegen
+        eines Ausdrucks entfallen, den sie gar nicht hat."""
+        from xplanung_light.helper.vollvektoriell import _klasse_zulaessig
+        text = ('  CLASS\n    NAME "t"\n    STYLE\n      COLOR 0 0 0\n    END\n  END')
+        self.assertEqual(_klasse_zulaessig(text, "/gibt/es/nicht", "XP_PPO", set()),
+                         text)
+
+    def test_ersatz_bleibt_in_klammern(self):
+        """NOT (like …) muss NOT ( … OR … ) werden; ohne die Klammern des
+        Ersatzes änderte sich die Bedeutung der Regel."""
+        from xplanung_light.helper.vollvektoriell import _klasse_zulaessig
+        pfad = self.quelle({"stylesheetId": ["SymbolParkanlage", "SymbolAbwasser"]})
+        ergebnis = _klasse_zulaessig(
+            self.klasse('(NOT ("[stylesheetId]" like "Symbol%"))'),
+            pfad, "XP_PPO", {"stylesheetid"})
+        self.assertIsNotNone(ergebnis)
+        self.assertIn('(NOT (("[stylesheetId]" = "SymbolAbwasser" OR '
+                      '"[stylesheetId]" = "SymbolParkanlage")))', ergebnis)
+
+    def test_wert_mit_anfuehrungszeichen_entfaellt(self):
+        """Wie ein eingebettetes Anfuehrungszeichen in einem MapServer-Text zu
+        escapen wäre, ist nicht gemessen — statt zu raten, entfällt die Regel."""
+        from xplanung_light.helper.vollvektoriell import _klasse_zulaessig
+        pfad = self.quelle({"stylesheetId": ['Symbol"park']})
+        self.assertIsNone(_klasse_zulaessig(
+            self.klasse('("[stylesheetId]" like "Symbol%")'),
+            pfad, "XP_PPO", {"stylesheetid"}))
+
+    def test_werte_aus_der_quelle(self):
+        """Die Werte holt der Generator aus der GeoPackage-Zwischenablage.
+        Eine unbekannte Spalte darf nicht als Wert zurueckkommen: SQLite
+        deutet einen unbekannten Doppelwort-Ausdruck als Textliteral."""
+        from xplanung_light.helper.vollvektoriell import _werte_fuer_feld
+        pfad = self.quelle({"stylesheetId": [None, "Kreis", "Rechteck", "Rechteck"]})
+        werte = _werte_fuer_feld(pfad, "XP_PPO", "stylesheetId")
+        self.assertEqual(sorted(w for w in werte if w is not None),
+                         ["Kreis", "Rechteck"])
+        self.assertIn(None, werte)   # Features ohne Wert fuehrt die Quelle mit
+        self.assertIsNone(_werte_fuer_feld(pfad, "XP_PPO", "gibtEsNicht"))
+        self.assertIsNone(_werte_fuer_feld(pfad, "GibtEsNicht", "stylesheetId"))
+        self.assertIsNone(_werte_fuer_feld(os.path.join(self.ordner.name, "weg.gpkg"),
+                                           "XP_PPO", "stylesheetId"))
+
+
+class MapfileAusdruckTests(TestCase):
+    """Kein unparbarer Class-Ausdruck erreicht das erzeugte Mapfile.
+
+    Was wird geprüft: Dass das vom Generator gebaute Mapfile des Stils
+    "mapfile" in keiner EXPRESSION eine von MapServer 8.4 abgelehnte Form
+    nennt, und dass eine Ebene, deren Regeln alle entfallen, gar nicht erst
+    publiziert wird — samt Protokollzeile.
+
+    Warum: Der Beispielplan führt stylesheetId (Werte wie 06.0100), die
+    SE-Vorlagen filtern diese Ebene aber auf UUIDs der XPlanBox-Bibliothek.
+    Ohne die Laufzeitbereinigung landen so 31 unparbare Ausdrücke im Mapfile
+    und MapServer entlässt die Ebene XP_PPO komplett — genau der Schaden, den
+    die Produktion für BPlan 69 und FPlan 17 meldete.
+
+    Erwartung: keine EXPRESSION mit like, =~, IS NULL, BETWEEN oder
+    unzitiertem Feldverweis; XP_PPO fehlt als Ebene, die Warnung nennt sie.
+    """
+
+    def setUp(self):
+        self.ordner = tempfile.TemporaryDirectory(prefix="ows_mapfile_ausdruck_")
+        leere_caches()
+
+    def tearDown(self):
+        self.ordner.cleanup()
+        leere_caches()
+
+    def _mapfile(self, plan):
+        from xplanung_light.helper.vollvektoriell import generate_mapfile_plan
+        with override_settings(MEDIA_ROOT=self.ordner.name):
+            return generate_mapfile_plan(
+                plan, "http://x/bplan/%d/ows/mapfile/" % plan.pk, "mapfile")
+
+    def test_mapfile_kennt_keine_abgelehnte_ausdrucksform(self):
+        """Keine EXPRESSION im erzeugten Mapfile nennt eine Form, die
+        MapServer 8.4 ablehnt — die Probe gilt nur fuer Ausdruckszeilen, das
+        WEB-VALIDATION enthaelt eckige Klammern als Regex."""
+        plan = plan_mit_gml()
+        mapfile = self._mapfile(plan)
+        self.assertIsNotNone(mapfile)
+        abgelehnt = re.compile(r"(?i)\b(?:like|=~|between)\b|\bis\s+null\b")
+        geprueft = 0
+        for zeile in mapfile.splitlines():
+            if not re.match(r"\s+EXPRESSION\b", zeile):
+                continue
+            geprueft += 1
+            ohne_werte = re.sub(r'"[^"]*"', "''", zeile)
+            self.assertIsNone(abgelehnt.search(ohne_werte),
+                              "abgelehnter Operator in: %s" % zeile.strip())
+            self.assertIsNone(re.search(r"\[[^\]]+\]", ohne_werte),
+                              "unzitiertes Feld in: %s" % zeile.strip())
+        self.assertGreater(geprueft, 0,
+                           "Mapfile ohne Ausdruecke — Test prueft nichts")
+
+    def test_ebene_ohne_passende_regel_wird_nicht_publiziert(self):
+        """XP_PPO fuehrt stylesheetId, aber keinen der UUID-Werte der
+        Vorlagen: alle Regeln entfallen, die Ebene darf nicht als leere
+        Ebene im Dienst stehen."""
+        plan = plan_mit_gml()
+        with self.assertLogs("xplanung_light.helper.vollvektoriell",
+                             level="WARNING") as protokoll:
+            mapfile = self._mapfile(plan)
+        self.assertNotIn('NAME "XP_PPO"\n    TYPE', mapfile)
+        self.assertTrue(any("XP_PPO" in zeile for zeile in protokoll.output),
+                        "keine Warnung ueber die entfallene Ebene: %s"
+                        % protokoll.output)
