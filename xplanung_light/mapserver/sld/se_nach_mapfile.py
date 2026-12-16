@@ -17,10 +17,16 @@ Laufzeit — das Ergebnis liegt im Repo. Aufruf:
 Beispiel (SE-Quellbestand, s. Doku):
     python se_nach_mapfile.py .../styles/xplansyn/default \\
         .../styles/xplansyn/symbols ../se_klassen
-Der Ausgabeordner nimmt die CLASS-Dateien und das SYMBOLSET auf; die
-IMAGE-Pfade der .sym gelten relativ zum mappath des Mapfiles
-(helper/vollvektoriell.py: KARTE_PFADE = mapserver/sld/), die Symbole
-selbst muessen also dort liegen (mapserver/sld/symbols/).
+Der Ausgabeordner nimmt die CLASS-Dateien und das SYMBOLSET auf. Achtung bei
+den IMAGE-Pfaden der .sym: MapServer loest sie gegen das Verzeichnis der
+SYMBOLSET-Datei selbst auf, NICHT gegen den mappath des Mapfiles
+(helper/vollvektoriell.py: KARTE_PFADE = mapserver/sld/). Gemessen an der
+Fassung, die "symbols/<datei>" schrieb, bei mappath sld/:
+"msPreloadSVGSymbol(): failed to load svg file .../se_klassen/symbols/...".
+Die Symbole liegen mit den SLD-Dateien in mapserver/sld/symbols/; der RELATIVE
+Pfad dorthin wird in symbole_schreiben() aus den beiden Ordnern berechnet
+(os.path.relpath), weil die .sym in se_klassen/ liegt. Ein hartgeschriebener
+Pfad gilt nur fuer eine Anordnung — er war die Ursache des Schadens.
 
 Lizenzhinweis: die SE-Vorlagen stehen unter AGPL v3 (lat/lon); die erzeugten
 CLASS-Dateien sind abgeleitete Werke und tragen den Herkunftsvermerk.
