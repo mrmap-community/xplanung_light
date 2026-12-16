@@ -1107,6 +1107,112 @@ class SeKlassenTests(TestCase):
                 geprueft += 1
         self.assertGreater(geprueft, 0, "Mapfile ohne Filter — Test prueft nichts")
 
+    def test_svg_planzeichen_aus_se_klassen_pfad(self):
+        """Was: ein echtes SVG-Planzeichen aus der mitgefuehrten SYMBOLSET
+        (se_klassen/symbole_xplan.sym) wird gezeichnet, mit mappath=KARTE_PFADE
+        so wie der View das Mapfile laedt.
+        Warum: MapServer loest die IMAGE-Pfade einer SYMBOLSET gegen das
+        Verzeichnis der SYMBOLSET-Datei selbst auf, nicht gegen den mappath.
+        Die mitgefuehrte .sym schrieb "symbols/<datei>" — die Bilder liegen
+        aber neben den SLD-Dateien in sld/symbols/. Gemessen vorher:
+        "msPreloadSVGSymbol(): Renderer error. failed to load svg file
+        .../mapserver/se_klassen/symbols/abgrabungbs_sym.svg". Der Schaden ist
+        groesser als ein fehlendes Symbol: in einem Zwei-Ebenen-Mapfile warf ein
+        einziges nicht ladbares SVG die gesamte Kartenanfrage.
+        Erwartung: draw() wirft nicht, und das Bild hat nicht-weisse Pixel — das
+        Symbol malt also wirklich, statt wie im Gleichmass-Fall still
+        weggelassen zu werden."""
+        import mapscript
+        import zlib
+        from xplanung_light.helper.vollvektoriell import KARTE_PFADE
+
+        if "SVG_SYMBOLS" not in mapscript.msGetVersion():
+            self.skipTest("dieser mapscript-Build hat keine SVG-Unterstuetzung "
+                          "(msGetVersion nennt SVG_SYMBOLS nicht)")
+
+        sym_pfad = os.path.realpath(
+            os.path.join(KARTE_PFADE, "..", "se_klassen", "symbole_xplan.sym"))
+        # Die Namen kommen aus der .sym, nicht aus dem Test: geprueft wird die
+        # mitgefuehrte Datei, nicht ein ausgesuchter Musterfall.
+        text = open(sym_pfad, encoding="utf-8").read()
+        alle = []
+        for block in re.findall(r"SYMBOL\b(.*?)\bEND", text, re.S):
+            name = re.search(r'NAME\s+"([^"]+)"', block)
+            bild = re.search(r'IMAGE\s+"([^"]+)"', block)
+            if name and bild and "TYPE SVG" in block:
+                alle.append((name.group(1), bild.group(1)))
+        self.assertTrue(alle, "SYMBOLSET ohne SVG-Symbole — Test prueft nichts")
+        kaputt = [name for name, bild in alle
+                  if not os.path.isfile(os.path.join(os.path.dirname(sym_pfad), bild))]
+        self.assertEqual(
+            kaputt, [],
+            "%d von %d SVG-Symbolen erreichen ihre Bilddatei nicht (erste drei: "
+            "%s). MapServer loest IMAGE gegen das Verzeichnis der SYMBOLSET auf, "
+            "nicht gegen den mappath — gemessen als 'msPreloadSVGSymbol(): "
+            "Renderer error. failed to load svg file "
+            ".../mapserver/se_klassen/symbols/...'. Nicht nur das Symbol fehlt "
+            "dann: in einem Zwei-Ebenen-Mapfile warf ein einziges nicht "
+            "ladbares SVG die gesamte Kartenanfrage."
+            % (len(kaputt), len(alle), kaputt[:3]))
+        gesuchte = alle[0][0]
+
+        karte = """MAP
+  NAME "symbol_sonde"
+  STATUS ON
+  SIZE 120 120
+  EXTENT 6.85 51.44 6.86 51.45
+  UNITS DD
+  IMAGECOLOR 255 255 255
+  IMAGETYPE PNG
+  SYMBOLSET "%s"
+  PROJECTION "init=epsg:4326" "wgs84" "proj=longlat" "ellps=WGS84" "no_defs" "towgs84=0,0,0" END
+  LAYER
+    NAME "planzeichen"
+    STATUS DEFAULT
+    TYPE POINT
+    UNITS DD
+    PROJECTION "init=epsg:4326" "wgs84" "proj=longlat" "ellps=WGS84" "no_defs" "towgs84=0,0,0" END
+    FEATURE
+      POINTS 6.855 51.445 END
+    END
+    CLASS
+      NAME "sonde"
+      STYLE
+        COLOR 255 0 0
+        SYMBOL "%s"
+        SIZE 40
+      END
+    END
+  END
+END""" % (sym_pfad, gesuchte)
+
+        with tempfile.TemporaryDirectory() as ordner:
+            png = os.path.join(ordner, "sonde.png")
+            m = mapscript.msLoadMapFromString(karte, KARTE_PFADE, None)
+            m.draw().save(png)                       # wirft bei kaputtem Symbol
+            roh = open(png, "rb").read()
+
+        self.assertTrue(roh.startswith(b"\x89PNG"), "kein PNG zurueckgegeben")
+        # Nicht-weisse Pixel zaehlen: ein Symbol, das MapServer still
+        # ueberspringt, waere sonst ein gruener Test.
+        pos, idat, breite, hoehe = 8, b"", 0, 0
+        while pos + 8 <= len(roh):
+            laenge = int.from_bytes(roh[pos:pos + 4], "big")
+            art = roh[pos + 4:pos + 8]
+            if art == b"IHDR":
+                breite = int.from_bytes(roh[pos + 8:pos + 12], "big")
+                hoehe = int.from_bytes(roh[pos + 12:pos + 16], "big")
+            elif art == b"IDAT":
+                idat += roh[pos + 8:pos + 8 + laenge]
+            pos += 12 + laenge
+        bild = zlib.decompress(idat)
+        schritt = breite * 3 + 1
+        gemalt = sum(1 for y in range(hoehe) for x in range(breite)
+                     if bild[y * schritt + 1 + x * 3:y * schritt + 4 + x * 3]
+                     != b"\xff\xff\xff")
+        self.assertGreater(gemalt, 0,
+                           "%s zeichnet keine Pixel (%s)" % (gesuchte, png))
+
 
 class KlassenAusdruckTests(SimpleTestCase):
     """Die Class-Ausdrücke des Stils "mapfile" in der Form, die MapServer parst.
