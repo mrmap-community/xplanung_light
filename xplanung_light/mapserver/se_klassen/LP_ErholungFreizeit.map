@@ -1,0 +1,31 @@
+# erzeugt aus den SE-Vorlagen der XPlanBox — Herkunft: xplan-webservices (lat/lon), AGPL v3
+# SIZEUNITS: METERS
+  CLASS
+    NAME "LP_Erholung_und_Freizeit_immer_gS_0"
+    METADATA
+      "se_geometrie" "S"
+      "se_felder" ""
+      "se_sizeunits" "METERS"
+    END
+    STYLE
+      OUTLINECOLOR "#70944d"
+      OPACITY 100
+      WIDTH 7.5
+      OFFSET -3.75 -99
+      LINECAP BUTT
+      LINEJOIN MITER
+    END
+    STYLE
+      SYMBOL "xplan_square"
+      SIZE 7.5
+      GAP -37.5
+      OFFSET -3.75 -99
+    END
+    STYLE
+      OUTLINECOLOR "#000000"
+      OPACITY 100
+      WIDTH 1.5
+      LINECAP BUTT
+      LINEJOIN ROUND
+    END
+  END

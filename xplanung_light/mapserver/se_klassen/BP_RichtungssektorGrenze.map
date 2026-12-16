@@ -1,0 +1,22 @@
+# erzeugt aus den SE-Vorlagen der XPlanBox — Herkunft: xplan-webservices (lat/lon), AGPL v3
+# SIZEUNITS: METERS
+  CLASS
+    NAME "BP_RichtungssektorGrenze_immer_gA_0"
+    METADATA
+      "se_geometrie" "A"
+      "se_felder" ""
+      "se_sizeunits" "METERS"
+    END
+    MAXSCALEDENOM 2500
+    STYLE
+      OUTLINECOLOR "#000000"
+      OPACITY 100
+      WIDTH 0.5
+    END
+    STYLE
+      SYMBOL "xplan_triangle"
+      COLOR "#000000"
+      SIZE 3
+      ANGLE 90.0
+    END
+  END

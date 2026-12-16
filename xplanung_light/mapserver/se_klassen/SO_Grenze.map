@@ -1,0 +1,215 @@
+# erzeugt aus den SE-Vorlagen der XPlanBox — Herkunft: xplan-webservices (lat/lon), AGPL v3
+# SIZEUNITS: METERS
+  CLASS
+    NAME "SO_Bundesgrenze_typ_gA_0"
+    METADATA
+      "se_geometrie" "A"
+      "se_felder" "typ"
+      "se_sizeunits" "METERS"
+    END
+    EXPRESSION ("[typ]" = "1000")
+    STYLE
+      OUTLINECOLOR "#ff0000"
+      OPACITY 100
+      WIDTH 4.0
+      LINECAP ROUND
+      LINEJOIN ROUND
+      PATTERN
+        6.0 2.0 2.0 2.0
+      END
+    END
+  END
+  CLASS
+    NAME "SO_Landesgrenze_typ_gA_1"
+    METADATA
+      "se_geometrie" "A"
+      "se_felder" "typ"
+      "se_sizeunits" "METERS"
+    END
+    EXPRESSION ("[typ]" = "1100")
+    STYLE
+      OUTLINECOLOR "#e600a9"
+      OPACITY 100
+      WIDTH 4.0
+      LINECAP ROUND
+      LINEJOIN ROUND
+      PATTERN
+        6.0 2.0 2.0 2.0
+      END
+    END
+  END
+  CLASS
+    NAME "SO_Regierungsbezirksgrenze_typ_gA_2"
+    METADATA
+      "se_geometrie" "A"
+      "se_felder" "typ"
+      "se_sizeunits" "METERS"
+    END
+    EXPRESSION ("[typ]" = "1200")
+    MAXSCALEDENOM 25000
+    STYLE
+      OUTLINECOLOR "#000000"
+      OPACITY 100
+      WIDTH 3.0
+      LINECAP ROUND
+      LINEJOIN ROUND
+      PATTERN
+        6.0 2.0 2.0 2.0
+      END
+    END
+  END
+  CLASS
+    NAME "SO_Kreisgrenze_typ_gA_3"
+    METADATA
+      "se_geometrie" "A"
+      "se_felder" "typ"
+      "se_sizeunits" "METERS"
+    END
+    EXPRESSION ("[typ]" = "1300")
+    MAXSCALEDENOM 25000
+    STYLE
+      OUTLINECOLOR "#ff0000"
+      OPACITY 100
+      WIDTH 3.0
+      LINECAP ROUND
+      LINEJOIN ROUND
+      PATTERN
+        4.0 2.0 1.0 2.0 1.0 2.0
+      END
+    END
+  END
+  CLASS
+    NAME "SO_Gemeindegrenze_typ_gA_4"
+    METADATA
+      "se_geometrie" "A"
+      "se_felder" "typ"
+      "se_sizeunits" "METERS"
+    END
+    EXPRESSION ("[typ]" = "1400")
+    MAXSCALEDENOM 25000
+    STYLE
+      OUTLINECOLOR "#ffb2b2"
+      OPACITY 100
+      WIDTH 2.0
+      LINECAP ROUND
+      LINEJOIN ROUND
+      PATTERN
+        4.0 2.0 1.0 2.0 1.0 2.0
+      END
+    END
+  END
+  CLASS
+    NAME "SO_Samtgemeindegrenze_typ_gA_5"
+    METADATA
+      "se_geometrie" "A"
+      "se_felder" "typ"
+      "se_sizeunits" "METERS"
+    END
+    EXPRESSION ("[typ]" = "1500")
+    MAXSCALEDENOM 25000
+    STYLE
+      OUTLINECOLOR "#ffb2b2"
+      OPACITY 100
+      WIDTH 1.0
+      LINECAP ROUND
+      LINEJOIN ROUND
+      PATTERN
+        4.0 2.0 1.0 2.0 1.0 2.0
+      END
+    END
+  END
+  CLASS
+    NAME "SO_Stadtteilgrenze_typ_gA_6"
+    METADATA
+      "se_geometrie" "A"
+      "se_felder" "typ"
+      "se_sizeunits" "METERS"
+    END
+    EXPRESSION ("[typ]" = "1600")
+    MAXSCALEDENOM 25000
+    STYLE
+      OUTLINECOLOR "#ffb2b2"
+      OPACITY 100
+      WIDTH 2.0
+      LINECAP ROUND
+      LINEJOIN ROUND
+      PATTERN
+        4.0 2.0 4.0 2.0 1.0 2.0
+      END
+    END
+  END
+  CLASS
+    NAME "SO_VorgeschlageneGrundstuecksgrenze_typ_gA_7"
+    METADATA
+      "se_geometrie" "A"
+      "se_felder" "typ"
+      "se_sizeunits" "METERS"
+    END
+    EXPRESSION ("[typ]" = "1600")
+    MAXSCALEDENOM 25000
+    STYLE
+      OUTLINECOLOR "#000000"
+      OPACITY 100
+      WIDTH 2.0
+      LINECAP ROUND
+      LINEJOIN ROUND
+      PATTERN
+        4.0 2.0 2.0 2.0 2.0 2.0 2.0 2.0
+      END
+    END
+  END
+  CLASS
+    NAME "SO_GrenzeBestehenderBebauungsplan_typ_gA_8"
+    METADATA
+      "se_geometrie" "A"
+      "se_felder" "typ"
+      "se_sizeunits" "METERS"
+    END
+    EXPRESSION ("[typ]" = "2100")
+    STYLE
+      OUTLINECOLOR "#ff0000"
+      OPACITY 100
+      WIDTH 2.0
+      LINECAP ROUND
+      LINEJOIN ROUND
+      PATTERN
+        4.0 2.0 2.0 2.0 2.0 2.0 2.0 2.0
+      END
+    END
+  END
+  CLASS
+    NAME "SO_SonstGrenze_typ_gA_9"
+    METADATA
+      "se_geometrie" "A"
+      "se_felder" "typ"
+      "se_sizeunits" "METERS"
+    END
+    EXPRESSION ("[typ]" = "9999")
+    MAXSCALEDENOM 25000
+    STYLE
+      OUTLINECOLOR "#000000"
+      OPACITY 100
+      WIDTH 2.0
+      LINECAP ROUND
+      LINEJOIN ROUND
+      PATTERN
+        2.0 2.0
+      END
+    END
+  END
+  CLASS
+    NAME "SO_Grenze_typ_gA_10"
+    METADATA
+      "se_geometrie" "A"
+      "se_felder" "typ"
+      "se_sizeunits" "METERS"
+    END
+    EXPRESSION NOT (("[typ]" = "1000") AND ("[typ]" = "1100") AND ("[typ]" = "1200") AND ("[typ]" = "1300") AND ("[typ]" = "1400") AND ("[typ]" = "1500") AND ("[typ]" = "1600") AND ("[typ]" = "2000") AND ("[typ]" = "2100") AND ("[typ]" = "9999"))
+    STYLE
+      OUTLINECOLOR "#000000"
+      OPACITY 100
+      WIDTH 2.0
+      LINECAP ROUND
+      LINEJOIN ROUND
+    END
+  END

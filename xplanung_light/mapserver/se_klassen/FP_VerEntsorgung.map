@@ -1,0 +1,275 @@
+# erzeugt aus den SE-Vorlagen der XPlanBox — Herkunft: xplan-webservices (lat/lon), AGPL v3
+# SIZEUNITS: METERS
+  CLASS
+    NAME "FP_Ver_und_Entsorgung_vonGenehmigungAusgen_gS_0"
+    METADATA
+      "se_geometrie" "S"
+      "se_felder" "vonGenehmigungAusgenommen"
+      "se_sizeunits" "METERS"
+    END
+    MAXSCALEDENOM 100000
+    STYLE
+      COLOR "#ffec99"
+      OPACITY 100
+    END
+    STYLE
+      OUTLINECOLOR "#000000"
+      OPACITY 100
+      WIDTH 1.0
+      PATTERN
+        1.0 1.0
+      END
+    END
+  END
+  CLASS
+    NAME "FP_Ver_und_Entsorgung_immer_gL_1"
+    METADATA
+      "se_geometrie" "L"
+      "se_felder" ""
+      "se_sizeunits" "METERS"
+    END
+    MAXSCALEDENOM 100000
+    STYLE
+      OUTLINECOLOR "#000000"
+      WIDTH 0.75
+    END
+    STYLE
+      SYMBOL "xplan_square"
+      COLOR "#000000"
+      OPACITY 100
+      SIZE 3
+      GAP -13.0
+      ANGLE -45.0
+    END
+  END
+  CLASS
+    NAME "FP_Elektrizit_t_zweckbestimmung_gP_2"
+    METADATA
+      "se_geometrie" "P"
+      "se_felder" "zweckbestimmung"
+      "se_sizeunits" "METERS"
+    END
+    EXPRESSION (("[zweckbestimmung]" = "1000"))
+    MAXSCALEDENOM 100000
+    STYLE
+      SYMBOL "xplan_circle"
+      COLOR "#000000"
+      OPACITY 100
+      SIZE 70
+    END
+    STYLE
+      SYMBOL "xplan_circle"
+      COLOR "#ffffff"
+      OPACITY 100
+      SIZE 60
+    END
+  END
+  CLASS
+    NAME "FP_Gas_zweckbestimmung_gP_3"
+    METADATA
+      "se_geometrie" "P"
+      "se_felder" "zweckbestimmung"
+      "se_sizeunits" "METERS"
+    END
+    EXPRESSION (("[zweckbestimmung]" = "1200"))
+    MAXSCALEDENOM 100000
+    STYLE
+      SYMBOL "xplan_circle"
+      COLOR "#000000"
+      OPACITY 100
+      SIZE 70
+    END
+    STYLE
+      SYMBOL "xplan_circle"
+      COLOR "#ffffff"
+      OPACITY 100
+      SIZE 60
+    END
+  END
+  CLASS
+    NAME "FP_W_rmeversorgung_zweckbestimmung_gP_4"
+    METADATA
+      "se_geometrie" "P"
+      "se_felder" "zweckbestimmung"
+      "se_sizeunits" "METERS"
+    END
+    EXPRESSION (("[zweckbestimmung]" = "1400"))
+    MAXSCALEDENOM 100000
+    STYLE
+      SYMBOL "xplan_circle"
+      COLOR "#000000"
+      OPACITY 100
+      SIZE 70
+    END
+  END
+  CLASS
+    NAME "FP_Trinkwasser_zweckbestimmung_gP_5"
+    METADATA
+      "se_geometrie" "P"
+      "se_felder" "zweckbestimmung"
+      "se_sizeunits" "METERS"
+    END
+    EXPRESSION (("[zweckbestimmung]" = "1600"))
+    MAXSCALEDENOM 100000
+    STYLE
+      SYMBOL "xplan_circle"
+      COLOR "#000000"
+      OPACITY 100
+      SIZE 70
+    END
+  END
+  CLASS
+    NAME "FP_Abwasser_zweckbestimmung_gP_6"
+    METADATA
+      "se_geometrie" "P"
+      "se_felder" "zweckbestimmung"
+      "se_sizeunits" "METERS"
+    END
+    EXPRESSION (("[zweckbestimmung]" = "1800"))
+    MAXSCALEDENOM 100000
+    STYLE
+      SYMBOL "xplan_circle"
+      COLOR "#000000"
+      OPACITY 100
+      SIZE 70
+    END
+    STYLE
+      SYMBOL "xplan_circle"
+      COLOR "#ffffff"
+      OPACITY 100
+      SIZE 60
+    END
+  END
+  CLASS
+    NAME "FP_Regenwasser_zweckbestimmung_gP_7"
+    METADATA
+      "se_geometrie" "P"
+      "se_felder" "zweckbestimmung"
+      "se_sizeunits" "METERS"
+    END
+    EXPRESSION (("[zweckbestimmung]" = "2000"))
+    MAXSCALEDENOM 100000
+    STYLE
+      SYMBOL "xplan_circle"
+      COLOR "#000000"
+      OPACITY 100
+      SIZE 70
+    END
+  END
+  CLASS
+    NAME "FP_Abfallentsorgung_zweckbestimmung_gP_8"
+    METADATA
+      "se_geometrie" "P"
+      "se_felder" "zweckbestimmung"
+      "se_sizeunits" "METERS"
+    END
+    EXPRESSION (("[zweckbestimmung]" = "2200"))
+    MAXSCALEDENOM 100000
+    STYLE
+      SYMBOL "xplan_circle"
+      COLOR "#000000"
+      OPACITY 100
+      SIZE 70
+    END
+    STYLE
+      SYMBOL "xplan_circle"
+      COLOR "#ffffff"
+      OPACITY 100
+      SIZE 50
+    END
+  END
+  CLASS
+    NAME "FP_Ablagerungen_zweckbestimmung_gP_9"
+    METADATA
+      "se_geometrie" "P"
+      "se_felder" "zweckbestimmung"
+      "se_sizeunits" "METERS"
+    END
+    EXPRESSION (("[zweckbestimmung]" = "2400"))
+    MAXSCALEDENOM 100000
+    STYLE
+      SYMBOL "xplan_circle"
+      COLOR "#000000"
+      OPACITY 100
+      SIZE 70
+    END
+    STYLE
+      SYMBOL "xplan_circle"
+      COLOR "#ffffff"
+      OPACITY 100
+      SIZE 75
+    END
+  END
+  CLASS
+    NAME "FP_Telekommunikation_zweckbestimmung_gP_10"
+    METADATA
+      "se_geometrie" "P"
+      "se_felder" "zweckbestimmung"
+      "se_sizeunits" "METERS"
+    END
+    EXPRESSION (("[zweckbestimmung]" = "2600"))
+    MAXSCALEDENOM 100000
+    STYLE
+      SYMBOL "xplan_circle"
+      COLOR "#000000"
+      OPACITY 100
+      SIZE 70
+    END
+  END
+  CLASS
+    NAME "FP_Sonstiges_zweckbestimmung_gP_11"
+    METADATA
+      "se_geometrie" "P"
+      "se_felder" "zweckbestimmung"
+      "se_sizeunits" "METERS"
+    END
+    EXPRESSION (("[zweckbestimmung]" = "9999"))
+    MAXSCALEDENOM 100000
+    STYLE
+      SYMBOL "xplan_circle"
+      COLOR "#000000"
+      OPACITY 100
+      SIZE 70
+    END
+  END
+  CLASS
+    NAME "FP_Wasser_zweckbestimmung_gP_12"
+    METADATA
+      "se_geometrie" "P"
+      "se_felder" "zweckbestimmung"
+      "se_sizeunits" "METERS"
+    END
+    EXPRESSION (("[zweckbestimmung]" = "XP_1300"))
+    MAXSCALEDENOM 100000
+    STYLE
+      SYMBOL "xplan_circle"
+      COLOR "#000000"
+      OPACITY 100
+      SIZE 70
+    END
+    STYLE
+      SYMBOL "xplan_circle"
+      COLOR "#ffffff"
+      OPACITY 100
+      SIZE 60
+    END
+  END
+  CLASS
+    NAME "FP_VonGenehmigungAusgenommen_vonGenehmigungAusgen_gS_13"
+    METADATA
+      "se_geometrie" "S"
+      "se_felder" "vonGenehmigungAusgenommen"
+      "se_sizeunits" "METERS"
+    END
+    EXPRESSION (("[vonGenehmigungAusgenommen]" = "true"))
+    MAXSCALEDENOM 100000
+    STYLE
+      COLOR "#ffffff"
+      OPACITY 100
+    END
+    STYLE
+      OUTLINECOLOR "#000000"
+      OPACITY 100
+      WIDTH 1.0
+    END
+  END

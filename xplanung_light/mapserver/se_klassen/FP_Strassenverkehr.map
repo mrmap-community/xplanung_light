@@ -1,0 +1,323 @@
+# erzeugt aus den SE-Vorlagen der XPlanBox — Herkunft: xplan-webservices (lat/lon), AGPL v3
+# SIZEUNITS: METERS
+  CLASS
+    NAME "FP_Strassenverkehr_vonGenehmigungAusgen_gS_0"
+    METADATA
+      "se_geometrie" "S"
+      "se_felder" "vonGenehmigungAusgenommen"
+      "se_sizeunits" "METERS"
+    END
+    MAXSCALEDENOM 50000
+    STYLE
+      COLOR "#fddf1b"
+      OPACITY 100
+    END
+    STYLE
+      OUTLINECOLOR "#000000"
+      OPACITY 100
+      WIDTH 0.5
+    END
+  END
+  CLASS
+    NAME "FP_Autobahn_zweckbestimmung_gL_1"
+    METADATA
+      "se_geometrie" "L"
+      "se_felder" "zweckbestimmung"
+      "se_sizeunits" "METERS"
+    END
+    EXPRESSION (("[zweckbestimmung]" = "1000"))
+    MAXSCALEDENOM 50000
+    STYLE
+      OUTLINECOLOR "#232323"
+      OPACITY 100
+      WIDTH 0.5
+      OFFSET -3.5 -99
+      LINECAP ROUND
+      LINEJOIN ROUND
+    END
+    STYLE
+      OUTLINECOLOR "#fddf1b"
+      OPACITY 100
+      WIDTH 5.0
+      OFFSET -0.5 -99
+      LINECAP ROUND
+      LINEJOIN ROUND
+    END
+    STYLE
+      OUTLINECOLOR "#232323"
+      OPACITY 100
+      WIDTH 0.5
+      OFFSET -0.5 -99
+      LINECAP ROUND
+      LINEJOIN ROUND
+    END
+    STYLE
+      OUTLINECOLOR "#232323"
+      OPACITY 100
+      WIDTH 0.5
+      OFFSET 2.5 -99
+      LINECAP ROUND
+      LINEJOIN ROUND
+    END
+  END
+  CLASS
+    NAME "FP_Hauptverkehrsstra_e_zweckbestimmung_gL_2"
+    METADATA
+      "se_geometrie" "L"
+      "se_felder" "zweckbestimmung"
+      "se_sizeunits" "METERS"
+    END
+    EXPRESSION (("[zweckbestimmung]" = "1200"))
+    MAXSCALEDENOM 50000
+    STYLE
+      OUTLINECOLOR "#232323"
+      OPACITY 100
+      WIDTH 0.5
+      OFFSET -3.5 -99
+      LINECAP ROUND
+      LINEJOIN ROUND
+    END
+    STYLE
+      OUTLINECOLOR "#fddf1b"
+      OPACITY 100
+      WIDTH 5.0
+      OFFSET -0.5 -99
+      LINECAP ROUND
+      LINEJOIN ROUND
+    END
+    STYLE
+      OUTLINECOLOR "#232323"
+      OPACITY 100
+      WIDTH 0.5
+      OFFSET 2.5 -99
+      LINECAP ROUND
+      LINEJOIN ROUND
+    END
+  END
+  CLASS
+    NAME "FP_Ruhender_Verkehr_Parkplatz_zweckbestimmung_gS_3"
+    METADATA
+      "se_geometrie" "S"
+      "se_felder" "zweckbestimmung"
+      "se_sizeunits" "METERS"
+    END
+    EXPRESSION ((("[zweckbestimmung]" = "1600") OR ("[zweckbestimmung]" = "16000")))
+    MAXSCALEDENOM 50000
+    STYLE
+      COLOR "#ffec8b"
+      OPACITY 100
+    END
+    STYLE
+      OUTLINECOLOR "#ffffff"
+      OPACITY 100
+      WIDTH 0.5
+    END
+    STYLE
+      OUTLINECOLOR "#000000"
+      OPACITY 100
+      WIDTH 0.2
+      LINECAP BUTT
+      LINEJOIN MITER
+    END
+  END
+  CLASS
+    NAME "FP_Sonstiger_Verkehrsweg_Anlage_zweckbestimmung_gL_4"
+    METADATA
+      "se_geometrie" "L"
+      "se_felder" "zweckbestimmung"
+      "se_sizeunits" "METERS"
+    END
+    EXPRESSION (("[zweckbestimmung]" = "1400"))
+    MAXSCALEDENOM 50000
+    STYLE
+      OUTLINECOLOR "#000000"
+      OPACITY 100
+      WIDTH 1.0
+      LINECAP ROUND
+      LINEJOIN ROUND
+      PATTERN
+        1.0 1.0
+      END
+    END
+  END
+  CLASS
+    NAME "FP_Wanderweg_zweckbestimmung_gL_5"
+    METADATA
+      "se_geometrie" "L"
+      "se_felder" "zweckbestimmung"
+      "se_sizeunits" "METERS"
+    END
+    EXPRESSION (("[zweckbestimmung]" = "14006"))
+    MAXSCALEDENOM 50000
+    STYLE
+      OUTLINECOLOR "#000000"
+      OPACITY 100
+      WIDTH 10.0
+      LINECAP ROUND
+      LINEJOIN ROUND
+      PATTERN
+        1.0 30.0
+      END
+    END
+    STYLE
+      SYMBOL "xplan_square"
+      COLOR "#ffffff"
+      OPACITY 100
+      SIZE 25
+      GAP -195.0
+      ANGLE -45.0
+    END
+    STYLE
+      SYMBOL "xplan_circle"
+      COLOR "#000000"
+      OPACITY 100
+      SIZE 20
+      GAP -195.0
+    END
+  END
+  CLASS
+    NAME "FP_Ruhender_Verkehr_zweckbestimmung_gL_6"
+    METADATA
+      "se_geometrie" "L"
+      "se_felder" "zweckbestimmung"
+      "se_sizeunits" "METERS"
+    END
+    EXPRESSION (("[zweckbestimmung]" = "1600"))
+    MAXSCALEDENOM 50000
+    STYLE
+      OUTLINECOLOR "#000000"
+      OPACITY 100
+      WIDTH 1.0
+      LINECAP ROUND
+      LINEJOIN ROUND
+      PATTERN
+        1.0 1.0
+      END
+    END
+  END
+  CLASS
+    NAME "FP_Sonstiges_zweckbestimmung_gL_7"
+    METADATA
+      "se_geometrie" "L"
+      "se_felder" "zweckbestimmung"
+      "se_sizeunits" "METERS"
+    END
+    EXPRESSION (("[zweckbestimmung]" = "9999"))
+    MAXSCALEDENOM 50000
+    STYLE
+      OUTLINECOLOR "#000000"
+      OPACITY 100
+      WIDTH 1.0
+      LINECAP ROUND
+      LINEJOIN ROUND
+      PATTERN
+        1.0 1.0
+      END
+    END
+  END
+  CLASS
+    NAME "FP_ber_rtlicher_Weg_zweckbestimmung_gL_8"
+    METADATA
+      "se_geometrie" "L"
+      "se_felder" "zweckbestimmung"
+      "se_sizeunits" "METERS"
+    END
+    EXPRESSION (("[zweckbestimmung]" = "XP2_1200"))
+    MAXSCALEDENOM 50000
+    STYLE
+      OUTLINECOLOR "#000000"
+      OPACITY 100
+      WIDTH 1.0
+      LINECAP ROUND
+      LINEJOIN ROUND
+      PATTERN
+        1.0 1.0
+      END
+    END
+  END
+  CLASS
+    NAME "FP_Durchgang_zweckbestimmung_gL_9"
+    METADATA
+      "se_geometrie" "L"
+      "se_felder" "zweckbestimmung"
+      "se_sizeunits" "METERS"
+    END
+    EXPRESSION (("[zweckbestimmung]" = "XP2_1500"))
+    MAXSCALEDENOM 50000
+    STYLE
+      OUTLINECOLOR "#000000"
+      OPACITY 100
+      WIDTH 1.0
+      LINECAP ROUND
+      LINEJOIN ROUND
+      PATTERN
+        1.0 1.0
+      END
+    END
+  END
+  CLASS
+    NAME "FP_Ortsdurchfahrt_zweckbestimmung_gL_10"
+    METADATA
+      "se_geometrie" "L"
+      "se_felder" "zweckbestimmung"
+      "se_sizeunits" "METERS"
+    END
+    EXPRESSION (("[zweckbestimmung]" = "1300"))
+    MAXSCALEDENOM 50000
+    STYLE
+      OUTLINECOLOR "#ff0000"
+      OPACITY 100
+      WIDTH 2.0
+      LINECAP ROUND
+      LINEJOIN ROUND
+    END
+  END
+  CLASS
+    NAME "FP_Fussweg_zweckbestimmung_gL_11"
+    METADATA
+      "se_geometrie" "L"
+      "se_felder" "zweckbestimmung"
+      "se_sizeunits" "METERS"
+    END
+    EXPRESSION (("[zweckbestimmung]" = "14005"))
+    MAXSCALEDENOM 50000
+    STYLE
+      OUTLINECOLOR "#000000"
+      OPACITY 100
+      WIDTH 8.0
+      LINECAP ROUND
+      LINEJOIN ROUND
+      PATTERN
+        1.0 15.0
+      END
+    END
+    STYLE
+      OUTLINECOLOR "#fddf1b"
+      OPACITY 100
+      WIDTH 7.0
+      LINECAP ROUND
+      LINEJOIN ROUND
+      PATTERN
+        1.0 15.0
+      END
+    END
+  END
+  CLASS
+    NAME "FP_VonGenehmigungAusgenommen_vonGenehmigungAusgen_gS_12"
+    METADATA
+      "se_geometrie" "S"
+      "se_felder" "vonGenehmigungAusgenommen"
+      "se_sizeunits" "METERS"
+    END
+    EXPRESSION (("[vonGenehmigungAusgenommen]" = "true"))
+    MAXSCALEDENOM 50000
+    STYLE
+      COLOR "#ffffff"
+      OPACITY 100
+    END
+    STYLE
+      OUTLINECOLOR "#000000"
+      OPACITY 100
+      WIDTH 1.0
+    END
+  END

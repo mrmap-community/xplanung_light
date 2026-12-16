@@ -1,0 +1,282 @@
+# erzeugt aus den SE-Vorlagen der XPlanBox — Herkunft: xplan-webservices (lat/lon), AGPL v3
+# SIZEUNITS: METERS
+  CLASS
+    NAME "BP_Gemeinschaftsanlagen_immer_gA_0"
+    METADATA
+      "se_geometrie" "A"
+      "se_felder" ""
+      "se_sizeunits" "METERS"
+    END
+    MAXSCALEDENOM 25000
+    STYLE
+      OUTLINECOLOR "#000000"
+      OPACITY 100
+      WIDTH 0.2
+    END
+  END
+  CLASS
+    NAME "BP_Gemeinschaftsstellpl_tze_zweckbestimmung_gA_1"
+    METADATA
+      "se_geometrie" "A"
+      "se_felder" "zweckbestimmung"
+      "se_sizeunits" "METERS"
+    END
+    EXPRESSION ("[zweckbestimmung]" = "1000")
+    MAXSCALEDENOM 2500
+    STYLE
+      OUTLINECOLOR "#fd341f"
+      OPACITY 100
+      WIDTH 0.8
+      OFFSET -0.5 -99
+      PATTERN
+        2.0 2.0
+      END
+    END
+  END
+  CLASS
+    NAME "BP_Gemeinschaftsgaragen_zweckbestimmung_gA_2"
+    METADATA
+      "se_geometrie" "A"
+      "se_felder" "zweckbestimmung"
+      "se_sizeunits" "METERS"
+    END
+    EXPRESSION ("[zweckbestimmung]" = "2000")
+    MAXSCALEDENOM 2500
+    STYLE
+      OUTLINECOLOR "#fd341f"
+      OPACITY 100
+      WIDTH 0.8
+      OFFSET -0.5 -99
+      PATTERN
+        2.0 2.0
+      END
+    END
+  END
+  CLASS
+    NAME "BP_Spielplatz_zweckbestimmung_gA_3"
+    METADATA
+      "se_geometrie" "A"
+      "se_felder" "zweckbestimmung"
+      "se_sizeunits" "METERS"
+    END
+    EXPRESSION ("[zweckbestimmung]" = "3000")
+    MAXSCALEDENOM 2500
+    STYLE
+      OUTLINECOLOR "#fd341f"
+      OPACITY 100
+      WIDTH 0.8
+      OFFSET -0.5 -99
+      PATTERN
+        2.0 2.0
+      END
+    END
+  END
+  CLASS
+    NAME "BP_Carport_zweckbestimmung_gA_4"
+    METADATA
+      "se_geometrie" "A"
+      "se_felder" "zweckbestimmung"
+      "se_sizeunits" "METERS"
+    END
+    EXPRESSION ("[zweckbestimmung]" = "3100")
+    MAXSCALEDENOM 2500
+    STYLE
+      OUTLINECOLOR "#fd341f"
+      OPACITY 100
+      WIDTH 0.8
+      OFFSET -0.5 -99
+      PATTERN
+        2.0 2.0
+      END
+    END
+  END
+  CLASS
+    NAME "BP_Gemeinschaftstiefgarage_zweckbestimmung_gA_5"
+    METADATA
+      "se_geometrie" "A"
+      "se_felder" "zweckbestimmung"
+      "se_sizeunits" "METERS"
+    END
+    EXPRESSION ("[zweckbestimmung]" = "3200")
+    MAXSCALEDENOM 2500
+    STYLE
+      OUTLINECOLOR "#fd341f"
+      OPACITY 100
+      WIDTH 0.8
+      OFFSET -0.5 -99
+      PATTERN
+        2.0 2.0
+      END
+    END
+  END
+  CLASS
+    NAME "BP_Nebengeb_ude_zweckbestimmung_gA_6"
+    METADATA
+      "se_geometrie" "A"
+      "se_felder" "zweckbestimmung"
+      "se_sizeunits" "METERS"
+    END
+    EXPRESSION ("[zweckbestimmung]" = "3300")
+    MAXSCALEDENOM 2500
+    STYLE
+      OUTLINECOLOR "#fd341f"
+      OPACITY 100
+      WIDTH 0.8
+      OFFSET -0.5 -99
+      PATTERN
+        2.0 2.0
+      END
+    END
+  END
+  CLASS
+    NAME "BP_Abfallsammelanlagen_zweckbestimmung_gA_7"
+    METADATA
+      "se_geometrie" "A"
+      "se_felder" "zweckbestimmung"
+      "se_sizeunits" "METERS"
+    END
+    EXPRESSION ("[zweckbestimmung]" = "3400")
+    MAXSCALEDENOM 2500
+    STYLE
+      OUTLINECOLOR "#fd341f"
+      OPACITY 100
+      WIDTH 0.8
+      OFFSET -0.5 -99
+      PATTERN
+        2.0 2.0
+      END
+    END
+  END
+  CLASS
+    NAME "BP_Enegieverteilungsanlagen_zweckbestimmung_gA_8"
+    METADATA
+      "se_geometrie" "A"
+      "se_felder" "zweckbestimmung"
+      "se_sizeunits" "METERS"
+    END
+    EXPRESSION ("[zweckbestimmung]" = "3500")
+    MAXSCALEDENOM 2500
+    STYLE
+      OUTLINECOLOR "#fd341f"
+      OPACITY 100
+      WIDTH 0.8
+      OFFSET -0.5 -99
+      PATTERN
+        2.0 2.0
+      END
+    END
+  END
+  CLASS
+    NAME "BP_Abfallwertstoffbeh_lter_zweckbestimmung_gA_9"
+    METADATA
+      "se_geometrie" "A"
+      "se_felder" "zweckbestimmung"
+      "se_sizeunits" "METERS"
+    END
+    EXPRESSION ("[zweckbestimmung]" = "3600")
+    MAXSCALEDENOM 2500
+    STYLE
+      OUTLINECOLOR "#fd341f"
+      OPACITY 100
+      WIDTH 0.8
+      OFFSET -0.5 -99
+      PATTERN
+        2.0 2.0
+      END
+    END
+  END
+  CLASS
+    NAME "BP_Freizeiteinrichtungen_zweckbestimmung_gA_10"
+    METADATA
+      "se_geometrie" "A"
+      "se_felder" "zweckbestimmung"
+      "se_sizeunits" "METERS"
+    END
+    EXPRESSION ("[zweckbestimmung]" = "3700")
+    MAXSCALEDENOM 2500
+    STYLE
+      OUTLINECOLOR "#fd341f"
+      OPACITY 100
+      WIDTH 0.8
+      OFFSET -0.5 -99
+      PATTERN
+        2.0 2.0
+      END
+    END
+  END
+  CLASS
+    NAME "BP_L_rmschutzanlagen_zweckbestimmung_gA_11"
+    METADATA
+      "se_geometrie" "A"
+      "se_felder" "zweckbestimmung"
+      "se_sizeunits" "METERS"
+    END
+    EXPRESSION ("[zweckbestimmung]" = "3800")
+    MAXSCALEDENOM 2500
+    STYLE
+      OUTLINECOLOR "#fd341f"
+      OPACITY 100
+      WIDTH 0.8
+      OFFSET -0.5 -99
+      PATTERN
+        2.0 2.0
+      END
+    END
+  END
+  CLASS
+    NAME "BP_Abwasser_Regenwasser_zweckbestimmung_gA_12"
+    METADATA
+      "se_geometrie" "A"
+      "se_felder" "zweckbestimmung"
+      "se_sizeunits" "METERS"
+    END
+    EXPRESSION ("[zweckbestimmung]" = "3900")
+    MAXSCALEDENOM 2500
+    STYLE
+      OUTLINECOLOR "#fd341f"
+      OPACITY 100
+      WIDTH 0.8
+      OFFSET -0.5 -99
+      PATTERN
+        2.0 2.0
+      END
+    END
+  END
+  CLASS
+    NAME "BP_Ausgleichsmassnahmen_zweckbestimmung_gA_13"
+    METADATA
+      "se_geometrie" "A"
+      "se_felder" "zweckbestimmung"
+      "se_sizeunits" "METERS"
+    END
+    EXPRESSION ("[zweckbestimmung]" = "4000")
+    MAXSCALEDENOM 2500
+    STYLE
+      OUTLINECOLOR "#fd341f"
+      OPACITY 100
+      WIDTH 0.8
+      OFFSET -0.5 -99
+      PATTERN
+        2.0 2.0
+      END
+    END
+  END
+  CLASS
+    NAME "BP_Sonstiges_zweckbestimmung_gA_14"
+    METADATA
+      "se_geometrie" "A"
+      "se_felder" "zweckbestimmung"
+      "se_sizeunits" "METERS"
+    END
+    EXPRESSION ("[zweckbestimmung]" = "9999")
+    MAXSCALEDENOM 2500
+    STYLE
+      OUTLINECOLOR "#fd341f"
+      OPACITY 100
+      WIDTH 0.8
+      OFFSET -0.5 -99
+      PATTERN
+        2.0 2.0
+      END
+    END
+  END

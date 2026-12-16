@@ -1,0 +1,42 @@
+# erzeugt aus den SE-Vorlagen der XPlanBox — Herkunft: xplan-webservices (lat/lon), AGPL v3
+# SIZEUNITS: METERS
+  CLASS
+    NAME "detaillierte_Zweckbestimmung_detaillierteZweckbes_gA_0"
+    METADATA
+      "se_geometrie" "A"
+      "se_felder" "detaillierteZweckbestimmung"
+      "se_sizeunits" "METERS"
+    END
+    MAXSCALEDENOM 5000
+    LABEL
+      TEXT "[detaillierteZweckbestimmung]"
+      TYPE TRUETYPE
+      FONT "arialbold"
+      SIZE 8.0
+      COLOR "#000000"
+      OUTLINECOLOR "#ffffff"
+      OUTLINEWIDTH 0.3
+      POSITION CC
+      MAXOVERLAPANGLE 360.0
+    END
+  END
+  CLASS
+    NAME "Spielanlage_immer_gS_1"
+    METADATA
+      "se_geometrie" "S"
+      "se_felder" ""
+      "se_sizeunits" "METERS"
+    END
+    MAXSCALEDENOM 5000
+    STYLE
+      OUTLINECOLOR "#000000"
+      WIDTH 1.0
+    END
+    STYLE
+      SYMBOL "xplan_circle"
+      COLOR "#000000"
+      SIZE 4
+      GAP -6.0
+      OFFSET -3 -99
+    END
+  END

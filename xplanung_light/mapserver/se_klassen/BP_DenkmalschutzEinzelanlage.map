@@ -1,0 +1,38 @@
+# erzeugt aus den SE-Vorlagen der XPlanBox — Herkunft: xplan-webservices (lat/lon), AGPL v3
+# SIZEUNITS: METERS
+  CLASS
+    NAME "BP_Einzeldenkmal_immer_gS_0"
+    METADATA
+      "se_geometrie" "S"
+      "se_felder" ""
+      "se_sizeunits" "METERS"
+    END
+    MAXSCALEDENOM 2500
+    STYLE
+      OUTLINECOLOR "#000000"
+      OPACITY 100
+      WIDTH 2
+      OFFSET -1 -99
+      LINECAP BUTT
+      LINEJOIN MITER
+    END
+    STYLE
+      OUTLINECOLOR "#e0335b"
+      OPACITY 100
+      WIDTH 1.6
+      OFFSET -1 -99
+      LINECAP BUTT
+      LINEJOIN MITER
+    END
+    STYLE
+      OUTLINECOLOR "#000000"
+      OPACITY 100
+      WIDTH 2
+      OFFSET -1 -99
+      LINECAP BUTT
+      LINEJOIN MITER
+      PATTERN
+        0.2 5.0
+      END
+    END
+  END

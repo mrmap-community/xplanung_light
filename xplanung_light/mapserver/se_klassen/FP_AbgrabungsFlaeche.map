@@ -1,0 +1,25 @@
+# erzeugt aus den SE-Vorlagen der XPlanBox — Herkunft: xplan-webservices (lat/lon), AGPL v3
+# SIZEUNITS: METERS
+  CLASS
+    NAME "FP_Abgrabungsfl_che_immer_gA_0"
+    METADATA
+      "se_geometrie" "A"
+      "se_felder" ""
+      "se_sizeunits" "METERS"
+    END
+    MAXSCALEDENOM 50000
+    STYLE
+      SYMBOL "xplan_triangle"
+      COLOR "#000000"
+      SIZE 10
+      GAP -15.4
+      OFFSET -6.5 -99
+    END
+    STYLE
+      OUTLINECOLOR "#000000"
+      OPACITY 100
+      WIDTH 3
+      LINECAP ROUND
+      LINEJOIN ROUND
+    END
+  END

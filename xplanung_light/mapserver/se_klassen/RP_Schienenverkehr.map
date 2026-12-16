@@ -1,0 +1,107 @@
+# erzeugt aus den SE-Vorlagen der XPlanBox — Herkunft: xplan-webservices (lat/lon), AGPL v3
+# SIZEUNITS: PIXELS
+  CLASS
+    NAME "Vorranggebiet_Haupteisenbahnstrecke_gebietsTyptyp_gA_0"
+    METADATA
+      "se_geometrie" "A"
+      "se_felder" "gebietsTyp,typ"
+      "se_sizeunits" "PIXELS"
+    END
+    EXPRESSION (("[typ]" = "1002") AND ("[gebietsTyp]" = "1000"))
+    MINSCALEDENOM 450000
+    MAXSCALEDENOM 2000000
+    STYLE
+      OUTLINECOLOR "#8c0082"
+      OPACITY 100
+      WIDTH 4
+    END
+  END
+  CLASS
+    NAME "Vorbehaltsgebiet_Haupteisenbahnstrecke_gebietsTyptyp_gA_1"
+    METADATA
+      "se_geometrie" "A"
+      "se_felder" "gebietsTyp,typ"
+      "se_sizeunits" "PIXELS"
+    END
+    EXPRESSION (("[typ]" = "1002") AND ("[gebietsTyp]" = "1100"))
+    MINSCALEDENOM 35000
+    MAXSCALEDENOM 75000
+    STYLE
+      OUTLINECOLOR "#823cb4"
+      OPACITY 100
+      WIDTH 6
+      PATTERN
+        50.0 8.0
+      END
+    END
+  END
+  CLASS
+    NAME "Vorranggebiet_sonstige_Eisenbahnstrecke_gebietsTyptyp_gA_2"
+    METADATA
+      "se_geometrie" "A"
+      "se_felder" "gebietsTyp,typ"
+      "se_sizeunits" "PIXELS"
+    END
+    EXPRESSION (("[typ]" = "1001") AND ("[gebietsTyp]" = "1000"))
+    MINSCALEDENOM 450000
+    MAXSCALEDENOM 2000000
+    STYLE
+      OUTLINECOLOR "#8c0082"
+      OPACITY 100
+      WIDTH 2.5
+    END
+  END
+  CLASS
+    NAME "Vorbehaltsgebiet_sonstige_Eisenbahnstrecke_gebietsTyptyp_gA_3"
+    METADATA
+      "se_geometrie" "A"
+      "se_felder" "gebietsTyp,typ"
+      "se_sizeunits" "PIXELS"
+    END
+    EXPRESSION (("[typ]" = "1001") AND ("[gebietsTyp]" = "1100"))
+    MINSCALEDENOM 35000
+    MAXSCALEDENOM 75000
+    STYLE
+      OUTLINECOLOR "#823cb4"
+      OPACITY 100
+      WIDTH 4
+      PATTERN
+        50.0 5.0
+      END
+    END
+  END
+  CLASS
+    NAME "Vorranggebiet_Anschlussgleis_f_FCr_Industrie_gebietsTyptyp_gA_4"
+    METADATA
+      "se_geometrie" "A"
+      "se_felder" "gebietsTyp,typ"
+      "se_sizeunits" "PIXELS"
+    END
+    EXPRESSION (("[typ]" = "1400") AND ("[gebietsTyp]" = "1000"))
+    MINSCALEDENOM 35000
+    MAXSCALEDENOM 75000
+    STYLE
+      OUTLINECOLOR "#823cb4"
+      OPACITY 100
+      WIDTH 3.5
+    END
+  END
+  CLASS
+    NAME "Vorbehaltsgebiet_Anschlussgleis_f_FCr_Industrie_gebietsTyptyp_gA_5"
+    METADATA
+      "se_geometrie" "A"
+      "se_felder" "gebietsTyp,typ"
+      "se_sizeunits" "PIXELS"
+    END
+    EXPRESSION (("[typ]" = "1400") AND ("[gebietsTyp]" = "1100"))
+    MINSCALEDENOM 35000
+    MAXSCALEDENOM 75000
+    STYLE
+      OUTLINECOLOR "#823cb4"
+      OPACITY 100
+      WIDTH 3.5
+      PATTERN
+        50.0 5.0
+      END
+    END
+  END

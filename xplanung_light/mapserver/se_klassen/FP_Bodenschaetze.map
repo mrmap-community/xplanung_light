@@ -1,0 +1,38 @@
+# erzeugt aus den SE-Vorlagen der XPlanBox — Herkunft: xplan-webservices (lat/lon), AGPL v3
+# SIZEUNITS: METERS
+  CLASS
+    NAME "FP_Bodensch_tze_vonGenehmigungAusgen_gA_0"
+    METADATA
+      "se_geometrie" "A"
+      "se_felder" "vonGenehmigungAusgenommen"
+      "se_sizeunits" "METERS"
+    END
+    EXPRESSION NOT ("[vonGenehmigungAusgenommen]" = "true")
+    MAXSCALEDENOM 100000
+    STYLE
+      SYMBOL "xplan_triangle"
+      COLOR "#000000"
+      SIZE 18
+      GAP -25.8
+      OFFSET -1.5 -99
+    END
+  END
+  CLASS
+    NAME "FP_VonGenehmigungAusgenommen_vonGenehmigungAusgen_gA_1"
+    METADATA
+      "se_geometrie" "A"
+      "se_felder" "vonGenehmigungAusgenommen"
+      "se_sizeunits" "METERS"
+    END
+    EXPRESSION ("[vonGenehmigungAusgenommen]" = "true")
+    MAXSCALEDENOM 100000
+    STYLE
+      COLOR "#ffffff"
+      OPACITY 100
+    END
+    STYLE
+      OUTLINECOLOR "#000000"
+      OPACITY 100
+      WIDTH 1.0
+    END
+  END

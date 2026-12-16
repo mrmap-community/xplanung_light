@@ -1,0 +1,34 @@
+# erzeugt aus den SE-Vorlagen der XPlanBox — Herkunft: xplan-webservices (lat/lon), AGPL v3
+# SIZEUNITS: METERS
+  CLASS
+    NAME "BP_Gemeinschaftsanlagen_Zuordnung_immer_gA_0"
+    METADATA
+      "se_geometrie" "A"
+      "se_felder" ""
+      "se_sizeunits" "METERS"
+    END
+    MAXSCALEDENOM 2500
+    STYLE
+      OUTLINECOLOR "#000000"
+      OPACITY 100
+      WIDTH 0.2
+      OFFSET -1.5 -99
+      LINECAP BUTT
+      LINEJOIN MITER
+    END
+    STYLE
+      OUTLINECOLOR "#ccd4c7"
+      OPACITY 100
+      WIDTH 1.3
+      OFFSET -0.8 -99
+      LINECAP BUTT
+      LINEJOIN MITER
+    END
+    STYLE
+      OUTLINECOLOR "#000000"
+      OPACITY 100
+      WIDTH 0.2
+      LINECAP BUTT
+      LINEJOIN MITER
+    END
+  END

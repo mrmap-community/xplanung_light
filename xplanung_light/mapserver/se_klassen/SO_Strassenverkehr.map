@@ -1,0 +1,84 @@
+# erzeugt aus den SE-Vorlagen der XPlanBox — Herkunft: xplan-webservices (lat/lon), AGPL v3
+# SIZEUNITS: METERS
+  CLASS
+    NAME "Stra_enverkehrsfl_che_hatDarstellungMitBes_gS_0"
+    METADATA
+      "se_geometrie" "S"
+      "se_felder" "hatDarstellungMitBesondZweckbest"
+      "se_sizeunits" "METERS"
+    END
+    EXPRESSION (("[hatDarstellungMitBesondZweckbest]" = "false"))
+    MAXSCALEDENOM 50000
+    STYLE
+      COLOR "#ffd92f"
+      OPACITY 100
+    END
+    STYLE
+      OUTLINECOLOR "#000000"
+      OPACITY 100
+      WIDTH 0.2
+      LINECAP BUTT
+      LINEJOIN MITER
+    END
+  END
+  CLASS
+    NAME "Verkehrsfl_che_besonderer_Zweckbestimmung_hatDarstellungMitBes_gS_1"
+    METADATA
+      "se_geometrie" "S"
+      "se_felder" "hatDarstellungMitBesondZweckbest"
+      "se_sizeunits" "METERS"
+    END
+    EXPRESSION (("[hatDarstellungMitBesondZweckbest]" = "true"))
+    MAXSCALEDENOM 50000
+    STYLE
+      OUTLINECOLOR "#000000"
+      OPACITY 100
+      WIDTH 0.2
+      LINECAP BUTT
+      LINEJOIN MITER
+    END
+  END
+  CLASS
+    NAME "SO_Strassenverkehr_Linie_immer_gL_2"
+    METADATA
+      "se_geometrie" "L"
+      "se_felder" ""
+      "se_sizeunits" "METERS"
+    END
+    MAXSCALEDENOM 50000
+    STYLE
+      OUTLINECOLOR "#000000"
+      OPACITY 100
+      WIDTH 1.0
+    END
+  END
+  CLASS
+    NAME "SO_Strassenverkehr_Punkt_artDerFestlegungKomp_gP_3"
+    METADATA
+      "se_geometrie" "P"
+      "se_felder" "artDerFestlegungKomplex"
+      "se_sizeunits" "METERS"
+    END
+    EXPRESSION (NOT ("[artDerFestlegungKomplex]" like "%9999%haltestelle%"))
+    MAXSCALEDENOM 50000
+    STYLE
+      SYMBOL "xplan_triangle"
+      COLOR "#000000"
+      OPACITY 100
+      SIZE 2
+    END
+  END
+  CLASS
+    NAME "SO_Strassenverkehr_Haltestelle_artDerFestlegungKomp_gP_4"
+    METADATA
+      "se_geometrie" "P"
+      "se_felder" "artDerFestlegungKomplex"
+      "se_sizeunits" "METERS"
+    END
+    EXPRESSION (("[artDerFestlegungKomplex]" like "%9999%haltestelle%"))
+    MAXSCALEDENOM 50000
+    STYLE
+      SYMBOL "svg_haltestelle_sym"
+      SIZE 6
+    END
+  END

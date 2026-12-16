@@ -1,0 +1,67 @@
+# erzeugt aus den SE-Vorlagen der XPlanBox — Herkunft: xplan-webservices (lat/lon), AGPL v3
+# SIZEUNITS: METERS
+  CLASS
+    NAME "SO_Schienenverkehrsrecht_ebene_gS_0"
+    METADATA
+      "se_geometrie" "S"
+      "se_felder" "ebene"
+      "se_sizeunits" "METERS"
+    END
+    MAXSCALEDENOM 25000
+    STYLE
+      COLOR "#a591b3"
+      OPACITY 100
+    END
+    STYLE
+      OUTLINECOLOR "#000000"
+      WIDTH 0.2
+    END
+  END
+  CLASS
+    NAME "SO_Schienenverkehrsrecht_Punkt_artDerFestlegung_gP_1"
+    METADATA
+      "se_geometrie" "P"
+      "se_felder" "artDerFestlegung"
+      "se_sizeunits" "METERS"
+    END
+    EXPRESSION (NOT (("[artDerFestlegung]" = "1000") OR ("[artDerFestlegung]" = "1001") OR ("[artDerFestlegung]" = "9999")))
+    MAXSCALEDENOM 25000
+    STYLE
+      SYMBOL "xplan_circle"
+      COLOR "#a591b3"
+      OPACITY 100
+      SIZE 40
+    END
+  END
+  CLASS
+    NAME "SO_Schienenverkehrsrecht_Bahnanlage_artDerFestlegung_gP_2"
+    METADATA
+      "se_geometrie" "P"
+      "se_felder" "artDerFestlegung"
+      "se_sizeunits" "METERS"
+    END
+    EXPRESSION (("[artDerFestlegung]" = "1000"))
+    MAXSCALEDENOM 25000
+    STYLE
+      SYMBOL "xplan_circle"
+      COLOR "#a591b3"
+      OPACITY 100
+      SIZE 65
+    END
+  END
+  CLASS
+    NAME "SO_Schienenverkehrsrecht_Peronenbahnhof_artDerFestlegung_gP_3"
+    METADATA
+      "se_geometrie" "P"
+      "se_felder" "artDerFestlegung"
+      "se_sizeunits" "METERS"
+    END
+    EXPRESSION (("[artDerFestlegung]" = "10001"))
+    MAXSCALEDENOM 25000
+    STYLE
+      SYMBOL "xplan_circle"
+      COLOR "#a591b3"
+      OPACITY 100
+      SIZE 60
+    END
+  END

@@ -1,0 +1,30 @@
+# erzeugt aus den SE-Vorlagen der XPlanBox — Herkunft: xplan-webservices (lat/lon), AGPL v3
+# SIZEUNITS: PIXELS
+  CLASS
+    NAME "VR_Verkehrsflughafen_typ_gA_0"
+    METADATA
+      "se_geometrie" "A"
+      "se_felder" "typ"
+      "se_sizeunits" "PIXELS"
+    END
+    EXPRESSION ("[typ]" = "1001")
+    STYLE
+      OUTLINECOLOR "#000000"
+      OPACITY 100
+      WIDTH 2.
+    END
+  END
+  CLASS
+    NAME "VR_Verkehrslandeplatz_typ_gA_1"
+    METADATA
+      "se_geometrie" "A"
+      "se_felder" "typ"
+      "se_sizeunits" "PIXELS"
+    END
+    EXPRESSION ("[typ]" = "5001")
+    STYLE
+      OUTLINECOLOR "#000000"
+      OPACITY 100
+      WIDTH 2.
+    END
+  END

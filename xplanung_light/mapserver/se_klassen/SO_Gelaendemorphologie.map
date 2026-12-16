@@ -1,0 +1,89 @@
+# erzeugt aus den SE-Vorlagen der XPlanBox — Herkunft: xplan-webservices (lat/lon), AGPL v3
+# SIZEUNITS: METERS
+  CLASS
+    NAME "SO_Gelaendemorphologie_Terrassenkante_artDerFestlegung_gA_0"
+    METADATA
+      "se_geometrie" "A"
+      "se_felder" "artDerFestlegung"
+      "se_sizeunits" "METERS"
+    END
+    EXPRESSION ("[artDerFestlegung]" = "1000")
+    MAXSCALEDENOM 25000
+    STYLE
+      SYMBOL "xplan_circle"
+      COLOR "#ff3333"
+      SIZE 3
+      GAP -4.0
+      OFFSET -1.6 -99
+    END
+    STYLE
+      OUTLINECOLOR "#ff3333"
+      OPACITY 100
+      WIDTH 0.25
+      LINECAP BUTT
+      LINEJOIN ROUND
+    END
+  END
+  CLASS
+    NAME "SO_Gelaendemorphologie_Rinne_artDerFestlegung_gA_1"
+    METADATA
+      "se_geometrie" "A"
+      "se_felder" "artDerFestlegung"
+      "se_sizeunits" "METERS"
+    END
+    EXPRESSION ("[artDerFestlegung]" = "1100")
+    MAXSCALEDENOM 25000
+    STYLE
+      SYMBOL "xplan_circle"
+      COLOR "#b85b00"
+      SIZE 4
+      GAP -9.0
+    END
+    STYLE
+      OUTLINECOLOR "#b85b00"
+      OPACITY 100
+      WIDTH 0.25
+      LINECAP BUTT
+      LINEJOIN ROUND
+    END
+  END
+  CLASS
+    NAME "SO_Gelaendemorphologie_Ehemalige_Maeander_artDerFestlegung_gA_2"
+    METADATA
+      "se_geometrie" "A"
+      "se_felder" "artDerFestlegung"
+      "se_sizeunits" "METERS"
+    END
+    EXPRESSION ("[artDerFestlegung]" = "1200")
+    MAXSCALEDENOM 25000
+    STYLE
+      SYMBOL "xplan_circle"
+      COLOR "#b85b00"
+      SIZE 1
+      GAP -1.25
+      OFFSET -0.50 -99
+    END
+    STYLE
+      OUTLINECOLOR "#b85b00"
+      OPACITY 100
+      WIDTH 0.25
+      LINECAP BUTT
+      LINEJOIN ROUND
+    END
+  END
+  CLASS
+    NAME "SO_Gelaendemorphologie_Andere_artDerFestlegung_gA_3"
+    METADATA
+      "se_geometrie" "A"
+      "se_felder" "artDerFestlegung"
+      "se_sizeunits" "METERS"
+    END
+    MAXSCALEDENOM 25000
+    STYLE
+      OUTLINECOLOR "#ff3333"
+      OPACITY 100
+      WIDTH 0.25
+      LINECAP BUTT
+      LINEJOIN ROUND
+    END
+  END

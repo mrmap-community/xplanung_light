@@ -1,0 +1,25 @@
+# erzeugt aus den SE-Vorlagen der XPlanBox — Herkunft: xplan-webservices (lat/lon), AGPL v3
+# SIZEUNITS: METERS
+  CLASS
+    NAME "BP_Immissionsschutz_immer_gS_0"
+    METADATA
+      "se_geometrie" "S"
+      "se_felder" ""
+      "se_sizeunits" "METERS"
+    END
+    MAXSCALEDENOM 2500
+    STYLE
+      SYMBOL "xplan_triangle"
+      COLOR "#000000"
+      SIZE 2
+      GAP -9.0
+      OFFSET -1.2 -99
+    END
+    STYLE
+      OUTLINECOLOR "#000000"
+      OPACITY 100
+      WIDTH 0.3
+      LINECAP BUTT
+      LINEJOIN MITER
+    END
+  END

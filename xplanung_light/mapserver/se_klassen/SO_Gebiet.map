@@ -1,0 +1,52 @@
+# erzeugt aus den SE-Vorlagen der XPlanBox — Herkunft: xplan-webservices (lat/lon), AGPL v3
+# SIZEUNITS: METERS
+  CLASS
+    NAME "SO_Gebiet_immer_gA_0"
+    METADATA
+      "se_geometrie" "A"
+      "se_felder" ""
+      "se_sizeunits" "METERS"
+    END
+    MAXSCALEDENOM 25000
+    STYLE
+      OUTLINECOLOR "#000000"
+      WIDTH 0.2
+    END
+  END
+  CLASS
+    NAME "Erhaltungsbereich_gebietsArt_gS_1"
+    METADATA
+      "se_geometrie" "S"
+      "se_felder" "gebietsArt"
+      "se_sizeunits" "METERS"
+    END
+    EXPRESSION ((("[gebietsArt]" = "1999") OR ("[gebietsArt]" = "2000") OR ("[gebietsArt]" = "2100") OR ("[gebietsArt]" = "2200") OR ("[gebietsArt]" like "1700%")))
+    MAXSCALEDENOM 25000
+    STYLE
+      OUTLINECOLOR "#000000"
+      OPACITY 100
+      WIDTH 2
+      OFFSET -1 -99
+      LINECAP BUTT
+      LINEJOIN MITER
+    END
+    STYLE
+      OUTLINECOLOR "#e0335b"
+      OPACITY 100
+      WIDTH 1.6
+      OFFSET -1 -99
+      LINECAP BUTT
+      LINEJOIN MITER
+    END
+    STYLE
+      OUTLINECOLOR "#000000"
+      OPACITY 100
+      WIDTH 2
+      OFFSET -1 -99
+      LINECAP BUTT
+      LINEJOIN MITER
+      PATTERN
+        0.2 5.0
+      END
+    END
+  END

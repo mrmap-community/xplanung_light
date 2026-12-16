@@ -1,0 +1,25 @@
+# erzeugt aus den SE-Vorlagen der XPlanBox — Herkunft: xplan-webservices (lat/lon), AGPL v3
+# SIZEUNITS: METERS
+  CLASS
+    NAME "BP_Wegerecht_istSchmal_gS_0"
+    METADATA
+      "se_geometrie" "S"
+      "se_felder" "istSchmal"
+      "se_sizeunits" "METERS"
+    END
+    EXPRESSION (NOT ("[istSchmal]" = "true"))
+    MAXSCALEDENOM 2500
+    STYLE
+      SYMBOL "xplan_circle"
+      SIZE 3
+      GAP -5.0
+      OFFSET -0.75 -99
+    END
+    STYLE
+      OUTLINECOLOR "#000000"
+      OPACITY 100
+      WIDTH 0.2
+      LINECAP BUTT
+      LINEJOIN MITER
+    END
+  END

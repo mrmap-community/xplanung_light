@@ -1,0 +1,30 @@
+# erzeugt aus den SE-Vorlagen der XPlanBox — Herkunft: xplan-webservices (lat/lon), AGPL v3
+# SIZEUNITS: PIXELS
+  CLASS
+    NAME "Vorbehaltsgebiet_Erholung_gebietsTyp_gA_0"
+    METADATA
+      "se_geometrie" "A"
+      "se_felder" "gebietsTyp"
+      "se_sizeunits" "PIXELS"
+    END
+    EXPRESSION ("[gebietsTyp]" = "1100")
+    STYLE
+      OUTLINECOLOR "#64c800"
+      OPACITY 100
+      WIDTH 1.
+    END
+  END
+  CLASS
+    NAME "Vorranggebiet_Erholung_gebietsTyp_gA_1"
+    METADATA
+      "se_geometrie" "A"
+      "se_felder" "gebietsTyp"
+      "se_sizeunits" "PIXELS"
+    END
+    EXPRESSION ("[gebietsTyp]" = "1000")
+    STYLE
+      OUTLINECOLOR "#64c800"
+      OPACITY 100
+      WIDTH 1.5
+    END
+  END

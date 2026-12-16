@@ -1,0 +1,14 @@
+# erzeugt aus den SE-Vorlagen der XPlanBox — Herkunft: xplan-webservices (lat/lon), AGPL v3
+# SIZEUNITS: PIXELS
+  CLASS
+    NAME "BP_FlaecheOhneFestsetzung_immer_gA_0"
+    METADATA
+      "se_geometrie" "A"
+      "se_felder" ""
+      "se_sizeunits" "PIXELS"
+    END
+    MAXSCALEDENOM 25000
+    STYLE
+      OUTLINECOLOR "#000000"
+    END
+  END

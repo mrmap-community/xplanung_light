@@ -1,0 +1,28 @@
+# erzeugt aus den SE-Vorlagen der XPlanBox — Herkunft: xplan-webservices (lat/lon), AGPL v3
+# SIZEUNITS: METERS
+  CLASS
+    NAME "BP_Aufsch_ttungsfl_che_immer_gA_0"
+    METADATA
+      "se_geometrie" "A"
+      "se_felder" ""
+      "se_sizeunits" "METERS"
+    END
+    MAXSCALEDENOM 2500
+    STYLE
+      OUTLINECOLOR "#000000"
+      WIDTH 0.2
+    END
+    STYLE
+      SYMBOL "xplan_triangle"
+      COLOR "#000000"
+      SIZE 2
+      GAP -3.5
+      OFFSET -2.1 -99
+      ANGLE -180.0
+    END
+    STYLE
+      OUTLINECOLOR "#000000"
+      WIDTH 0.2
+      OFFSET -3.6 -99
+    END
+  END

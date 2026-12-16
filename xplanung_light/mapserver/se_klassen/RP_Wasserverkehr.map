@@ -1,0 +1,94 @@
+# erzeugt aus den SE-Vorlagen der XPlanBox — Herkunft: xplan-webservices (lat/lon), AGPL v3
+# SIZEUNITS: PIXELS
+  CLASS
+    NAME "VR_SeeBinnenhafen_gebietsTyptyp_gA_0"
+    METADATA
+      "se_geometrie" "A"
+      "se_felder" "gebietsTyp,typ"
+      "se_sizeunits" "PIXELS"
+    END
+    EXPRESSION (("[gebietsTyp]" = "1000") AND (("[typ]" = "1001") OR ("[typ]" = "1002")))
+    STYLE
+      OUTLINECOLOR "#000000"
+      OPACITY 100
+      WIDTH 2.
+    END
+  END
+  CLASS
+    NAME "VR_Hafen_reg_bedeutsamkeitgebiets_gA_1"
+    METADATA
+      "se_geometrie" "A"
+      "se_felder" "bedeutsamkeit,gebietsTyp,typ"
+      "se_sizeunits" "PIXELS"
+    END
+    EXPRESSION (("[gebietsTyp]" = "1000") AND ("[typ]" = "1000") AND ("[bedeutsamkeit]" = "1000"))
+    STYLE
+      OUTLINECOLOR "#000000"
+      OPACITY 100
+      WIDTH 2.
+    END
+  END
+  CLASS
+    NAME "VR_Umschlagplatz_gebietsTyptyp_gA_2"
+    METADATA
+      "se_geometrie" "A"
+      "se_felder" "gebietsTyp,typ"
+      "se_sizeunits" "PIXELS"
+    END
+    EXPRESSION (("[gebietsTyp]" = "1000") AND ("[typ]" = "2000"))
+    STYLE
+      OUTLINECOLOR "#000000"
+      OPACITY 100
+      WIDTH 2.
+    END
+  END
+  CLASS
+    NAME "VR_Schifffahrt_gebietsTyptyp_gA_3"
+    METADATA
+      "se_geometrie" "A"
+      "se_felder" "gebietsTyp,typ"
+      "se_sizeunits" "PIXELS"
+    END
+    EXPRESSION (("[gebietsTyp]" = "1000") AND ("[typ]" = "4000"))
+    MINSCALEDENOM 40000
+    MAXSCALEDENOM 2000000
+    STYLE
+      COLOR "#5f96e6"
+      OPACITY 100
+    END
+  END
+  CLASS
+    NAME "Vorranggebiet_Schifffahrt_gebietsTyptyp_gA_4"
+    METADATA
+      "se_geometrie" "A"
+      "se_felder" "gebietsTyp,typ"
+      "se_sizeunits" "PIXELS"
+    END
+    EXPRESSION (("[gebietsTyp]" = "1000") AND ("[typ]" = "4000"))
+    MINSCALEDENOM 35000
+    MAXSCALEDENOM 75000
+    STYLE
+      OUTLINECOLOR "#00a0ff"
+      OPACITY 100
+      WIDTH 6
+    END
+  END
+  CLASS
+    NAME "Vorbehaltsgebiet_Schifffahrt_gebietsTyptyp_gA_5"
+    METADATA
+      "se_geometrie" "A"
+      "se_felder" "gebietsTyp,typ"
+      "se_sizeunits" "PIXELS"
+    END
+    EXPRESSION (("[gebietsTyp]" = "1100") AND ("[typ]" = "4000"))
+    MINSCALEDENOM 35000
+    MAXSCALEDENOM 75000
+    STYLE
+      OUTLINECOLOR "#00a0ff"
+      OPACITY 100
+      WIDTH 6
+      PATTERN
+        50.0 8.0
+      END
+    END
+  END
