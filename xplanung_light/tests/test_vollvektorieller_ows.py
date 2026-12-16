@@ -923,6 +923,65 @@ class StilwahlTests(TestCase):
                                 {"SERVICE": "WMS", "REQUEST": "GetCapabilities"}
                                 ).status_code, 404)
 
+    def test_fehlender_eintrag_laesst_den_dienst_arbeiten(self):
+        """Was: XPLANUNG_LIGHT_CONFIG ohne den Schluessel plan_ows_styles — so,
+        wie eine Produktionsdatei das Woerterbuch ersetzt statt es zu ergaenzen
+        (die Suite selbst macht das in test_produktionshaertung.py vor). Warum:
+        vor der Stil-Auswahl brauchte der Plan-OWS diesen Schluessel nicht. Ein
+        Installationsstand, der ihn nicht kennt, darf den Dienst nicht fuer
+        jeden Plan abschalten; gefordert war 404 nur fuer einen ausdruecklich
+        deaktivierten Stil. Erwartung: /ows/ zeichnet weiter (200), und
+        plan_ows_stile() liefert die umgesetzten Stile."""
+        from django.conf import settings
+        from xplanung_light.helper.vollvektoriell import plan_ows_stile
+        config = {k: v for k, v in settings.XPLANUNG_LIGHT_CONFIG.items()
+                  if k != "plan_ows_styles"}
+        self.assertNotIn("plan_ows_styles", config)
+        plan = plan_mit_gml()
+        with override_settings(XPLANUNG_LIGHT_CONFIG=config):
+            self.assertEqual(plan_ows_stile(), ["sld", "mapfile"])
+            antwort = self.client.get(
+                "/bplan/%d/ows/" % plan.pk,
+                {"SERVICE": "WMS", "VERSION": "1.3.0", "REQUEST": "GetCapabilities"})
+            self.assertEqual(antwort.status_code, 200,
+                             "Dienst tot, weil ein optionaler Einstellungs-"
+                             "schluessel fehlt — 404-Koerper: %s"
+                             % antwort.content[:300].decode(errors="replace"))
+            # GetCapabilities allein genuegt nicht: der View koennte einen
+            # Mapfile-Text liefern, der beim Zeichnen leer bleibt.
+            karte = self.client.get(
+                "/bplan/%d/ows/" % plan.pk,
+                {"SERVICE": "WMS", "VERSION": "1.3.0", "REQUEST": "GetMap",
+                 "LAYERS": "BP_BaugebietsTeilFlaeche,BP_StrassenVerkehrsFlaeche",
+                 "BBOX": "51.4886,6.767,51.4916,6.7747", "WIDTH": "300",
+                 "HEIGHT": "300", "CRS": "EPSG:4326", "FORMAT": "image/png",
+                 "STYLES": ","})
+            mapserver_sitzungen_schliessen()
+            self.assertEqual(karte.status_code, 200)
+            self.assertEqual(karte["Content-Type"], "image/png")
+            self.assertGreater(len(karte.content), 5000,
+                               "PNG ohne Bildinhalt — der Default-Stil greift nicht")
+
+    def test_detailseite_ohne_link_ohne_eingerichteten_stil(self):
+        """Was: plan_ows_styles auf [] gestellt, danach die Plan-Detailseite.
+        Warum: die Seite haengt ihren WMS-Link an ows_verfuegbar_fuer_plan(),
+        der die Stil-Registry nicht kannte — die Buergerin sieht dann einen
+        WMS-Dienst, der beim Klick 404 gibt (derselbe Alt-Hamborn-Fehler, den
+        test_detailseite_ohne_link_ohne_wirksamkeit fuer das Datum schliesst,
+        hier ueber die Zeichenvorschrift). Erwartung: kein bplan-ows-Link."""
+        from django.conf import settings
+        from django.urls import reverse
+        config = dict(settings.XPLANUNG_LIGHT_CONFIG)
+        config["plan_ows_styles"] = []
+        plan = plan_mit_gml()
+        with override_settings(XPLANUNG_LIGHT_CONFIG=config):
+            leere_caches()
+            antwort = self.client.get(
+                reverse("bplan-detail", kwargs={"pk": plan.pk}))
+            self.assertEqual(antwort.status_code, 200)
+            self.assertNotIn(reverse("bplan-ows", kwargs={"pk": plan.pk}),
+                             antwort.content.decode())
+
     def test_cache_trennt_nach_stil(self):
         """Beide Stile dürfen sich nicht im Mapfile-Cache überdecken: der
         zweite Aufruf muss dasselbe liefern wie der erste ohne Cache."""
