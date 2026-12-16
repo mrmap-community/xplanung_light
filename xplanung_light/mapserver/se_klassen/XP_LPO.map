@@ -1,0 +1,78 @@
+# erzeugt aus den SE-Vorlagen der XPlanBox — Herkunft: xplan-webservices (lat/lon), AGPL v3
+# SIZEUNITS: PIXELS
+  CLASS
+    NAME "BP_Linienhaftes_Pr_sentationsobjekt_immer_gA_0"
+    METADATA
+      "se_geometrie" "A"
+      "se_felder" ""
+      "se_sizeunits" "PIXELS"
+    END
+    MAXSCALEDENOM 2500
+    STYLE
+      OUTLINECOLOR "#000000"
+      OPACITY 100
+      WIDTH 1.5
+      LINECAP BUTT
+      LINEJOIN ROUND
+    END
+  END
+  CLASS
+    NAME "FP_Linienhaftes_Pr_sentationsobjekt_immer_gA_1"
+    METADATA
+      "se_geometrie" "A"
+      "se_felder" ""
+      "se_sizeunits" "PIXELS"
+    END
+    STYLE
+      OUTLINECOLOR "#b1b1b1"
+      OPACITY 100
+      WIDTH 1.5
+      LINECAP BUTT
+      LINEJOIN ROUND
+    END
+  END
+  CLASS
+    NAME "LP_Linienhaftes_Pr_sentationsobjekt_immer_gA_2"
+    METADATA
+      "se_geometrie" "A"
+      "se_felder" ""
+      "se_sizeunits" "PIXELS"
+    END
+    STYLE
+      OUTLINECOLOR "#b1b1b1"
+      OPACITY 100
+      WIDTH 1.5
+      LINECAP BUTT
+      LINEJOIN ROUND
+    END
+  END
+  CLASS
+    NAME "RP_Linienhaftes_Pr_sentationsobjekt_immer_gA_3"
+    METADATA
+      "se_geometrie" "A"
+      "se_felder" ""
+      "se_sizeunits" "PIXELS"
+    END
+    STYLE
+      OUTLINECOLOR "#b1b1b1"
+      OPACITY 100
+      WIDTH 1.5
+      LINECAP BUTT
+      LINEJOIN ROUND
+    END
+  END
+  CLASS
+    NAME "SO_Linienhaftes_Pr_sentationsobjekt_immer_gA_4"
+    METADATA
+      "se_geometrie" "A"
+      "se_felder" ""
+      "se_sizeunits" "PIXELS"
+    END
+    STYLE
+      OUTLINECOLOR "#b1b1b1"
+      OPACITY 100
+      WIDTH 1.5
+      LINECAP BUTT
+      LINEJOIN ROUND
+    END
+  END

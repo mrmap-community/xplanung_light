@@ -1,0 +1,371 @@
+# erzeugt aus den SE-Vorlagen der XPlanBox — Herkunft: xplan-webservices (lat/lon), AGPL v3
+# SIZEUNITS: METERS
+  CLASS
+    NAME "FP_Wohnbaufl_che_allgArtDerBaulNutzun_gA_0"
+    METADATA
+      "se_geometrie" "A"
+      "se_felder" "allgArtDerBaulNutzung,vonGenehmigungAusgenommen"
+      "se_sizeunits" "METERS"
+    END
+    MAXSCALEDENOM 50000
+    STYLE
+      COLOR "#cf9377"
+      OPACITY 100
+    END
+    STYLE
+      OUTLINECOLOR "#000000"
+      OPACITY 100
+      WIDTH 1.0
+    END
+  END
+  CLASS
+    NAME "FP_Gemischte_Baufl_che_allgArtDerBaulNutzun_gA_1"
+    METADATA
+      "se_geometrie" "A"
+      "se_felder" "allgArtDerBaulNutzung,vonGenehmigungAusgenommen"
+      "se_sizeunits" "METERS"
+    END
+    MAXSCALEDENOM 50000
+    STYLE
+      COLOR "#d5a744"
+      OPACITY 100
+    END
+    STYLE
+      OUTLINECOLOR "#000000"
+      OPACITY 100
+      WIDTH 1.0
+      PATTERN
+        1.0 1.0
+      END
+    END
+  END
+  CLASS
+    NAME "FP_Gewerbliche_Baufl_che_allgArtDerBaulNutzun_gA_2"
+    METADATA
+      "se_geometrie" "A"
+      "se_felder" "allgArtDerBaulNutzung,vonGenehmigungAusgenommen"
+      "se_sizeunits" "METERS"
+    END
+    MAXSCALEDENOM 50000
+    STYLE
+      COLOR "#a6a596"
+      OPACITY 100
+    END
+    STYLE
+      OUTLINECOLOR "#000000"
+      OPACITY 100
+      WIDTH 1.0
+      PATTERN
+        1.0 1.0
+      END
+    END
+  END
+  CLASS
+    NAME "FP_Sonderbaufl_che_allgArtDerBaulNutzun_gA_3"
+    METADATA
+      "se_geometrie" "A"
+      "se_felder" "allgArtDerBaulNutzung,vonGenehmigungAusgenommen"
+      "se_sizeunits" "METERS"
+    END
+    MAXSCALEDENOM 50000
+    STYLE
+      COLOR "#fe7f26"
+      OPACITY 100
+    END
+    STYLE
+      OUTLINECOLOR "#000000"
+      OPACITY 100
+      WIDTH 1.0
+      PATTERN
+        1.0 1.0
+      END
+    END
+  END
+  CLASS
+    NAME "FP_Sonstige_Baufl_che_allgArtDerBaulNutzun_gA_4"
+    METADATA
+      "se_geometrie" "A"
+      "se_felder" "allgArtDerBaulNutzung,vonGenehmigungAusgenommen"
+      "se_sizeunits" "METERS"
+    END
+    MAXSCALEDENOM 50000
+    STYLE
+      COLOR "#ffffff"
+      OPACITY 100
+    END
+    STYLE
+      OUTLINECOLOR "#000000"
+      OPACITY 100
+      WIDTH 1.0
+      PATTERN
+        1.0 1.0
+      END
+    END
+  END
+  CLASS
+    NAME "FP_Kleinsiedlungsgebiet_allgArtDerBaulNutzun_gA_5"
+    METADATA
+      "se_geometrie" "A"
+      "se_felder" "allgArtDerBaulNutzung,besondereArtDerBaulNutzung,vonGenehmigungAusgenommen"
+      "se_sizeunits" "METERS"
+    END
+    MAXSCALEDENOM 50000
+    STYLE
+      COLOR "#cf9377"
+      OPACITY 100
+    END
+    STYLE
+      OUTLINECOLOR "#000000"
+      OPACITY 100
+      WIDTH 1.0
+      PATTERN
+        1.0 1.0
+      END
+    END
+  END
+  CLASS
+    NAME "FP_Reines_Wohngebiet_allgArtDerBaulNutzun_gA_6"
+    METADATA
+      "se_geometrie" "A"
+      "se_felder" "allgArtDerBaulNutzung,besondereArtDerBaulNutzung,vonGenehmigungAusgenommen"
+      "se_sizeunits" "METERS"
+    END
+    MAXSCALEDENOM 50000
+    STYLE
+      COLOR "#cf9377"
+      OPACITY 100
+    END
+    STYLE
+      OUTLINECOLOR "#000000"
+      OPACITY 100
+      WIDTH 1.0
+      PATTERN
+        1.0 1.0
+      END
+    END
+  END
+  CLASS
+    NAME "FP_Allgemeines_Wohngebiet_allgArtDerBaulNutzun_gA_7"
+    METADATA
+      "se_geometrie" "A"
+      "se_felder" "allgArtDerBaulNutzung,besondereArtDerBaulNutzung,vonGenehmigungAusgenommen"
+      "se_sizeunits" "METERS"
+    END
+    MAXSCALEDENOM 50000
+    STYLE
+      COLOR "#cf9377"
+      OPACITY 100
+    END
+    STYLE
+      OUTLINECOLOR "#000000"
+      OPACITY 100
+      WIDTH 1.0
+      PATTERN
+        1.0 1.0
+      END
+    END
+  END
+  CLASS
+    NAME "FP_Besonderes_Wohngebiet_allgArtDerBaulNutzun_gA_8"
+    METADATA
+      "se_geometrie" "A"
+      "se_felder" "allgArtDerBaulNutzung,besondereArtDerBaulNutzung,vonGenehmigungAusgenommen"
+      "se_sizeunits" "METERS"
+    END
+    MAXSCALEDENOM 50000
+    STYLE
+      COLOR "#cf9377"
+      OPACITY 100
+    END
+    STYLE
+      OUTLINECOLOR "#000000"
+      OPACITY 100
+      WIDTH 1.0
+      PATTERN
+        1.0 1.0
+      END
+    END
+  END
+  CLASS
+    NAME "FP_Dorfgebiet_allgArtDerBaulNutzun_gA_9"
+    METADATA
+      "se_geometrie" "A"
+      "se_felder" "allgArtDerBaulNutzung,besondereArtDerBaulNutzung,vonGenehmigungAusgenommen"
+      "se_sizeunits" "METERS"
+    END
+    MAXSCALEDENOM 50000
+    STYLE
+      COLOR "#d5a744"
+      OPACITY 100
+    END
+    STYLE
+      OUTLINECOLOR "#000000"
+      OPACITY 100
+      WIDTH 1.0
+      PATTERN
+        1.0 1.0
+      END
+    END
+  END
+  CLASS
+    NAME "FP_Mischgebiete_allgArtDerBaulNutzun_gA_10"
+    METADATA
+      "se_geometrie" "A"
+      "se_felder" "allgArtDerBaulNutzung,besondereArtDerBaulNutzung,vonGenehmigungAusgenommen"
+      "se_sizeunits" "METERS"
+    END
+    MAXSCALEDENOM 50000
+    STYLE
+      COLOR "#d5a744"
+      OPACITY 100
+    END
+    STYLE
+      OUTLINECOLOR "#000000"
+      OPACITY 100
+      WIDTH 1.0
+      PATTERN
+        1.0 1.0
+      END
+    END
+  END
+  CLASS
+    NAME "FP_Kerngebiete_allgArtDerBaulNutzun_gA_11"
+    METADATA
+      "se_geometrie" "A"
+      "se_felder" "allgArtDerBaulNutzung,besondereArtDerBaulNutzung,vonGenehmigungAusgenommen"
+      "se_sizeunits" "METERS"
+    END
+    MAXSCALEDENOM 50000
+    STYLE
+      COLOR "#d5a744"
+      OPACITY 100
+    END
+    STYLE
+      OUTLINECOLOR "#000000"
+      OPACITY 100
+      WIDTH 1.0
+      PATTERN
+        1.0 1.0
+      END
+    END
+  END
+  CLASS
+    NAME "FP_Gewerbegebiet_allgArtDerBaulNutzun_gA_12"
+    METADATA
+      "se_geometrie" "A"
+      "se_felder" "allgArtDerBaulNutzung,besondereArtDerBaulNutzung,vonGenehmigungAusgenommen"
+      "se_sizeunits" "METERS"
+    END
+    MAXSCALEDENOM 50000
+    STYLE
+      COLOR "#a6a596"
+      OPACITY 100
+    END
+    STYLE
+      OUTLINECOLOR "#000000"
+      OPACITY 100
+      WIDTH 1.0
+      PATTERN
+        1.0 1.0
+      END
+    END
+  END
+  CLASS
+    NAME "FP_Industriegebiete_allgArtDerBaulNutzun_gA_13"
+    METADATA
+      "se_geometrie" "A"
+      "se_felder" "allgArtDerBaulNutzung,besondereArtDerBaulNutzung,vonGenehmigungAusgenommen"
+      "se_sizeunits" "METERS"
+    END
+    MAXSCALEDENOM 50000
+    STYLE
+      COLOR "#a6a596"
+      OPACITY 100
+    END
+    STYLE
+      OUTLINECOLOR "#000000"
+      OPACITY 100
+      WIDTH 1.0
+      PATTERN
+        1.0 1.0
+      END
+    END
+  END
+  CLASS
+    NAME "FP_Sondergebiet_Erholung_allgArtDerBaulNutzun_gA_14"
+    METADATA
+      "se_geometrie" "A"
+      "se_felder" "allgArtDerBaulNutzung,besondereArtDerBaulNutzung,vonGenehmigungAusgenommen"
+      "se_sizeunits" "METERS"
+    END
+    MAXSCALEDENOM 50000
+    STYLE
+      COLOR "#fe7f26"
+      OPACITY 100
+    END
+    STYLE
+      OUTLINECOLOR "#000000"
+      OPACITY 100
+      WIDTH 1.0
+      PATTERN
+        1.0 1.0
+      END
+    END
+  END
+  CLASS
+    NAME "FP_Sondergebiet_Sonstiges_allgArtDerBaulNutzun_gA_15"
+    METADATA
+      "se_geometrie" "A"
+      "se_felder" "allgArtDerBaulNutzung,besondereArtDerBaulNutzung,vonGenehmigungAusgenommen"
+      "se_sizeunits" "METERS"
+    END
+    MAXSCALEDENOM 50000
+    STYLE
+      COLOR "#fe7f26"
+      OPACITY 100
+    END
+    STYLE
+      OUTLINECOLOR "#000000"
+      OPACITY 100
+      WIDTH 1.0
+      PATTERN
+        1.0 1.0
+      END
+    END
+  END
+  CLASS
+    NAME "FP_Sonstiges_Gebiet_allgArtDerBaulNutzun_gA_16"
+    METADATA
+      "se_geometrie" "A"
+      "se_felder" "allgArtDerBaulNutzung,besondereArtDerBaulNutzung,vonGenehmigungAusgenommen"
+      "se_sizeunits" "METERS"
+    END
+    MAXSCALEDENOM 50000
+    STYLE
+      OUTLINECOLOR "#000000"
+      OPACITY 100
+      WIDTH 1.0
+      PATTERN
+        1.0 1.0
+      END
+    END
+  END
+  CLASS
+    NAME "FP_VonGenehmigungAusgenommen_vonGenehmigungAusgen_gA_17"
+    METADATA
+      "se_geometrie" "A"
+      "se_felder" "vonGenehmigungAusgenommen"
+      "se_sizeunits" "METERS"
+    END
+    EXPRESSION ("[vonGenehmigungAusgenommen]" = "true")
+    MAXSCALEDENOM 50000
+    STYLE
+      COLOR "#ffffff"
+      OPACITY 100
+    END
+    STYLE
+      OUTLINECOLOR "#000000"
+      OPACITY 100
+      WIDTH 1.0
+    END
+  END

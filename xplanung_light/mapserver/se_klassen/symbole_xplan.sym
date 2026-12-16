@@ -1,0 +1,483 @@
+SYMBOLSET
+  SYMBOL
+    NAME "xplan_circle"
+    TYPE ELLIPSE
+    FILLED TRUE
+    POINTS
+      1 1
+    END
+  END
+  SYMBOL
+    NAME "xplan_triangle"
+    TYPE VECTOR
+    FILLED TRUE
+    POINTS
+      0 1
+      0.5 0
+      1 1
+      0 1
+    END
+  END
+  SYMBOL
+    NAME "xplan_square"
+    TYPE VECTOR
+    FILLED TRUE
+    POINTS
+      0 0
+      0 1
+      1 1
+      1 0
+      0 0
+    END
+  END
+  SYMBOL
+    NAME "xplan_cross"
+    TYPE VECTOR
+    POINTS
+      0 0.5
+      1 0.5
+    END
+    POINTS
+      0.5 0
+      0.5 1
+    END
+  END
+  SYMBOL
+    NAME "xplan_x"
+    TYPE VECTOR
+    POINTS
+      0 0
+      1 1
+    END
+    POINTS
+      0 1
+      1 0
+    END
+  END
+
+  SYMBOL
+    NAME "svg_abgrabungbs_sym"
+    TYPE SVG
+    IMAGE "symbols/abgrabungbs_sym.svg"
+  END
+  SYMBOL
+    NAME "svg_abstandsfl_rs"
+    TYPE SVG
+    IMAGE "symbols/abstandsfl_rs.svg"
+  END
+  SYMBOL
+    NAME "svg_abstandsmass"
+    TYPE SVG
+    IMAGE "symbols/abstandsmass.svg"
+  END
+  SYMBOL
+    NAME "svg_anpassungklimawandel_erhalt"
+    TYPE PIXMAP
+    IMAGE "symbols/anpassungklimawandel-erhalt.png"
+  END
+  SYMBOL
+    NAME "svg_anpflanzbinderhasons_sym"
+    TYPE SVG
+    IMAGE "symbols/anpflanzbinderhasons_sym.svg"
+  END
+  SYMBOL
+    NAME "svg_anpflanzbinderhastr_sym"
+    TYPE SVG
+    IMAGE "symbols/anpflanzbinderhastr_sym.svg"
+  END
+  SYMBOL
+    NAME "svg_anpflanzbinderhbesons_sym"
+    TYPE SVG
+    IMAGE "symbols/anpflanzbinderhbesons_sym.svg"
+  END
+  SYMBOL
+    NAME "svg_anpflanzbinderhbestr_sym"
+    TYPE SVG
+    IMAGE "symbols/anpflanzbinderhbestr_sym.svg"
+  END
+  SYMBOL
+    NAME "svg_bauverbotszone"
+    TYPE PIXMAP
+    IMAGE "symbols/bauverbotszone.png"
+  END
+  SYMBOL
+    NAME "svg_berohneeinausflin_sym"
+    TYPE SVG
+    IMAGE "symbols/berohneeinausflin_sym.svg"
+  END
+  SYMBOL
+    NAME "svg_d_sym"
+    TYPE SVG
+    IMAGE "symbols/d_sym.svg"
+  END
+  SYMBOL
+    NAME "svg_denkmalscheinzelanl_sym"
+    TYPE SVG
+    IMAGE "symbols/denkmalscheinzelanl_sym.svg"
+  END
+  SYMBOL
+    NAME "svg_denkmalschens_sym"
+    TYPE SVG
+    IMAGE "symbols/denkmalschens_sym.svg"
+  END
+  SYMBOL
+    NAME "svg_einfberlin_as"
+    TYPE SVG
+    IMAGE "symbols/einfberlin_as.svg"
+  END
+  SYMBOL
+    NAME "svg_einfberlin_es"
+    TYPE SVG
+    IMAGE "symbols/einfberlin_es.svg"
+  END
+  SYMBOL
+    NAME "svg_erhaltungsber_sym"
+    TYPE SVG
+    IMAGE "symbols/erhaltungsber_sym.svg"
+  END
+  SYMBOL
+    NAME "svg_firstlin_sym"
+    TYPE SVG
+    IMAGE "symbols/firstlin_sym.svg"
+  END
+  SYMBOL
+    NAME "svg_gelaendemorphologie_rinne"
+    TYPE SVG
+    IMAGE "symbols/gelaendemorphologie-rinne.svg"
+  END
+  SYMBOL
+    NAME "svg_gelaendemorphologie_terrassenkanten"
+    TYPE SVG
+    IMAGE "symbols/gelaendemorphologie-terrassenkanten.svg"
+  END
+  SYMBOL
+    NAME "svg_gembedarfsflfeu_sym"
+    TYPE SVG
+    IMAGE "symbols/gembedarfsflfeu_sym.svg"
+  END
+  SYMBOL
+    NAME "svg_gembedarfsflges_sym"
+    TYPE SVG
+    IMAGE "symbols/gembedarfsflges_sym.svg"
+  END
+  SYMBOL
+    NAME "svg_gembedarfsflkirch_sym"
+    TYPE SVG
+    IMAGE "symbols/gembedarfsflkirch_sym.svg"
+  END
+  SYMBOL
+    NAME "svg_gembedarfsflkult_sym"
+    TYPE SVG
+    IMAGE "symbols/gembedarfsflkult_sym.svg"
+  END
+  SYMBOL
+    NAME "svg_gembedarfsfloeff_sym"
+    TYPE SVG
+    IMAGE "symbols/gembedarfsfloeff_sym.svg"
+  END
+  SYMBOL
+    NAME "svg_gembedarfsflschule_sym"
+    TYPE SVG
+    IMAGE "symbols/gembedarfsflschule_sym.svg"
+  END
+  SYMBOL
+    NAME "svg_gembedarfsflschutzb_sym"
+    TYPE SVG
+    IMAGE "symbols/gembedarfsflschutzb_sym.svg"
+  END
+  SYMBOL
+    NAME "svg_gembedarfsflsoz_sym"
+    TYPE SVG
+    IMAGE "symbols/gembedarfsflsoz_sym.svg"
+  END
+  SYMBOL
+    NAME "svg_gembedarfsflspo_sym"
+    TYPE SVG
+    IMAGE "symbols/gembedarfsflspo_sym.svg"
+  END
+  SYMBOL
+    NAME "svg_gruenfl_bg"
+    TYPE SVG
+    IMAGE "symbols/gruenfl_bg.svg"
+  END
+  SYMBOL
+    NAME "svg_gruenflbadpl_sym"
+    TYPE SVG
+    IMAGE "symbols/gruenflbadpl_sym.svg"
+  END
+  SYMBOL
+    NAME "svg_gruenflboeschung_sym"
+    TYPE SVG
+    IMAGE "symbols/gruenflboeschung_sym.svg"
+  END
+  SYMBOL
+    NAME "svg_gruenflbolzpl_sym"
+    TYPE SVG
+    IMAGE "symbols/gruenflbolzpl_sym.svg"
+  END
+  SYMBOL
+    NAME "svg_gruenfldakleingar_sym"
+    TYPE SVG
+    IMAGE "symbols/gruenfldakleingar_sym.svg"
+  END
+  SYMBOL
+    NAME "svg_gruenflerholgaerten_sym"
+    TYPE SVG
+    IMAGE "symbols/gruenflerholgaerten_sym.svg"
+  END
+  SYMBOL
+    NAME "svg_gruenflfreizherh_sym"
+    TYPE SVG
+    IMAGE "symbols/gruenflfreizherh_sym.svg"
+  END
+  SYMBOL
+    NAME "svg_gruenflfriedh_sym"
+    TYPE SVG
+    IMAGE "symbols/gruenflfriedh_sym.svg"
+  END
+  SYMBOL
+    NAME "svg_gruenflgolfpl_sym"
+    TYPE SVG
+    IMAGE "symbols/gruenflgolfpl_sym.svg"
+  END
+  SYMBOL
+    NAME "svg_gruenflkleintier_sym"
+    TYPE SVG
+    IMAGE "symbols/gruenflkleintier_sym.svg"
+  END
+  SYMBOL
+    NAME "svg_gruenflpark_sym"
+    TYPE SVG
+    IMAGE "symbols/gruenflpark_sym.svg"
+  END
+  SYMBOL
+    NAME "svg_gruenflskate_sym"
+    TYPE SVG
+    IMAGE "symbols/gruenflskate_sym.svg"
+  END
+  SYMBOL
+    NAME "svg_gruenflsons_sym"
+    TYPE SVG
+    IMAGE "symbols/gruenflsons_sym.svg"
+  END
+  SYMBOL
+    NAME "svg_gruenflspezgru_sym"
+    TYPE SVG
+    IMAGE "symbols/gruenflspezgru_sym.svg"
+  END
+  SYMBOL
+    NAME "svg_gruenflspielpl_sym"
+    TYPE SVG
+    IMAGE "symbols/gruenflspielpl_sym.svg"
+  END
+  SYMBOL
+    NAME "svg_gruenflsportpl_sym"
+    TYPE SVG
+    IMAGE "symbols/gruenflsportpl_sym.svg"
+  END
+  SYMBOL
+    NAME "svg_gruenflstrabeglgruen_sym"
+    TYPE SVG
+    IMAGE "symbols/gruenflstrabeglgruen_sym.svg"
+  END
+  SYMBOL
+    NAME "svg_gruenflzeltpl_sym"
+    TYPE SVG
+    IMAGE "symbols/gruenflzeltpl_sym.svg"
+  END
+  SYMBOL
+    NAME "svg_haltestelle_sym"
+    TYPE SVG
+    IMAGE "symbols/haltestelle_sym.svg"
+  END
+  SYMBOL
+    NAME "svg_hoehenpt_sym"
+    TYPE SVG
+    IMAGE "symbols/hoehenpt_sym.svg"
+  END
+  SYMBOL
+    NAME "svg_immissionsortlaerm_sym"
+    TYPE PIXMAP
+    IMAGE "symbols/immissionsortlaerm_sym.png"
+  END
+  SYMBOL
+    NAME "svg_laermschutzbereich"
+    TYPE SVG
+    IMAGE "symbols/laermschutzbereich.svg"
+  END
+  SYMBOL
+    NAME "svg_naturlandschaft_freiraum"
+    TYPE SVG
+    IMAGE "symbols/naturlandschaft-freiraum.svg"
+  END
+  SYMBOL
+    NAME "svg_naturschutzrecht"
+    TYPE SVG
+    IMAGE "symbols/naturschutzrecht.svg"
+  END
+  SYMBOL
+    NAME "svg_nebenanlausschl_neu"
+    TYPE PIXMAP
+    IMAGE "symbols/nebenanlausschl_neu.png"
+  END
+  SYMBOL
+    NAME "svg_nichtueberbaubaregrundstuecksfl"
+    TYPE PIXMAP
+    IMAGE "symbols/nichtueberbaubaregrundstuecksfl.png"
+  END
+  SYMBOL
+    NAME "svg_schutzgebbiosph_sym"
+    TYPE SVG
+    IMAGE "symbols/schutzgebbiosph_sym.svg"
+  END
+  SYMBOL
+    NAME "svg_schutzgebeurvog_sym"
+    TYPE SVG
+    IMAGE "symbols/schutzgebeurvog_sym.svg"
+  END
+  SYMBOL
+    NAME "svg_schutzgebgembed_sym"
+    TYPE SVG
+    IMAGE "symbols/schutzgebgembed_sym.svg"
+  END
+  SYMBOL
+    NAME "svg_schutzgebgeschbio_sym"
+    TYPE SVG
+    IMAGE "symbols/schutzgebgeschbio_sym.svg"
+  END
+  SYMBOL
+    NAME "svg_schutzgebgeschla_sym"
+    TYPE SVG
+    IMAGE "symbols/schutzgebgeschla_sym.svg"
+  END
+  SYMBOL
+    NAME "svg_schutzgebiet_wasserrecht"
+    TYPE SVG
+    IMAGE "symbols/schutzgebiet_wasserrecht.svg"
+  END
+  SYMBOL
+    NAME "svg_schutzgeblandsch_sym"
+    TYPE SVG
+    IMAGE "symbols/schutzgeblandsch_sym.svg"
+  END
+  SYMBOL
+    NAME "svg_schutzgebnatpark_sym"
+    TYPE SVG
+    IMAGE "symbols/schutzgebnatpark_sym.svg"
+  END
+  SYMBOL
+    NAME "svg_schutzgebnatur_sym"
+    TYPE SVG
+    IMAGE "symbols/schutzgebnatur_sym.svg"
+  END
+  SYMBOL
+    NAME "svg_schutzgebnaturdenk_sym"
+    TYPE SVG
+    IMAGE "symbols/schutzgebnaturdenk_sym.svg"
+  END
+  SYMBOL
+    NAME "svg_schutzgebnaturpark_sym"
+    TYPE SVG
+    IMAGE "symbols/schutzgebnaturpark_sym.svg"
+  END
+  SYMBOL
+    NAME "svg_schutzpflentwfl_rs"
+    TYPE SVG
+    IMAGE "symbols/schutzpflentwfl_rs.svg"
+  END
+  SYMBOL
+    NAME "svg_sichtflaeche"
+    TYPE PIXMAP
+    IMAGE "symbols/sichtflaeche.png"
+  END
+  SYMBOL
+    NAME "svg_speziellebauweise_arkade"
+    TYPE PIXMAP
+    IMAGE "symbols/speziellebauweise_arkade.png"
+  END
+  SYMBOL
+    NAME "svg_speziellebauweise_auskragung"
+    TYPE PIXMAP
+    IMAGE "symbols/speziellebauweise_auskragung.png"
+  END
+  SYMBOL
+    NAME "svg_speziellebauweise_bruecke"
+    TYPE PIXMAP
+    IMAGE "symbols/speziellebauweise_bruecke.png"
+  END
+  SYMBOL
+    NAME "svg_speziellebauweise_rampe"
+    TYPE SVG
+    IMAGE "symbols/speziellebauweise_rampe.svg"
+  END
+  SYMBOL
+    NAME "svg_spispoanfl_rs"
+    TYPE SVG
+    IMAGE "symbols/spispoanfl_rs.svg"
+  END
+  SYMBOL
+    NAME "svg_spispoanlfl_bg"
+    TYPE SVG
+    IMAGE "symbols/spispoanlfl_bg.svg"
+  END
+  SYMBOL
+    NAME "svg_spispoanlflspi_sym"
+    TYPE SVG
+    IMAGE "symbols/spispoanlflspi_sym.svg"
+  END
+  SYMBOL
+    NAME "svg_spispoanlflspo_sym"
+    TYPE SVG
+    IMAGE "symbols/spispoanlflspo_sym.svg"
+  END
+  SYMBOL
+    NAME "svg_strkoerperauf_rs"
+    TYPE SVG
+    IMAGE "symbols/strkoerperauf_rs.svg"
+  END
+  SYMBOL
+    NAME "svg_strkoerperstuetz_rs"
+    TYPE SVG
+    IMAGE "symbols/strkoerperstuetz_rs.svg"
+  END
+  SYMBOL
+    NAME "svg_verentsorgabfall_sym"
+    TYPE SVG
+    IMAGE "symbols/verentsorgabfall_sym.svg"
+  END
+  SYMBOL
+    NAME "svg_verentsorgablag_sym"
+    TYPE SVG
+    IMAGE "symbols/verentsorgablag_sym.svg"
+  END
+  SYMBOL
+    NAME "svg_verentsorgabwa_sym"
+    TYPE SVG
+    IMAGE "symbols/verentsorgabwa_sym.svg"
+  END
+  SYMBOL
+    NAME "svg_verentsorgelektr_sym"
+    TYPE SVG
+    IMAGE "symbols/verentsorgelektr_sym.svg"
+  END
+  SYMBOL
+    NAME "svg_verentsorggas_sym"
+    TYPE SVG
+    IMAGE "symbols/verentsorggas_sym.svg"
+  END
+  SYMBOL
+    NAME "svg_verentsorgwasser_sym"
+    TYPE SVG
+    IMAGE "symbols/verentsorgwasser_sym.svg"
+  END
+  SYMBOL
+    NAME "svg_verksflbeszwb_neu"
+    TYPE PIXMAP
+    IMAGE "symbols/verksflbeszwb_neu.png"
+  END
+  SYMBOL
+    NAME "svg_wegerecht"
+    TYPE SVG
+    IMAGE "symbols/wegerecht.svg"
+  END
+END

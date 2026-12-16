@@ -1,0 +1,64 @@
+# erzeugt aus den SE-Vorlagen der XPlanBox — Herkunft: xplan-webservices (lat/lon), AGPL v3
+# SIZEUNITS: METERS
+  CLASS
+    NAME "BP_Ver_und_Entsorgung_ebene_gS_0"
+    METADATA
+      "se_geometrie" "S"
+      "se_felder" "ebene"
+      "se_sizeunits" "METERS"
+    END
+    MAXSCALEDENOM 25000
+    STYLE
+      COLOR "#ffff1a"
+      OPACITY 100
+    END
+    STYLE
+      OUTLINECOLOR "#000000"
+      OPACITY 100
+      WIDTH 0.2
+    END
+  END
+  CLASS
+    NAME "BP_Ver_und_Entsorgungsleitung_unterirdisch_ebene_gL_1"
+    METADATA
+      "se_geometrie" "L"
+      "se_felder" "ebene"
+      "se_sizeunits" "METERS"
+    END
+    EXPRESSION (("[ebene]" = "-1"))
+    MAXSCALEDENOM 2500
+    STYLE
+      OUTLINECOLOR "#000000"
+      WIDTH 0.2
+      PATTERN
+        7.0 5.0
+      END
+    END
+    STYLE
+      SYMBOL "xplan_square"
+      SIZE 2
+      GAP -12.0
+      ANGLE -45.0
+    END
+  END
+  CLASS
+    NAME "BP_Ver_und_Entsorgungsleitung_oberirdisch_ebene_gL_2"
+    METADATA
+      "se_geometrie" "L"
+      "se_felder" "ebene"
+      "se_sizeunits" "METERS"
+    END
+    MAXSCALEDENOM 2500
+    STYLE
+      OUTLINECOLOR "#000000"
+      WIDTH 0.2
+    END
+    STYLE
+      SYMBOL "xplan_square"
+      COLOR "#000000"
+      OPACITY 100
+      SIZE 2
+      GAP -12.0
+      ANGLE -45.0
+    END
+  END

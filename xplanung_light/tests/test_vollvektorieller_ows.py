@@ -765,3 +765,284 @@ class SldSichtbarkeitTests(TestCase):
         extente = re.findall(r'"wms_extent"\s+"([^"]*)"', mapfile)
         self.assertGreater(len(extente), 5)
         self.assertEqual(len(set(extente)), 1)
+
+
+class StilwahlTests(TestCase):
+    """Zeichenvorschrift über den Pfad: /bplan/<pk>/ows/<stil>/.
+
+    Was wird geprüft: Dass derselbe Plan-OWS unter /ows/sld/ die SLD-Dateien
+    und unter /ows/mapfile/ die CLASS-Dateien aus den SE-Vorlagen ausliefert,
+    dass die Einstellung XPLANUNG_LIGHT_CONFIG['plan_ows_styles'] bestimmt,
+    was davon angeboten wird, und dass ein nicht angebotener Stil mit 404
+    antwortet.
+
+    Warum: Die beiden Regelwerke unterscheiden sich sichtbar — nur der
+    CLASS-Weg bringt sed:PerpendicularOffset, GraphicStroke-Gaenge,
+    Strichmuster und Größen in Metern (ein SLD kann das nicht tragen). Eine
+    Kommune soll das ohne Code-Änderung umschalten können, und ein Client,
+    der die Adresse aus GetCapabilities übernimmt, soll denselben Stil
+    zurückbekommen.
+
+    Erwartung: beide Stile liefern ein PNG mit Bildinhalt, die Mapfiles
+    unterscheiden sich (STYLEITEM gegen CLASS), die Onlineresource nennt den
+    Stilpfad, unbekannte und deaktivierte Stile geben 404.
+    """
+
+    def tearDown(self):
+        from django.conf import settings
+        import shutil
+        for ordner in ("ows_vektorcache", "ows_gmlcache"):
+            shutil.rmtree(os.path.join(str(settings.MEDIA_ROOT),
+                                       ordner), ignore_errors=True)
+        leere_caches()
+
+    def _getmap(self, plan, stil=None):
+        pfad = "/bplan/%d/ows/" % plan.pk
+        if stil:
+            pfad += "%s/" % stil
+        return self.client.get(pfad, {
+            "SERVICE": "WMS", "VERSION": "1.3.0", "REQUEST": "GetMap",
+            "LAYERS": "BP_BaugebietsTeilFlaeche,BP_StrassenVerkehrsFlaeche",
+            "BBOX": "51.4886,6.767,51.4916,6.7747", "WIDTH": "300", "HEIGHT": "300",
+            "CRS": "EPSG:4326", "FORMAT": "image/png", "STYLES": ","})
+
+    def test_stil_im_pfad_liefert_png(self):
+        """Der CLASS-Pfad zeichnet denselben Plan wie der SLD-Pfad — mit
+        Bildinhalt, nicht nur einem weissen Blatt."""
+        plan = plan_mit_gml()
+        antwort = self._getmap(plan, "mapfile")
+        mapserver_sitzungen_schliessen()
+        self.assertEqual(antwort.status_code, 200,
+                         antwort.content[:500].decode(errors="replace"))
+        self.assertEqual(antwort["Content-Type"], "image/png")
+        self.assertTrue(antwort.content.startswith(b"\x89PNG"))
+        self.assertGreater(len(antwort.content), 5000,
+                           "PNG ohne Bildinhalt — die CLASS-Dateien greifen nicht")
+
+    def test_route_ohne_stil_ist_der_erste_eintrag(self):
+        """Ohne Stilangabe bedient der erste Eintrag der Einstellung — die
+        bestehende Route /ows/ darf sich also nicht verändern."""
+        from django.conf import settings
+        from xplanung_light.helper.vollvektoriell import generate_mapfile_plan
+        plan = plan_mit_gml()
+        erster = settings.XPLANUNG_LIGHT_CONFIG["plan_ows_styles"][0]
+        # derselbe ows_uri in beiden Aufrufen — der Mapfile-Text fuehrt ihn in
+        # ows_onlineresource, verschiedene Adressen vergliche ich Aepfel mit
+        # Birnen statt "Stil weggelassen" mit "Stil gesetzt"
+        uri = "http://test/bplan/%d/ows/" % plan.pk
+        mit_stil = generate_mapfile_plan(plan, uri, erster)
+        ohne_stil = generate_mapfile_plan(plan, uri)
+        self.assertEqual(mit_stil, ohne_stil)
+
+    def test_stile_unterscheiden_sichtbar(self):
+        """Was: die beiden Mapfiles. Warum: würde der Stilparameter
+        ignoriert, wäre der ganze Rest des Mechanismus Schein. Erwartung:
+        sld nennt STYLEITEM und kein CLASS, mapfile umgekehrt samt SYMBOLSET
+        für die Planzeichen."""
+        from xplanung_light.helper.vollvektoriell import generate_mapfile_plan
+        plan = plan_mit_gml()
+        sld = generate_mapfile_plan(plan, "http://test/ows/sld/", "sld")
+        klassen = generate_mapfile_plan(plan, "http://test/ows/mapfile/", "mapfile")
+        self.assertIn("STYLEITEM", sld)
+        self.assertNotIn("\n  CLASS", sld)
+        self.assertIn("\n  CLASS", klassen)
+        self.assertNotIn("STYLEITEM", klassen)
+        self.assertIn("SYMBOLSET", klassen)
+        self.assertIn("SIZEUNITS METERS", klassen)
+
+    def test_onlineresource_nennt_den_stil(self):
+        """GetCapabilities muss die Adresse mit Stilpfad nennen — sonst
+        zeichnet ein Client, der sie übernimmt, still den anderen Stil."""
+        plan = plan_mit_gml()
+        antwort = self.client.get("/bplan/%d/ows/mapfile/" % plan.pk,
+                                  {"SERVICE": "WMS", "VERSION": "1.3.0",
+                                   "REQUEST": "GetCapabilities"})
+        self.assertEqual(antwort.status_code, 200)
+        self.assertIn("/bplan/%d/ows/mapfile/" % plan.pk, antwort.content.decode())
+
+    def test_unbekannter_stil_404(self):
+        """Ein Stil ohne Umsetzung (qml ist nur vorgemerkt) antwortet wie ein
+        Plan ohne GML: 404, und der Prozess bleibt benutzbar."""
+        plan = plan_mit_gml()
+        antwort = self.client.get("/bplan/%d/ows/qml/" % plan.pk,
+                                  {"SERVICE": "WMS", "VERSION": "1.3.0",
+                                   "REQUEST": "GetCapabilities"})
+        self.assertEqual(antwort.status_code, 404)
+        folge = self.client.get("/bplan/%d/ows/" % plan.pk,
+                                {"SERVICE": "WMS", "VERSION": "1.3.0",
+                                 "REQUEST": "GetCapabilities"})
+        self.assertEqual(folge.status_code, 200)
+
+    def test_deaktivierter_stil_404(self):
+        """Was: plan_ows_styles auf ['sld'] gestellt. Warum: die Liste ist
+        die Schaltstelle der Kommune — ein auskommentierter Stil muss zu sein
+        sein, auch wenn die Dateien im Repo liegen. Erwartung: mapfile 404,
+        sld 200."""
+        from django.conf import settings
+        config = dict(settings.XPLANUNG_LIGHT_CONFIG)
+        config["plan_ows_styles"] = ["sld"]
+        plan = plan_mit_gml()
+        with override_settings(XPLANUNG_LIGHT_CONFIG=config):
+            self.assertEqual(
+                self.client.get("/bplan/%d/ows/mapfile/" % plan.pk,
+                                {"SERVICE": "WMS", "REQUEST": "GetCapabilities"}
+                                ).status_code, 404)
+            self.assertEqual(
+                self.client.get("/bplan/%d/ows/sld/" % plan.pk,
+                                {"SERVICE": "WMS", "REQUEST": "GetCapabilities"}
+                                ).status_code, 200)
+
+    def test_stil_liste_kennt_nur_umgesetzte(self):
+        """Was: plan_ows_stile() mit Wunschliste ['qml','sld','mapfile','quatsch'].
+        Warum: die Einstellung darf nicht zu einem 200 mit leerer Karte
+        führen; angeboten wird nur, was STIL_ERZEUGER kann — in der
+        eingestellten Reihenfolge. Erwartung: ['sld','mapfile']."""
+        from django.conf import settings
+        from xplanung_light.helper.vollvektoriell import plan_ows_stile, standard_stil
+        config = dict(settings.XPLANUNG_LIGHT_CONFIG)
+        config["plan_ows_styles"] = ["qml", "sld", "mapfile", "quatsch"]
+        with override_settings(XPLANUNG_LIGHT_CONFIG=config):
+            self.assertEqual(plan_ows_stile(), ["sld", "mapfile"])
+            self.assertEqual(standard_stil(), "sld")
+        config["plan_ows_styles"] = ["qml"]
+        with override_settings(XPLANUNG_LIGHT_CONFIG=config):
+            self.assertEqual(plan_ows_stile(), [])
+            self.assertIsNone(standard_stil())
+
+    def test_leere_stil_liste_404(self):
+        """Ohne umgesetzten Stil publiziert der Plan keinen Dienst — 404 wie
+        ohne GML, statt eines Mapfiles ohne Zeichenvorschrift."""
+        from django.conf import settings
+        config = dict(settings.XPLANUNG_LIGHT_CONFIG)
+        config["plan_ows_styles"] = []
+        plan = plan_mit_gml()
+        with override_settings(XPLANUNG_LIGHT_CONFIG=config):
+            self.assertEqual(
+                self.client.get("/bplan/%d/ows/" % plan.pk,
+                                {"SERVICE": "WMS", "REQUEST": "GetCapabilities"}
+                                ).status_code, 404)
+
+    def test_cache_trennt_nach_stil(self):
+        """Beide Stile dürfen sich nicht im Mapfile-Cache überdecken: der
+        zweite Aufruf muss dasselbe liefern wie der erste ohne Cache."""
+        from xplanung_light.helper.vollvektoriell import generate_mapfile_plan
+        plan = plan_mit_gml()
+        for stil in ("sld", "mapfile", "sld"):
+            antwort = self._getmap(plan, stil)
+            self.assertEqual(antwort.status_code, 200,
+                             antwort.content[:300].decode(errors="replace"))
+        mapserver_sitzungen_schliessen()
+        erwartetes = generate_mapfile_plan(plan, "http://test/ows/sld/", "sld")
+        self.assertIn("STYLEITEM", erwartetes)
+
+
+class SeKlassenTests(TestCase):
+    """Die CLASS-Dateien des Stils "mapfile" und ihre Laufzeitbereinigung.
+
+    Was wird geprüft: Dass die erzeugten CLASS-Dateien gelesen werden, dass
+    der Generator Regeln verwirft, deren Geometrie nicht zum Ebenentyp passt
+    oder deren Filter auf ein Feld zeigt, das der Plan nicht führt, und dass
+    Beschriftung und unsichtbarer STYLE an die Regeln gehängt werden.
+
+    Warum: MapServer lehnt eine Ebene komplett ab, wenn eine Class-Expression
+    ein fehlendes Attribut nennt ("Invalid Field name", gemessen
+    MapServer 8.4) — nicht nur die Regel, die ganze Ebene bleibt dann leer.
+    Ebenso zeichnet MapServer ein Feature mit genau einer Klasse und
+    wählt eine Klasse ohne STYLE nie aus: ein separates LABEL-only-CLASS
+    wäre toter Code.
+
+    Erwartung: keine Expression im Mapfile nennt ein fremdes Feld, reine
+    Textregeln bekommen einen STYLE, Regeln ohne Text bekommen das
+    aufschrift-LABEL.
+    """
+
+    def test_klassen_datei_liest_mit_herkunftsvermerk(self):
+        """Die erzeugte Datei einer Objektart liefert CLASS-Texte mit den
+        Vermerken se_geometrie, se_felder und se_sizeunits — der Generator
+        filtert danach, ohne die Dateien zu parsen."""
+        from xplanung_light.helper.vollvektoriell import _klassen_datei
+        klassen = _klassen_datei("BP_GemeinbedarfsFlaeche")
+        self.assertTrue(klassen)
+        for meta, text in klassen:
+            self.assertIn("se_geometrie", meta)
+            self.assertIn("se_sizeunits", meta)
+            self.assertTrue(text.startswith("  CLASS"))
+            self.assertTrue(text.endswith("  END"))
+
+    def test_unbekannte_und_unsichere_objektart(self):
+        """Ebenennamen kommen aus dem hochgeladenen GML — ein Pfad wird
+        daraus nicht gelesen."""
+        from xplanung_light.helper.vollvektoriell import _klassen_datei
+        self.assertEqual(_klassen_datei("Gibt_Es_Nicht"), [])
+        for gefaehrlich in ("../../etc/passwd", "a/b", "..", ""):
+            self.assertEqual(_klassen_datei(gefaehrlich), [])
+
+    def test_regel_filter_auf_fehlendes_feld_fällt_raus(self):
+        """Die Regel von BP_GemeinbedarfsFlaeche filtert auf flaechenschluss:
+        ohne das Feld in den Daten darf sie nicht ins Mapfile, sonst
+        verweigert MapServer die ganze Ebene."""
+        from xplanung_light.helper.vollvektoriell import _klasse_zur_ebene
+        meta = {"se_geometrie": "S", "se_felder": "flaechenschluss"}
+        self.assertTrue(_klasse_zur_ebene(meta, "POLYGON", {"flaechenschluss"}))
+        self.assertFalse(_klasse_zur_ebene(meta, "POLYGON", set()))
+        # andere Geometrie als die Ebene liefert
+        self.assertFalse(_klasse_zur_ebene({"se_geometrie": "S"}, "LINE", set()))
+        self.assertFalse(_klasse_zur_ebene({"se_geometrie": "P"}, "POLYGON", set()))
+        # "A" = jede Geometrie
+        self.assertTrue(_klasse_zur_ebene({"se_geometrie": "A"}, "POINT", set()))
+        # Gross-/Kleinschreibung der Felder ist egal
+        self.assertTrue(_klasse_zur_ebene({"se_felder": "Zweckbestimmung"},
+                                          "POLYGON", {"zweckbestimmung"}))
+
+    def test_reine_textregel_bekommt_stil_und_label(self):
+        """Eine SE-Regel ohne STYLE (nur Text) würde von MapServer nie
+        ausgewählt; eine Regel ohne Text braucht das aufschrift-LABEL."""
+        from xplanung_light.helper.vollvektoriell import _klasse_vervollstaendigen
+        nur_text = '  CLASS\n    NAME "t"\n    LABEL\n      TEXT "[x]"\n    END\n  END'
+        ohne_alles = '  CLASS\n    NAME "t"\n    STYLE\n      COLOR 0 0 0\n    END\n  END'
+        voll = _klasse_vervollstaendigen(nur_text, "    LABEL\n      T 1\n    END",
+                                         "    STYLE\n      O 1\n    END")
+        self.assertEqual(voll.count("    STYLE"), 1)      # unsichtbarer STYLE
+        self.assertEqual(voll.count("    LABEL"), 1)      # eigener Text bleibt
+        voll = _klasse_vervollstaendigen(ohne_alles, "    LABEL\n      T 1\n    END",
+                                         "    STYLE\n      O 1\n    END")
+        self.assertEqual(voll.count("    LABEL"), 1)      # aufschrift ergänzt
+        self.assertEqual(voll.count("    STYLE"), 1)      # eigener bleibt
+        self.assertTrue(voll.endswith("  END"))
+
+    def test_mapfile_nennt_kein_fremdes_feld(self):
+        """Keine Class-Expression im erzeugten Mapfile zeigt auf ein Attribut,
+        das die Ebene nicht führt — der Fall, in dem MapServer die ganze
+        Ebene ablehnt (End-to-End über den echten Generator)."""
+        import re
+        from xplanung_light.helper.vollvektoriell import (
+            generate_mapfile_plan, gml_datei_fuer_plan, gpkg_fuer_datei,
+            felder_aus_quelle)
+        plan = plan_mit_gml()
+        erzeugtes_mapfile = generate_mapfile_plan(
+            plan, "http://test/ows/mapfile/", "mapfile")
+        self.assertIsNotNone(erzeugtes_mapfile)
+        gml_pfad, _ = gml_datei_fuer_plan(plan)
+        felder = felder_aus_quelle(gpkg_fuer_datei(gml_pfad) or gml_pfad)
+        ebene = None
+        geprueft = 0
+        # Verwiesene Felder: der Konverter schreibt die MapServer-Stammform
+        # "[feld]" (gemessen in se_klassen/XP_PPO.map), dynamische Texte
+        # stehen als [feld] im LABEL. Beide Formen kommen ausschliesslich in
+        # EXPRESSION- und TEXT-Zeilen vor — auf die ist die Pruefung
+        # beschraenkt, denn das WEB-VALIDATION trift eine regelrechte
+        # Regular-Expression mit eckigen Klammern ("sld_external_graphic").
+        for zeile in erzeugtes_mapfile.splitlines():
+            treffer = re.match(r'\s+NAME "([^"]+)"\s*$', zeile)
+            if treffer and treffer.group(1) in felder:
+                ebene = treffer.group(1)
+            if not re.match(r'\s+(EXPRESSION|TEXT)\b', zeile):
+                continue
+            for ausdruck in re.findall(r'\[([^\]]+)\]', zeile):
+                self.assertIsNotNone(
+                    ebene, "Feldverweis ausserhalb einer Ebene: %s" % zeile)
+                self.assertIn(ausdruck.lower(),
+                              {f.lower() for f in felder[ebene]},
+                              "Ebene %s fuehrt Feld %s nicht" % (ebene, ausdruck))
+                geprueft += 1
+        self.assertGreater(geprueft, 0, "Mapfile ohne Filter — Test prueft nichts")

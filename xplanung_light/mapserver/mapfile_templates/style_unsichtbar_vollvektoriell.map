@@ -1,0 +1,14 @@
+    # Unsichtbarer STYLE fuer Regeln, die nur einen Text mitbringen (die
+    # SE-Vorlagen der XPlanBox fuehren reine Textregeln). MapServer waehlt
+    # eine CLASS ohne sichtbaren STYLE nicht aus — die Beschriftung bliebe
+    # weg (gemessen MapServer 8.4 an Alt-Hamborn: ohne STYLE 6646 Bildbyte,
+    # mit diesem 15305, und zwar auf Flaechen-, Linien- und Punkt-Ebenen
+    # gleichermassen). Der weisse Rand mit 1 % Deckkraft und 0,01 Breite ist
+    # auf keinem der drei Ebenentypen sichtbar; ein COLOR-STYLE waehlte die
+    # CLASS zwar auch, ueberzoege aber die Flaechen (143986 gegenueber 8939
+    # nicht-weissen Bildpunkten).
+    STYLE
+      OUTLINECOLOR 255 255 255
+      OPACITY 1
+      WIDTH 0.01
+    END

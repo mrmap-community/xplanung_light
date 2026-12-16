@@ -1,0 +1,89 @@
+# erzeugt aus den SE-Vorlagen der XPlanBox — Herkunft: xplan-webservices (lat/lon), AGPL v3
+# SIZEUNITS: METERS
+  CLASS
+    NAME "Allg_Bes_Reines_Wohngebiet_Kleinsiedlungsgebiet_allgArtDerBaulNutzun_gA_0"
+    METADATA
+      "se_geometrie" "A"
+      "se_felder" "allgArtDerBaulNutzung,besondereArtDerBaulNutzung"
+      "se_sizeunits" "METERS"
+    END
+    MAXSCALEDENOM 25000
+    STYLE
+      COLOR "#cf9377"
+      OPACITY 100
+    END
+    STYLE
+      OUTLINECOLOR "#000000"
+      OPACITY 100
+      WIDTH 0.2
+    END
+  END
+  CLASS
+    NAME "Dorf_Misch_Kern_Urbanes_Gebiet_allgArtDerBaulNutzun_gA_1"
+    METADATA
+      "se_geometrie" "A"
+      "se_felder" "allgArtDerBaulNutzung,besondereArtDerBaulNutzung"
+      "se_sizeunits" "METERS"
+    END
+    MAXSCALEDENOM 25000
+    STYLE
+      COLOR "#d5a744"
+      OPACITY 100
+    END
+    STYLE
+      OUTLINECOLOR "#000000"
+      OPACITY 100
+      WIDTH 0.2
+    END
+  END
+  CLASS
+    NAME "Gewerbe_Industriegebiet_allgArtDerBaulNutzun_gA_2"
+    METADATA
+      "se_geometrie" "A"
+      "se_felder" "allgArtDerBaulNutzung,besondereArtDerBaulNutzung"
+      "se_sizeunits" "METERS"
+    END
+    MAXSCALEDENOM 25000
+    STYLE
+      COLOR "#a6a596"
+      OPACITY 100
+    END
+    STYLE
+      OUTLINECOLOR "#000000"
+      OPACITY 100
+      WIDTH 0.2
+    END
+  END
+  CLASS
+    NAME "Sondergebiet_allgArtDerBaulNutzun_gA_3"
+    METADATA
+      "se_geometrie" "A"
+      "se_felder" "allgArtDerBaulNutzung,besondereArtDerBaulNutzung"
+      "se_sizeunits" "METERS"
+    END
+    MAXSCALEDENOM 25000
+    STYLE
+      COLOR "#fe7f26"
+      OPACITY 100
+    END
+    STYLE
+      OUTLINECOLOR "#000000"
+      OPACITY 100
+      WIDTH 0.2
+    END
+  END
+  CLASS
+    NAME "Sonstiges_Gebiet_allgArtDerBaulNutzun_gA_4"
+    METADATA
+      "se_geometrie" "A"
+      "se_felder" "allgArtDerBaulNutzung,besondereArtDerBaulNutzung"
+      "se_sizeunits" "METERS"
+    END
+    EXPRESSION (("[allgArtDerBaulNutzung]" = "9999") OR ("[besondereArtDerBaulNutzung]" = "9999"))
+    MAXSCALEDENOM 25000
+    STYLE
+      OUTLINECOLOR "#000000"
+      OPACITY 100
+      WIDTH 0.2
+    END
+  END

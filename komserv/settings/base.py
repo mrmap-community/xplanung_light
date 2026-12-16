@@ -293,6 +293,18 @@ XPLANUNG_LIGHT_CONFIG = {
     'metadata_keywords': ['bebauungsplan', 'kommunal', ],
     'mapfile_cache_duration_seconds': 20,
     "mapfile_force_online_resource_https": False,
+    # Zeichenvorschriften, die der vollvektorielle Plan-OWS unter
+    # /bplan/<pk>/ows/<stil>/ ausliefert; ohne Stilangabe bedient der erste
+    # Eintrag. Umgesetzt sind in helper/vollvektoriell.py (STIL_ERZEUGER):
+    #   'sld'      — mapserver/sld/xplanung.sld ueber STYLEITEM "sld://…"
+    #   'mapfile'  — mapserver/se_klassen/*.map, erzeugt aus den SE-Vorlagen
+    #                der XPlanBox (mapserver/sld/se_nach_mapfile.py); bringt
+    #                sed:PerpendicularOffset, GraphicStroke-Gaenge,
+    #                Strichmuster und Groessen in Metern, die ein SLD nicht
+    #                tragen kann
+    # Ein nicht eingetragener Stil (z. B. 'qml' fuer QGIS-Stile) ist auf der
+    # Route 404, auch wenn er hier genannt wird.
+    'plan_ows_styles': ['sld', 'mapfile'],
     # libpq-Dienst (pg_service.conf) für die MapServer-Ebenen. MapServer
     # verbindet sich für jede Ebene selbst zur Bank: ohne diese Angabe werden
     # Rechner, Bank, Benutzer, Passwort und Port aus settings.DATABASES in den

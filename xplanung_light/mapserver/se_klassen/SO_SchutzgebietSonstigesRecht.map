@@ -1,0 +1,53 @@
+# erzeugt aus den SE-Vorlagen der XPlanBox — Herkunft: xplan-webservices (lat/lon), AGPL v3
+# SIZEUNITS: METERS
+  CLASS
+    NAME "SO_SchutzgebietSonstigesRecht_artDerFestlegung_gA_0"
+    METADATA
+      "se_geometrie" "A"
+      "se_felder" "artDerFestlegung"
+      "se_sizeunits" "METERS"
+    END
+    EXPRESSION ("[artDerFestlegung]" != "2000")
+    MAXSCALEDENOM 25000
+    STYLE
+      OUTLINECOLOR "#000000"
+      OPACITY 100
+      WIDTH 0.2
+    END
+  END
+  CLASS
+    NAME "SO_SchutzgebietSonstigesRecht_Laermschutzbereich_artDerFestlegung_gA_1"
+    METADATA
+      "se_geometrie" "A"
+      "se_felder" "artDerFestlegung"
+      "se_sizeunits" "METERS"
+    END
+    EXPRESSION ("[artDerFestlegung]" = "1000")
+    MAXSCALEDENOM 2500
+    STYLE
+      SYMBOL "xplan_circle"
+      SIZE 3
+      GAP -3.0
+      OFFSET -1.2 -99
+    END
+  END
+  CLASS
+    NAME "SO_SchutzgebietSonstigesRecht_Leitungstrasse_artDerFestlegung_gA_2"
+    METADATA
+      "se_geometrie" "A"
+      "se_felder" "artDerFestlegung"
+      "se_sizeunits" "METERS"
+    END
+    EXPRESSION ("[artDerFestlegung]" = "2000")
+    MAXSCALEDENOM 25000
+    STYLE
+      OUTLINECOLOR "#000000"
+      OPACITY 100
+      WIDTH 0.1
+      LINECAP BUTT
+      LINEJOIN MITER
+      PATTERN
+        9.0 1.0
+      END
+    END
+  END

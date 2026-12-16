@@ -1,0 +1,208 @@
+# erzeugt aus den SE-Vorlagen der XPlanBox — Herkunft: xplan-webservices (lat/lon), AGPL v3
+# SIZEUNITS: PIXELS
+  CLASS
+    NAME "Autobahn_typ_gA_0"
+    METADATA
+      "se_geometrie" "A"
+      "se_felder" "typ"
+      "se_sizeunits" "PIXELS"
+    END
+    EXPRESSION ("[typ]" = "1002")
+    STYLE
+      OUTLINECOLOR "#ff0000"
+      OPACITY 100
+      WIDTH 5
+    END
+    STYLE
+      OUTLINECOLOR "#ffffff"
+      OPACITY 100
+      WIDTH 3
+    END
+  END
+  CLASS
+    NAME "Vorranggebiet_Autobahn_gebietsTyptyp_gA_1"
+    METADATA
+      "se_geometrie" "A"
+      "se_felder" "gebietsTyp,typ"
+      "se_sizeunits" "PIXELS"
+    END
+    EXPRESSION (("[gebietsTyp]" = "1000") AND ("[typ]" = "1002"))
+    MINSCALEDENOM 35000
+    MAXSCALEDENOM 75000
+    STYLE
+      OUTLINECOLOR "#ff0000"
+      OPACITY 100
+      WIDTH 11
+    END
+  END
+  CLASS
+    NAME "Vorbehaltsgebiet_Autobahn_gebietsTyptyp_gA_2"
+    METADATA
+      "se_geometrie" "A"
+      "se_felder" "gebietsTyp,typ"
+      "se_sizeunits" "PIXELS"
+    END
+    EXPRESSION (("[gebietsTyp]" = "1100") AND ("[typ]" = "1002"))
+    MINSCALEDENOM 35000
+    MAXSCALEDENOM 75000
+    STYLE
+      OUTLINECOLOR "#ff0000"
+      OPACITY 100
+      WIDTH 11
+      PATTERN
+        50.0 8.0
+      END
+    END
+  END
+  CLASS
+    NAME "vierstreifige_Hauptverkehrsstrasse_besondererTyptyp_gA_3"
+    METADATA
+      "se_geometrie" "A"
+      "se_felder" "besondererTyp,typ"
+      "se_sizeunits" "PIXELS"
+    END
+    EXPRESSION (("[typ]" = "1001") AND ("[besondererTyp]" = "1002"))
+    STYLE
+      OUTLINECOLOR "#ff0000"
+      OPACITY 100
+      WIDTH 2.5
+    END
+  END
+  CLASS
+    NAME "Vorranggebiet_Hauptverkehrsstrasse_vierstreifig_besondererTypgebiets_gA_4"
+    METADATA
+      "se_geometrie" "A"
+      "se_felder" "besondererTyp,gebietsTyp,typ"
+      "se_sizeunits" "PIXELS"
+    END
+    EXPRESSION (("[gebietsTyp]" = "1000") AND ("[typ]" = "1001") AND ("[besondererTyp]" = "1002"))
+    MINSCALEDENOM 35000
+    MAXSCALEDENOM 75000
+    STYLE
+      OUTLINECOLOR "#ff0000"
+      OPACITY 100
+      WIDTH 8
+    END
+  END
+  CLASS
+    NAME "Vorbehaltsgebiet_Hauptverkehrsstrasse_vierstreifig_besondererTypgebiets_gA_5"
+    METADATA
+      "se_geometrie" "A"
+      "se_felder" "besondererTyp,gebietsTyp,typ"
+      "se_sizeunits" "PIXELS"
+    END
+    EXPRESSION (("[gebietsTyp]" = "1100") AND ("[typ]" = "1001") AND ("[besondererTyp]" = "1002"))
+    MINSCALEDENOM 35000
+    MAXSCALEDENOM 75000
+    STYLE
+      OUTLINECOLOR "#ff0000"
+      OPACITY 100
+      WIDTH 8
+      PATTERN
+        50.0 8.0
+      END
+    END
+  END
+  CLASS
+    NAME "Hauptverkehrsstrasse_typ_gA_6"
+    METADATA
+      "se_geometrie" "A"
+      "se_felder" "typ"
+      "se_sizeunits" "PIXELS"
+    END
+    EXPRESSION ("[typ]" = "1001")
+    STYLE
+      OUTLINECOLOR "#fa3411"
+      OPACITY 100
+      WIDTH 1.8
+    END
+  END
+  CLASS
+    NAME "Vorranggebiet_Hauptverkehrsstrasse_gebietsTyptyp_gA_7"
+    METADATA
+      "se_geometrie" "A"
+      "se_felder" "gebietsTyp,typ"
+      "se_sizeunits" "PIXELS"
+    END
+    EXPRESSION (("[gebietsTyp]" = "1000") AND ("[typ]" = "1001"))
+    MINSCALEDENOM 35000
+    MAXSCALEDENOM 75000
+    STYLE
+      OUTLINECOLOR "#ff0000"
+      OPACITY 100
+      WIDTH 6
+    END
+  END
+  CLASS
+    NAME "Vorbehaltsgebiet_Hauptverkehrsstrasse_gebietsTyptyp_gA_8"
+    METADATA
+      "se_geometrie" "A"
+      "se_felder" "gebietsTyp,typ"
+      "se_sizeunits" "PIXELS"
+    END
+    EXPRESSION (("[gebietsTyp]" = "1100") AND ("[typ]" = "1001"))
+    MINSCALEDENOM 35000
+    MAXSCALEDENOM 75000
+    STYLE
+      OUTLINECOLOR "#ff0000"
+      OPACITY 100
+      WIDTH 6
+      PATTERN
+        50.0 8.0
+      END
+    END
+  END
+  CLASS
+    NAME "Vorbehaltsgebiet_Hauptverkehrsstra_DFe_gebietsTyptyp_gA_9"
+    METADATA
+      "se_geometrie" "A"
+      "se_felder" "gebietsTyp,typ"
+      "se_sizeunits" "PIXELS"
+    END
+    EXPRESSION (("[gebietsTyp]" = "1100") AND ("[typ]" = "1001"))
+    MINSCALEDENOM 15000
+    MAXSCALEDENOM 35000
+    STYLE
+      OUTLINECOLOR "#ff0000"
+      OPACITY 100
+      WIDTH 12
+      PATTERN
+        50.0 8.0
+      END
+    END
+  END
+  CLASS
+    NAME "Vorranggebiet_Strasse_regional_gebietsTyptyp_gA_10"
+    METADATA
+      "se_geometrie" "A"
+      "se_felder" "gebietsTyp,typ"
+      "se_sizeunits" "PIXELS"
+    END
+    EXPRESSION (("[gebietsTyp]" = "1000") AND ("[typ]" = "1003"))
+    MINSCALEDENOM 35000
+    MAXSCALEDENOM 75000
+    STYLE
+      OUTLINECOLOR "#ff0000"
+      OPACITY 100
+      WIDTH 4
+    END
+  END
+  CLASS
+    NAME "Vorbehaltsgebiet_Strasse_regional_gebietsTyptyp_gA_11"
+    METADATA
+      "se_geometrie" "A"
+      "se_felder" "gebietsTyp,typ"
+      "se_sizeunits" "PIXELS"
+    END
+    EXPRESSION (("[gebietsTyp]" = "1100") AND ("[typ]" = "1003"))
+    MINSCALEDENOM 35000
+    MAXSCALEDENOM 75000
+    STYLE
+      OUTLINECOLOR "#ff0000"
+      OPACITY 100
+      WIDTH 4
+      PATTERN
+        50.0 5.0
+      END
+    END
+  END

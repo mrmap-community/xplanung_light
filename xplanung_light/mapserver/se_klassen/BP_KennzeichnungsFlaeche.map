@@ -1,0 +1,233 @@
+# erzeugt aus den SE-Vorlagen der XPlanBox — Herkunft: xplan-webservices (lat/lon), AGPL v3
+# SIZEUNITS: METERS
+  CLASS
+    NAME "BP_Naturgewalten_zweckbestimmung_gS_0"
+    METADATA
+      "se_geometrie" "S"
+      "se_felder" "zweckbestimmung"
+      "se_sizeunits" "METERS"
+    END
+    EXPRESSION (("[zweckbestimmung]" = "1000"))
+    MAXSCALEDENOM 2500
+    STYLE
+      OUTLINECOLOR "#808080"
+      OPACITY 100
+      WIDTH 1
+      OFFSET -0.5 -99
+      LINECAP BUTT
+      PATTERN
+        0.0 0.5 1.0 1.0
+      END
+    END
+    STYLE
+      OUTLINECOLOR "#808080"
+      OPACITY 100
+      WIDTH 0.5
+      LINECAP ROUND
+      LINEJOIN MITER
+    END
+  END
+  CLASS
+    NAME "BP_Abbaufl_che_zweckbestimmung_gS_1"
+    METADATA
+      "se_geometrie" "S"
+      "se_felder" "zweckbestimmung"
+      "se_sizeunits" "METERS"
+    END
+    EXPRESSION (("[zweckbestimmung]" = "2000"))
+    MAXSCALEDENOM 2500
+    STYLE
+      OUTLINECOLOR "#808080"
+      OPACITY 100
+      WIDTH 1
+      OFFSET -0.5 -99
+      LINECAP BUTT
+      PATTERN
+        0.0 0.5 1.0 1.0
+      END
+    END
+    STYLE
+      OUTLINECOLOR "#808080"
+      OPACITY 100
+      WIDTH 0.5
+      LINECAP ROUND
+      LINEJOIN MITER
+    END
+  END
+  CLASS
+    NAME "BP_ussere_Einwirkungen_zweckbestimmung_gS_2"
+    METADATA
+      "se_geometrie" "S"
+      "se_felder" "zweckbestimmung"
+      "se_sizeunits" "METERS"
+    END
+    EXPRESSION (("[zweckbestimmung]" = "3000"))
+    MAXSCALEDENOM 2500
+    STYLE
+      OUTLINECOLOR "#808080"
+      OPACITY 100
+      WIDTH 1
+      OFFSET -0.5 -99
+      LINECAP BUTT
+      PATTERN
+        0.0 0.5 1.0 1.0
+      END
+    END
+    STYLE
+      OUTLINECOLOR "#808080"
+      OPACITY 100
+      WIDTH 0.5
+      LINECAP ROUND
+      LINEJOIN MITER
+    END
+  END
+  CLASS
+    NAME "BP_Schadstoffbelasteter_Boden_zweckbestimmung_gS_3"
+    METADATA
+      "se_geometrie" "S"
+      "se_felder" "zweckbestimmung"
+      "se_sizeunits" "METERS"
+    END
+    EXPRESSION (("[zweckbestimmung]" = "4000"))
+    MAXSCALEDENOM 2500
+    STYLE
+      SYMBOL "xplan_x"
+      COLOR "#000000"
+      SIZE 1
+      GAP -5.0
+      OFFSET -0.5 -99
+    END
+    STYLE
+      OUTLINECOLOR "#000000"
+      OPACITY 100
+      WIDTH 0.1
+      LINECAP ROUND
+      LINEJOIN ROUND
+    END
+  END
+  CLASS
+    NAME "BP_L_rmbelastung_zweckbestimmung_gS_4"
+    METADATA
+      "se_geometrie" "S"
+      "se_felder" "zweckbestimmung"
+      "se_sizeunits" "METERS"
+    END
+    EXPRESSION (("[zweckbestimmung]" = "5000"))
+    MAXSCALEDENOM 2500
+    STYLE
+      SYMBOL "xplan_triangle"
+      COLOR "#000000"
+      SIZE 1
+      GAP -3.5
+      OFFSET -1 -99
+    END
+    STYLE
+      OUTLINECOLOR "#000000"
+      OPACITY 100
+      WIDTH 0.5
+      LINECAP ROUND
+      LINEJOIN ROUND
+    END
+  END
+  CLASS
+    NAME "BP_Bergbau_zweckbestimmung_gS_5"
+    METADATA
+      "se_geometrie" "S"
+      "se_felder" "zweckbestimmung"
+      "se_sizeunits" "METERS"
+    END
+    EXPRESSION (("[zweckbestimmung]" = "6000"))
+    MAXSCALEDENOM 2500
+    STYLE
+      OUTLINECOLOR "#808080"
+      OPACITY 100
+      WIDTH 1
+      OFFSET -0.5 -99
+      LINECAP BUTT
+      PATTERN
+        0.0 0.5 2.0 2.0
+      END
+    END
+    STYLE
+      OUTLINECOLOR "#808080"
+      OPACITY 100
+      WIDTH 0.5
+      LINECAP ROUND
+      LINEJOIN MITER
+    END
+  END
+  CLASS
+    NAME "BP_Bodenordnung_zweckbestimmung_gS_6"
+    METADATA
+      "se_geometrie" "S"
+      "se_felder" "zweckbestimmung"
+      "se_sizeunits" "METERS"
+    END
+    EXPRESSION (("[zweckbestimmung]" = "7000"))
+    MAXSCALEDENOM 2500
+    STYLE
+      SYMBOL "xplan_circle"
+      COLOR "#000000"
+      OPACITY 0
+      SIZE 1
+      GAP -5.0
+    END
+    STYLE
+      OUTLINECOLOR "#000000"
+      OPACITY 100
+      WIDTH 0.1
+      LINECAP ROUND
+      LINEJOIN ROUND
+    END
+  END
+  CLASS
+    NAME "BP_Vorhabensgebiet_zweckbestimmung_gS_7"
+    METADATA
+      "se_geometrie" "S"
+      "se_felder" "zweckbestimmung"
+      "se_sizeunits" "METERS"
+    END
+    EXPRESSION (("[zweckbestimmung]" = "8000"))
+    MAXSCALEDENOM 2500
+    STYLE
+      OUTLINECOLOR "#ccd4c7"
+      WIDTH 2
+      OFFSET -1 -99
+    END
+    STYLE
+      OUTLINECOLOR "#000000"
+      WIDTH 0.2
+    END
+    STYLE
+      OUTLINECOLOR "#000000"
+      WIDTH 0.2
+      OFFSET -2 -99
+    END
+  END
+  CLASS
+    NAME "BP_Andere_gesetzliche_Vorschriften_zweckbestimmung_gS_8"
+    METADATA
+      "se_geometrie" "S"
+      "se_felder" "zweckbestimmung"
+      "se_sizeunits" "METERS"
+    END
+    EXPRESSION (("[zweckbestimmung]" = "9999"))
+    MAXSCALEDENOM 2500
+    STYLE
+      OUTLINECOLOR "#000000"
+      OPACITY 100
+      WIDTH 1
+      OFFSET -0.5 -99
+      LINECAP BUTT
+      PATTERN
+        0.0 0.5 0.5 0.5 0.5 2.0
+      END
+    END
+    STYLE
+      OUTLINECOLOR "#000000"
+      OPACITY 100
+      WIDTH 0.1
+      LINECAP ROUND
+      LINEJOIN MITER
+    END
+  END

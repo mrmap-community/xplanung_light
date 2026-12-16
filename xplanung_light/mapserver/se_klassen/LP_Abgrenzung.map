@@ -1,0 +1,23 @@
+# erzeugt aus den SE-Vorlagen der XPlanBox — Herkunft: xplan-webservices (lat/lon), AGPL v3
+# SIZEUNITS: METERS
+  CLASS
+    NAME "LP_Abgrenzung_immer_gS_0"
+    METADATA
+      "se_geometrie" "S"
+      "se_felder" ""
+      "se_sizeunits" "METERS"
+    END
+    STYLE
+      OUTLINECOLOR "#000000"
+      OPACITY 100
+      WIDTH 1.5
+      LINECAP BUTT
+      LINEJOIN ROUND
+    END
+    STYLE
+      SYMBOL "xplan_circle"
+      COLOR "#000000"
+      SIZE 10
+      GAP -80.0
+    END
+  END

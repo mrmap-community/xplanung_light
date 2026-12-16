@@ -1,0 +1,218 @@
+# erzeugt aus den SE-Vorlagen der XPlanBox — Herkunft: xplan-webservices (lat/lon), AGPL v3
+# SIZEUNITS: METERS
+  CLASS
+    NAME "FP_Naturgewalten_vonGenehmigungAusgen_gS_0"
+    METADATA
+      "se_geometrie" "S"
+      "se_felder" "vonGenehmigungAusgenommen,zweckbestimmung"
+      "se_sizeunits" "METERS"
+    END
+    MAXSCALEDENOM 50000
+    STYLE
+      OUTLINECOLOR "#808080"
+      OPACITY 100
+      WIDTH 5
+      OFFSET -2.5 -99
+      LINECAP BUTT
+      PATTERN
+        0.0 2.5 5.0 5.0
+      END
+    END
+    STYLE
+      OUTLINECOLOR "#808080"
+      OPACITY 100
+      WIDTH 2.5
+      LINECAP ROUND
+      LINEJOIN MITER
+    END
+  END
+  CLASS
+    NAME "FP_Abbaufl_che_vonGenehmigungAusgen_gS_1"
+    METADATA
+      "se_geometrie" "S"
+      "se_felder" "vonGenehmigungAusgenommen,zweckbestimmung"
+      "se_sizeunits" "METERS"
+    END
+    MAXSCALEDENOM 50000
+    STYLE
+      OUTLINECOLOR "#808080"
+      OPACITY 100
+      WIDTH 5
+      OFFSET -2.5 -99
+      LINECAP BUTT
+      PATTERN
+        0.0 2.5 5.0 5.0
+      END
+    END
+    STYLE
+      OUTLINECOLOR "#808080"
+      OPACITY 100
+      WIDTH 2.5
+      LINECAP ROUND
+      LINEJOIN MITER
+    END
+  END
+  CLASS
+    NAME "FP_ussere_Einwirkungen_vonGenehmigungAusgen_gS_2"
+    METADATA
+      "se_geometrie" "S"
+      "se_felder" "vonGenehmigungAusgenommen,zweckbestimmung"
+      "se_sizeunits" "METERS"
+    END
+    MAXSCALEDENOM 50000
+    STYLE
+      OUTLINECOLOR "#808080"
+      OPACITY 100
+      WIDTH 5
+      OFFSET -2.5 -99
+      LINECAP BUTT
+      PATTERN
+        0.0 2.5 5.0 5.0
+      END
+    END
+    STYLE
+      OUTLINECOLOR "#808080"
+      OPACITY 100
+      WIDTH 2.5
+      LINECAP ROUND
+      LINEJOIN MITER
+    END
+  END
+  CLASS
+    NAME "FP_Schadstoffbelasteter_Boden_vonGenehmigungAusgen_gS_3"
+    METADATA
+      "se_geometrie" "S"
+      "se_felder" "vonGenehmigungAusgenommen,zweckbestimmung"
+      "se_sizeunits" "METERS"
+    END
+    MAXSCALEDENOM 50000
+    STYLE
+      SYMBOL "xplan_x"
+      COLOR "#808080"
+      SIZE 5
+      GAP -12.5
+      OFFSET -3.5 -99
+    END
+    STYLE
+      OUTLINECOLOR "#808080"
+      OPACITY 100
+      WIDTH 1.25
+      LINECAP ROUND
+      LINEJOIN ROUND
+    END
+  END
+  CLASS
+    NAME "FP_L_rmbelastung_vonGenehmigungAusgen_gS_4"
+    METADATA
+      "se_geometrie" "S"
+      "se_felder" "vonGenehmigungAusgenommen,zweckbestimmung"
+      "se_sizeunits" "METERS"
+    END
+    MAXSCALEDENOM 50000
+    STYLE
+      SYMBOL "xplan_triangle"
+      COLOR "#000000"
+      SIZE 5
+      GAP -7.5
+      OFFSET -2.5 -99
+    END
+    STYLE
+      OUTLINECOLOR "#000000"
+      OPACITY 100
+      WIDTH 1.5
+      LINECAP ROUND
+      LINEJOIN ROUND
+    END
+  END
+  CLASS
+    NAME "FP_Bergbau_vonGenehmigungAusgen_gS_5"
+    METADATA
+      "se_geometrie" "S"
+      "se_felder" "vonGenehmigungAusgenommen,zweckbestimmung"
+      "se_sizeunits" "METERS"
+    END
+    MAXSCALEDENOM 50000
+    STYLE
+      OUTLINECOLOR "#808080"
+      OPACITY 100
+      WIDTH 2
+      OFFSET -1 -99
+      LINECAP BUTT
+      PATTERN
+        0.0 1.0 2.0 2.0
+      END
+    END
+    STYLE
+      OUTLINECOLOR "#808080"
+      OPACITY 100
+      WIDTH 1
+      LINECAP ROUND
+      LINEJOIN MITER
+    END
+  END
+  CLASS
+    NAME "FP_Bodenordnung_vonGenehmigungAusgen_gS_6"
+    METADATA
+      "se_geometrie" "S"
+      "se_felder" "vonGenehmigungAusgenommen,zweckbestimmung"
+      "se_sizeunits" "METERS"
+    END
+    MAXSCALEDENOM 50000
+    STYLE
+      OUTLINECOLOR "#808080"
+      OPACITY 100
+      WIDTH 2.5
+      LINECAP ROUND
+      LINEJOIN MITER
+    END
+  END
+  CLASS
+    NAME "FP_Andere_gesetzliche_Vorschriften_vonGenehmigungAusgen_gS_7"
+    METADATA
+      "se_geometrie" "S"
+      "se_felder" "vonGenehmigungAusgenommen,zweckbestimmung"
+      "se_sizeunits" "METERS"
+    END
+    MAXSCALEDENOM 50000
+    STYLE
+      OUTLINECOLOR "#808080"
+      OPACITY 100
+      WIDTH 2.5
+      LINECAP ROUND
+      LINEJOIN MITER
+    END
+  END
+  CLASS
+    NAME "FP_Kennzeichnungsfl_che_zweckbestimmung_gP_8"
+    METADATA
+      "se_geometrie" "P"
+      "se_felder" "zweckbestimmung"
+      "se_sizeunits" "METERS"
+    END
+    EXPRESSION (NOT ("[zweckbestimmung]" = "4000"))
+    MAXSCALEDENOM 50000
+    STYLE
+      SYMBOL "xplan_square"
+      COLOR "#808080"
+      SIZE 60
+    END
+  END
+  CLASS
+    NAME "FP_VonGenehmigungAusgenommen_vonGenehmigungAusgen_gS_9"
+    METADATA
+      "se_geometrie" "S"
+      "se_felder" "vonGenehmigungAusgenommen"
+      "se_sizeunits" "METERS"
+    END
+    EXPRESSION (("[vonGenehmigungAusgenommen]" = "true"))
+    MAXSCALEDENOM 100000
+    STYLE
+      COLOR "#ffffff"
+      OPACITY 100
+    END
+    STYLE
+      OUTLINECOLOR "#000000"
+      OPACITY 100
+      WIDTH 1.0
+    END
+  END

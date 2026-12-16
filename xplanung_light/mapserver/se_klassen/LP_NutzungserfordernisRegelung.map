@@ -1,0 +1,64 @@
+# erzeugt aus den SE-Vorlagen der XPlanBox — Herkunft: xplan-webservices (lat/lon), AGPL v3
+# SIZEUNITS: METERS
+  CLASS
+    NAME "Fl_chen_zum_Schutz_und_zur_Pflege_ziel_gS_0"
+    METADATA
+      "se_geometrie" "S"
+      "se_felder" "ziel"
+      "se_sizeunits" "METERS"
+    END
+    EXPRESSION (("[ziel]" = "1000"))
+    STYLE
+      OUTLINECOLOR "#3b0b0b"
+      OPACITY 100
+      WIDTH 7.5
+      OFFSET -3.75 -99
+      LINECAP ROUND
+      LINEJOIN MITER
+    END
+    STYLE
+      OUTLINECOLOR "#000000"
+      OPACITY 100
+      WIDTH 1.5
+      LINECAP ROUND
+      LINEJOIN ROUND
+    END
+    STYLE
+      SYMBOL "xplan_circle"
+      COLOR "#000000"
+      SIZE 7.5
+      GAP -77.5
+      OFFSET -3.75 -99
+    END
+  END
+  CLASS
+    NAME "Fl_chen_zur_Entwicklung_ziel_gS_1"
+    METADATA
+      "se_geometrie" "S"
+      "se_felder" "ziel"
+      "se_sizeunits" "METERS"
+    END
+    EXPRESSION (("[ziel]" = "2000"))
+    STYLE
+      OUTLINECOLOR "#3b0b0b"
+      OPACITY 100
+      WIDTH 7.5
+      OFFSET -3.75 -99
+      LINECAP ROUND
+      LINEJOIN MITER
+    END
+    STYLE
+      OUTLINECOLOR "#000000"
+      OPACITY 100
+      WIDTH 1.5
+      LINECAP ROUND
+      LINEJOIN ROUND
+    END
+    STYLE
+      SYMBOL "xplan_circle"
+      COLOR "#000000"
+      SIZE 7.5
+      GAP -77.5
+      OFFSET -3.75 -99
+    END
+  END

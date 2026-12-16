@@ -1,0 +1,44 @@
+# erzeugt aus den SE-Vorlagen der XPlanBox — Herkunft: xplan-webservices (lat/lon), AGPL v3
+# SIZEUNITS: PIXELS
+  CLASS
+    NAME "VR_GVZ_gebietsTyptyp_gS_0"
+    METADATA
+      "se_geometrie" "S"
+      "se_felder" "gebietsTyp,typ"
+      "se_sizeunits" "PIXELS"
+    END
+    EXPRESSION (("[gebietsTyp]" = "1000") AND ("[typ]" = "1100"))
+    STYLE
+      OUTLINECOLOR "#000000"
+      OPACITY 100
+      WIDTH 2.
+    END
+  END
+  CLASS
+    NAME "VR_GVZ_reg_gebietsTyptyp_gS_1"
+    METADATA
+      "se_geometrie" "S"
+      "se_felder" "gebietsTyp,typ"
+      "se_sizeunits" "PIXELS"
+    END
+    EXPRESSION (("[gebietsTyp]" = "1000") AND ("[typ]" = "1100"))
+    STYLE
+      OUTLINECOLOR "#000000"
+      OPACITY 100
+      WIDTH 2.
+    END
+  END
+  CLASS
+    NAME "VR_NeueVerkehrstechnik_gebietsTyptyp_gS_2"
+    METADATA
+      "se_geometrie" "S"
+      "se_felder" "gebietsTyp,typ"
+      "se_sizeunits" "PIXELS"
+    END
+    EXPRESSION (("[gebietsTyp]" = "1000") AND ("[typ]" = "2000"))
+    STYLE
+      OUTLINECOLOR "#ff0000"
+      OPACITY 100
+      WIDTH 1
+    END
+  END

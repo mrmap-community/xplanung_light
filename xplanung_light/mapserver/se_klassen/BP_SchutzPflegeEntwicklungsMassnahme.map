@@ -1,0 +1,33 @@
+# erzeugt aus den SE-Vorlagen der XPlanBox — Herkunft: xplan-webservices (lat/lon), AGPL v3
+# SIZEUNITS: METERS
+  CLASS
+    NAME "BP_Schutz_Pflege_und_Entwicklungsma_nahme_immer_gS_0"
+    METADATA
+      "se_geometrie" "S"
+      "se_felder" ""
+      "se_sizeunits" "METERS"
+    END
+    MAXSCALEDENOM 2500
+    STYLE
+      OUTLINECOLOR "#4dae38"
+      OPACITY 100
+      WIDTH 3
+      OFFSET -1.5 -99
+      LINECAP BUTT
+      LINEJOIN MITER
+    END
+    STYLE
+      SYMBOL "xplan_circle"
+      COLOR "#000000"
+      SIZE 2.7
+      GAP -5.7
+      OFFSET -1.4 -99
+    END
+    STYLE
+      OUTLINECOLOR "#000000"
+      OPACITY 100
+      WIDTH 0.2
+      LINECAP BUTT
+      LINEJOIN MITER
+    END
+  END

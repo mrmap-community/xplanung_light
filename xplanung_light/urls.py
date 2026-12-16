@@ -253,6 +253,13 @@ urlpatterns = [
          kwargs={"plantyp": "bplan"}, name="bplan-ows"),
     path("fplan/<int:pk>/ows/", ows_plan,
          kwargs={"plantyp": "fplan"}, name="fplan-ows"),
+    # ... und derselbe Dienst mit gewaehlter Zeichenvorschrift
+    # (sld | mapfile | ...): XPLANUNG_LIGHT_CONFIG['plan_ows_styles']
+    # bestimmt, was davon angeboten wird, der Rest antwortet mit 404.
+    path("bplan/<int:pk>/ows/<str:stil>/", ows_plan,
+         kwargs={"plantyp": "bplan"}, name="bplan-ows-stil"),
+    path("fplan/<int:pk>/ows/<str:stil>/", ows_plan,
+         kwargs={"plantyp": "fplan"}, name="fplan-ows-stil"),
     # Pfad für Verbandsgemeinden - zur Generierung der Liste/Karte der Gebietsköperschaften
     path("organization/<int:pk>/childs_map/",
          views.childs_map, name="childs-map"),
