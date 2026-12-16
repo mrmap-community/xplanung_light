@@ -638,6 +638,12 @@ def ows_verfuegbar_fuer_plan(plan):
     Alt-Hamborn: Plan ohne inkrafttretens_datum)."""
     if not getattr(plan, "public", False):
         return False
+    if not plan_ows_stile():
+        # Ohne angebotene Zeichenvorschrift antwortet die Route 404 ("Kein
+        # Stil eingerichtet") — die Detailseite darf nicht auf einen Dienst
+        # verlinken, den es beim Klick nicht gibt. Derselbe Alt-Hamborn-
+        # Fehler wie beim fehlenden Datum, hier ueber die Zeichenvorschrift.
+        return False
     if not plan_wirksam(plan):
         return False
     datei = gml_datei_fuer_plan(plan)
@@ -942,8 +948,18 @@ def plan_ows_stile():
     Die Einstellung XPLANUNG_LIGHT_CONFIG['plan_ows_styles'] nennt die
     gewuenschten Stile; uebrig bleiben die umgesetzten (Schluessel von
     STIL_ERZEUGER) in der eingestellten Reihenfolge. Der erste Eintrag
-    bedient die Route ohne Stilangabe."""
-    erlaubt = settings.XPLANUNG_LIGHT_CONFIG.get("plan_ows_styles") or []
+    bedient die Route ohne Stilangabe.
+
+    Fehlte der Schluessel ganz, liefert die Funktion alle umgesetzten Stile:
+    vor der Stil-Auswahl brauchte der Plan-OWS ihn nicht, und eine
+    Produktionsdatei, die das Woerterbuch ersetzt statt einen Einzelwert
+    hineinzuschreiben (oder ein Test mit override_settings) kennt ihn nicht.
+    Ein optionaler Schluessel darf keinen Dienst abschalten — gemessen als
+    Produktionsausfall aller Plaene. Ausdruecklich [] ist dagegen eine
+    Entscheidung: dann wird kein Stil angeboten und die Route antwortet 404."""
+    erlaubt = settings.XPLANUNG_LIGHT_CONFIG.get("plan_ows_styles")
+    if erlaubt is None:
+        return list(STIL_ERZEUGER)
     return [stil for stil in erlaubt if stil in STIL_ERZEUGER]
 
 
