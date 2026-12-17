@@ -1,0 +1,796 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""Erzeugt aus den QGIS-QML-Zeichenvorschriften des xplan-reader die
+CLASS-Dateien des Plan-OWS-Stils ``qml``.
+
+Herkunft der Vorlagen
+--------------------
+`xplan-reader <https://plugins.qgis.org/plugins/xplan-reader/>`_ (Fassung
+0.37.0, GPL v3, Quelle: kreis-viersen/xplan-reader) führt für 281 XPlanung-
+Objektarten eine QML-Datei — je Objektart und Geometrieform eine
+(``BP_GruenFlaeche_Flaeche.qml``). Die Dateien liegen **nicht** in diesem Repo;
+für einen Neuberechnungslauf entpackt man das Plugin-Archiv und übergibt seinen
+``styles``-Ordner:
+
+    python3 mapserver/qml_klassen/qml_nach_mapfile.py <styles-ordner>
+
+Die erzeugten ``.map``-Dateien, die SVG-Planzeichen und die SYMBOLSET sind
+bestimmender Bestandteil des Stils und werden eingecheckt — zur Laufzeit
+liest die App niemals QML (dasselbe Muster wie ``se_nach_mapfile.py`` für die
+SE-Vorlagen der XPlanBox). Der zweite Aufrufparameter ist das Ausgabeverzeichnis
+(für Probeläufe); CLASS-Dateien, ``symbole/`` und ``symbole_qml.sym`` gehen
+alle dorthin.
+
+Jede erzeugte Datei trägt einen Herkunftsvermerk auf die QML-Dateien, die zu
+ihr beigetragen haben (je Geometrieform eine). Die Grunddarstellung
+(``_grund.map``) ist davon ausgenommen: sie ist eigener Entwurf und nennt das
+GPL-v3-Werk nicht als Vorlage. Der Vermerk ersetzt den Lizenztext — die Lizenz
+pflegt das Repo, wie bei den SE-Vorlagen der XPlanBox im Stil ``mapfile``.
+
+Füllung
+-------
+Eine QGIS-Füllung mit Alpha 0 ist „ungefüllt", eine **fehlende** Farboption
+dagegen „zeichne in der Farbe des Containers" — die beiden sind zu
+unterscheiden, sonst erbt eine durchsichtige Fläche eine Farbe. Auf ``COLOR``
+folgt dann gar nichts: MapServer 8.4 lässt ein STYLE ohne ``COLOR`` ungefüllt
+und zeichnet den Rand trotzdem (gemessen über blauem Untergrund: 8931 von
+9801 px blau durch, 412 px Rand; mit ``COLOR 255 255 255`` waren es 1326 px
+deckend weiß). Ein Schwarz-Rückfall ohne ``COLOR`` tritt **nicht** ein — den
+gibt es nur bei ausdrücklichem ``COLOR 0 0 0``. ``OPACITY 0`` wäre der falsche
+Weg: es trifft den ganzen STYLE und lässt auch den Rand verschwinden.
+
+Was übersetzt wird — und was nicht
+----------------------------------
+Grundregel: ein Ausdruck, den MapServer 8.4 nicht parst, entlässt die **ganze**
+Ebene (gemessen: ``msEvalExpression: Expression parser error``), und eine CLASS
+ohne Ausdruck zeichnet **alles** (gemessen 10 630 B = Volldarstellung). Eine
+Regel wird deshalb entweder ganz übernommen oder ganz verworfen, niemals
+entkernt.
+
+  try( X )                 -> ( X )        QGIS-Fehlerhülle, bricht die Grammatik
+  "feld"[0] = 1            -> entfällt     das GeoPackage speichert skalar
+  array_length("f") > 1    -> entfällt     dito
+  case when … end          -> entfällt     keine MapServer-Grammatik
+  "f" > ''                 -> entfällt     Vergleich mit leerer Zeichenkette wird
+                                           abgelehnt (yyparse(): Expression
+                                           parser error)
+  "feld" = 1000            -> ([feld] = 1000)   Attribut in eckigen Klammern,
+                                           ganzer Ausdruck in Klammern — beides
+                                           gemessen nötig
+
+Die Vergleichswerte bleiben, wie die QML sie schreibt. Ob ``1000`` als Zahl oder
+als Text verglichen werden muss, entscheiden die Daten: MapServer vergleicht
+``=`` typstreng, und die Spaltentypen kennt erst das GeoPackage des Plans. Die
+Anpassung passiert deshalb zur Laufzeit in
+``helper.vollvektoriell._ausdruck_typgerecht``.
+
+Maße
+----
+MapServer kennt ``SIZEUNITS`` **nur je Ebene, nicht je STYLE** (gemessen:
+``loadStyle(): Unknown identifier. Parsing error near (SIZEUNITS)``). Die QML
+mischen aber Einheiten: 474 Symbole messen in Millimetern, 334 in Kartenmaßen,
+204 in beiden. Eine Ebene mit einer Einheit wäre für die eine Hälfte der
+Vorschriften falsch, deshalb erzeugt der Konverter je Objektart und Geometrie
+bis zu zwei CLASS-Gruppen und vermerkt die Einheit an jeder Regel
+(``qml_sizeunits``). Der Mapfile-Bauer macht daraus zwei Ebenen — die zweite
+trägt das Suffix ``_m``.
+
+Planzeichen
+-----------
+``SvgMarker``-Ebenen führen ihr Bild als ``base64:``-Text in der QML; das wird
+als SVG-Datei ausgepackt und in der SYMBOLSET geführt (IMAGE-Pfad relativ zur
+``.sym``-Datei — die Regel, deren Gegenteil den #99-Schaden machte).
+``MarkerLine`` wird ``SYMBOL`` mit ``GAP`` und ``ANGLE AUTO`` (gemessen: 2 812
+Pixel mit Abstand statt 9 320 ohne), ``CentroidFill`` und ``PointPatternFill``
+zeichnen das Zeichen auf dem Punktansatz der Ebene, weil MapServer Flächen
+nicht mit Symbolen kachelt. Eine ``LinePatternFill``-Schraffur kann MapServer
+nicht nachbilden: ``STYLE HATCH``, ``DIAGONAL_FILL`` und ``CROSS_FILL`` lehnt
+der Parser ab, ``PATTERN`` wirkt in Flächen nicht (gemessen identisch zur
+Deckfüllung). Solche Muster entfallen sichtbar — die Deckfläche der Ebene
+bleibt erhalten.
+"""
+import base64
+import collections
+import hashlib
+import html
+import os
+import re
+import sys
+import textwrap
+import xml.etree.ElementTree as ET
+
+HIER = os.path.dirname(os.path.abspath(__file__))
+KLASSEN_DIR = HIER
+# Dateiname der Grunddarstellung — denselben Namen liest der Mapfile-Bauer
+# (helper.vollvektoriell.QML_GRUND_DATEI) fuer Objektarten ohne QML-Vorlage.
+GRUND_DATEI = "_grund"
+
+# Anhang der QML-Datei -> MapServer-Geometrie
+GEOMETRIE = {"Flaeche": "POLYGON", "Linie": "LINESTRING", "Punkt": "POINT",
+             "Text": "POINT"}
+# MapServer-Geometrie -> Buchstabe im Herkunftsvermerk (wie im "mapfile"-Stil)
+GEOMETRIE_BUCHSTABE = {"POLYGON": "S", "LINESTRING": "L", "POINT": "P"}
+
+# QGIS-Ausdrücke ohne MapServer-Gegenstück. Ein Term mit einem dieser Wörter
+# verwirft die Regel — jede "Reparatur" wäre eine eigene Behauptung über die
+# Zeichenvorschrift.
+VERWORFEN = re.compile(
+    r"(?i)\b(array_length|array_agg|map_get|attribute_to_array|case|when|then|else|end"
+    r"|is\s+null|isnull|intersects|overlay_|geometry|get_feature|aggregate"
+    r"|string_to_array|to_string|format_date|now|layer_property)\b")
+FELD_INDEX = re.compile(r'"[^"]*"\s*\[')            # "feld"[0] — Array-Zugriff
+FELD = re.compile(r'"([A-Za-z_][A-Za-z0-9_]*)"')    # doppelzitierter Attributname
+LEERER_VERGLEICH = re.compile(r"[=<>!]+\s*''")
+
+# Container-Ebenen, die ihr Zeichenbild in einer verschachtelten <layer> tragen.
+CONTAINER = {"CentroidFill", "PointPatternFill", "MarkerLine", "LinePatternFill",
+             "SVGFill", "ShapeburstFill", "RasterMarkerFill"}
+# Ebenen, deren Muster MapServer nicht bauen kann (Flächenkachlung, Schraffur).
+NICHT_NACHBILDBAR = {"LinePatternFill", "SVGFill", "ShapeburstFill",
+                     "RasterMarkerFill"}
+# Stricharten, die QGIS ohne eigenes Muster angibt (gemessen: 48 von 735
+# SimpleLine-Ebenen sind nicht solide, davon 30 ohne brauchbares customdash).
+# Die Folgen entsprechen den QGIS-Defaults, in Millimetern wie die Linienbreite.
+STRICHARTER = {"dash": "5;2", "dot": "1;2", "dash dot": "5;2;1;2",
+               "dash dot dot": "5;2;1;2;1;2", "dashdot": "5;2;1;2",
+               "dashdotdot": "5;2;1;2;1;2"}
+
+# QGIS-Formnamen, die MapServer als Vektorsymbol nachbaut. Die letzten sechs
+# sind Ersatz: halbiertes Quadrat, abgerundetes Quadrat, Schild, Parallelogramm,
+# Pfeilspitze und gleichseitiges Dreieck (zusammen 12 von 554 Marker-Ebenen)
+# gibt es als eigene Form nicht — sie ruecken auf die naechstliegende Figur,
+# damit die Regel nicht ganz entfaellt.
+MARKER_FORM = {"circle": "xplan_circle", "ellipse": "xplan_circle",
+               "square": "xplan_square", "rectangle": "xplan_square",
+               "cross": "xplan_square", "triangle": "xplan_triangle",
+               "diamond": "xplan_triangle", "star": "xplan_triangle",
+               "hexagon": "xplan_hexagon", "octagon": "xplan_octagon",
+               "line": "xplan_line", "asterisk_fill": "xplan_line",
+               "half_square": "xplan_square", "rounded_square": "xplan_square",
+               "shield": "xplan_square", "parallelogram_left": "xplan_square",
+               "filled_arrowhead": "xplan_triangle",
+               "equilateral_triangle": "xplan_triangle"}
+
+MM_AUF_ZOLL = 25.4
+EINHEIT_KARTE = "RenderMetersInMapUnits"
+# Groessenbestimmende Option je Ebenenklasse, dazu die Option ihrer Einheit
+GROESSEN_OPTION = {"SimpleMarker": ("size", "size_unit"),
+                   "SimpleLine": ("line_width", "line_width_unit"),
+                   "SimpleFill": ("outline_width", "outline_width_unit"),
+                   "SvgMarker": ("size", "size_unit"),
+                   "FontMarker": ("size", "size_unit"),
+                   "MarkerLine": ("interval", "interval_unit")}
+
+
+# ------------------------------------------------------------- QML lesen ----
+
+def qml_lesen(pfad):
+    """(objektart, geometrie, regeln, symbole, beschriftung) aus einer QML-Datei.
+
+    regeln: Liste (filter, symbolname, beschriftungstext); symbole: Name ->
+    Element; beschriftung: Feldname der Aufschrift oder None."""
+    wurzel = ET.parse(pfad).getroot()
+    basis = os.path.basename(pfad)[:-4]
+    teil = basis.rsplit("_", 1)
+    if len(teil) != 2 or teil[1] not in GEOMETRIE:
+        return None
+    objektart, geometrie = teil[0], GEOMETRIE[teil[1]]
+
+    renderer = wurzel.find(".//renderer-v2")
+    regeln, symbole = [], {}
+    if renderer is not None:
+        typ = renderer.get("type")
+        for symbol in renderer.findall(".//symbols/symbol"):
+            symbole[symbol.get("name")] = symbol
+        if typ == "RuleRenderer":
+            for rule in renderer.findall(".//rules//rule"):
+                regeln.append((rule.get("filter"), rule.get("symbol"),
+                               rule.get("description") or rule.get("label") or ""))
+        elif typ == "singleSymbol":
+            # Die QML legt das Einzelzeichen wie beim Regelrenderer unter
+            # symbols/ ab — ein Pfad singleSymbol/symbol liefert nichts
+            # (gemessen: alle 73 singleSymbol-Dateien des xplan-reader).
+            for kennung in symbole:
+                regeln.append((None, kennung, ""))
+        elif typ == "nullSymbol":
+            regeln = []
+
+    beschriftung = None
+    settings = wurzel.find(".//labeling/settings")
+    if settings is not None:
+        for opt in settings.iter("Option"):
+            if opt.get("name") == "field":
+                beschriftung = (opt.get("value") or "").strip('"') or None
+    return objektart, geometrie, regeln, symbole, beschriftung
+
+
+# ------------------------------------------------------ Ausdruck uebersetzen
+
+def _entpacken(text):
+    """QML speichert Filter mehrfach HTML-entitzt und mit eingebetteten
+    Zeilenumbrüchen (&#xa;); zweimal entpacken, dann einzeilig."""
+    t = html.unescape(html.unescape(text))
+    return t.replace("\r", " ").replace("\n", " ").strip()
+
+
+def _klammern_balanciert(text):
+    tiefe = 0
+    for zeichen in text:
+        if zeichen == "(":
+            tiefe += 1
+        elif zeichen == ")":
+            tiefe -= 1
+            if tiefe < 0:
+                return False
+    return tiefe == 0
+
+
+def _try_entfernen(text):
+    """try( X ) -> ( X ). Die QGIS-Huelle schluckt Auswertungsfehler; ihr
+    Weglassen ist der einzige Weg, der keine Bedeutung erfindet."""
+    vorher = None
+    while vorher != text:
+        vorher = text
+        match = re.search(r"(?i)\btry\s*\(", text)
+        if not match:
+            break
+        i, tiefe = match.end() - 1, 0
+        while i < len(text):
+            if text[i] == "(":
+                tiefe += 1
+            elif text[i] == ")":
+                tiefe -= 1
+                if tiefe == 0:
+                    break
+            i += 1
+        if i >= len(text):
+            return None
+        text = text[:match.start()] + "(" + text[match.end():i] + ")" + text[i + 1:]
+    return text
+
+
+def _terme(text, trenner):
+    """Top-Level-Trennung von and/or — Klammern und Zeichenketten beachten."""
+    teile, puff, tiefe, i = [], "", 0, 0
+    while i < len(text):
+        zeichen = text[i]
+        if zeichen in "\"'":
+            ende = text.find(zeichen, i + 1)
+            if ende < 0:
+                return None
+            puff += text[i:ende + 1]
+            i = ende + 1
+            continue
+        if zeichen == "(":
+            tiefe += 1
+        elif zeichen == ")":
+            tiefe -= 1
+            if tiefe < 0:
+                return None
+        if tiefe == 0:
+            match = re.match(r"(?i)\b%s\b" % trenner, text[i:])
+            if match:
+                teile.append(puff)
+                puff = ""
+                i += match.end()
+                continue
+        puff += zeichen
+        i += 1
+    teile.append(puff)
+    return [teil.strip() for teil in teile if teil.strip()]
+
+
+def _attribut_klammern(text):
+    """QML schreibt "feld" = 1000, MapServer verlangt [feld] = 1000.
+
+    Gemessen an BP_BaugebietsTeilFlaeche: "feld" = 1000 -> 'loadClass(): Unknown
+    identifier'; [feld] = 1000 ohne Klammern um den ganzen Ausdruck ->
+    'getSymbol(): Symbol definition error' (MapServer liest es dann als Regex
+    gegen den CLASSITEM); ([feld] = 1000) parst und zeichnet."""
+    return re.sub(r'"([A-Za-z_][A-Za-z0-9_]*)"', r"[\1]", text)
+
+
+def ausdruck_uebersetzen(filter_roh):
+    """MapServer-Ausdruck oder None, wenn die Regel nicht uebernehmbar ist.
+
+    Die Vergleichswerte bleiben unangetastet — welcher Spaltentyp in den Daten
+    steht, weiss erst das GeoPackage des Plans (siehe
+    helper.vollvektoriell._ausdruck_typgerecht)."""
+    if not filter_roh or not filter_roh.strip():
+        return None, ()
+    text = _try_entfernen(_entpacken(filter_roh))
+    if text is None or not _klammern_balanciert(text):
+        return None, ()
+    or_teile = _terme(text, "or")
+    if not or_teile:
+        return None, ()
+    gelebte_or, felder = [], set()
+    for or_teil in or_teile:
+        gelebte_and = []
+        for term in _terme(or_teil, "and") or []:
+            if VERWORFEN.search(term) or FELD_INDEX.search(term):
+                continue
+            if LEERER_VERGLEICH.search(term):
+                continue
+            if not re.search(r"[=<>!]", term):
+                continue                              # kein Vergleich
+            im_term = FELD.findall(term)
+            if not im_term:
+                continue                              # Term ohne Attribut: zu vage
+            gelebte_and.append(_attribut_klammern(term.strip()))
+            felder.update(im_term)
+        if gelebte_and:
+            gelebte_or.append(" and ".join(gelebte_and))
+    if not gelebte_or:
+        return None, ()
+    return "(" + " or ".join(gelebte_or) + ")", tuple(sorted(felder))
+
+
+# ---------------------------------------------------------------- Symbole ----
+
+def _option(ebene, name):
+    for opt in ebene.iter("Option"):
+        if opt.get("name") == name:
+            return html.unescape(opt.get("value") or "")
+    return None
+
+
+def _qgis_farbe(wert):
+    """'0,0,0,255,rgb:0,0,0,1' -> (0,0,0); None bei voller Transparenz."""
+    if not wert:
+        return None
+    teile = wert.split(",")
+    try:
+        rot, gruen, blau = (int(float(teile[0])), int(float(teile[1])),
+                            int(float(teile[2])))
+        deckkraft = int(float(teile[3])) if len(teile) > 3 else 255
+    except (ValueError, IndexError):
+        return None
+    return None if deckkraft == 0 else (rot, gruen, blau)
+
+
+def _durchsichtig(ebene, name):
+    """True, wenn die Option eine Farbe nennt, die vollstaendig durchsichtig
+    ist (Alpha 0).
+
+    Nicht dasselbe wie eine fehlende Option: die erbt die Farbe des Containers
+    (siehe ebenen_des_symbols), Alpha 0 dagegen ist die Aussage der Vorlage —
+    hier wird nichts gefuellt. Beides als "keine Farbe" zu melden, machte aus
+    einer durchsichtigen Flaeche eine gefuellte.
+    """
+    wert = _option(ebene, name)
+    if not wert:
+        return False
+    teile = wert.split(",")
+    if len(teile) < 4:
+        return False
+    try:
+        return int(float(teile[3])) == 0
+    except ValueError:
+        return False
+
+
+def _zahl(ebene, name, standard=None):
+    rohwert = _option(ebene, name)
+    if rohwert is None:
+        return standard
+    try:
+        return float(rohwert)
+    except ValueError:
+        return standard
+
+
+def _einheit(ebene, klasse):
+    """Die Masseeinheit einer Ebene: 'MM' oder 'KARTE' (Kartenmasse).
+
+    QGIS-Standard ist Millimeter, deshalb gilt ein fehlender Eintrag als MM."""
+    optionen = GROESSEN_OPTION.get(klasse)
+    if not optionen:
+        return "MM"
+    einheit = _option(ebene, optionen[1]) or "MM"
+    return "KARTE" if einheit == EINHEIT_KARTE else "MM"
+
+
+def ebenen_des_symbols(symbol):
+    """Die zeichnenden Ebenen eines Symbols: (klasse, ebene, notfallfarbe,
+    enthaltender Container).
+
+    Container (MarkerLine, LinePatternFill, CentroidFill, …) tragen ihr
+    Zeichenbild als verschachtelte <layer>. Die innere SimpleLine hat dabei
+    meist KEIN eigenes color-Option — sie zeichnet in der Farbe des Containers
+    (gemessen an SO_Schienenverkehrsrecht_Flaeche.qml: fuenf Ebenen, davon vier
+    SimpleLine ohne Farbe). Wer die Farbe am Kind sucht und ohne Farbe verwirft,
+    laesst 50 Regeln dieser Plaene leer laufen."""
+    if symbol is None:
+        return
+    notfall = None
+    for ebene in symbol.iter("layer"):
+        notfall = notfall or _qgis_farbe(_option(ebene, "color"))
+    for ebene in symbol.findall("layer"):
+        if ebene.get("enabled") == "0":
+            continue
+        klasse = ebene.get("class")
+        if klasse in CONTAINER:
+            eigene_farbe = _qgis_farbe(_option(ebene, "color"))
+            for unter in ebene.iter("layer"):
+                if unter is ebene or unter.get("enabled") == "0":
+                    continue
+                if unter.get("class") in ("SimpleFill", "SimpleLine",
+                                          "SimpleMarker", "SvgMarker"):
+                    yield (unter.get("class"), unter,
+                           eigene_farbe or notfall, ebene)
+            continue
+        yield klasse, ebene, notfall, None
+
+
+def _svg_auspacken(ebene, svg_sammlung):
+    """base64-SVG eines SvgMarker als Datei; liefert die Kennung oder None."""
+    quelle = _option(ebene, "name") or ""
+    if not quelle.startswith("base64:"):
+        return None
+    try:
+        text = base64.b64decode(quelle[len("base64:"):]).decode("utf-8", "replace")
+    except Exception:
+        return None
+    if "<svg" not in text or svg_sammlung is None:
+        return None
+    kennung = hashlib.sha1(text.encode("utf-8")).hexdigest()[:10]
+    svg_sammlung["qml_%s.svg" % kennung] = text
+    return kennung
+
+
+def symbol_uebersetzen(symbol, geometrie, svg_sammlung, bericht):
+    """[(einheit, STYLE-Text)] eines QGIS-Symbols; leer, wenn nichts zeichenbar.
+
+    Die Einheit wandert mit, weil MapServer SIZEUNITS je STYLE nicht kennt und
+    die Regeln einer Objektart spaeter nach Einheiten getrennt werden."""
+    stile = []
+    if symbol is not None:
+        # Zaehlbar festhalten, was verloren geht: eine Schraffur, die still
+        # verschwindet, ist von einer falschen Zeichenvorschrift nicht zu
+        # unterscheiden.
+        for ebene in symbol.findall("layer"):
+            if ebene.get("class") in NICHT_NACHBILDBAR and ebene.get("enabled") != "0":
+                bericht["Muster, das MapServer nicht baut: %s"
+                        % ebene.get("class")] += 1
+    for klasse, ebene, notfall_farbe, container in ebenen_des_symbols(symbol):
+        # Die Einheit der Groesse kommt aus der Ebene selbst; der Abstand einer
+        # MarkerLine traegt seine eigene Einheit (interval_unit) und wird unten
+        # separat umgerechnet.
+        einheit = _einheit(ebene, klasse)
+        if klasse == "SimpleFill" and geometrie == "POLYGON":
+            # Alpha 0 ist eine Aussage der Vorlage ("diese Flaeche bleibt
+            # ungefuellt"), eine fehlende Option ist keine — die erbt die Farbe
+            # des Containers. Beides gleichzubehandeln, machte aus der einen
+            # durchsichtigen Flaeche des Bestands (FP_PrivilegiertesVorhaben,
+            # Fuellung 255,0,112,0) eine deckend weisse.
+            if _durchsichtig(ebene, "color"):
+                fuelle = None
+            else:
+                fuelle = _qgis_farbe(_option(ebene, "color")) or notfall_farbe
+            rand = _qgis_farbe(_option(ebene, "outline_color"))
+            if fuelle is None and rand is None:
+                continue
+            zeilen = []
+            if fuelle is not None:
+                zeilen.append("      COLOR %s" % " ".join(str(x) for x in fuelle))
+            if rand:
+                zeilen.append("      OUTLINECOLOR %s" % " ".join(str(x) for x in rand))
+                breite = _zahl(ebene, "outline_width", 0)
+                if breite:
+                    zeilen.append("      WIDTH %s" % _groesse(breite, einheit))
+            stile.append((einheit, "    STYLE\n%s\n    END" % "\n".join(zeilen)))
+        elif klasse == "SimpleLine":
+            # Die QML fuehrt die Linienfarbe als `line_color` (gemessen 735-mal,
+            # ein `color`-Option gibt es bei SimpleLine nicht) und das Muster als
+            # `customdash`. Wer `color` und `custom_dash_pattern` liest — die
+            # Namen der SimpleFill-Ebene — laesst 133 Linienregeln leer laufen
+            # und zeichnet solide Linien gestrichelt.
+            stil = (_option(ebene, "line_style") or "solid").strip().lower()
+            if stil in ("none", "no"):
+                continue
+            farbe = (_qgis_farbe(_option(ebene, "line_color")
+                                 or _option(ebene, "color")) or notfall_farbe)
+            if farbe is None:
+                continue
+            zeilen = []
+            breite = _zahl(ebene, "line_width", 0) or _zahl(ebene, "stroke_width", 0)
+            if geometrie == "POLYGON":
+                # Eine Linie auf einer Polygon-Ebene ist der Rand. Die Fuellung
+                # bleibt weg — gemessen an einem Viereck ueber blauem
+                # Untergrund: ein STYLE ohne COLOR laesst den Untergrund durch
+                # (8931 von 9801 px blau) und zeichnet den Rand genauso
+                # (412 px gegenueber 414 px bei weisser Fuellung), waehrend
+                # COLOR 255 255 255 1326 px deckend uebermalt und damit alles
+                # Darunterliegende loescht. Kein Schwarz-Rueckfall: den gibt es
+                # nur bei ausdruecklichem COLOR 0 0 0 (1711 px schwarz).
+                zeilen.append("      OUTLINECOLOR %s" % " ".join(str(x) for x in farbe))
+            else:
+                zeilen.append("      COLOR %s" % " ".join(str(x) for x in farbe))
+            if breite:
+                zeilen.append("      WIDTH %s" % _groesse(breite, einheit))
+            muster = _option(ebene, "customdash") if stil != "solid" else None
+            if muster and muster.strip() in ("", "0"):
+                muster = None
+            if muster is None and stil != "solid":
+                # QGIS nennt das Muster nur, wenn jemand es angefasst hat; die
+                # Strichart allein bestimmt die Folge (Werte in Millimetern,
+                # wie die Linienbreite derselben Ebene).
+                muster = STRICHARTER.get(stil)
+            if muster:
+                try:
+                    werte = [float(x) for x in re.split(r"[;,\s]+", muster.strip()) if x]
+                    if len(werte) >= 2 and all(w > 0 for w in werte):
+                        zeilen.append("      PATTERN %s END"
+                                      % " ".join(_groesse(w, einheit) for w in werte))
+                except ValueError:
+                    pass
+            stile.append((einheit, "    STYLE\n%s\n    END" % "\n".join(zeilen)))
+        elif klasse in ("SimpleMarker", "SvgMarker"):
+            kennung = None
+            if klasse == "SvgMarker":
+                kennung = _svg_auspacken(ebene, svg_sammlung)
+                if kennung is None:
+                    # Die QML verweist auf eine externe SVG-Datei, die im Plugin
+                    # neben der QML liegt — ohne sie bleibt nichts zu zeichnen.
+                    bericht["Planzeichen-Datei fehlt"] += 1
+                    continue
+                symbol_name = "svg_qml_%s" % kennung
+            else:
+                symbol_name = MARKER_FORM.get((_option(ebene, "name") or "").lower())
+                if symbol_name is None:
+                    continue
+            farbe = _qgis_farbe(_option(ebene, "color")) or notfall_farbe
+            zeilen = ["      SYMBOL \"%s\"" % symbol_name]
+            if farbe:
+                zeilen.append("      COLOR %s" % " ".join(str(x) for x in farbe))
+            rand = _qgis_farbe(_option(ebene, "outline_color"))
+            if rand:
+                zeilen.append("      OUTLINECOLOR %s" % " ".join(str(x) for x in rand))
+            groesse = _zahl(ebene, "size", 0)
+            if groesse:
+                zeilen.append("      SIZE %s" % _groesse(groesse, einheit))
+            # MarkerLine: Zeichen im Abstand entlang der Linie. Ohne GAP setzt
+            # MapServer an jeden Eckpunkt (gemessen 9 320 Pixel), mit GAP 40
+            # stehen sie vereinzelt (2 812) — erst das ist die QGIS-Vorstellung.
+            if container is not None and container.get("class") == "MarkerLine":
+                abstand = _zahl(container, "interval", 0)
+                if abstand:
+                    zeilen.append("      GAP %s"
+                                  % _groesse(abstand, _einheit(container, "MarkerLine")))
+                if (_option(container, "rotate") or "0") not in ("0", "false"):
+                    zeilen.append("      ANGLE AUTO")
+            stile.append((einheit, "    STYLE\n%s\n    END" % "\n".join(zeilen)))
+        elif klasse in CONTAINER:
+            bericht["Muster nicht nachbildbar: %s" % klasse] += 1
+    return stile
+
+
+def _groesse(wert, einheit):
+    """Zahl in der Einheit der Ebene: Millimeter werden zu Zoll geteilt,
+    Kartenmasse bleiben stehen (MapServer rechnet sie ueber die Karteneinheit)."""
+    return "%.3f" % (wert / MM_AUF_ZOLL) if einheit == "MM" else "%.3f" % wert
+
+
+def grunddarstellung(geometrie):
+    """Zeichenbare Grundregel, wenn es fuer die Objektart kein QML gibt.
+
+    Bewusst eigenmaechtig gestaltet — niemand hat diese Darstellung gepflegt.
+    Sie verhindert nur, dass eine Objektart im Stil qml ganz fehlt."""
+    if geometrie == "POLYGON":
+        return ('    STYLE\n      COLOR 229 229 229\n'
+                '      OUTLINECOLOR 90 90 90\n      WIDTH 0.300\n    END')
+    if geometrie == "LINESTRING":
+        return '    STYLE\n      COLOR 90 90 90\n      WIDTH 0.400\n    END'
+    return ('    STYLE\n      SYMBOL "xplan_circle"\n'
+            '      COLOR 90 90 90\n      SIZE 0.150\n    END')
+
+
+def klassen_texte(geometrie, regeln, symbole, svg_sammlung):
+    """{einheit: [CLASS-Texte]} fuer eine Objektart, plus Bericht.
+
+    Eine Regel ohne Ausdruck wird nur uebernommen, wenn sie die einzige ist:
+    eine CLASS ohne Ausdruck trifft alles und wuerde die Differenzierung der
+    uebrigen Regeln unsichtbar machen.
+
+    Sind am Ende alle Regeln entfallen (unparbarer Ausdruck, kein zeichenbares
+    Symbol), bleibt die Grunddarstellung — die Objektart fehlt dann nicht ganz,
+    zeichnet aber in einer bewusst eigenmaechtigen Darstellung."""
+    bericht = collections.Counter()
+    nach_einheit = {"MM": [], "KARTE": []}
+    for filter_roh, symbolname, label in regeln:
+        ausdruck, felder = (ausdruck_uebersetzen(filter_roh)
+                            if (filter_roh or "").strip() else (None, ()))
+        if (filter_roh or "").strip() and ausdruck is None:
+            bericht["Ausdruck nicht uebernehmbar"] += 1
+            continue
+        if ausdruck is None and len(regeln) > 1:
+            bericht["Regel ohne Ausdruck (zeichnet alles)"] += 1
+            continue
+        stile = symbol_uebersetzen(symbole.get(symbolname), geometrie,
+                                   svg_sammlung, bericht)
+        if not stile:
+            bericht["Symbol nicht zeichenbar"] += 1
+            continue
+        # Nach Einheiten trennen: SIZEUNITS gilt je Ebene, nicht je STYLE.
+        for einheit in ("MM", "KARTE"):
+            eigene = [text for einheit_stil, text in stile if einheit_stil == einheit]
+            if not eigene:
+                continue
+            kopf = '  CLASS\n    NAME "%s"\n' % (
+                (label or "Regel").replace('"', "'")[:60])
+            if ausdruck:
+                kopf += '    EXPRESSION %s\n' % ausdruck
+            kopf += '    METADATA\n'
+            kopf += '      "qml_geometrie" "%s"\n' % GEOMETRIE_BUCHSTABE[geometrie]
+            kopf += '      "qml_felder" "%s"\n' % ",".join(felder)
+            kopf += '      "qml_sizeunits" "%s"\n' % ("INCHES" if einheit == "MM"
+                                                        else "METERS")
+            kopf += '    END\n'
+            nach_einheit[einheit].append(kopf + "\n".join(eigene) + "\n  END")
+        bericht["uebernommen"] += 1
+    if not any(nach_einheit.values()):
+        # Der Vermerkblock ist kein Schmuck: ohne qml_geometrie gilt die Klasse
+        # bei der Vorauswahl fuer JEDE Geometrie (meta.get(..., "A")) und landet
+        # als Catch-all vor den echten Regeln fremder Ebenen — gemessen an
+        # FP_Gruen: zwei Grunddarstellungen ohne Vermerk vor den fuenf
+        # Punktregeln, die damit nie gezeichnet wurden.
+        grund = ('  CLASS\n    NAME "Grunddarstellung"\n'
+                 '    METADATA\n'
+                 '      "qml_geometrie" "%s"\n'
+                 '      "qml_felder" ""\n'
+                 '      "qml_sizeunits" "INCHES"\n'
+                 '    END\n'
+                 '%s\n  END'
+                 % (GEOMETRIE_BUCHSTABE[geometrie], grunddarstellung(geometrie)))
+        nach_einheit["MM"] = [grund]
+        bericht["Grunddarstellung"] += 1
+    return nach_einheit, bericht
+
+
+# --------------------------------------------------------------- Erzeugung ----
+
+VORKOPF = """# Erzeugt von mapserver/qml_klassen/qml_nach_mapfile.py — nicht von Hand
+# aendern. Vorlage: xplan-reader 0.37.0 (GPL v3, kreis-viersen/xplan-reader).
+{vorlagen}
+# Herkunftsvermerk statt Lizenztext, wie bei den SE-Vorlagen der XPlanBox im
+# Stil "mapfile" ueblich; die Lizenz des Vorlagenwerks pflegt das Repo.
+"""
+
+VORKOPF_GRUND = """# Erzeugt von mapserver/qml_klassen/qml_nach_mapfile.py — nicht von Hand
+# aendern. Grunddarstellung fuer Objektarten, fuer die der xplan-reader keine
+# QML fuehrt: eigener Entwurf, aus keiner Vorlage abgeleitet — deshalb hier
+# ohne Herkunftsvermerk auf das GPL-v3-Werk, dem die uebrigen Dateien dieses
+# Ordners entstammen.
+"""
+
+
+def vorlagen_vermerk(dateinamen):
+    """Die QML-Dateien, die zu dieser CLASS-Datei beigetragen haben.
+
+    Es koennen drei sein — je Geometrieform eine (``..._Flaeche.qml``,
+    ``..._Linie.qml``, ``..._Punkt.qml``). Nur eine davon zu nennen, wäre ein
+    Herkunftsvermerk, der an der falschen Stelle sucht.
+    """
+    if not dateinamen:
+        return "# Vorlagen: unbekannt"
+    return textwrap.fill("Vorlagen: " + ", ".join(dateinamen), width=79,
+                         initial_indent="# ", subsequent_indent="#   ")
+
+
+def erzeuge(qml_ordner, ausgabe=KLASSEN_DIR):
+    """Schreibt CLASS-Dateien, SVG-Planzeichen und SYMBOLSET; liefert Bericht."""
+    svg_sammlung = {}
+    bericht = collections.Counter()
+    objektarten = collections.defaultdict(dict)      # objektart -> einheit -> texte
+    herkunft = collections.defaultdict(list)   # objektart -> QML-Dateien
+    for dateiname in sorted(os.listdir(qml_ordner)):
+        if not dateiname.endswith(".qml"):
+            continue
+        try:
+            gelesen = qml_lesen(os.path.join(qml_ordner, dateiname))
+        except ET.ParseError:
+            bericht["QML unlesbar"] += 1
+            continue
+        if gelesen is None:
+            bericht["Dateiname ohne Geometrie-Anhang"] += 1
+            continue
+        objektart, geometrie, regeln, symbole, _beschriftung = gelesen
+        texte, eigener_bericht = klassen_texte(geometrie, regeln, symbole, svg_sammlung)
+        bericht.update(eigener_bericht)
+        for einheit, klassen in texte.items():
+            if klassen:
+                objektarten[objektart].setdefault(einheit, []).extend(klassen)
+                if dateiname not in herkunft[objektart]:
+                    herkunft[objektart].append(dateiname)
+    if not objektarten:
+        raise SystemExit("keine einzige Objektart uebersetzt — QML-Ordner pruefen: %s"
+                         % qml_ordner)
+
+    if not os.path.isdir(ausgabe):
+        os.makedirs(ausgabe)
+    for objektart, gruppen in sorted(objektarten.items()):
+        zeilen = [VORKOPF.format(vorlagen=vorlagen_vermerk(herkunft[objektart]))]
+        for einheit in ("MM", "KARTE"):
+            zeilen.extend(gruppen.get(einheit, []))
+        with open(os.path.join(ausgabe, "%s.map" % objektart), "w",
+                  encoding="utf-8") as datei:
+            datei.write("\n".join(zeilen) + "\n")
+    bericht["Objektarten"] = len(objektarten)
+
+    # Grunddarstellung als eigene Datei: Objektarten, fuer die der xplan-reader
+    # keine QML fuehrt, sollen im Stil qml nicht fehlen. Der Text liegt hier und
+    # nicht im Helper, damit es genau eine Quelle dieser Darstellung gibt.
+    grund = []
+    for geometrie, buchstabe in (("POLYGON", "S"), ("LINESTRING", "L"), ("POINT", "P")):
+        grund.append('  CLASS\n    NAME "Grunddarstellung %s"\n'
+                     '    METADATA\n'
+                     '      "qml_geometrie" "%s"\n'
+                     '      "qml_felder" ""\n'
+                     '      "qml_sizeunits" "INCHES"\n'
+                     '    END\n'
+                     '%s\n  END' % (buchstabe, buchstabe, grunddarstellung(geometrie)))
+    with open(os.path.join(ausgabe, "%s.map" % GRUND_DATEI), "w",
+              encoding="utf-8") as datei:
+        datei.write(VORKOPF_GRUND + "\n" + "\n".join(grund) + "\n")
+
+    # Planzeichen und SYMBOLSET gehoeren zum Ausgabeverzeichnis — nicht zum
+    # Verzeichnis dieses Skripts. Ein Probelauf in einen Testordner schrieb
+    # sonst die SYMBOLSET des Repos stillschweigend um (gemessen: class-Dateien
+    # im Probenordner, symbole_qml.sym im Repo).
+    symbol_dir = os.path.join(ausgabe, "symbole")
+    symbolset_datei = os.path.join(ausgabe, "symbole_qml.sym")
+    os.makedirs(symbol_dir, exist_ok=True)
+    for dateiname, text in sorted(svg_sammlung.items()):
+        with open(os.path.join(symbol_dir, dateiname), "w", encoding="utf-8") as datei:
+            datei.write(text)
+    zeilen = ["SYMBOLSET",
+              "# Erzeugt von qml_nach_mapfile.py — nicht von Hand aendern.",
+              "# Die svg_qml_*-Planzeichen stammen aus den RuleRenderern der",
+              "# QMLs des xplan-reader 0.37.0 (GPL v3, kreis-viersen/xplan-reader)",
+              "# und liegen als SVG-Dateien unter symbole/. Die vier einfachen",
+              "# Vektorschriften (xplan_circle, xplan_square, xplan_triangle,",
+              "# xplan_line) sind eigener Entwurf — sie stehen fuer die",
+              "# QGIS-Marker ohne Vorlagebild. Die IMAGE-Pfade gelten relativ zu",
+              "# DIESER Datei.",
+              "  SYMBOL", '    NAME "xplan_circle"', "    TYPE ELLIPSE",
+              "    FILLED TRUE", "    POINTS", "      1 1", "    END", "  END",
+              "  SYMBOL", '    NAME "xplan_square"', "    TYPE VECTOR",
+              "    FILLED TRUE", "    POINTS", "      0 0", "      1 0",
+              "      1 1", "      0 1", "    END", "  END",
+              "  SYMBOL", '    NAME "xplan_triangle"', "    TYPE VECTOR",
+              "    FILLED TRUE", "    POINTS", "      0.5 0", "      1 1",
+              "      0 1", "    END", "  END",
+              "  SYMBOL", '    NAME "xplan_hexagon"', "    TYPE VECTOR",
+              "    FILLED TRUE", "    POINTS", "      0.25 0", "      0.75 0",
+              "      1 0.5", "      0.75 1", "      0.25 1", "      0 0.5",
+              "    END", "  END",
+              "  SYMBOL", '    NAME "xplan_octagon"', "    TYPE VECTOR",
+              "    FILLED TRUE", "    POINTS", "      0.3 0", "      0.7 0",
+              "      1 0.3", "      1 0.7", "      0.7 1", "      0.3 1",
+              "      0 0.7", "      0 0.3", "    END", "  END",
+              "  SYMBOL", '    NAME "xplan_line"', "    TYPE VECTOR",
+              "    FILLED FALSE", "    POINTS", "      0 0.5", "      1 0.5",
+              "    END", "  END"]
+    for dateiname in sorted(svg_sammlung):
+        kennung = dateiname[len("qml_"):-len(".svg")]
+        zeilen.append('  SYMBOL\n    NAME "svg_qml_%s"\n    TYPE SVG\n'
+                      '    IMAGE "symbole/%s"\n  END' % (kennung, dateiname))
+    zeilen.append("END")
+    with open(symbolset_datei, "w", encoding="utf-8") as datei:
+        datei.write("\n".join(zeilen) + "\n")
+    bericht["Planzeichen (SVG)"] = len(svg_sammlung)
+    return bericht
+
+
+def main():
+    if len(sys.argv) < 2:
+        raise SystemExit("Aufruf: qml_nach_mapfile.py <styles-ordner mit .qml> "
+                         "[ausgabe-ordner]")
+    bericht = erzeuge(sys.argv[1], sys.argv[2] if len(sys.argv) > 2 else KLASSEN_DIR)
+    for grund, anzahl in sorted(bericht.items(), key=lambda kv: -kv[1]):
+        print("%-42s %5d" % (grund, anzahl))
+
+
+if __name__ == "__main__":
+    main()

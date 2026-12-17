@@ -1,0 +1,208 @@
+# Erzeugt von mapserver/qml_klassen/qml_nach_mapfile.py — nicht von Hand
+# aendern. Vorlage: xplan-reader 0.37.0 (GPL v3, kreis-viersen/xplan-reader).
+# Vorlagen: BP_VerkehrsflaecheBesondererZweckbestimmung_Flaeche.qml,
+#   BP_VerkehrsflaecheBesondererZweckbestimmung_Linie.qml,
+#   BP_VerkehrsflaecheBesondererZweckbestimmung_Punkt.qml
+# Herkunftsvermerk statt Lizenztext, wie bei den SE-Vorlagen der XPlanBox im
+# Stil "mapfile" ueblich; die Lizenz des Vorlagenwerks pflegt das Repo.
+
+  CLASS
+    NAME "davon Fläche für das Parken von Fahrzeugen"
+    EXPRESSION (([zweckbestimmung]=1000))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "zweckbestimmung"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      OUTLINECOLOR 255 217 47
+      WIDTH 0.157
+    END
+    STYLE
+      SYMBOL "svg_qml_c248521465"
+      COLOR 255 0 0
+      OUTLINECOLOR 35 35 35
+      SIZE 0.157
+    END
+  END
+  CLASS
+    NAME "davon Fußgängerbereich/reiner Fußweg"
+    EXPRESSION (([zweckbestimmung]=1100) or ([zweckbestimmung]=1500))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "zweckbestimmung"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      OUTLINECOLOR 255 217 47
+      WIDTH 0.157
+    END
+    STYLE
+      SYMBOL "svg_qml_091b8125ca"
+      COLOR 255 0 0
+      OUTLINECOLOR 35 35 35
+      SIZE 0.157
+    END
+  END
+  CLASS
+    NAME "davon verkehrsberuhigte Zone"
+    EXPRESSION (([zweckbestimmung]=1200))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "zweckbestimmung"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      OUTLINECOLOR 255 217 47
+      WIDTH 0.157
+    END
+    STYLE
+      SYMBOL "svg_qml_e9b364d5a8"
+      COLOR 255 0 0
+      OUTLINECOLOR 35 35 35
+      SIZE 0.236
+    END
+  END
+  CLASS
+    NAME "davon Rad- und Fußweg"
+    EXPRESSION (([zweckbestimmung]=1300))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "zweckbestimmung"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      OUTLINECOLOR 255 217 47
+      WIDTH 0.157
+    END
+    STYLE
+      SYMBOL "svg_qml_3d185753c5"
+      COLOR 255 0 0
+      OUTLINECOLOR 35 35 35
+      SIZE 0.157
+    END
+  END
+  CLASS
+    NAME "davon Verkehrsgrün"
+    EXPRESSION (([zweckbestimmung]=2400))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "zweckbestimmung"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      OUTLINECOLOR 51 160 44
+      WIDTH 0.157
+    END
+  END
+  CLASS
+    NAME "Regel"
+    METADATA
+      "qml_geometrie" "P"
+      "qml_felder" ""
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      SYMBOL "xplan_circle"
+      COLOR 255 0 0
+      OUTLINECOLOR 35 35 35
+      SIZE 0.079
+    END
+  END
+  CLASS
+    NAME "davon Fläche für das Parken von Fahrzeugen"
+    EXPRESSION (([zweckbestimmung]=1000))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "zweckbestimmung"
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      COLOR 55 126 184
+      OUTLINECOLOR 0 0 0
+      WIDTH 0.200
+    END
+  END
+  CLASS
+    NAME "davon Fußgängerbereich/reiner Fußweg"
+    EXPRESSION (([zweckbestimmung]=1100) or ([zweckbestimmung]=1500))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "zweckbestimmung"
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      COLOR 55 126 184
+      OUTLINECOLOR 0 0 0
+      WIDTH 0.200
+    END
+  END
+  CLASS
+    NAME "davon verkehrsberuhigte Zone"
+    EXPRESSION (([zweckbestimmung]=1200))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "zweckbestimmung"
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      COLOR 55 126 184
+      OUTLINECOLOR 0 0 0
+      WIDTH 0.200
+    END
+  END
+  CLASS
+    NAME "davon Rad- und Fußweg"
+    EXPRESSION (([zweckbestimmung]=1300))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "zweckbestimmung"
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      COLOR 55 126 184
+      OUTLINECOLOR 0 0 0
+      WIDTH 0.200
+    END
+  END
+  CLASS
+    NAME "davon Verkehrsgrün"
+    EXPRESSION (([zweckbestimmung]=2400))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "zweckbestimmung"
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      COLOR 51 160 44
+      OUTLINECOLOR 0 0 0
+      WIDTH 0.200
+    END
+  END
+  CLASS
+    NAME "Regel"
+    METADATA
+      "qml_geometrie" "L"
+      "qml_felder" ""
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      COLOR 255 217 47
+      WIDTH 0.500
+      PATTERN 5.000 2.000 END
+    END
+  END
+  CLASS
+    NAME "Regel"
+    METADATA
+      "qml_geometrie" "P"
+      "qml_felder" ""
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      SYMBOL "xplan_circle"
+      COLOR 255 0 0
+      OUTLINECOLOR 255 0 0
+      SIZE 3.000
+    END
+  END

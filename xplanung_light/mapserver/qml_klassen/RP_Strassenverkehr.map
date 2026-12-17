@@ -1,0 +1,38 @@
+# Erzeugt von mapserver/qml_klassen/qml_nach_mapfile.py — nicht von Hand
+# aendern. Vorlage: xplan-reader 0.37.0 (GPL v3, kreis-viersen/xplan-reader).
+# Vorlagen: RP_Strassenverkehr_Linie.qml, RP_Strassenverkehr_Punkt.qml
+# Herkunftsvermerk statt Lizenztext, wie bei den SE-Vorlagen der XPlanBox im
+# Stil "mapfile" ueblich; die Lizenz des Vorlagenwerks pflegt das Repo.
+
+  CLASS
+    NAME "Autobahn"
+    EXPRESSION (([typ] =1000))
+    METADATA
+      "qml_geometrie" "L"
+      "qml_felder" "typ"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      COLOR 0 0 0
+      WIDTH 0.236
+    END
+    STYLE
+      COLOR 255 0 0
+      WIDTH 0.157
+    END
+  END
+  CLASS
+    NAME "Anschlussstelle"
+    EXPRESSION (([typ] =5000))
+    METADATA
+      "qml_geometrie" "P"
+      "qml_felder" "typ"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      SYMBOL "svg_qml_586bcc82a2"
+      COLOR 196 60 57
+      OUTLINECOLOR 35 35 35
+      SIZE 0.787
+    END
+  END

@@ -1,0 +1,39 @@
+# Erzeugt von mapserver/qml_klassen/qml_nach_mapfile.py — nicht von Hand
+# aendern. Vorlage: xplan-reader 0.37.0 (GPL v3, kreis-viersen/xplan-reader).
+# Vorlagen: BP_SpielSportanlagenFlaeche_Flaeche.qml
+# Herkunftsvermerk statt Lizenztext, wie bei den SE-Vorlagen der XPlanBox im
+# Stil "mapfile" ueblich; die Lizenz des Vorlagenwerks pflegt das Repo.
+
+  CLASS
+    NAME "Regel"
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" ""
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      COLOR 225 224 224
+      OUTLINECOLOR 35 35 35
+      WIDTH 0.010
+    END
+  END
+  CLASS
+    NAME "Regel"
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" ""
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      SYMBOL "svg_qml_10e17731fb"
+      COLOR 225 224 224
+      OUTLINECOLOR 35 35 35
+      SIZE 2.000
+      GAP 1.000
+      ANGLE AUTO
+    END
+    STYLE
+      OUTLINECOLOR 225 224 224
+      WIDTH 0.500
+    END
+  END

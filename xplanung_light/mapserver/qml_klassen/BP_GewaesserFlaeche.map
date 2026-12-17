@@ -1,0 +1,90 @@
+# Erzeugt von mapserver/qml_klassen/qml_nach_mapfile.py — nicht von Hand
+# aendern. Vorlage: xplan-reader 0.37.0 (GPL v3, kreis-viersen/xplan-reader).
+# Vorlagen: BP_GewaesserFlaeche_Flaeche.qml
+# Herkunftsvermerk statt Lizenztext, wie bei den SE-Vorlagen der XPlanBox im
+# Stil "mapfile" ueblich; die Lizenz des Vorlagenwerks pflegt das Repo.
+
+  CLASS
+    NAME "davon Hafen"
+    EXPRESSION ([zweckbestimmung] = 1000)
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "zweckbestimmung"
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      COLOR 153 217 232
+      OUTLINECOLOR 35 35 35
+      WIDTH 0.100
+    END
+  END
+  CLASS
+    NAME "davon Sportboothafen"
+    EXPRESSION ([zweckbestimmung] = 10000)
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "zweckbestimmung"
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      COLOR 153 217 232
+      OUTLINECOLOR 35 35 35
+      WIDTH 0.100
+    END
+  END
+  CLASS
+    NAME "davon Wasserfläche"
+    EXPRESSION ([zweckbestimmung] = 1100)
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "zweckbestimmung"
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      COLOR 153 217 232
+      OUTLINECOLOR 35 35 35
+      WIDTH 0.100
+    END
+  END
+  CLASS
+    NAME "davon Fließgewässer"
+    EXPRESSION ([zweckbestimmung] = 1200)
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "zweckbestimmung"
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      COLOR 153 217 232
+      OUTLINECOLOR 35 35 35
+      WIDTH 0.100
+    END
+  END
+  CLASS
+    NAME "davon sonstiges"
+    EXPRESSION ([zweckbestimmung] = 9999)
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "zweckbestimmung"
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      COLOR 153 217 232
+      OUTLINECOLOR 35 35 35
+      WIDTH 0.100
+    END
+  END
+  CLASS
+    NAME "davon unterirdisch"
+    EXPRESSION (( [ebene] <0))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "ebene"
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      COLOR 153 217 232
+      OUTLINECOLOR 35 35 35
+      WIDTH 0.100
+    END
+  END

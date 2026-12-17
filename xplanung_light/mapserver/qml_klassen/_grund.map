@@ -1,0 +1,44 @@
+# Erzeugt von mapserver/qml_klassen/qml_nach_mapfile.py — nicht von Hand
+# aendern. Grunddarstellung fuer Objektarten, fuer die der xplan-reader keine
+# QML fuehrt: eigener Entwurf, aus keiner Vorlage abgeleitet — deshalb hier
+# ohne Herkunftsvermerk auf das GPL-v3-Werk, dem die uebrigen Dateien dieses
+# Ordners entstammen.
+
+  CLASS
+    NAME "Grunddarstellung S"
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" ""
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      COLOR 229 229 229
+      OUTLINECOLOR 90 90 90
+      WIDTH 0.300
+    END
+  END
+  CLASS
+    NAME "Grunddarstellung L"
+    METADATA
+      "qml_geometrie" "L"
+      "qml_felder" ""
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      COLOR 90 90 90
+      WIDTH 0.400
+    END
+  END
+  CLASS
+    NAME "Grunddarstellung P"
+    METADATA
+      "qml_geometrie" "P"
+      "qml_felder" ""
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      SYMBOL "xplan_circle"
+      COLOR 90 90 90
+      SIZE 0.150
+    END
+  END

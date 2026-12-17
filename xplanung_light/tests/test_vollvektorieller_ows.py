@@ -894,18 +894,19 @@ class StilwahlTests(TestCase):
                                 ).status_code, 200)
 
     def test_stil_liste_kennt_nur_umgesetzte(self):
-        """Was: plan_ows_stile() mit Wunschliste ['qml','sld','mapfile','quatsch'].
-        Warum: die Einstellung darf nicht zu einem 200 mit leerer Karte
-        führen; angeboten wird nur, was STIL_ERZEUGER kann — in der
-        eingestellten Reihenfolge. Erwartung: ['sld','mapfile']."""
+        """Was: plan_ows_stile() mit Wunschliste ['css','sld','mapfile','qml',
+        'quatsch']. Warum: die Einstellung darf nicht zu einem 200 mit leerer
+        Karte führen; angeboten wird nur, was STIL_ERZEUGER kann — in der
+        eingestellten Reihenfolge. css ist dort nicht eingetragen, qml schon.
+        Erwartung: ['sld','mapfile','qml']."""
         from django.conf import settings
         from xplanung_light.helper.vollvektoriell import plan_ows_stile, standard_stil
         config = dict(settings.XPLANUNG_LIGHT_CONFIG)
-        config["plan_ows_styles"] = ["qml", "sld", "mapfile", "quatsch"]
+        config["plan_ows_styles"] = ["css", "sld", "mapfile", "qml", "quatsch"]
         with override_settings(XPLANUNG_LIGHT_CONFIG=config):
-            self.assertEqual(plan_ows_stile(), ["sld", "mapfile"])
+            self.assertEqual(plan_ows_stile(), ["sld", "mapfile", "qml"])
             self.assertEqual(standard_stil(), "sld")
-        config["plan_ows_styles"] = ["qml"]
+        config["plan_ows_styles"] = ["css", "quatsch"]
         with override_settings(XPLANUNG_LIGHT_CONFIG=config):
             self.assertEqual(plan_ows_stile(), [])
             self.assertIsNone(standard_stil())
@@ -939,7 +940,7 @@ class StilwahlTests(TestCase):
         self.assertNotIn("plan_ows_styles", config)
         plan = plan_mit_gml()
         with override_settings(XPLANUNG_LIGHT_CONFIG=config):
-            self.assertEqual(plan_ows_stile(), ["sld", "mapfile"])
+            self.assertEqual(plan_ows_stile(), ["sld", "mapfile", "qml"])
             antwort = self.client.get(
                 "/bplan/%d/ows/" % plan.pk,
                 {"SERVICE": "WMS", "VERSION": "1.3.0", "REQUEST": "GetCapabilities"})
@@ -1826,3 +1827,632 @@ class MapfileAusdruckTests(TestCase):
         self.assertTrue(any("XP_PPO" in zeile for zeile in protokoll.output),
                         "keine Warnung ueber die entfallene Ebene: %s"
                         % protokoll.output)
+
+
+class QmlKlassenTests(SimpleTestCase):
+    """Die CLASS-Dateien des Stils "qml" und ihre Laufzeitbereinigung.
+
+    Was wird geprüft: Dass die aus den QGIS-Vorlagen des xplan-reader erzeugten
+    CLASS-Dateien gelesen werden, dass ihre Vermerke (qml_geometrie, qml_felder,
+    qml_sizeunits) streng nach Praefix von den Vermerken der SE-Vorlagen
+    getrennt bleiben, dass der QML-Ausdruckswaechler unparbare Formen
+    verwirft und fehlende Klammern ergaenzt, und dass die Vergleichswerte dem
+    Spaltentyp der Daten folgen.
+
+    Warum: Der dritte Stil bringt eine zweite Zeichenvorschrift ins Haus, die
+    der Mapfile-Bauer auf dieselbe Weise vorbehandeln muss wie die SE-Vorlagen
+    — mit denselben zwei Gefahren. Ein Ausdruck, den MapServer 8.4 nicht
+    parsen kann, entlaesst die ganze Ebene (gemessen: Totalausfall der Karte,
+    nicht nur der Regel), und eine CLASS ohne Ausdruck zeichnet alles. Dazu
+    kommt eine Eigenheit, die nur die QML betrifft: sie schreiben ihre Felder
+    unklammert (``[feld] = 1000``), was MapServer als Regex gegen den CLASSITEM
+    liest ('getSymbol(): Symbol definition error') — geklammert parst und
+    zeichnet es. Und weil ``=`` bei MapServer typstreng vergleicht, muss ein
+    Vergleichswert zum Spaltentyp der GeoPackage-Zwischenablage passen: die
+    QML-Regel ``([zweckbestimmung]=1000)`` aus der Vorlage FP_WaldFlaeche
+    trifft die 502 Waldflaechen des Wuppertaler FNP nur unzitierter; als
+    ``'1000'`` verglichen trifft sie keine einzige (gezaehlt in der
+    GeoPackage-Zwischenablage). Der Konverter kennt die Daten nicht, also
+    entscheidet das die Laufzeit. Schliesslich die Praefix-Trennung: die
+    Leserin der CLASS-Dateien
+    ist beiden Stilen gemeinsam, geriet ihr Praefix durcheinander, filtert der
+    "mapfile"-Stil ploetzlich nach Schluesseln, die es nicht gibt — und
+    laesst damit jede Regel durch, auch eine auf ein fehlendes Feld.
+
+    Erwartung: keine Regel mit fremdem Feld und keine mit abgelehntem
+    Operator erreicht das Mapfile; unklammerte Ausdruecke stehen geklammert
+    da; Zahlen bleiben Zahlen und Texte bleiben Texte; eine erfundene Spalte
+    liefert keinen Typ.
+    """
+
+    def setUp(self):
+        self.ordner = tempfile.TemporaryDirectory(prefix="ows_qml_")
+
+    def tearDown(self):
+        self.ordner.cleanup()
+
+    def quelle(self, spalten_mit_werten, ebene="BP_BaugebietsTeilFlaeche"):
+        """SQLite-Datei in der Form der GeoPackage-Zwischenablage.
+
+        Der Spaltentyp richtet sich nach den eingesetzten Werten — die
+        Zwischenablage fuehrt XPlanung-Codes als INTEGER und Namen als TEXT,
+        und genau danach richtet der Generator seine Vergleichswerte."""
+        pfad = os.path.join(self.ordner.name, "plan.gpkg")
+        bank = sqlite3.connect(pfad)
+        spalten = ['"%s" %s' % (feld,
+                                "INTEGER" if any(isinstance(w, int) for w in werte)
+                                else "TEXT")
+                   for feld, werte in spalten_mit_werten.items()]
+        bank.execute('CREATE TABLE "%s" (fid INTEGER PRIMARY KEY, %s)'
+                     % (ebene, ", ".join(spalten)))
+        for i in range(max(len(w) for w in spalten_mit_werten.values())):
+            werte = [liste[i] if i < len(liste) else None
+                     for liste in spalten_mit_werten.values()]
+            bank.execute('INSERT INTO "%s" VALUES (%d, %s)'
+                         % (ebene, i + 1, ", ".join("?" * len(werte))), werte)
+        bank.commit()
+        bank.close()
+        return pfad
+
+    @staticmethod
+    def klasse(ausdruck, felder="zweckbestimmung", einheit="INCHES"):
+        """Ein CLASS-Block, so wie der Konverter ihn schreibt (CLASS auf zwei,
+        Inhalt auf vier Leerzeichen — dieselbe Einrückung wie die SE-Dateien)."""
+        return ('  CLASS\n    NAME "t"\n    METADATA\n'
+                '      "qml_geometrie" "S"\n      "qml_felder" "%s"\n'
+                '      "qml_sizeunits" "%s"\n    END\n    EXPRESSION %s\n'
+                '    STYLE\n      COLOR 0 0 0\n    END\n  END'
+                % (felder, einheit, ausdruck))
+
+    def test_klassen_datei_liest_qml_vermerke(self):
+        """Die erzeugte Datei einer Objektart liefert CLASS-Texte mit den
+        qml-Vermerken — und keine der se-Vermerke, die der andere Stil
+        dieselbe Leserin benutzen wuerde."""
+        from xplanung_light.helper.vollvektoriell import _klassen_datei, QML_KLASSEN_DIR
+        klassen = _klassen_datei("BP_BaugebietsTeilFlaeche", QML_KLASSEN_DIR, "qml")
+        self.assertTrue(klassen, "keine Klasse gelesen — Datei oder Einrückung geaendert?")
+        for meta, text in klassen:
+            self.assertIn("qml_geometrie", meta)
+            self.assertIn("qml_sizeunits", meta)
+            self.assertIn(meta["qml_sizeunits"], ("INCHES", "METERS"))
+            self.assertTrue(text.startswith("  CLASS"))
+            self.assertTrue(text.endswith("  END"))
+            self.assertFalse([k for k in meta if k.startswith("se_")],
+                             "se-Vermerk in einer qml-Klasse: %s" % sorted(meta))
+
+    def test_praefix_trennt_die_beiden_zeichenvorschriften(self):
+        """Was: dieselbe Vorauswahl einmal mit dem se-Praefix, einmal mit dem
+        qml-Praefix. Warum: die Leserin der CLASS-Dateien ist beiden Stilen
+        gemeinsam. Werden die Vermerke unter einem Praefix gesucht, der einen
+        Unterstrich zu viel traegt ("se__felder"), findet die Vorauswahl
+        ueberhaupt keine Feldvermerke und laesst jede Regel durch — auch eine,
+        die auf ein Feld zeigt, das der Plan nicht fuehrt. Genau daran fiel
+        der "mapfile"-Stil: die Ebene XP_PPO brachte ein Mapfile, das mit
+        'msOGRLayerInitItemInfo(): OGR error. Invalid Field name:
+        schriftinhalt' die ganze Karte entliess. Erwartung: fremde Felder
+        fallen in beiden Praefixen raus, eigene bleiben."""
+        from xplanung_light.helper.vollvektoriell import _klasse_zur_ebene
+        se_meta = {"se_geometrie": "S", "se_felder": "flaechenschluss"}
+        self.assertTrue(_klasse_zur_ebene(se_meta, "POLYGON", {"flaechenschluss"}))
+        self.assertFalse(_klasse_zur_ebene(se_meta, "POLYGON", set()))
+        qml_meta = {"qml_geometrie": "S", "qml_felder": "zweckbestimmung"}
+        self.assertTrue(_klasse_zur_ebene(qml_meta, "POLYGON", {"zweckbestimmung"},
+                                          "qml"))
+        self.assertFalse(_klasse_zur_ebene(qml_meta, "POLYGON", set(), "qml"))
+        # Geometrie und "A" gelten fuer beide Zeichenvorschriften gleich
+        self.assertFalse(_klasse_zur_ebene({"qml_geometrie": "S"}, "LINE", set(),
+                                            "qml"))
+        self.assertTrue(_klasse_zur_ebene({"qml_geometrie": "A"}, "POINT", set(),
+                                           "qml"))
+
+    def test_jede_klasse_traegt_geometrie_und_maszeinheit(self):
+        """Keine erzeugte Klasse darf ohne die beiden Vermerke dastehen, und in
+        keiner Ebene darf eine regellose Klasse vor anderen stehen.
+
+        Der Laufzeit-Code entscheidet nach `qml_geometrie`; fehlt der Vermerk,
+        gilt "A" und die Klasse wird in jede Ebene derselben Tabelle
+        aufgenommen. Der Konverter schrieb die Grunddarstellung einer Objektart
+        ohne Vermerk — gemessen an FP_Gruen: zwei regellose Grunddarstellungen
+        (Flaeche und Linie) standen vor den fuenf Punktregeln, und weil eine
+        CLASS ohne Ausdruck alles trifft, wurde keine der Planzeichen-Regeln
+        je gezeichnet.
+        """
+        from xplanung_light.helper.vollvektoriell import _klassen_datei, QML_KLASSEN_DIR
+        ebenen = {}
+        for dateiname in sorted(os.listdir(QML_KLASSEN_DIR)):
+            if not dateiname.endswith(".map"):
+                continue
+            objektart = dateiname[:-len(".map")]
+            klassen = _klassen_datei(objektart, QML_KLASSEN_DIR, "qml")
+            self.assertTrue(klassen, "leere CLASS-Datei: %s" % dateiname)
+            for meta, text in klassen:
+                self.assertIn(meta.get("qml_geometrie"), ("S", "L", "P", "A"),
+                              "Klasse ohne qml_geometrie-Vermerk in %s: %r"
+                              % (dateiname, meta))
+                self.assertIn(meta.get("qml_sizeunits"), ("INCHES", "METERS"),
+                              "Klasse ohne qml_sizeunits-Vermerk in %s: %r"
+                              % (dateiname, meta))
+                ebenen.setdefault((dateiname, meta["qml_geometrie"],
+                                   meta["qml_sizeunits"]), []).append(text)
+        for schluessel, texte in ebenen.items():
+            if len(texte) < 2:
+                continue
+            self.assertTrue("EXPRESSION" in texte[0],
+                            "Ebene %s traegt an erster Stelle eine Klasse ohne "
+                            "Ausdruck — die trifft alles und verdeckt die "
+                            "uebrigen %d Klassen" % (schluessel, len(texte) - 1))
+
+    def test_unparbarer_ausdruck_entfernt_die_ganze_klasse(self):
+        """like, between, =~ und IS NULL parsen nicht — die Klasse muss als
+        Ganzes entfallen, denn eine Klasse ohne Ausdruck zeichnet alles."""
+        from xplanung_light.helper.vollvektoriell import _klasse_zulaessig_qml
+        pfad = self.quelle({"zweckbestimmung": ["1000", "1100"]})
+        for kaputt in ('([zweckbestimmung] like \'%wald%\')',
+                       '([zweckbestimmung] between 1000 and 1200)',
+                       '([zweckbestimmung] =~ /1000/)',
+                       '([zweckbestimmung] IS NULL)'):
+            with self.subTest(ausdruck=kaputt):
+                self.assertIsNone(_klasse_zulaessig_qml(
+                    self.klasse(kaputt), pfad, "BP_BaugebietsTeilFlaeche"))
+
+    def test_unklammierter_ausdruck_bekommt_klammern(self):
+        """Die QML schreiben [feld] = 1000; ohne Klammern um den ganzen
+        Ausdruck liest MapServer eine Regex gegen den CLASSITEM
+        ('getSymbol(): Symbol definition error', gemessen)."""
+        from xplanung_light.helper.vollvektoriell import _klasse_zulaessig_qml
+        pfad = self.quelle({"zweckbestimmung": [1000, 1100]})
+        ergebnis = _klasse_zulaessig_qml(
+            self.klasse("[zweckbestimmung] = 1000"), pfad, "BP_BaugebietsTeilFlaeche")
+        self.assertIn("EXPRESSION ([zweckbestimmung] = 1000)", ergebnis)
+
+    def test_vergleichswert_folgt_dem_spaltentyp(self):
+        """MapServer vergleicht ``=`` typstreng: die Zahl gegen eine
+        Textspalte trifft nie, der Text gegen eine Zahlenspalte ebenso
+        selten. Der Konverter kennt die Daten nicht, also richtet die
+        Laufzeit die Werte nach der GeoPackage-Zwischenablage aus."""
+        from xplanung_light.helper.vollvektoriell import _klasse_zulaessig_qml
+        pfad = self.quelle({"zweckbestimmung": [1000, 1100], "name": ["Sued", None]})
+        nach_zahl = _klasse_zulaessig_qml(
+            self.klasse("([zweckbestimmung] = '1000')"), pfad,
+            "BP_BaugebietsTeilFlaeche")
+        self.assertIn("EXPRESSION ([zweckbestimmung] = 1000)", nach_zahl)
+        nach_text = _klasse_zulaessig_qml(
+            self.klasse("([name] = 1000)", felder="name"), pfad,
+            "BP_BaugebietsTeilFlaeche")
+        self.assertIn("EXPRESSION ([name] = '1000')", nach_text)
+
+    def test_erfundene_spalte_bekommt_keinen_typ(self):
+        """SQLite deutet eine unbekannte doppelt zitierte Kennung als
+        Zeichenkette — `SELECT typeof("gibtEsNicht")` antwortet mit 'text'
+        statt zu scheitern (gemessen). Ohne Blick in die Spaltenliste bekame
+        ein Vergleich auf eine erfundene Spalte einen Textwert verpasst,
+        statt dass der Vergleich unangetastet bleibt."""
+        from xplanung_light.helper.vollvektoriell import (_typ_fuer_feld,
+                                                          _ausdruck_typgerecht)
+        pfad = self.quelle({"zweckbestimmung": [1000]})
+        self.assertEqual(_typ_fuer_feld(pfad, "BP_BaugebietsTeilFlaeche",
+                                        "zweckbestimmung"), "integer")
+        self.assertIsNone(_typ_fuer_feld(pfad, "BP_BaugebietsTeilFlaeche",
+                                         "gibtEsNicht"))
+        self.assertIsNone(_typ_fuer_feld(pfad, "GibtEsNicht", "zweckbestimmung"))
+        self.assertIsNone(_typ_fuer_feld(os.path.join(self.ordner.name, "weg.gpkg"),
+                                         "BP_BaugebietsTeilFlaeche",
+                                         "zweckbestimmung"))
+        self.assertEqual(
+            _ausdruck_typgerecht("([gibtEsNicht] = 1000)", pfad,
+                                 "BP_BaugebietsTeilFlaeche"),
+            "([gibtEsNicht] = 1000)")
+
+    def test_klasse_ohne_ausdruck_bleibt_unangetastet(self):
+        """Eine singleSymbol-Vorlage hat keinen Filter — ihre Regel darf nicht
+        wegen eines Ausdrucks entfallen, den sie gar nicht fuehrt."""
+        from xplanung_light.helper.vollvektoriell import _klasse_zulaessig_qml
+        text = ('  CLASS\n    NAME "t"\n    METADATA\n'
+                '      "qml_geometrie" "A"\n      "qml_felder" ""\n'
+                '      "qml_sizeunits" "INCHES"\n    END\n'
+                '    STYLE\n      COLOR 0 0 0\n    END\n  END')
+        self.assertEqual(_klasse_zulaessig_qml(text, "/gibt/es/nicht", "XP_PPO"),
+                         text)
+
+    def test_keine_klasse_ohne_zeichengmittel(self):
+        """Was: jede CLASS der mitgefuehrten qml-Dateien, ausser der
+        Grunddarstellung. Warum: eine Regel ohne COLOR, OUTLINECOLOR und
+        SYMBOL zeichnet nichts — sie entfaellt still, ohne dass irgendwo ein
+        Fehler erschiene. Genau so fiel die Linienfarbe durch: die QML fuehren
+        sie als `line_color` (gemessen 735 SimpleLine-Ebenen, ein `color` gibt
+        es dort nicht), gelesen wurde `color`, und 133 Linienregeln liefen
+        leer. Erwartung: jede Klasse nennt mindestens ein Zeichengmittel, und
+        die 48 gestrichelten Linien der Vorlagen sind als PATTERN erhalten."""
+        from xplanung_light.helper.vollvektoriell import QML_KLASSEN_DIR
+        klassen_ohne_mittel, muster = [], 0
+        gepraefte_klassen = 0
+        for dateiname in sorted(os.listdir(QML_KLASSEN_DIR)):
+            if not dateiname.endswith(".map") or dateiname == "_grund.map":
+                continue
+            text = open(os.path.join(QML_KLASSEN_DIR, dateiname),
+                        encoding="utf-8").read()
+            for block in text.split("\n  CLASS")[1:]:
+                gepraefte_klassen += 1
+                stile = "\n".join(re.findall(r"(?ms)^    STYLE\b.*?^    END", block))
+                if not re.search(r"\b(COLOR|OUTLINECOLOR|SYMBOL|PATTERN)\b", stile):
+                    klassen_ohne_mittel.append("%s: %s" % (
+                        dateiname, (re.search(r'NAME "([^"]*)"', block)
+                                    or ["", "ohne NAME"])[1]))
+                if re.search(r"^\s*PATTERN\b", stile, re.M):
+                    muster += 1
+        self.assertGreater(gepraefte_klassen, 500,
+                           "nur %d Klassen gelesen — Dateiform oder Einrückung "
+                           "geaendert?" % gepraefte_klassen)
+        self.assertEqual(klassen_ohne_mittel, [],
+                         "%d Klassen ohne jedes Zeichengmittel (erste drei: %s)"
+                         % (len(klassen_ohne_mittel), klassen_ohne_mittel[:3]))
+        self.assertGreater(muster, 0,
+                           "kein einziges Strichmuster uebersetzt — die "
+                           "gestrichelten Grenzen der Vorlagen fehlen")
+
+    def test_symbolset_erreicht_alle_planzeichen(self):
+        """Was: jede SVG-Kennung der mitgefuehrten qml-SYMBOLSET. Warum:
+        MapServer loest die IMAGE-Pfade einer SYMBOLSET gegen das Verzeichnis
+        der .sym-Datei auf, nicht gegen den mappath — ein einziger nicht
+        ladbarer Pfad warf in einem frueheren Fall die gesamte Kartenanfrage
+        (PR #99). Erwartung: jede IMAGE liegt neben der .sym-Datei."""
+        from xplanung_light.helper.vollvektoriell import QML_SYMBOLSET_PFAD
+        text = open(QML_SYMBOLSET_PFAD, encoding="utf-8").read()
+        alle = []
+        for block in re.findall(r"SYMBOL\b(.*?)\bEND", text, re.S):
+            name = re.search(r'NAME\s+"([^"]+)"', block)
+            bild = re.search(r'IMAGE\s+"([^"]+)"', block)
+            if name and bild and "TYPE SVG" in block:
+                alle.append((name.group(1), bild.group(1)))
+        self.assertTrue(alle, "SYMBOLSET ohne SVG-Symbole — Test prueft nichts")
+        kaputt = [name for name, bild in alle
+                  if not os.path.isfile(os.path.join(
+                      os.path.dirname(QML_SYMBOLSET_PFAD), bild))]
+        self.assertEqual(
+            kaputt, [],
+            "%d von %d Planzeichen erreichen ihre Bilddatei nicht (erste drei: "
+            "%s)" % (len(kaputt), len(alle), kaputt[:3]))
+
+
+class QmlZeichenTests(TestCase):
+    """Der Plan-OWS im dritten Stil: /bplan/<pk>/ows/qml/.
+
+    Was wird geprüft: Dass der Stil an der echten Anwendung zeichnet, dass sein
+    Mapfile die QML-SYMBOLSET statt eines STYLEITEM fuehrt, dass keine
+    Expression ein Attribut nennt, das die Ebene nicht fuehrt, dass eine
+    Objektart ohne QML-Vorlage in der Grunddarstellung erscheint und dass
+    gemischte Maszeinheiten in zwei Ebenen derselben Tabelle aufgehen.
+
+    Warum: Die beiden bestehenden Stile zeichnen aus dem SLD bzw. aus den
+    SE-Vorlagen der XPlanBox; beides kennt die Planzeichen und Schraffuren der
+    QGIS-Vorlagen nicht. Der neue Stil bringt 176 uebersetzte Objektarten und
+    40 SVG-Planzeichen mit — gemessen am Beispielplan Alt-Hamborn (900x700 ueber
+    dem vollen Geltungsbereich der GetCapabilities) zeichnet er 373 368
+    nicht-weisse Pixel in 8301 verschiedenen Farben, der SLD-Stil 344 665 in
+    2259 und der mapfile-Stil 340 501 in 5842; der Ausschlag liegt an den
+    Planzeichen, die kein anderer Stil kennt. Weil ein einziger Ausdruck auf ein
+    fehlendes Attribut die ganze Ebene entlaesst (der Grund, warum der
+    "mapfile"-Stil dieselbe Vorauswahl schon hat), muss sie auch hier halten.
+    ``SIZEUNITS`` kennt MapServer ausserdem nur je Ebene, nicht je STYLE
+    (gemessen: 'loadStyle(): Unknown identifier'), die QML mischen aber
+    Millimeter und Kartenmasse — ohne die Aufteilung zeichnet die Haelfte der
+    Vorschriften in der falschen Groessenordnung.
+
+    Erwartung: GetMap liefert ein PNG mit Bildinhalt, das Mapfile nennt die
+    qml-SYMBOLSET, kein fremdes Feld, jede objektart ohne vorlage die
+    Grunddarstellung, und fur gemischte Einheiten eine zweite Ebene mit dem
+    Suffix ``_m``.
+    """
+
+    def setUp(self):
+        self.ordner = tempfile.TemporaryDirectory(prefix="ows_qml_zeichen_")
+        leere_caches()
+
+    def tearDown(self):
+        import shutil
+        from django.conf import settings
+        self.ordner.cleanup()
+        for ordner in ("ows_vektorcache", "ows_gmlcache"):
+            shutil.rmtree(os.path.join(str(settings.MEDIA_ROOT), ordner),
+                          ignore_errors=True)
+        leere_caches()
+
+    def _mapfile(self, plan):
+        from xplanung_light.helper.vollvektoriell import generate_mapfile_plan
+        with override_settings(MEDIA_ROOT=self.ordner.name):
+            return generate_mapfile_plan(
+                plan, "http://x/bplan/%d/ows/qml/" % plan.pk, "qml")
+
+    def _ebenen(self, mapfile):
+        """[(Name, DATA, SIZEUNITS)] der LAYER-Blöcke.
+
+        Die drei Angaben stehen im Mapfile vor der ersten CLASS — auf die
+        Blockgrenze selbst ist kein Verlass: CLASS und LAYER rücken beide mit
+        zwei Leerzeichen ein, ihr END ist dasselbe."""
+        ebenen = []
+        for block in mapfile.split("\n  LAYER\n")[1:]:
+            block = block.split("\n  CLASS")[0]
+            name = re.search(r'^    NAME\s+"([^"]+)"', block, re.M)
+            daten = re.search(r'^    DATA\s+"([^"]+)"', block, re.M)
+            einheit = re.search(r"^    SIZEUNITS\s+(\w+)", block, re.M)
+            if name and daten:
+                ebenen.append((name.group(1), daten.group(1),
+                               einheit.group(1) if einheit else None))
+        return ebenen
+
+    def test_qml_stil_zeichnet_pixel(self):
+        """Der Stil zeichnet an der echten Anwendung — nicht nur einen
+        weissen Grund."""
+        plan = plan_mit_gml()
+        from django.conf import settings
+        config = dict(settings.XPLANUNG_LIGHT_CONFIG)
+        config["plan_ows_styles"] = ["qml"]
+        with override_settings(XPLANUNG_LIGHT_CONFIG=config):
+            antwort = self.client.get("/bplan/%d/ows/qml/" % plan.pk, {
+                "SERVICE": "WMS", "VERSION": "1.3.0", "REQUEST": "GetMap",
+                "LAYERS": "BP_BaugebietsTeilFlaeche",
+                "BBOX": "51.4886,6.767,51.4916,6.7747", "WIDTH": "300",
+                "HEIGHT": "300", "CRS": "EPSG:4326", "FORMAT": "image/png",
+                "STYLES": ","})
+            mapserver_sitzungen_schliessen()
+        self.assertEqual(antwort.status_code, 200,
+                         antwort.content[:500].decode(errors="replace"))
+        self.assertEqual(antwort["Content-Type"], "image/png")
+        self.assertGreater(len(antwort.content), 5000,
+                           "PNG ohne Bildinhalt — die qml-Regeln greifen nicht")
+
+    def test_mapfile_fuehrt_symbolset_statt_styleitem(self):
+        """Der Stil zeichnet aus CLASS-Blöcken mit eigenen Symbolen, nicht
+        aus dem SLD: STYLEITEM darf nicht vorkommen, die qml-SYMBOLSET muss
+        da sein — sonst finden die Planzeichen ihre Datei nicht."""
+        from xplanung_light.helper.vollvektoriell import QML_SYMBOLSET_PFAD
+        plan = plan_mit_gml()
+        mapfile = self._mapfile(plan)
+        self.assertIsNotNone(mapfile)
+        self.assertNotIn("STYLEITEM", mapfile)
+        self.assertIn("\n  CLASS", mapfile)
+        self.assertIn(os.path.basename(QML_SYMBOLSET_PFAD), mapfile)
+
+    def test_mapfile_nennt_kein_fremdes_feld(self):
+        """End-to-End: kein Feldverweis in einer EXPRESSION zeigt auf eine
+        Spalte, die die Ebene der Zwischenablage nicht fuehrt — der Fall, in
+        dem MapServer nicht die Regel, sondern die ganze Ebene entlaesst.
+        Geprueft wird je LAYER-Block gegen die DATA-Tabelle dieses Blocks;
+        die CLASS-Namen der QML fuehren naemlich dieselbe Einrückung wie der
+        Ebenenname und taugen nicht als Anker."""
+        from xplanung_light.helper.vollvektoriell import (
+            gml_datei_fuer_plan, gpkg_fuer_datei, felder_aus_quelle)
+        plan = plan_mit_gml()
+        mapfile = self._mapfile(plan)
+        self.assertIsNotNone(mapfile)
+        gml_pfad, _ = gml_datei_fuer_plan(plan)
+        quell_pfad = gpkg_fuer_datei(gml_pfad) or gml_pfad
+        felder = {ebene.lower(): {f.lower() for f in w}
+                  for ebene, w in felder_aus_quelle(quell_pfad).items()}
+        geprueft = 0
+        for block in mapfile.split("\n  LAYER\n")[1:]:
+            daten = re.search(r'^    DATA\s+"([^"]+)"', block, re.M)
+            self.assertIsNotNone(daten, "LAYER-Block ohne DATA: %s" % block[:120])
+            spalten = felder.get(daten.group(1).lower())
+            self.assertIsNotNone(
+                spalten, "Ebene %s fehlt in der Zwischenablage" % daten.group(1))
+            for zeile in block.splitlines():
+                if not re.match(r"\s+EXPRESSION\b", zeile):
+                    continue
+                for ausdruck in re.findall(r"\[([^\]]+)\]", zeile):
+                    self.assertIn(ausdruck.lower(), spalten,
+                                  "Ebene %s fuehrt Feld %s nicht"
+                                  % (daten.group(1), ausdruck))
+                    geprueft += 1
+        self.assertGreater(geprueft, 0, "Mapfile ohne Filter — Test prueft nichts")
+
+    def test_objektart_ohne_vorlage_zeichnet_grunddarstellung(self):
+        """Fuer Objektarten ohne QML des xplan-reader darf der Stil nicht
+        schweigen: sie erscheinen in der Grunddarstellung, die der Konverter
+        als eigene Datei mitfuehrt."""
+        plan = plan_mit_gml()
+        mapfile = self._mapfile(plan)
+        self.assertIsNotNone(mapfile)
+        ebenen = [name for name, _daten, _einheit in self._ebenen(mapfile)]
+        self.assertIn("BP_BauGrenze", ebenen,
+                      "linienhafte Objektart ohne QML faellt ganz weg: %s" % ebenen)
+        self.assertIn("Grunddarstellung", mapfile)
+
+    def test_gemischte_maszeinheiten_erzeugen_zwei_ebenen(self):
+        """``SIZEUNITS`` gilt je Ebene, nicht je STYLE (gemessen:
+        'loadStyle(): Unknown identifier' im STYLE). Die QML mischen
+        Millimeter und Kartenmasse, also muss eine Tabelle mit beiden eine
+        zweite Ebene bekommen — sonst zeichnet die Haelfte der Vorschriften
+        in der falschen Groessenordnung."""
+        plan = plan_mit_gml()
+        mapfile = self._mapfile(plan)
+        self.assertIsNotNone(mapfile)
+        ebenen = self._ebenen(mapfile)
+        nach_tabelle = {}
+        for name, daten, einheit in ebenen:
+            nach_tabelle.setdefault(daten, []).append((name, einheit))
+        gemischt = {daten: gruppe for daten, gruppe in nach_tabelle.items()
+                    if len({e for _n, e in gruppe}) > 1}
+        self.assertTrue(gemischt,
+                        "keine Tabelle mit beiden Maszeinheiten — entweder ist "
+                        "die Aufteilung weg oder der Beispielplan hat keine "
+                        "gemischte Vorlage mehr: %s" % nach_tabelle)
+        for daten, (erste, zweite) in list(gemischt.items())[:1]:
+            self.assertEqual(zweite[0], "%s_m" % daten,
+                             "die zweite Ebene der Tabelle %s traegt nicht das "
+                             "erwartete Suffix: %s" % (daten, zweite[0]))
+            self.assertEqual(erste[1], "INCHES")
+            self.assertEqual(zweite[1], "METERS")
+
+
+class QmlErzeugerTests(SimpleTestCase):
+    """Der Übersetzer der QGIS-Vorlagen (`mapserver/qml_klassen/qml_nach_mapfile.py`).
+
+    Was wird geprüft: Dass eine QGIS-Füllung mit Alpha 0 keine Füllung erzeugt,
+    dass eine Linie auf einer Polygon-Ebene ohne Füllung bleibt, dass eine
+    *fehlende* Farboption dagegen die Containerfarbe erbt, und dass der
+    Herkunftsvermerk jede beteiligte Vorlage nennt — die Grunddarstellung aber
+    nicht als GPL-Vorlage ausgibt.
+
+    Warum: `fuelle or (255, 255, 255)` machte aus einer durchsichtigen Fläche
+    eine deckend weiße, und der Ast „Linie auf einer Polygon-Ebene ist der
+    Rand" schrieb für 567 Regeln pauschal `COLOR 255 255 255`. Beides beruhte
+    auf der Annahme, MapServer falle ohne `COLOR` auf Schwarz zurück — gemessen
+    an einem Viereck über blauem Untergrund stimmt das nicht: ein STYLE ohne
+    COLOR lässt den Untergrund durch (8931 von 9801 px blau) und zeichnet den
+    Rand genauso (412 px gegenüber 414 px bei weißer Füllung); Schwarz kommt
+    nur bei ausdrücklichem `COLOR 0 0 0` (1711 px). `OPACITY 0` wäre der falsche
+    Weg — es trifft den ganzen STYLE und lässt auch den Rand verschwinden
+    (0 px rot). Am Wuppertaler FPlan waren so 98 460 von 630 000 Bildpunkten
+    (15,6 %) weiß übermalt; nach der Korrektur sind es 2.
+
+    Alpha 0 und eine fehlende Option dürfen nicht dasselbe sein: die eine ist
+    die Aussage der Vorlage „hier wird nichts gefüllt", die andere Grund für
+    die Containerfarbe (siehe `ebenen_des_symbols`). Beides als „keine Farbe"
+    zu melden, füllte genau die eine durchsichtige Fläche des Bestands
+    (`FP_PrivilegiertesVorhaben`, Füllung `255,0,112,0`) wieder.
+
+    Erwartung: in den beiden ersten Fällen kein `COLOR`-Wert im STYLE, wohl
+    aber `OUTLINECOLOR`; im dritten Fall die geerbte Farbe als `COLOR`; im
+    Kopf jeder erzeugten Datei die Liste der beteiligten QML, im Kopf der
+    Grunddarstellung kein Verweis auf das GPL-v3-Werk.
+    """
+
+    KOPF = ('<!DOCTYPE qgis PUBLIC \'http://mrcc.com/qgis.dtd\' \'SYSTEM\'>\n'
+            '<qgis version="3.32.3">\n'
+            '  <renderer-v2 type="RuleRenderer">\n')
+    FUSS = ('  </renderer-v2>\n'
+            '</qgis>\n')
+
+    def setUp(self):
+        import importlib.util
+        self.ordner = tempfile.TemporaryDirectory(prefix="qml_erzeuger_")
+        self.quelle = os.path.join(self.ordner.name, "qml")
+        self.ausgabe = os.path.join(self.ordner.name, "klassen")
+        os.makedirs(self.quelle)
+        pfad = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                            "..", "mapserver", "qml_klassen", "qml_nach_mapfile.py")
+        spec = importlib.util.spec_from_file_location("qml_nach_mapfile",
+                                                      os.path.normpath(pfad))
+        self.kon = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(self.kon)
+
+    def tearDown(self):
+        self.ordner.cleanup()
+
+    @staticmethod
+    def ebene(klasse, **optionen):
+        zeilen = ['        <layer class="%s" enabled="1">' % klasse,
+                  '          <Option type="Map">']
+        for name, wert in optionen.items():
+            zeilen.append('            <Option name="%s" type="QString" value="%s"/>'
+                          % (name, wert))
+        zeilen += ['          </Option>', '        </layer>']
+        return "\n".join(zeilen)
+
+    def erzeuge(self, dateiname, typ, ebenen):
+        """Eine QML mit einem einzigen zeichenlosen Regelzeichen; gibt den
+        Text der erzeugten CLASS-Datei zurück."""
+        symbol = ('      <symbol name="0" type="%s">\n%s\n      </symbol>'
+                  % (typ, "\n".join(ebenen)))
+        text = (self.KOPF
+                + '    <rules>\n'
+                  '      <rule symbol="0" label="alle"/>\n'
+                + '    </rules>\n'
+                  '    <symbols>\n' + symbol + '\n    </symbols>\n'
+                + self.FUSS)
+        with open(os.path.join(self.quelle, dateiname), "w", encoding="utf-8") as datei:
+            datei.write(text)
+        self.kon.erzeuge(self.quelle, self.ausgabe)
+        objektart = dateiname.rsplit("_", 1)[0]
+        with open(os.path.join(self.ausgabe, "%s.map" % objektart),
+                  encoding="utf-8") as datei:
+            return datei.read()
+
+    @staticmethod
+    def fuell_werte(text):
+        """Die COLOR-Werte der STYLE-Blöcke — OUTLINECOLOR nicht mitgezählt,
+        der in denselben Blöcken steht und dieselbe Zahl treffen koennte."""
+        return re.findall(r"^      COLOR (.+)$", text, re.M)
+
+    def test_durchsichtige_fuelle_bleibt_ohne_farbe(self):
+        """Alpha 0 ist die Aussage „ungefuellt", nicht „keine Farbe angegeben"."""
+        text = self.erzeuge("Sonde_Flaeche.qml", "fill", [
+            self.ebene("SimpleFill", color="255,0,112,0",
+                       outline_color="255,0,112,255", outline_width="0.3")])
+        self.assertIn("OUTLINECOLOR 255 0 112", text)
+        self.assertEqual([], self.fuell_werte(text),
+                         "die durchsichtige Fuellung ist wieder eine deckende: %s"
+                         % self.fuell_werte(text))
+
+    def test_linie_auf_polygon_ebene_ohne_weisse_fuelle(self):
+        """Fuehrt die Polygon-Vorlage nur eine Linie, ist das der Rand — die
+        Flaeche bleibt offen, sonst uebermalt sie alles Darunterliegende."""
+        text = self.erzeuge("Sonde_Flaeche.qml", "fill", [
+            self.ebene("SimpleLine", line_color="12,34,56,255",
+                       line_width="0.2", line_style="solid")])
+        self.assertIn("OUTLINECOLOR 12 34 56", text)
+        self.assertEqual([], self.fuell_werte(text))
+
+    def test_fehlende_farboption_erbt_die_containerfarbe(self):
+        """Der Gegenfall: keine Farboption ist keine Aussage der Vorlage, die
+        Ebene zeichnet in der Farbe des Symbols — die darf nicht einfach
+        verschwinden, sonst laufen 50 Regeln dieser Plaene leer."""
+        text = self.erzeuge("Sonde_Flaeche.qml", "fill", [
+            self.ebene("SimpleFill", outline_color="1,2,3,255",
+                       outline_width="0.3"),
+            self.ebene("SimpleMarker", color="10,20,30,255",
+                       outline_color="10,20,30,255", name="circle", size="2")])
+        self.assertIn("COLOR 10 20 30", text,
+                      "die geerbte Farbe fehlt — Alpha 0 und fehlende Option "
+                      "werden wieder verwechselt")
+
+    def test_herkunft_nennt_alle_beteiligten_vorlagen(self):
+        """Je Geometrieform kommt eine eigene QML — nur eine davon zu nennen,
+        waere ein Herkunftsvermerk, der an der falschen Stelle sucht."""
+        self.erzeuge("Sonde_Flaeche.qml", "fill", [
+            self.ebene("SimpleFill", color="1,1,1,255", outline_width="0")])
+        self.erzeuge("Sonde_Linie.qml", "line", [
+            self.ebene("SimpleLine", line_color="2,2,2,255", line_width="0.2")])
+        with open(os.path.join(self.ausgabe, "Sonde.map"), encoding="utf-8") as datei:
+            kopf = datei.read().split("\n\n")[0]
+        self.assertIn("Sonde_Flaeche.qml", kopf)
+        self.assertIn("Sonde_Linie.qml", kopf)
+        self.assertIn("xplan-reader", kopf)
+        self.assertIn("GPL v3", kopf)
+
+    def test_grunddarstellung_behauptet_keine_gpl_vorlage(self):
+        """Die Grunddarstellung ist eigener Entwurf. Sie als xplan-reader-Vorlage
+        auszugeben, waere die einzige falsche Herkunftsangabe in diesem Ordner
+        — und die einzige, die eine Lizenz behauptet, wo keine herueberkommt."""
+        self.erzeuge("Sonde_Flaeche.qml", "fill", [
+            self.ebene("SimpleFill", color="1,1,1,255", outline_width="0")])
+        with open(os.path.join(self.ausgabe, "_grund.map"),
+                  encoding="utf-8") as datei:
+            kopf = datei.read().split("\n\n")[0]
+        self.assertIn("Grunddarstellung", kopf)
+        self.assertNotIn("Vorlage: xplan-reader", kopf)
+        self.assertIn("eigener Entwurf", kopf)
+
+    def test_probelauf_laesst_das_repo_unberuehrt(self):
+        """Der Ausgabepfad muss der einzige Ort sein, an dem der Konverter
+        schreibt. Ein Probelauf in einen Testordner beschrieb sonst die
+        SYMBOLSET des Repos um — der Testlauf veraenderte das Repo."""
+        from xplanung_light.helper.vollvektoriell import QML_KLASSEN_DIR
+        vorher = {}
+        for dateiname in os.listdir(QML_KLASSEN_DIR):
+            pfad = os.path.join(QML_KLASSEN_DIR, dateiname)
+            if os.path.isfile(pfad):
+                vorher[dateiname] = (os.path.getmtime(pfad), os.path.getsize(pfad))
+        self.erzeuge("Sonde_Flaeche.qml", "fill", [
+            self.ebene("SimpleFill", color="1,1,1,255", outline_width="0")])
+        nachher = {}
+        for dateiname, stempel in vorher.items():
+            pfad = os.path.join(QML_KLASSEN_DIR, dateiname)
+            nachher[dateiname] = (os.path.getmtime(pfad), os.path.getsize(pfad))
+        self.assertEqual(vorher, nachher,
+                         "der Probelauf hat Dateien im Repo veraendert: %s"
+                         % [d for d in vorher if vorher[d] != nachher[d]])
+        self.assertTrue(os.path.exists(os.path.join(self.ausgabe, "symbole_qml.sym")),
+                        "SYMBOLSET fehlt im Ausgabeverzeichnis — sie liegt "
+                        "wieder hart im Verzeichnis des Konverters")

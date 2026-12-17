@@ -1,0 +1,57 @@
+# Erzeugt von mapserver/qml_klassen/qml_nach_mapfile.py — nicht von Hand
+# aendern. Vorlage: xplan-reader 0.37.0 (GPL v3, kreis-viersen/xplan-reader).
+# Vorlagen: LP_ZieleErfordernisseMassnahmen_Flaeche.qml
+# Herkunftsvermerk statt Lizenztext, wie bei den SE-Vorlagen der XPlanBox im
+# Stil "mapfile" ueblich; die Lizenz des Vorlagenwerks pflegt das Repo.
+
+  CLASS
+    NAME "Ziel"
+    EXPRESSION (([zieleErfordernisseMassnahmen] = 1000))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "zieleErfordernisseMassnahmen"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      OUTLINECOLOR 255 0 0
+      WIDTH 0.004
+    END
+    STYLE
+      OUTLINECOLOR 228 26 28
+      WIDTH 0.014
+    END
+  END
+  CLASS
+    NAME "Erfordernis"
+    EXPRESSION (([zieleErfordernisseMassnahmen] = 2000))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "zieleErfordernisseMassnahmen"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      OUTLINECOLOR 255 0 0
+      WIDTH 0.004
+    END
+    STYLE
+      OUTLINECOLOR 228 26 28
+      WIDTH 0.014
+    END
+  END
+  CLASS
+    NAME "Maßnahme"
+    EXPRESSION (([zieleErfordernisseMassnahmen] = 3000))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "zieleErfordernisseMassnahmen"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      OUTLINECOLOR 255 0 0
+      WIDTH 0.004
+    END
+    STYLE
+      OUTLINECOLOR 228 26 28
+      WIDTH 0.014
+    END
+  END

@@ -1,0 +1,498 @@
+# Erzeugt von mapserver/qml_klassen/qml_nach_mapfile.py — nicht von Hand
+# aendern. Vorlage: xplan-reader 0.37.0 (GPL v3, kreis-viersen/xplan-reader).
+# Vorlagen: BP_Wegerecht_Flaeche.qml, BP_Wegerecht_Linie.qml,
+#   BP_Wegerecht_Punkt.qml
+# Herkunftsvermerk statt Lizenztext, wie bei den SE-Vorlagen der XPlanBox im
+# Stil "mapfile" ueblich; die Lizenz des Vorlagenwerks pflegt das Repo.
+
+  CLASS
+    NAME "Gehrecht"
+    EXPRESSION (([typ]=1000))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "typ"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      COLOR 242 242 242
+      OUTLINECOLOR 35 35 35
+      WIDTH 0.010
+    END
+  END
+  CLASS
+    NAME "Fahrrecht"
+    EXPRESSION (([typ]=2000))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "typ"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      COLOR 242 242 242
+      OUTLINECOLOR 35 35 35
+      WIDTH 0.010
+    END
+  END
+  CLASS
+    NAME "Radfahrrecht"
+    EXPRESSION (([typ]=2500))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "typ"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      COLOR 242 242 242
+      OUTLINECOLOR 35 35 35
+      WIDTH 0.010
+    END
+  END
+  CLASS
+    NAME "Leitungsrecht"
+    EXPRESSION (([typ]=4000))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "typ"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      COLOR 242 242 242
+      OUTLINECOLOR 35 35 35
+      WIDTH 0.010
+    END
+  END
+  CLASS
+    NAME "GehFahrrecht"
+    EXPRESSION (([typ] = 3000) or ([typ] = 10002000) or ([typ]= array(1000, 2000) ) or ([typ]= array(2000, 1000) ))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "typ"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      COLOR 242 242 242
+      OUTLINECOLOR 35 35 35
+      WIDTH 0.010
+    END
+  END
+  CLASS
+    NAME "GehLeitungsrecht"
+    EXPRESSION (([typ] = 4100) or ([typ] = 10004000) or ([typ]= array(1000, 4000) ) or ([typ]= array(4000, 1000) ))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "typ"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      COLOR 242 242 242
+      OUTLINECOLOR 35 35 35
+      WIDTH 0.010
+    END
+  END
+  CLASS
+    NAME "FahrLeitungsrecht"
+    EXPRESSION (([typ] = 4200) or ([typ] = 20004000) or ([typ]= array(2000, 4000) ) or ([typ]= array(4000, 2000) ))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "typ"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      COLOR 242 242 242
+      OUTLINECOLOR 35 35 35
+      WIDTH 0.010
+    END
+  END
+  CLASS
+    NAME "GehFahrLeitungsrecht"
+    EXPRESSION (([typ] = 5000) or ([typ] = 100020004000) or ([typ]= array(1000, 2000, 4000)) or ([typ]= array(1000, 4000, 2000)) or ([typ]= array(2000, 1000, 4000)) or ([typ]= array(2000, 4000, 1000)) or ([typ]= array(4000, 1000, 2000)) or ([typ]= array(4000, 2000, 1000)))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "typ"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      COLOR 242 242 242
+      OUTLINECOLOR 35 35 35
+      WIDTH 0.010
+    END
+  END
+  CLASS
+    NAME "sonst.Nutzungsrecht"
+    EXPRESSION (([typ] = 9999))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "typ"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      COLOR 242 242 242
+      OUTLINECOLOR 35 35 35
+      WIDTH 0.010
+    END
+  END
+  CLASS
+    NAME "Gehrecht"
+    EXPRESSION (([typ]=1000))
+    METADATA
+      "qml_geometrie" "L"
+      "qml_felder" "typ"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      COLOR 0 0 0
+      WIDTH 0.010
+    END
+  END
+  CLASS
+    NAME "Fahrrecht"
+    EXPRESSION (([typ]=2000))
+    METADATA
+      "qml_geometrie" "L"
+      "qml_felder" "typ"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      COLOR 0 0 0
+      WIDTH 0.010
+    END
+  END
+  CLASS
+    NAME "Radfahrrecht"
+    EXPRESSION (([typ]=2500))
+    METADATA
+      "qml_geometrie" "L"
+      "qml_felder" "typ"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      COLOR 0 0 0
+      WIDTH 0.010
+    END
+  END
+  CLASS
+    NAME "GehFahrrecht"
+    EXPRESSION (([typ] = 3000) or ([typ] = 10002000) or ([typ]= array(1000, 2000) ) or ([typ]= array(2000, 1000) ))
+    METADATA
+      "qml_geometrie" "L"
+      "qml_felder" "typ"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      COLOR 0 0 0
+      WIDTH 0.010
+    END
+  END
+  CLASS
+    NAME "Leitungsrecht"
+    EXPRESSION (([typ]=4000))
+    METADATA
+      "qml_geometrie" "L"
+      "qml_felder" "typ"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      COLOR 0 0 0
+      WIDTH 0.010
+    END
+  END
+  CLASS
+    NAME "GehLeitungsrecht"
+    EXPRESSION (([typ] = 4100) or ([typ] = 10004000) or ([typ]= array(1000, 4000) ) or ([typ]= array(4000, 1000) ))
+    METADATA
+      "qml_geometrie" "L"
+      "qml_felder" "typ"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      COLOR 0 0 0
+      WIDTH 0.010
+    END
+  END
+  CLASS
+    NAME "FahrLeitungsrecht"
+    EXPRESSION (([typ] = 4200) or ([typ] = 20004000) or ([typ]= array(2000, 4000) ) or ([typ]= array(4000, 2000) ))
+    METADATA
+      "qml_geometrie" "L"
+      "qml_felder" "typ"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      COLOR 0 0 0
+      WIDTH 0.010
+    END
+  END
+  CLASS
+    NAME "GehFahrLeitungsrecht"
+    EXPRESSION (([typ] = 5000) or ([typ] = 100020004000) or ([typ]= array(1000, 2000, 4000)) or ([typ]= array(1000, 4000, 2000)) or ([typ]= array(2000, 1000, 4000)) or ([typ]= array(2000, 4000, 1000)) or ([typ]= array(4000, 1000, 2000)) or ([typ]= array(4000, 2000, 1000)))
+    METADATA
+      "qml_geometrie" "L"
+      "qml_felder" "typ"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      COLOR 0 0 0
+      WIDTH 0.010
+    END
+  END
+  CLASS
+    NAME "Sonstiges Nutzungsrecht"
+    EXPRESSION (([typ] = 9999))
+    METADATA
+      "qml_geometrie" "L"
+      "qml_felder" "typ"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      COLOR 0 0 0
+      WIDTH 0.010
+    END
+  END
+  CLASS
+    NAME "Wegerecht Punkt"
+    METADATA
+      "qml_geometrie" "P"
+      "qml_felder" ""
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      SYMBOL "xplan_circle"
+      COLOR 255 0 0
+      OUTLINECOLOR 35 35 35
+      SIZE 0.157
+    END
+  END
+  CLASS
+    NAME "Gehrecht"
+    EXPRESSION (([typ]=1000))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "typ"
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      OUTLINECOLOR 255 217 47
+      WIDTH 0.600
+    END
+  END
+  CLASS
+    NAME "Fahrrecht"
+    EXPRESSION (([typ]=2000))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "typ"
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      OUTLINECOLOR 255 217 47
+      WIDTH 0.600
+    END
+  END
+  CLASS
+    NAME "Radfahrrecht"
+    EXPRESSION (([typ]=2500))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "typ"
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      OUTLINECOLOR 255 217 47
+      WIDTH 0.600
+    END
+  END
+  CLASS
+    NAME "Leitungsrecht"
+    EXPRESSION (([typ]=4000))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "typ"
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      OUTLINECOLOR 255 217 47
+      WIDTH 0.600
+    END
+  END
+  CLASS
+    NAME "GehFahrrecht"
+    EXPRESSION (([typ] = 3000) or ([typ] = 10002000) or ([typ]= array(1000, 2000) ) or ([typ]= array(2000, 1000) ))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "typ"
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      OUTLINECOLOR 255 217 47
+      WIDTH 0.600
+    END
+  END
+  CLASS
+    NAME "GehLeitungsrecht"
+    EXPRESSION (([typ] = 4100) or ([typ] = 10004000) or ([typ]= array(1000, 4000) ) or ([typ]= array(4000, 1000) ))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "typ"
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      OUTLINECOLOR 255 217 47
+      WIDTH 0.600
+    END
+  END
+  CLASS
+    NAME "FahrLeitungsrecht"
+    EXPRESSION (([typ] = 4200) or ([typ] = 20004000) or ([typ]= array(2000, 4000) ) or ([typ]= array(4000, 2000) ))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "typ"
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      OUTLINECOLOR 255 217 47
+      WIDTH 0.600
+    END
+  END
+  CLASS
+    NAME "GehFahrLeitungsrecht"
+    EXPRESSION (([typ] = 5000) or ([typ] = 100020004000) or ([typ]= array(1000, 2000, 4000)) or ([typ]= array(1000, 4000, 2000)) or ([typ]= array(2000, 1000, 4000)) or ([typ]= array(2000, 4000, 1000)) or ([typ]= array(4000, 1000, 2000)) or ([typ]= array(4000, 2000, 1000)))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "typ"
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      OUTLINECOLOR 255 217 47
+      WIDTH 0.600
+    END
+  END
+  CLASS
+    NAME "sonst.Nutzungsrecht"
+    EXPRESSION (([typ] = 9999))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "typ"
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      OUTLINECOLOR 255 217 47
+      WIDTH 0.600
+    END
+  END
+  CLASS
+    NAME "Gehrecht"
+    EXPRESSION (([typ]=1000))
+    METADATA
+      "qml_geometrie" "L"
+      "qml_felder" "typ"
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      COLOR 255 217 47
+      WIDTH 1.000
+    END
+  END
+  CLASS
+    NAME "Fahrrecht"
+    EXPRESSION (([typ]=2000))
+    METADATA
+      "qml_geometrie" "L"
+      "qml_felder" "typ"
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      COLOR 255 217 47
+      WIDTH 1.000
+    END
+  END
+  CLASS
+    NAME "Radfahrrecht"
+    EXPRESSION (([typ]=2500))
+    METADATA
+      "qml_geometrie" "L"
+      "qml_felder" "typ"
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      COLOR 255 217 47
+      WIDTH 1.000
+    END
+  END
+  CLASS
+    NAME "GehFahrrecht"
+    EXPRESSION (([typ] = 3000) or ([typ] = 10002000) or ([typ]= array(1000, 2000) ) or ([typ]= array(2000, 1000) ))
+    METADATA
+      "qml_geometrie" "L"
+      "qml_felder" "typ"
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      COLOR 255 217 47
+      WIDTH 1.000
+    END
+  END
+  CLASS
+    NAME "Leitungsrecht"
+    EXPRESSION (([typ]=4000))
+    METADATA
+      "qml_geometrie" "L"
+      "qml_felder" "typ"
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      COLOR 255 217 47
+      WIDTH 1.000
+    END
+  END
+  CLASS
+    NAME "GehLeitungsrecht"
+    EXPRESSION (([typ] = 4100) or ([typ] = 10004000) or ([typ]= array(1000, 4000) ) or ([typ]= array(4000, 1000) ))
+    METADATA
+      "qml_geometrie" "L"
+      "qml_felder" "typ"
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      COLOR 255 217 47
+      WIDTH 1.000
+    END
+  END
+  CLASS
+    NAME "FahrLeitungsrecht"
+    EXPRESSION (([typ] = 4200) or ([typ] = 20004000) or ([typ]= array(2000, 4000) ) or ([typ]= array(4000, 2000) ))
+    METADATA
+      "qml_geometrie" "L"
+      "qml_felder" "typ"
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      COLOR 255 217 47
+      WIDTH 1.000
+    END
+  END
+  CLASS
+    NAME "GehFahrLeitungsrecht"
+    EXPRESSION (([typ] = 5000) or ([typ] = 100020004000) or ([typ]= array(1000, 2000, 4000)) or ([typ]= array(1000, 4000, 2000)) or ([typ]= array(2000, 1000, 4000)) or ([typ]= array(2000, 4000, 1000)) or ([typ]= array(4000, 1000, 2000)) or ([typ]= array(4000, 2000, 1000)))
+    METADATA
+      "qml_geometrie" "L"
+      "qml_felder" "typ"
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      COLOR 255 217 47
+      WIDTH 1.000
+    END
+  END
+  CLASS
+    NAME "Sonstiges Nutzungsrecht"
+    EXPRESSION (([typ] = 9999))
+    METADATA
+      "qml_geometrie" "L"
+      "qml_felder" "typ"
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      COLOR 255 217 47
+      WIDTH 1.000
+    END
+  END

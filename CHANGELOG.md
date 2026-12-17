@@ -34,6 +34,22 @@ hierher. Das Verfahren steht in `RELEASING.md`.
   Einbindung ueber `STYLEITEM "sld://…"` im mapfile; die Doku
   (Diskussionsseite) beschreibt die zwei gemessenen MapServer-Fallen bei
   NamedLayer-Auswahl und `sld_external_graphic`-VALIDATION.
+- **Dritter Zeichnungsstil `qml` fuer den vollvektoriellen Plan-OWS**:
+  `/bplan/<pk>/ows/qml/` und `/fplan/<pk>/ows/qml/` zeichnen aus den
+  QGIS-Zeichenvorschriften des xplan-reader — inklusive der Planzeichen und
+  der Zeichenabstaende entlang von Linien, die weder das SLD noch die
+  SE-Vorlagen der XPlanBox hergeben. Uebersetzt werden 176 Objektarten,
+  756 Regeln und 40 SVG-Planzeichen aus 281 QML-Dateien; die erzeugten
+  CLASS-Dateien liegen im Repo (`xplanung_light/mapserver/qml_klassen/`),
+  zur Laufzeit wird niemals QML gelesen. Objektarten ohne Vorlage und
+  Vorlagen ohne zeichenbare Regel zeichnen in einer Grunddarstellung.
+  **Der Stil ist nicht standardmaessig aktiv**: er wird angeboten, wenn
+  `XPLANUNG_LIGHT_CONFIG['plan_ows_styles']` um `'qml'` ergaenzt wird; ohne
+  Stilangabe bedient der erste Eintrag der Liste. Die QML-Quelldateien des
+  xplan-reader (GPL v3) sind nicht im Repo — fuer einen
+  Neuberechnungslauf entpackt man das Plugin-Archiv und uebergibt seinen
+  `styles`-Ordner an `mapserver/qml_klassen/qml_nach_mapfile.py`. Die
+  erzeugten Dateien tragen einen Herkunftsvermerk auf die Vorlagen.
 
 ## [1.0.0] – 2026-12-02
 

@@ -1,0 +1,94 @@
+# Erzeugt von mapserver/qml_klassen/qml_nach_mapfile.py — nicht von Hand
+# aendern. Vorlage: xplan-reader 0.37.0 (GPL v3, kreis-viersen/xplan-reader).
+# Vorlagen: BP_GruenFlaeche_Flaeche.qml
+# Herkunftsvermerk statt Lizenztext, wie bei den SE-Vorlagen der XPlanBox im
+# Stil "mapfile" ueblich; die Lizenz des Vorlagenwerks pflegt das Repo.
+
+  CLASS
+    NAME "davon privat"
+    EXPRESSION (( [nutzungsform] =1000))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "nutzungsform"
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      COLOR 127 198 67
+      OUTLINECOLOR 0 0 0
+      WIDTH 0.500
+    END
+  END
+  CLASS
+    NAME "davon Parkanlage"
+    EXPRESSION (([zweckbestimmung]=1000) or ([allgemein]=1000))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "allgemein,zweckbestimmung"
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      COLOR 127 198 67
+      OUTLINECOLOR 0 0 0
+      WIDTH 0.500
+    END
+    STYLE
+      SYMBOL "svg_qml_fd2d2994b1"
+      COLOR 255 0 0
+      OUTLINECOLOR 35 35 35
+      SIZE 8.000
+    END
+  END
+  CLASS
+    NAME "davon Spielplatz"
+    EXPRESSION (([zweckbestimmung]=1600) or ([allgemein]=1600))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "allgemein,zweckbestimmung"
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      COLOR 127 198 67
+      OUTLINECOLOR 0 0 0
+      WIDTH 0.500
+    END
+    STYLE
+      SYMBOL "svg_qml_9b531c4125"
+      COLOR 255 0 0
+      OUTLINECOLOR 35 35 35
+      SIZE 6.000
+    END
+  END
+  CLASS
+    NAME "davon Strassenbegleitgrün"
+    EXPRESSION (([zweckbestimmung]=24000) or ([allgemein]=24000))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "allgemein,zweckbestimmung"
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      COLOR 127 198 67
+      OUTLINECOLOR 0 0 0
+      WIDTH 0.500
+    END
+  END
+  CLASS
+    NAME "davon Friedhof"
+    EXPRESSION (([zweckbestimmung]=2600) or ([allgemein]=2600))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "allgemein,zweckbestimmung"
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      COLOR 127 198 67
+      OUTLINECOLOR 0 0 0
+      WIDTH 0.500
+    END
+    STYLE
+      SYMBOL "svg_qml_1b8f8313a8"
+      COLOR 255 0 0
+      OUTLINECOLOR 35 35 35
+      SIZE 8.000
+    END
+  END
