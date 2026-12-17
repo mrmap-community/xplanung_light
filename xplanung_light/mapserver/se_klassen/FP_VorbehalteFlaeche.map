@@ -7,6 +7,7 @@
       "se_felder" "flaechenschluss,vonGenehmigungAusgenommen"
       "se_sizeunits" "METERS"
     END
+    EXPRESSION (("[flaechenschluss]" = "true") AND (("[vonGenehmigungAusgenommen]" IS NULL) OR NOT ("[vonGenehmigungAusgenommen]" = "true")))
     MAXSCALEDENOM 50000
     STYLE
       COLOR "#ff0070"

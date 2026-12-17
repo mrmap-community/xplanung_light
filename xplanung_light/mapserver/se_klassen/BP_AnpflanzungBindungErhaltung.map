@@ -380,6 +380,7 @@
       "se_felder" "gegenstand,massnahme"
       "se_sizeunits" "METERS"
     END
+    EXPRESSION ((("[gegenstand]" IS NULL) OR ("[massnahme]" IS NULL)))
     MAXSCALEDENOM 25000
     STYLE
       SYMBOL "xplan_circle"

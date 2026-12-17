@@ -7,6 +7,7 @@
       "se_felder" "schriftinhalt"
       "se_sizeunits" "METERS"
     END
+    EXPRESSION (NOT ("[schriftinhalt]" IS NULL))
     MAXSCALEDENOM 2500
     LABEL
       TEXT "[schriftinhalt]"
@@ -25,6 +26,7 @@
       "se_felder" "schriftinhalt,stylesheetId"
       "se_sizeunits" "METERS"
     END
+    EXPRESSION (("[stylesheetId]" like "%c0fbb495-978b-4d34-8cd5-a5d8ccab86f5") AND NOT ("[schriftinhalt]" IS NULL))
     MAXSCALEDENOM 2500
     STYLE
       SYMBOL "xplan_circle"

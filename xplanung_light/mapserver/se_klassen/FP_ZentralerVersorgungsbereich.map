@@ -7,6 +7,7 @@
       "se_felder" "vonGenehmigungAusgenommen"
       "se_sizeunits" "METERS"
     END
+    EXPRESSION ((("[vonGenehmigungAusgenommen]" IS NULL) OR NOT ("[vonGenehmigungAusgenommen]" = "true")))
     STYLE
       OUTLINECOLOR "#b1b1b1"
       OPACITY 100

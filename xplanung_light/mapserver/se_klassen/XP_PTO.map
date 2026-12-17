@@ -7,6 +7,7 @@
       "se_felder" "schriftinhalt,stylesheetId"
       "se_sizeunits" "METERS"
     END
+    EXPRESSION (NOT ("[schriftinhalt]" IS NULL) AND (("[stylesheetId]" IS NULL) OR NOT (("[stylesheetId]" like "%270879d6-1f4c-4142-bb81-a01582ced3ea") OR ("[stylesheetId]" like "%4e16ebce-7e44-4dc1-9413-bfa1877744c0") OR ("[stylesheetId]" like "%58a6eef1-8785-422e-8c28-3f976e8d59d9") OR ("[stylesheetId]" like "%126fd59c-b30d-4c4a-ab12-58839c113e5e") OR ("[stylesheetId]" like "%8d0b6b30-16ea-4214-b3fe-14a6c6e72b44") OR ("[stylesheetId]" like "%3b9fac16-aea1-44cd-ba2a-da83ddaea3b3") OR ("[stylesheetId]" like "%19939af3-c633-4b03-8b3e-5d1bf6897f83") OR ("[stylesheetId]" like "%2c37b984-548a-4ab8-afb1-299e01657e3c") OR ("[stylesheetId]" like "%351247db-35ee-451d-ab75-fcd34c41add3") OR ("[stylesheetId]" like "%ce9c9973-cd85-4db4-a14a-41a275273203"))))
     MAXSCALEDENOM 2500
     LABEL
       TEXT "[schriftinhalt]"
@@ -25,6 +26,7 @@
       "se_felder" "schriftinhalt,stylesheetId"
       "se_sizeunits" "METERS"
     END
+    EXPRESSION (("[stylesheetId]" like "%c0fbb495-978b-4d34-8cd5-a5d8ccab86f5") AND NOT ("[schriftinhalt]" IS NULL))
     MAXSCALEDENOM 2500
     STYLE
       SYMBOL "xplan_circle"
@@ -37,6 +39,7 @@
       "se_felder" "schriftinhalt,stylesheetId"
       "se_sizeunits" "METERS"
     END
+    EXPRESSION ((("[stylesheetId]" like "%7bbf4495-6b42-413c-97a7-e5e14d08033c") OR ("[stylesheetId]" like "%dcc48d0f-9763-481f-ac93-e2cacaa098bf") OR ("[stylesheetId]" like "%d9ee2afa-ddfc-4a39-9bdd-9b0010888006")) AND NOT ("[schriftinhalt]" IS NULL))
     MAXSCALEDENOM 2500
     STYLE
       SYMBOL "xplan_triangle"
@@ -50,6 +53,7 @@
       "se_felder" "schriftinhalt,stylesheetId"
       "se_sizeunits" "METERS"
     END
+    EXPRESSION ((("[stylesheetId]" like "%d153e722-89da-4333-bcdb-60a9e5ac4802") OR ("[stylesheetId]" like "%306de0ab-3113-4c4c-83d1-b0a521414149") OR ("[stylesheetId]" like "%2d024be0-9e4a-4efb-a2e8-5d1c517adb65") OR ("[stylesheetId]" like "%40633a89-bdcd-4815-8839-2d0eb79206b8")) AND NOT ("[schriftinhalt]" IS NULL))
     MAXSCALEDENOM 2500
     STYLE
       SYMBOL "xplan_triangle"
@@ -62,6 +66,7 @@
       "se_felder" "schriftinhalt,stylesheetId"
       "se_sizeunits" "METERS"
     END
+    EXPRESSION ((("[stylesheetId]" like "%de3b25f6-61fb-43c1-b369-1ff0c9b9ed5a") OR ("[stylesheetId]" like "%a6e3e250-9529-4d7f-a239-5637c8a844fe") OR ("[stylesheetId]" like "%94a221b7-ee23-4617-a43e-8ec337c4d689")) AND NOT ("[schriftinhalt]" IS NULL))
     MAXSCALEDENOM 2500
     STYLE
       SYMBOL "xplan_triangle"
@@ -75,6 +80,7 @@
       "se_felder" "schriftinhalt,stylesheetId"
       "se_sizeunits" "METERS"
     END
+    EXPRESSION ((("[stylesheetId]" like "%6d4d41f1-9022-4ff9-b129-6732570bb0e1") OR ("[stylesheetId]" like "%0e055502-ed7a-48c4-8fa7-c8239b88600f") OR ("[stylesheetId]" like "%1fa1687e-4466-491b-ae65-bbcb64596bb2") OR ("[stylesheetId]" like "%d08eaa0d-5517-4dbe-b94e-f963b04e4cbf") OR ("[stylesheetId]" like "%dac832c6-5b7d-4a37-a16c-a1909e7322f9") OR ("[stylesheetId]" like "%d8c05d17-be58-43ec-963d-93d83d25981f") OR ("[stylesheetId]" like "%76d59525-7000-4821-bf35-94733abe61c5") OR ("[stylesheetId]" like "%5e2da339-f357-464c-bf27-4bd2aa257b4f") OR ("[stylesheetId]" like "%1a64110b-6131-43ef-a049-ea39bf5932d4") OR ("[stylesheetId]" like "%d3bc3006-8026-4609-a30f-97dff0761196")) AND NOT ("[schriftinhalt]" IS NULL))
     MAXSCALEDENOM 2500
     STYLE
       SYMBOL "xplan_triangle"
@@ -88,6 +94,7 @@
       "se_felder" "schriftinhalt,stylesheetId"
       "se_sizeunits" "METERS"
     END
+    EXPRESSION ((("[stylesheetId]" like "%dc220abe-f948-4800-a904-32010005a839") OR ("[stylesheetId]" like "%dc220abe-5f01-4321-a904-32010005a840")) AND NOT ("[schriftinhalt]" IS NULL))
     MAXSCALEDENOM 2500
     STYLE
       SYMBOL "xplan_triangle"
@@ -218,6 +225,7 @@
       "se_felder" "schriftinhalt"
       "se_sizeunits" "METERS"
     END
+    EXPRESSION (NOT ("[schriftinhalt]" IS NULL))
     MAXSCALEDENOM 10000
     LABEL
       TEXT "[schriftinhalt]"
@@ -236,6 +244,7 @@
       "se_felder" "schriftinhalt"
       "se_sizeunits" "METERS"
     END
+    EXPRESSION (NOT ("[schriftinhalt]" IS NULL))
     MAXSCALEDENOM 100000
     LABEL
       TEXT "[schriftinhalt]"
@@ -254,6 +263,7 @@
       "se_felder" "schriftinhalt"
       "se_sizeunits" "METERS"
     END
+    EXPRESSION (NOT ("[schriftinhalt]" IS NULL))
     MAXSCALEDENOM 100000
     LABEL
       TEXT "[schriftinhalt]"
@@ -272,6 +282,7 @@
       "se_felder" "schriftinhalt"
       "se_sizeunits" "METERS"
     END
+    EXPRESSION (NOT ("[schriftinhalt]" IS NULL))
     MAXSCALEDENOM 100000
     LABEL
       TEXT "[schriftinhalt]"
