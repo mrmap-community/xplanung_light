@@ -862,10 +862,10 @@ class StilwahlTests(TestCase):
         self.assertIn("/bplan/%d/ows/mapfile/" % plan.pk, antwort.content.decode())
 
     def test_unbekannter_stil_404(self):
-        """Ein Stil ohne Umsetzung (qml ist nur vorgemerkt) antwortet wie ein
+        """Ein Stil ohne Umsetzung (css ist nur vorgemerkt) antwortet wie ein
         Plan ohne GML: 404, und der Prozess bleibt benutzbar."""
         plan = plan_mit_gml()
-        antwort = self.client.get("/bplan/%d/ows/qml/" % plan.pk,
+        antwort = self.client.get("/bplan/%d/ows/css/" % plan.pk,
                                   {"SERVICE": "WMS", "VERSION": "1.3.0",
                                    "REQUEST": "GetCapabilities"})
         self.assertEqual(antwort.status_code, 404)
@@ -1213,6 +1213,289 @@ END""" % (sym_pfad, gesuchte)
         self.assertGreater(gemalt, 0,
                            "%s zeichnet keine Pixel (%s)" % (gesuchte, png))
 
+    def test_regel_mit_text_prueft_felder_erst_der_ausdruck(self):
+        """Mit uebergebenem Regeltext entscheidet nicht die Feldliste, ob die
+        Regel zur Ebene passt.
+
+        Was wird geprueft: Dieselbe Regel — Geometrie "A", se_felder nennt ein
+        Attribut, das die Ebene nicht fuehrt — wird ohne `text` verworfen und
+        mit `text` durchgelassen.
+
+        Warum: Die Feldliste stammt aus der Vorlage und zaehlt jedes Feld, das
+        der Ausdruck irgenwo anspricht, auch in einer Null-Pruefung. Ob ein
+        solches Attribut wirklich gebraucht wird, entscheidet sich erst gegen
+        die Daten: prueft die Regel nur, ob ein fehlendes Attribut NULL ist,
+        entfaellt die Bedingung als fuer jedes Objekt wahr und die Regel
+        zeichnet ohne es. Die Vorauswahl vorher zu nehmen kostete den
+        Wuppertaler FPlan 16 von 28 Ebenen, darunter die 1269 Bebauungsflaechen
+        (17 seiner 18 Regeln pruefen "vonGenehmigungAusgenommen").
+
+        Erwartung: ohne text False, mit text True; die Geometriepruefung gilt
+        in beiden Faellen.
+        """
+        from xplanung_light.helper.vollvektoriell import _klasse_zur_ebene
+        meta = {"se_geometrie": "A", "se_felder": "vonGenehmigungAusgenommen"}
+        text = ('  CLASS\n    NAME "t"\n    EXPRESSION '
+                '("[vonGenehmigungAusgenommen]" IS NULL)\n  END')
+        self.assertFalse(_klasse_zur_ebene(meta, "POLYGON", set()))
+        self.assertTrue(_klasse_zur_ebene(meta, "POLYGON", set(), text=text))
+        # die Geometriepruefung bleibt auch mit text in Kraft
+        self.assertFalse(_klasse_zur_ebene({"se_geometrie": "S"}, "POINT",
+                                           set(), text=text))
+
+    def test_ungueltige_stricharten_entfallen_statt_repariert_zu_werden(self):
+        """Ein LINEJOIN-Wert ausserhalb der MapServer-Liste wird gestrichen.
+
+        Was wird geprueft: `LINEJOIN BUTT` (ungueltig) verschwindet samt Zeile,
+        `LINEJOIN ROUND` und `LINECAP BUTT` (gueltig) bleiben Wort fuer Wort.
+
+        Warum: Die SE-Vorlagen schreiben BUTT auch in LINEJOIN, weil die
+        SVG-Vorlage `stroke-linejoin: butt` kennt — MapServer nicht. Ein
+        einziger ungueltiger Wert kostet die ganze Ebene: "getSymbol(): Symbol
+        definition error. Parsing error near (BUTT)", gemessen an
+        FP_Wasserwirtschaft.map. BUTT ist ein Wert fuer die Linienenden
+        (LINECAP), nicht fuer die Ecken; welche Ecke gemeint war, ist nicht
+        entschieden, also gilt die MapServer-Voreinstellung statt eines
+        erfundenen Werts — eine Zeichnung, die keine Vorlage meint, waere der
+        Austausch gegen BEVEL.
+
+        Erwartung: die BUTT-Zeile fehlt, die gueltigen Zeilen stehen unveraendert.
+        """
+        from xplanung_light.helper.vollvektoriell import _stricharten_berichtigen
+        text = ('      OUTLINECOLOR "#000000"\n      WIDTH 1.0\n'
+                '      LINECAP BUTT\n      LINEJOIN BUTT\n'
+                '      LINEJOIN ROUND\n      LINECAP ROUND\n')
+        ergebnis = _stricharten_berichtigen(text)
+        self.assertNotIn("LINEJOIN BUTT", ergebnis)
+        self.assertIn("      LINECAP BUTT\n", ergebnis)
+        self.assertIn("      LINEJOIN ROUND\n", ergebnis)
+        self.assertIn("      LINECAP ROUND\n", ergebnis)
+        self.assertIn('      OUTLINECOLOR "#000000"\n', ergebnis)
+
+    def test_extent_der_ebene_steht_in_ihrer_projektion(self):
+        """wms_extent einer Ebene in 25832 ist in Metern, nicht in Grad.
+
+        Was wird geprueft: Der Grad-Extent des Wuppertaler FPlan wird fuer
+        EPSG:25832 in UTM-Meter umgerechnet und fuer EPSG:4326 unveraendert
+        zurueckgegeben; eine unbekannte Projektion laesst ihn unangetastet.
+
+        Warum: MapServer liest wms_extent in der PROJECTION der Ebene. Der
+        Geltungsbereich kommt aus dem Modell in 4326; an einer Ebene in 25832
+        als Grad uebergeben deutet MapServer ihn als UTM-Koordinate. Gemessen
+        warfen alle Kind-Ebenen beider Stile die Ausdehnung lon 4.511319..
+        4.511322, lat 0.000461..0.000463 aus — einen Punkt —, der Wurzel-Layer
+        dagegen die richtige Ausdehnung. Clients zoomen damit ins Leere
+        ("Auf Layer zoomen" in QGIS).
+
+        Erwartung: UTM-Werte um 3.6e5 / 5.67e6 bzw. der Originaltext.
+        """
+        from xplanung_light.helper.vollvektoriell import _extent_in_projektion
+        grad = "7.014038 51.165723 7.313484 51.318089"
+        self.assertEqual(_extent_in_projektion(grad, 4326), grad)
+        self.assertEqual(_extent_in_projektion(grad, -1), grad)
+        self.assertEqual(_extent_in_projektion(grad, None), grad)
+        self.assertEqual(_extent_in_projektion("", 25832), "")
+        umgerechnet = _extent_in_projektion(grad, 25832)
+        self.assertNotEqual(umgerechnet, grad)
+        werte = [float(w) for w in umgerechnet.split()]
+        self.assertEqual(len(werte), 4)
+        for wert, mitte in zip(werte, (361000, 5669000, 382000, 5686000)):
+            self.assertAlmostEqual(wert, mitte, delta=6000,
+                                   msg="%s passt nicht zu %s in %s"
+                                       % (werte, mitte, umgerechnet))
+        self.assertLess(werte[0], werte[2])
+        self.assertLess(werte[1], werte[3])
+        # eine Projektion, die GDAL nicht kennt, laesst das Extent stehen
+        self.assertEqual(_extent_in_projektion(grad, 999999), grad)
+
+
+class SeErzeugerTests(SimpleTestCase):
+    """Der Übersetzer der SE-Vorlagen (`mapserver/sld/se_nach_mapfile.py`).
+
+    Was wird geprüft: Dass `PropertyIsBetween` seine Vergleichszahlen findet,
+    dass `PropertyIsNull` innerhalb einer UND-Gruppe den ganzen Ausdruck
+    behält, dass eine reine Geometriefunktion die Regel ohne Ausdruck lässt,
+    und dass eine unübersetzbare Fachbedingung die Regel als Ganzes kostet.
+
+    Warum: Die Literal-Vorprüfung `len(namen) != 1 or len(werte) != 1` lief
+    vor den Zweigen für `PropertyIsNull` und `PropertyIsBetween` — beide
+    führen kein direktes `ogc:Literal`, fielen also durch und erreichten ihren
+    eigenen Zweig nie. `_bedingung` verwirft bei And/Or aber schon ein
+    einziges None, und eine CLASS ohne EXPRESSION trifft bei MapServer ALLES:
+    gemessen verloren 445 von 1037 Regeln mit Filter ihren gesamten Ausdruck,
+    die 18 Regeln von FP_BebauungsFlaeche zeichneten den Wuppertaler FPlan
+    einfärbig, weil die erste ("Wohnbauflaeche") auf jedes Objekt passte.
+    Ebenso schrieb `tied()` für die Grenzen von PropertyIsBetween nur
+    Whitespace — die Ausdrücke lauteten '("[feld]" >=  AND ...)' und waren
+    unparbar. Eine Regel ohne Ausdruck darf in beiden Fällen nicht bleiben.
+
+    Erwartung: die vier Formen unten, an SE-Dateien im Wortlaut der Vorlagen.
+    """
+
+    KOPF = ('<?xml version="1.0" encoding="UTF-8"?>\n'
+            '<FeatureTypeStyle xmlns="http://www.opengis.net/se" '
+            'xmlns:ogc="http://www.opengis.net/ogc" '
+            'xmlns:xplan="http://www.deegree.org/xplanung/1/0">\n'
+            '  <Name>vollflaechig</Name>\n'
+            '  <FeatureTypeName>xplan:FP_BebauungsFlaeche</FeatureTypeName>\n')
+    FUSS = "</FeatureTypeStyle>\n"
+
+    def setUp(self):
+        import importlib.util
+        from xplanung_light.helper.vollvektoriell import KARTE_PFADE
+        pfad = os.path.join(KARTE_PFADE, "..", "sld", "se_nach_mapfile.py")
+        spec = importlib.util.spec_from_file_location("se_nach_mapfile", pfad)
+        self.se = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(self.se)
+        self.ordner = tempfile.TemporaryDirectory(prefix="se_erzeuger_")
+
+    def tearDown(self):
+        self.ordner.cleanup()
+
+    def klassen(self, regel_xml):
+        """Die CLASS-Blöcke einer SE-Datei mit den gegebenen Regeln."""
+        datei = os.path.join(self.ordner.name, "sonde.xml")
+        with open(datei, "w", encoding="utf-8") as datei_objekt:
+            datei_objekt.write(self.KOPF + regel_xml + self.FUSS)
+        return self.se.klassen(datei)["klassen"]
+
+    def test_between_findet_seine_vergleichszahlen(self):
+        """Die Zahl steckt im ogc:Literal der Grenze, nicht im Boundary."""
+        klassen = self.klassen("""
+  <Rule>
+    <Name>Sondergebiet</Name>
+    <ogc:Filter>
+      <ogc:PropertyIsBetween>
+        <ogc:PropertyName>xplan:besondereArtDerBaulNutzung</ogc:PropertyName>
+        <ogc:LowerBoundary><ogc:Literal>1000</ogc:Literal></ogc:LowerBoundary>
+        <ogc:UpperBoundary><ogc:Literal>1300</ogc:Literal></ogc:UpperBoundary>
+      </ogc:PropertyIsBetween>
+    </ogc:Filter>
+    <PolygonSymbolizer uom="meter">
+      <Geometry><ogc:PropertyName>xplan:position</ogc:PropertyName></Geometry>
+      <Fill><SvgParameter name="fill">#CF9377</SvgParameter>
+      <SvgParameter name="fill-opacity">1.0</SvgParameter></Fill>
+    </PolygonSymbolizer>
+  </Rule>
+""")
+        self.assertEqual(len(klassen), 1)
+        ausdruck = klassen[0]["expression"]
+        self.assertEqual(ausdruck,
+                         '("[besondereArtDerBaulNutzung]" >= "1000" AND '
+                         '"[besondereArtDerBaulNutzung]" <= "1300")')
+        # der alte Fehler: leere Zahlen, von MapServer nicht parbar
+        self.assertNotIn(">=  AND", ausdruck)
+        self.assertNotIn("<=  )", ausdruck)
+        # unzitierte Zahlen parst MapServer 8.4 nicht einmal einzeln
+        self.assertNotIn('>= 1000', ausdruck)
+
+    def test_is_null_in_und_gruppe_bewaahrt_den_ausdruck(self):
+        """Die Genehmigungsabsicherung der Vorlagen darf den Fachfilter nicht
+        kosten."""
+        klassen = self.klassen("""
+  <Rule>
+    <Name>Wohnbauflaeche</Name>
+    <ogc:Filter>
+      <ogc:And>
+        <ogc:PropertyIsEqualTo>
+          <ogc:PropertyName>xplan:allgArtDerBaulNutzung</ogc:PropertyName>
+          <ogc:Literal>1000</ogc:Literal>
+        </ogc:PropertyIsEqualTo>
+        <ogc:Or>
+          <ogc:PropertyIsNull>
+            <ogc:PropertyName>xplan:vonGenehmigungAusgenommen</ogc:PropertyName>
+          </ogc:PropertyIsNull>
+          <ogc:Not>
+            <ogc:PropertyIsEqualTo>
+              <ogc:PropertyName>xplan:vonGenehmigungAusgenommen</ogc:PropertyName>
+              <ogc:Literal>true</ogc:Literal>
+            </ogc:PropertyIsEqualTo>
+          </ogc:Not>
+        </ogc:Or>
+      </ogc:And>
+    </ogc:Filter>
+    <PolygonSymbolizer uom="meter">
+      <Geometry><ogc:PropertyName>xplan:position</ogc:PropertyName></Geometry>
+      <Fill><SvgParameter name="fill">#CF9377</SvgParameter>
+      <SvgParameter name="fill-opacity">1.0</SvgParameter></Fill>
+    </PolygonSymbolizer>
+  </Rule>
+""")
+        self.assertEqual(len(klassen), 1)
+        self.assertEqual(
+            klassen[0]["expression"],
+            '(("[allgArtDerBaulNutzung]" = "1000") AND (("[vonGenehmigungAusgenommen]"'
+            ' IS NULL) OR NOT ("[vonGenehmigungAusgenommen]" = "true")))')
+
+    def test_nur_geometriefunktion_ohne_ausdruck(self):
+        """Eine Regel, die nur die Geometrieart prüft, soll keine EXPRESSION
+        tragen — die Bedingung entscheidet der Helper gegen den Ebenentyp."""
+        klassen = self.klassen("""
+  <Rule>
+    <Name>Punkte</Name>
+    <ogc:Filter>
+      <ogc:PropertyIsEqualTo>
+        <ogc:Function name="IsPoint"/>
+        <ogc:Literal>true</ogc:Literal>
+      </ogc:PropertyIsEqualTo>
+    </ogc:Filter>
+    <PolygonSymbolizer uom="meter">
+      <Geometry><ogc:PropertyName>xplan:position</ogc:PropertyName></Geometry>
+      <Fill><SvgParameter name="fill">#CF9377</SvgParameter>
+      <SvgParameter name="fill-opacity">1.0</SvgParameter></Fill>
+    </PolygonSymbolizer>
+  </Rule>
+""")
+        self.assertEqual(len(klassen), 1)
+        self.assertIsNone(klassen[0]["expression"])
+        self.assertEqual(klassen[0]["geometrie"], "P")
+
+    def test_unuebersetzbare_fachbedingung_kostet_die_regel(self):
+        """Ein Filter, der nicht zu übersetzen ist, darf die Regel nicht ohne
+        Ausdruck hinterlassen."""
+        klassen = self.klassen("""
+  <Rule>
+    <Name>Vergleich ohne Literal</Name>
+    <ogc:Filter>
+      <ogc:PropertyIsGreaterThan>
+        <ogc:PropertyName>xplan:allgArtDerBaulNutzung</ogc:PropertyName>
+        <ogc:PropertyName>xplan:besondereArtDerBaulNutzung</ogc:PropertyName>
+      </ogc:PropertyIsGreaterThan>
+    </ogc:Filter>
+    <PolygonSymbolizer uom="meter">
+      <Geometry><ogc:PropertyName>xplan:position</ogc:PropertyName></Geometry>
+      <Fill><SvgParameter name="fill">#CF9377</SvgParameter>
+      <SvgParameter name="fill-opacity">1.0</SvgParameter></Fill>
+    </PolygonSymbolizer>
+  </Rule>
+""")
+        self.assertEqual(klassen, [],
+                         "eine Regel ohne Ausdruck trifft bei MapServer ALLES "
+                         "und verdeckt alle nachfolgenden Klassen")
+
+    def test_xpplantyp_schuetzt_ohne_fachbedingung(self):
+        """Die Planart-Absicherung ist keine Fachbedingung: die Regel bleibt,
+        ohne Ausdruck und ohne das Feld in der Feldliste."""
+        klassen = self.klassen("""
+  <Rule>
+    <Name>Nur FPlan</Name>
+    <ogc:Filter>
+      <ogc:PropertyIsEqualTo>
+        <ogc:PropertyName>xplan:xpPlanType</ogc:PropertyName>
+        <ogc:Literal>FP_Bebauungsplan</ogc:Literal>
+      </ogc:PropertyIsEqualTo>
+    </ogc:Filter>
+    <PolygonSymbolizer uom="meter">
+      <Geometry><ogc:PropertyName>xplan:position</ogc:PropertyName></Geometry>
+      <Fill><SvgParameter name="fill">#CF9377</SvgParameter>
+      <SvgParameter name="fill-opacity">1.0</SvgParameter></Fill>
+    </PolygonSymbolizer>
+  </Rule>
+""")
+        self.assertEqual(len(klassen), 1)
+        self.assertIsNone(klassen[0]["expression"])
+        self.assertNotIn("xpPlanType", klassen[0]["felder"])
+
 
 class KlassenAusdruckTests(SimpleTestCase):
     """Die Class-Ausdrücke des Stils "mapfile" in der Form, die MapServer parst.
@@ -1294,17 +1577,120 @@ class KlassenAusdruckTests(SimpleTestCase):
             pfad, "XP_PPO", {"stylesheetid"}))
 
     def test_unparbare_operatoren_entfallen(self):
-        """Alles, was der Parser von CLASS EXPRESSION nicht kennt, muss weg —
-        inklusive des unzitierten Feldverweises."""
+        """Alles, was der Parser von CLASS EXPRESSION nicht kennt und das wir
+        nicht abbilden koennen, muss die Klasse kosten — inklusive des
+        unzitierten Feldverweises.
+
+        `IS NULL` fehlt hier: die Pruefung uebersetzt der Ausdruckvereinfacher
+        in den Vergleich mit dem leeren Text, den MapServer annimmt (siehe
+        test_is_null_wird_vergleich_mit_leerem_text)."""
         from xplanung_light.helper.vollvektoriell import _klasse_zulaessig
         pfad = self.quelle({"stylesheetId": ["a"]})
         for kaputt in ('("[stylesheetId]" =~ /a/)',
-                       '("[stylesheetId]" IS NULL)',
                        '("[stylesheetId]" BETWEEN "a" AND "z")',
                        '([stylesheetId] = "a")'):
             with self.subTest(ausdruck=kaputt):
                 self.assertIsNone(_klasse_zulaessig(
                     self.klasse(kaputt), pfad, "XP_PPO", {"stylesheetid"}))
+
+    def test_is_null_wird_vergleich_mit_leerem_text(self):
+        """Eine Null-Pruefung uebersetzt der Vereinfacher, statt die Klasse zu
+        streichen.
+
+        Was wird geprueft: Aus `("[feld]" IS NULL)` wird `("[feld]" = "")`,
+        und die Klasse bleibt mit STYLE erhalten.
+
+        Warum: MapServer 8.4 kennt in CLASS EXPRESSION keine Null-Pruefung —
+        alle sieben geprüften Formen (`IS NULL`, `[f] NULL`, `= NULL`,
+        `ISNULL([f])` …) fielen bei msEvalExpression um, und ein einziger
+        unparbarer Ausdruck entlaesst die ganze Ebene. Der OGR-Treiber liefert
+        fuer eine NULL-Zelle den leeren Text, `= ""` ist damit die einzige
+        gleichbedeutende Form. Gemessen an FP_BebauungsFlaeche des Wuppertaler
+        FPlan (1269 Objekte, 1215 mit NULL in sonderNutzung): ohne Ausdruck
+        56897 Pixel, `= ""` 54952 Pixel — genau diese 1215 Objekte.
+
+        Erwartung: die uebersetzte Form im Mapfile, kein IS NULL mehr.
+        """
+        from xplanung_light.helper.vollvektoriell import _klasse_zulaessig
+        pfad = self.quelle({"sonderNutzung": [None, "1600"]})
+        ergebnis = _klasse_zulaessig(
+            self.klasse('("[sonderNutzung]" IS NULL)'), pfad,
+            "FP_BebauungsFlaeche", {"sondernutzung"})
+        self.assertIsNotNone(ergebnis)
+        self.assertIn('EXPRESSION ("[sonderNutzung]" = "")', ergebnis)
+        self.assertNotIn("IS NULL", ergebnis)
+
+    def test_bedingung_auf_fehlende_spalte_loest_sich_auf(self):
+        """Prueft eine Regel ein Attribut, das der Plan nicht fuehrt, darf es
+        weder die Ebene kosten noch die Regel unnoetig streichen.
+
+        Was wird geprueft: Drei Faelle derselben Genehmigungsabsicherung
+        `("[vonGenehmigungAusgenommen]" IS NULL) OR NOT (... = "true")` —
+        (a) als UND-Zweig einer Fachbedingung: die Absicherung entfaellt, die
+        Fachbedingung bleibt; (b) als ganzer Ausdruck: die Klasse bleibt ohne
+        EXPRESSION; (c) eine UND-Bedingung auf eine fehlende Spalte mit einem
+        Wert, der nie vorkommt kann: die Klasse entfaellt.
+
+        Warum: Ein Verweis auf eine fehlende Spalte entlaesst bei MapServer
+        die KOMPLETTE Ebene ("msOGRLayerInitItemInfo(): OGR error. Invalid
+        Field name", gemessen auch fuer `("[fehlend]" = "")`), weil der
+        OGR-Treiber das Feld nicht kennt. Die Vorlagen schreiben diese
+        Absicherung in 91 von 95 Ausdruecken; ohne die Aufloesung fehlten dem
+        Wuppertaler FPlan 16 von 28 Ebenen, darunter die 1269 Bebauungsflaechen.
+
+        Erwartung: (a) nur die Fachbedingung, (b) keine EXPRESSION-Zeile,
+        (c) None.
+        """
+        from xplanung_light.helper.vollvektoriell import _klasse_zulaessig
+        absicherung = ('("[vonGenehmigungAusgenommen]" IS NULL) '
+                       'OR NOT ("[vonGenehmigungAusgenommen]" = "true")')
+        felder = {"allgartderbaulnutzung"}
+        pfad = self.quelle({"allgArtDerBaulNutzung": ["1000"]})
+
+        gemischt = _klasse_zulaessig(
+            self.klasse('((("[allgArtDerBaulNutzung]" = "1000") AND (%s)))'
+                        % absicherung), pfad, "FP_BebauungsFlaeche", felder)
+        self.assertIsNotNone(gemischt)
+        self.assertIn('("[allgArtDerBaulNutzung]" = "1000")', gemischt)
+        self.assertNotIn("vonGenehmigungAusgenommen", gemischt)
+
+        nur_absicherung = _klasse_zulaessig(
+            self.klasse("(%s)" % absicherung), pfad,
+            "FP_BebauungsFlaeche", felder)
+        self.assertIsNotNone(nur_absicherung)
+        self.assertNotIn("EXPRESSION", nur_absicherung)
+        self.assertIn("STYLE", nur_absicherung)
+
+        toter_zweig = _klasse_zulaessig(
+            self.klasse('("[allgArtDerBaulNutzung]" = "1000") AND '
+                        '("[vonGenehmigungAusgenommen]" = "true")'),
+            pfad, "FP_BebauungsFlaeche", felder)
+        self.assertIsNone(toter_zweig)
+
+    def test_unverstandlicher_ausdruck_bleibt_stehen(self):
+        """Was der Vereinfacher nicht liest, bleibt unangetastet, solange es
+        nur vorhandene Spalten nennt.
+
+        Was wird geprueft: Ein Ausdruck mit `in (…)` — den MapServer mit genau
+        einem Wert annimmt, den unser Leser aber nicht kennt — bleibt Wort fuer
+        Wort erhalten; derselbe Ausdruck mit einer fremden Spalte entfaellt.
+
+        Warum: Der Leser ist ein Programm, kein Parser von MapServer. Wuerde er
+        jeden Ausdruck verwerfen, den er nicht selbst nachbauen kann, fielen
+        auch gueltige Formen weg. Umgekehrt darf ein Ausdruck mit fremder Spalte
+        nicht bleiben, weil er die ganze Ebene entlaesst.
+
+        Erwartung: Originaltext bzw. None.
+        """
+        from xplanung_light.helper.vollvektoriell import _klasse_zulaessig
+        pfad = self.quelle({"stylesheetId": ["a", "b"]})
+        original = '("[stylesheetId]" in ("a"))'
+        ergebnis = _klasse_zulaessig(self.klasse(original), pfad, "XP_PPO",
+                                     {"stylesheetid"})
+        self.assertIn("EXPRESSION " + original, ergebnis)
+        self.assertIsNone(_klasse_zulaessig(
+            self.klasse('("[fremdFeld]" in ("a"))'), pfad, "XP_PPO",
+            {"stylesheetid"}))
 
     def test_erlaubte_operatoren_bleiben_unveraendert(self):
         """Was MapServer parsen kann, darf der Generator nicht umschreiben."""

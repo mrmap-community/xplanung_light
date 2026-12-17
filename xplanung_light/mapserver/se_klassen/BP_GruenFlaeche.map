@@ -45,6 +45,7 @@
       "se_felder" "nutzungsform"
       "se_sizeunits" "METERS"
     END
+    EXPRESSION ("[nutzungsform]" IS NULL)
     MAXSCALEDENOM 25000
     STYLE
       COLOR "#7fc643"

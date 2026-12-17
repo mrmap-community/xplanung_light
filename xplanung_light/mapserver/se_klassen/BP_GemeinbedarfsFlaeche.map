@@ -7,6 +7,7 @@
       "se_felder" "flaechenschluss"
       "se_sizeunits" "METERS"
     END
+    EXPRESSION ((("[flaechenschluss]" = "true") OR ("[flaechenschluss]" IS NULL)))
     MAXSCALEDENOM 25000
     STYLE
       COLOR "#e94ea5"

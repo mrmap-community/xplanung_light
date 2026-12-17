@@ -7,6 +7,7 @@
       "se_felder" "nutzungsform,vonGenehmigungAusgenommen"
       "se_sizeunits" "METERS"
     END
+    EXPRESSION (("[nutzungsform]" = "1000") AND (("[vonGenehmigungAusgenommen]" IS NULL) OR NOT ("[vonGenehmigungAusgenommen]" = "true")))
     MAXSCALEDENOM 50000
     STYLE
       COLOR "#7fc643"
@@ -25,6 +26,7 @@
       "se_felder" "nutzungsform,vonGenehmigungAusgenommen"
       "se_sizeunits" "METERS"
     END
+    EXPRESSION (("[nutzungsform]" = "2000") AND (("[vonGenehmigungAusgenommen]" IS NULL) OR NOT ("[vonGenehmigungAusgenommen]" = "true")))
     MAXSCALEDENOM 50000
     STYLE
       COLOR "#80e41b"
@@ -43,6 +45,7 @@
       "se_felder" "nutzungsform,vonGenehmigungAusgenommen"
       "se_sizeunits" "METERS"
     END
+    EXPRESSION (("[nutzungsform]" IS NULL) AND (("[vonGenehmigungAusgenommen]" IS NULL) OR NOT ("[vonGenehmigungAusgenommen]" = "true")))
     MAXSCALEDENOM 50000
     STYLE
       COLOR "#80e41b"
@@ -61,6 +64,7 @@
       "se_felder" "besondereZweckbestimmung,zweckbestimmung"
       "se_sizeunits" "METERS"
     END
+    EXPRESSION (("[zweckbestimmung]" = "1000") AND ("[besondereZweckbestimmung]" IS NULL))
     MAXSCALEDENOM 50000
     STYLE
       SYMBOL "xplan_circle"
@@ -76,6 +80,7 @@
       "se_felder" "besondereZweckbestimmung,zweckbestimmung"
       "se_sizeunits" "METERS"
     END
+    EXPRESSION (("[zweckbestimmung]" = "1200") AND ("[besondereZweckbestimmung]" IS NULL))
     MAXSCALEDENOM 50000
     STYLE
       SYMBOL "xplan_circle"
@@ -91,6 +96,7 @@
       "se_felder" "besondereZweckbestimmung,zweckbestimmung"
       "se_sizeunits" "METERS"
     END
+    EXPRESSION (("[zweckbestimmung]" = "1400") AND ("[besondereZweckbestimmung]" IS NULL))
     MAXSCALEDENOM 50000
     STYLE
       SYMBOL "xplan_circle"
@@ -112,6 +118,7 @@
       "se_felder" "besondereZweckbestimmung,zweckbestimmung"
       "se_sizeunits" "METERS"
     END
+    EXPRESSION (("[zweckbestimmung]" = "1600") AND ("[besondereZweckbestimmung]" IS NULL))
     MAXSCALEDENOM 50000
     STYLE
       SYMBOL "xplan_circle"
@@ -127,6 +134,7 @@
       "se_felder" "besondereZweckbestimmung,zweckbestimmung"
       "se_sizeunits" "METERS"
     END
+    EXPRESSION (("[zweckbestimmung]" = "1800") AND ("[besondereZweckbestimmung]" IS NULL))
     MAXSCALEDENOM 50000
     STYLE
       SYMBOL "xplan_circle"
@@ -142,6 +150,7 @@
       "se_felder" "besondereZweckbestimmung,zweckbestimmung"
       "se_sizeunits" "METERS"
     END
+    EXPRESSION (("[zweckbestimmung]" = "2000") AND ("[besondereZweckbestimmung]" IS NULL))
     MAXSCALEDENOM 50000
     STYLE
       SYMBOL "xplan_circle"
@@ -157,6 +166,7 @@
       "se_felder" "besondereZweckbestimmung,zweckbestimmung"
       "se_sizeunits" "METERS"
     END
+    EXPRESSION (("[zweckbestimmung]" = "2200") AND ("[besondereZweckbestimmung]" IS NULL))
     MAXSCALEDENOM 50000
     STYLE
       SYMBOL "xplan_circle"
@@ -172,6 +182,7 @@
       "se_felder" "besondereZweckbestimmung,zweckbestimmung"
       "se_sizeunits" "METERS"
     END
+    EXPRESSION (("[zweckbestimmung]" = "2400") AND ("[besondereZweckbestimmung]" IS NULL))
     MAXSCALEDENOM 50000
     STYLE
       SYMBOL "xplan_circle"
@@ -193,6 +204,7 @@
       "se_felder" "besondereZweckbestimmung,zweckbestimmung"
       "se_sizeunits" "METERS"
     END
+    EXPRESSION (("[zweckbestimmung]" = "2600") AND ("[besondereZweckbestimmung]" IS NULL))
     MAXSCALEDENOM 50000
     STYLE
       SYMBOL "xplan_circle"
@@ -208,6 +220,7 @@
       "se_felder" "besondereZweckbestimmung,zweckbestimmung"
       "se_sizeunits" "METERS"
     END
+    EXPRESSION (("[zweckbestimmung]" = "9999") AND ("[besondereZweckbestimmung]" IS NULL))
     MAXSCALEDENOM 50000
     STYLE
       SYMBOL "xplan_circle"
@@ -229,6 +242,7 @@
       "se_felder" "besondereZweckbestimmung,zweckbestimmung"
       "se_sizeunits" "METERS"
     END
+    EXPRESSION (("[zweckbestimmung]" = "XP2_2400") AND ("[besondereZweckbestimmung]" IS NULL))
     MAXSCALEDENOM 50000
     STYLE
       SYMBOL "xplan_circle"

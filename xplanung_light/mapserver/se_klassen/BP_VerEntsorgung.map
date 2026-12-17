@@ -7,6 +7,7 @@
       "se_felder" "ebene"
       "se_sizeunits" "METERS"
     END
+    EXPRESSION ((("[ebene]" = "0") OR ("[ebene]" IS NULL)))
     MAXSCALEDENOM 25000
     STYLE
       COLOR "#ffff1a"
@@ -48,6 +49,7 @@
       "se_felder" "ebene"
       "se_sizeunits" "METERS"
     END
+    EXPRESSION ((("[ebene]" IS NULL) OR ("[ebene]" = "1") OR ("[ebene]" = "0")))
     MAXSCALEDENOM 2500
     STYLE
       OUTLINECOLOR "#000000"

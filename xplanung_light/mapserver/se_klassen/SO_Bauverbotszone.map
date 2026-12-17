@@ -23,6 +23,7 @@
       "se_felder" "artDerFestlegung"
       "se_sizeunits" "METERS"
     END
+    EXPRESSION ((("[artDerFestlegung]" IS NULL) OR ("[artDerFestlegung]" = "1000")))
     MAXSCALEDENOM 25000
     STYLE
       OUTLINECOLOR "#000000"

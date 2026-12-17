@@ -7,6 +7,7 @@
       "se_felder" "allgArtDerBaulNutzung,besondereArtDerBaulNutzung"
       "se_sizeunits" "METERS"
     END
+    EXPRESSION (("[allgArtDerBaulNutzung]" = "1000") OR ("[besondereArtDerBaulNutzung]" >= "1000" AND "[besondereArtDerBaulNutzung]" <= "1300"))
     MAXSCALEDENOM 25000
     STYLE
       COLOR "#cf9377"
@@ -25,6 +26,7 @@
       "se_felder" "allgArtDerBaulNutzung,besondereArtDerBaulNutzung"
       "se_sizeunits" "METERS"
     END
+    EXPRESSION (("[allgArtDerBaulNutzung]" = "2000") OR ("[besondereArtDerBaulNutzung]" >= "1400" AND "[besondereArtDerBaulNutzung]" <= "1600"))
     MAXSCALEDENOM 25000
     STYLE
       COLOR "#d5a744"
@@ -43,6 +45,7 @@
       "se_felder" "allgArtDerBaulNutzung,besondereArtDerBaulNutzung"
       "se_sizeunits" "METERS"
     END
+    EXPRESSION (("[allgArtDerBaulNutzung]" = "3000") OR ("[besondereArtDerBaulNutzung]" >= "1700" AND "[besondereArtDerBaulNutzung]" <= "1800"))
     MAXSCALEDENOM 25000
     STYLE
       COLOR "#a6a596"
@@ -61,6 +64,7 @@
       "se_felder" "allgArtDerBaulNutzung,besondereArtDerBaulNutzung"
       "se_sizeunits" "METERS"
     END
+    EXPRESSION (("[allgArtDerBaulNutzung]" = "4000") OR ("[besondereArtDerBaulNutzung]" >= "2000" AND "[besondereArtDerBaulNutzung]" <= "4000"))
     MAXSCALEDENOM 25000
     STYLE
       COLOR "#fe7f26"

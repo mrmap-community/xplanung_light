@@ -7,6 +7,7 @@
       "se_felder" "ebene"
       "se_sizeunits" "METERS"
     END
+    EXPRESSION ((("[ebene]" IS NULL) OR ("[ebene]" = "0")))
     MAXSCALEDENOM 25000
     STYLE
       COLOR "#a591b3"

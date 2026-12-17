@@ -7,6 +7,7 @@
       "se_felder" "vonGenehmigungAusgenommen,zweckbestimmung"
       "se_sizeunits" "METERS"
     END
+    EXPRESSION (("[zweckbestimmung]" = "1000") AND (("[vonGenehmigungAusgenommen]" IS NULL) OR NOT ("[vonGenehmigungAusgenommen]" = "true")))
     MAXSCALEDENOM 50000
     STYLE
       OUTLINECOLOR "#808080"
@@ -33,6 +34,7 @@
       "se_felder" "vonGenehmigungAusgenommen,zweckbestimmung"
       "se_sizeunits" "METERS"
     END
+    EXPRESSION (("[zweckbestimmung]" = "2000") AND (("[vonGenehmigungAusgenommen]" IS NULL) OR NOT ("[vonGenehmigungAusgenommen]" = "true")))
     MAXSCALEDENOM 50000
     STYLE
       OUTLINECOLOR "#808080"
@@ -59,6 +61,7 @@
       "se_felder" "vonGenehmigungAusgenommen,zweckbestimmung"
       "se_sizeunits" "METERS"
     END
+    EXPRESSION (("[zweckbestimmung]" = "3000") AND (("[vonGenehmigungAusgenommen]" IS NULL) OR NOT ("[vonGenehmigungAusgenommen]" = "true")))
     MAXSCALEDENOM 50000
     STYLE
       OUTLINECOLOR "#808080"
@@ -85,6 +88,7 @@
       "se_felder" "vonGenehmigungAusgenommen,zweckbestimmung"
       "se_sizeunits" "METERS"
     END
+    EXPRESSION (("[zweckbestimmung]" = "4000") AND (("[vonGenehmigungAusgenommen]" IS NULL) OR NOT ("[vonGenehmigungAusgenommen]" = "true")))
     MAXSCALEDENOM 50000
     STYLE
       SYMBOL "xplan_x"
@@ -108,6 +112,7 @@
       "se_felder" "vonGenehmigungAusgenommen,zweckbestimmung"
       "se_sizeunits" "METERS"
     END
+    EXPRESSION (("[zweckbestimmung]" = "5000") AND (("[vonGenehmigungAusgenommen]" IS NULL) OR NOT ("[vonGenehmigungAusgenommen]" = "true")))
     MAXSCALEDENOM 50000
     STYLE
       SYMBOL "xplan_triangle"
@@ -131,6 +136,7 @@
       "se_felder" "vonGenehmigungAusgenommen,zweckbestimmung"
       "se_sizeunits" "METERS"
     END
+    EXPRESSION (("[zweckbestimmung]" = "6000") AND (("[vonGenehmigungAusgenommen]" IS NULL) OR NOT ("[vonGenehmigungAusgenommen]" = "true")))
     MAXSCALEDENOM 50000
     STYLE
       OUTLINECOLOR "#808080"
@@ -157,6 +163,7 @@
       "se_felder" "vonGenehmigungAusgenommen,zweckbestimmung"
       "se_sizeunits" "METERS"
     END
+    EXPRESSION (("[zweckbestimmung]" = "7000") AND (("[vonGenehmigungAusgenommen]" IS NULL) OR NOT ("[vonGenehmigungAusgenommen]" = "true")))
     MAXSCALEDENOM 50000
     STYLE
       OUTLINECOLOR "#808080"
@@ -173,6 +180,7 @@
       "se_felder" "vonGenehmigungAusgenommen,zweckbestimmung"
       "se_sizeunits" "METERS"
     END
+    EXPRESSION (("[zweckbestimmung]" = "9999") AND (("[vonGenehmigungAusgenommen]" IS NULL) OR NOT ("[vonGenehmigungAusgenommen]" = "true")))
     MAXSCALEDENOM 50000
     STYLE
       OUTLINECOLOR "#808080"

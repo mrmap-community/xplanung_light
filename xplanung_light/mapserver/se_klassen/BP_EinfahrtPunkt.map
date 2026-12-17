@@ -7,6 +7,7 @@
       "se_felder" "nordwinkel,richtung"
       "se_sizeunits" "METERS"
     END
+    EXPRESSION (("[nordwinkel]" IS NULL) AND ("[richtung]" IS NULL))
     MAXSCALEDENOM 25000
     STYLE
       SYMBOL "xplan_triangle"

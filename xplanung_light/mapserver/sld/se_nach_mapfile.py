@@ -103,9 +103,25 @@ def _kinder(el, *namen):
     return [c for c in el if k(c) in namen]
 
 
+def _grenzwert(el, name):
+    """Zahl eines ogc:LowerBoundary/UpperBoundary.
+
+    Der Wert steckt nicht im Boundary-Element selbst, sondern in dessen
+    ogc:Literal-Kind — tied() liefert deshalb nur Whitespace und schrieb bisher
+    eine leere Vergleichszahl ('("[feld]" >=  AND ...)'), die MapServer nicht
+    parst und die damit die ganze Ebene entlaesst."""
+    for grenze in el.iter():
+        if k(grenze) != name:
+            continue
+        for wert in grenze.iter():
+            if k(wert) == "Literal" and (wert.text or "").strip():
+                return (wert.text or "").strip()
+        return None
+    return None
+
+
 def _vergleich(el):
     namen = _kinder(el, "PropertyName")
-    werte = _kinder(el, "Literal")
     op = k(el)
     # Geometriefunktionen (IsPoint/IsCurve/IsLine/IsSurface) werden nicht
     # Teil der EXPRESSION — sie wandern als Geometrie-Suffix in den
@@ -114,6 +130,46 @@ def _vergleich(el):
         if k(seite) == "Function" and (seite.get("name") or "").lower() in (
                 "ispoint", "iscurve", "isline", "issurface"):
             return "SKIP"
+    # PropertyIsNull und PropertyIsBetween fuehren — anders als die uebrigen
+    # Vergleichsarten — kein direktes ogc:Literal. Stünde die Vorpruefung auf
+    # ein Feld und ein Literal vor diesen Zweigen, fielen beide darin durch
+    # und trafen ihren eigenen Zweig nie. Gemessen an den SE-Vorlagen der
+    # XPlanBox kostet das 118 von 1037 Regeln mit Filter ihren GESAMTEN
+    # Ausdruck: _bedingung verwirft bei And/Or schon ein einziges None, und
+    # eine CLASS ohne EXPRESSION trifft bei MapServer ALLES — die 18 Regeln von
+    # FP_BebauungsFlaeche zeichneten den Plan einfärbig, weil die erste
+    # ("Wohnbauflaeche") fortan auf jedes Objekt passte.
+    if op == "PropertyIsNull":
+        if len(namen) != 1:
+            return None
+        feld = re.sub(r"^\w+:", "", (namen[0].text or "").strip())
+        if feld == "xpPlanType":
+            return "SKIP"  # Planart-Schutz, keine Fachbedingung
+        return '("[%s]" IS NULL)' % feld
+    if op == "PropertyIsBetween":
+        unten = _grenzwert(el, "LowerBoundary")
+        oben = _grenzwert(el, "UpperBoundary")
+        if len(namen) != 1 or unten is None or oben is None:
+            return None
+        feld = re.sub(r"^\w+:", "", (namen[0].text or "").strip())
+        # Die Vergleichszahlen muessen in Anfuehrungszeichen. Ein einzelner
+        # unzitiierter Zahlenvergleich parst in MapServer 8.4 nicht einmal
+        # allein: '("[f]" >= 2000)' fiel mit "msEvalExpression: Expression
+        # parser error", '("[f]" >= "2000")' parst. Die zitierte Form ist auf
+        # den echten Daten bedeutungsgleich mit der Aufzaehlung derselben
+        # Werte — gemessen an FP_BebauungsFlaeche des Wuppertaler FPlan
+        # (Spalte besondereArtDerBaulNutzung, MEDIUMINT, im Bereich 2000..4000
+        # liegen die Werte 2000 und 2100): Between 2000..4000 und die Kette
+        # "= 2000 OR = 2100" liefern beide 1587 Pixel, Between 1500..1600 und
+        # die Kette ueber 1500/1550/1600 beide 12244 Pixel. Ein einzelner
+        # unparbarer Ausdruck entlaesst die ganze Ebene — die Between-Regeln
+        # der Vorlagen kosteten also jeweils die ganze Objektart.
+        unten, oben = unten.strip('"\''), oben.strip('"\'')
+        if '"' in unten or '"' in oben:
+            return None  # nicht darstellbar, ohne die Expression zu brechen
+        return '("[{f}]" >= "{u}" AND "[{f}]" <= "{o}")'.format(
+            f=feld, u=unten, o=oben)
+    werte = _kinder(el, "Literal")
     if len(namen) != 1 or len(werte) != 1:
         return None  # unuebersetzbare Fachbedingung
     feld = re.sub(r"^\w+:", "", (namen[0].text or "").strip())
@@ -131,22 +187,6 @@ def _vergleich(el):
         if wc != "%" or sc != "_":
             muster = muster.replace(wc, "%").replace(sc, "_")
         return '("[%s]" like "%s")' % (feld, muster)
-    if op == "PropertyIsNull":
-        namen = _kinder(el, "PropertyName")
-        if len(namen) != 1:
-            return None
-        feld = re.sub(r"^\w+:", "", (namen[0].text or "").strip())
-        if feld == "xpPlanType":
-            return None
-        return '("[%s]" IS NULL)' % feld
-    if op == "PropertyIsBetween":
-        namen = _kinder(el, "PropertyName")
-        unten = tied(el, "LowerBoundary")
-        oben = tied(el, "UpperBoundary")
-        if len(namen) != 1 or unten is None or oben is None:
-            return None
-        feld = re.sub(r"^\w+:", "", (namen[0].text or "").strip())
-        return '("[%s]" >= %s AND "[%s]" <= %s)' % (feld, unten, feld, oben)
     return None
 
 
@@ -428,6 +468,12 @@ def klassen(se_datei):
         expr = _bedingung(filter_el) if filter_el is not None else None
         if expr == "SKIP":
             expr = None  # nur Geometriefunktionen — Regel ohne EXPRESSION
+        elif filter_el is not None and expr is None:
+            # Fachbedingung, die wir nicht abbilden koennen. Die Regel darf
+            # nicht ohne Ausdruck bleiben: eine CLASS ohne EXPRESSION trifft
+            # bei MapServer ALLES und verdeckt als erste passende Klasse alle
+            # nachfolgenden Regeln derselben Objektart.
+            continue
         stile, label, meter = symbolizer_stile(regel)
         if not stile and label is None:
             continue

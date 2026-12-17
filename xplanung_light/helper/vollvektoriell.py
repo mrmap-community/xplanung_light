@@ -23,6 +23,7 @@ from xml.etree import ElementTree as ET
 
 from django.conf import settings
 from django.contrib.gis.gdal import DataSource
+from django.contrib.gis.geos import Point
 from django.contrib.gis.gdal.prototypes import ds as ds_capi, geom as geom_capi
 from django.core.cache import cache
 
@@ -613,6 +614,34 @@ def _extent_text(plan):
     return " ".join("%.6f" % w for w in plan.geltungsbereich.extent)
 
 
+def _extent_in_projektion(extent, srid):
+    """Extent (in Grad) in die Projektion der Ebene holen.
+
+    MapServer liest wms_extent in der PROJECTION der Ebene und rechnet es fuer
+    GetCapabilities nach EPSG:4326 zurueck. Ein in Grad uebergebenes Extent an
+    einer Ebene in EPSG:25832 wird dabei als UTM-Koordinate missdeutet und
+    landet weit ausserhalb: gemessen am Wuppertaler FPlan warfen alle
+    Kind-Ebenen die Ausdehnung lon 4.511319..4.511322, lat 0.000461..0.000463
+    aus, der Wurzel-Layer dagegen die richtige (7.014..7.313 / 51.166..51.318)
+    — weil dessen Ausdehnung aus der Kartenprojektion (4326) kommt. Clients
+    zoomen mit der Angabe ins Leere ("Auf Layer zoomen" in QGIS).
+
+    Eine unbekannte Projektion laesst das Extent unangetastet: eine falsche
+    Ausdehnung ist fuer den Client aergerlich, ein fehlender Layer unbrauchbar.
+    """
+    if not extent or srid in (4326, -1, None):
+        return extent
+    try:
+        x1, y1, x2, y2 = (float(w) for w in extent.split())
+        a, b = Point(x1, y1, srid=4326), Point(x2, y2, srid=4326)
+        a.transform(srid)
+        b.transform(srid)
+    except Exception:
+        return extent
+    return " ".join("%.6f" % w for w in (min(a.x, b.x), min(a.y, b.y),
+                                         max(a.x, b.x), max(a.y, b.y)))
+
+
 def plan_wirksam(plan):
     """Sichtbarkeitsregel des Plan-OWS: nur wirksame Plaene zeichnen.
 
@@ -742,22 +771,35 @@ def _klassen_datei(objektart):
     return klassen
 
 
-def _klasse_zur_ebene(meta, typ, felder):
+def _klasse_zur_ebene(meta, typ, felder, text=None):
     """True, wenn die Regel zur Ebene passt (Geometrie und Filterfelder).
 
-    Zwei Gruesnde zum Verwerfen: die SE-Vorlage verlangt eine andere
-    Geometrie, als die Ebene liefert (dieselbe Objektart kann in einem Plan
-    flaechig und in einem anderen linienhaft vorkommen), und die Regel
-    filtert auf ein Attribut, das die Daten nicht fuehren. MapServer lehnt
-    nicht etwa nur die Regel ab — eine Expression auf ein fehlendes Feld
-    entlaesst den kompletten Layer ("Invalid Field name", gemessen
-    MapServer 8.4), und eine Regel fuer die falsche Geometrie zeichnet
-    Planzeichen ins Leere."""
+    Zwei Gruesnde zum Verwerfen: die Vorlage verlangt eine andere Geometrie,
+    als die Ebene liefert (dieselbe Objektart kann in einem Plan flaechig und
+    in einem anderen linienhaft vorkommen), und die Regel filtert auf ein
+    Attribut, das die Daten nicht fuehren. MapServer lehnt nicht etwa nur die
+    Regel ab — eine Expression auf ein fehlendes Feld entlaesst den kompletten
+    Layer ("Invalid Field name", gemessen MapServer 8.4), und eine Regel fuer
+    die falsche Geometrie zeichnet Planzeichen ins Leere.
+
+    `text` uebergibt den Regeltext. Dann uebernimmt _klasse_zulaessig die
+    Feldpruefung, denn die entscheidet sich erst gegen die Daten: eine Regel,
+    die auf ein fehlendes Attribut prueft, ob es NULL ist, braucht das
+    Attribut nicht — die Bedingung ist fuer jedes Objekt wahr und entfaellt
+    (siehe die Vorbemerkung zu NULL und fehlenden Spalten). Sie vorher zu
+    verwerfen kostete den Wuppertaler FPlan 16 von 28 Ebenen, darunter die
+    1269 Bebauungsflaechen: 17 seiner 18 Regeln pruefen
+    "vonGenehmigungAusgenommen", fuehrten aber vor der Korrektur des Erzeugers
+    gar keinen Ausdruck und brauchten damit kein einziges Attribut."""
     geometrie = meta.get("se_geometrie", "A")
     if "A" not in geometrie:
         erwartet = GEOMETRIE_BUCHSTABE.get(typ)
         if erwartet is None or erwartet not in geometrie:
             return False
+    if text is not None:
+        # Die Feldpruefung haette die Regel verworfen, ohne zu fragen, ob ihr
+        # Ausdruck das Feld nach der Vereinfachung ueberhaupt noch anspricht
+        return True
     for feld in (meta.get("se_felder") or "").split(","):
         if feld and feld.lower() not in felder:
             return False
@@ -769,12 +811,24 @@ def _klasse_zur_ebene(meta, typ, felder):
 #
 # Gemessen am vom Generator erzeugten Mapfile von Plan 69 (Ebene XP_PPO, 46
 # Punkte), gezaehlt ueber die PNG-Groesse; Eichpunkte: 1582 B = kein Feature,
-# 10630 B = alle 46. Erlaubt sind =, !=, AND, OR, NOT und "in" mit GENAU EINEM
-# Wert ("in (\"a\",\"b\")" wird abgelehnt); Feldverweise muessen in
+# 10630 B = alle 46. Erlaubt sind =, AND, OR und "in" mit GENAU EINEM Wert
+# ("in (\"a\",\"b\")" wird abgelehnt); Feldverweise muessen in
 # Anfuehrungszeichen stehen. Abgelehnt wird — und zwar nicht etwa nur die
 # Regel, sondern mit "msEvalExpression: Expression parser error" die ganze
 # Ebene, die Anfrage endet bei 0 Bytes Bild:
 #     like in jeder Form, =~, IS NULL, BETWEEN, [feld] ohne Anfuehrungszeichen
+# Zwei Formen scheitern erst bei der AUSWERTUNG, ein reiner Lastest tauscht
+# nicht darueber hinweg (beide parsten, fielen dann aber mit
+# msEvalExpression um): `!=` in einer Kette und `NOT IN (...)`.
+# NOT schliesslich kennt der Parser nur in eigenen Klammern — gemessen am
+# Wuppertaler FNP, Ebene SO_Grenze (11 Grenzen, 600x500 px, Eichpunkte
+# 0 px = keine Regel trifft, 6733 px = alle 11 ueber die Fangregel):
+#     NOT (A AND B ...)      loadClass(): Unknown identifier
+#     NOT (A OR B ...)       loadClass(): Unknown identifier
+#     NOT (ein Vergleich)    loadClass(): Unknown identifier
+#     (NOT (A AND B ...))    zeichnet 6733 px
+#     (NOT (A OR B ...))     zeichnet    0 px  (korrekt: keine passende Grenze)
+#     (NOT (ein Vergleich))  zeichnet 6733 px
 # Zwei Folgen bestimmen die Gegenmittel:
 #   * `=` kennt keine Wildcards: '("[stylesheetId]" = "Symbol*")' trifft 0 von
 #     14 Punkten, "= \"9999%haltestelle%\"" ebenfalls 0. Die like-Muster der
@@ -850,6 +904,383 @@ def _wie_like(wert, muster):
         return False
 
 
+def _klammer_ende(text, von):
+    """Index hinter der zu text[von] gehoerenden Klammer, None wenn sie fehlt.
+
+    Zitierte Vergleichswerte werden uebersprungen: ein '(' innerhalb von
+    '("[name]" = "Bucht (Nord)")' eroffnet keine Gruppe, ein Zaehlen ohne
+    die Anfuehrungszeichen zu kennen, verschiebe die Gruppengrenze."""
+    tiefe = 0
+    i = von
+    while i < len(text):
+        zeichen = text[i]
+        if zeichen == '"':
+            i += 1
+            while i < len(text) and text[i] != '"':
+                i += 1
+            if i >= len(text):
+                return None                      # offenes Anfuehrungszeichen
+        elif zeichen == "(":
+            tiefe += 1
+        elif zeichen == ")":
+            tiefe -= 1
+            if tiefe == 0:
+                return i + 1
+        i += 1
+    return None
+
+
+def _not_einklammern(ausdruck):
+    """Jede NOT-Gruppe in ein eigenes Klammerpaar setzen; None, wenn nicht loesbar.
+
+    MapServer 8.4 kennt NOT in einer CLASS nur, wenn die Gruppe des NOT von
+    einem eigenen Klammerpaar umfasst ist (gemessen und in der Vorbemerkung
+    ueber CLASS EXPRESSION festgehalten). Die drei SE-Vorlagen, die das
+    nicht schreiben — SO_Grenze mit seiner Fangregel fuer "Grenze, sonstiges"
+    und je einmal FP_Bodenschaetze und FP_TextlicheDarstellungsFlaeche —
+    entliessen bisher die ganze Ebene: ein einziger unparbarer Ausdruck
+    kostet den Dienst die Antwort, der Wuppertaler FNP antwortete auf
+    /fplan/4/ows/mapfile/ mit HTTP 500.
+
+    Das Einklammern ist keine Bedeutungsanderung, sondern dieselbe Auswertung
+    in der Form, die der Parser annimmt — gemessen an den 11 Grenzen des
+    Wuppertaler Plans: vorher 6733 Pixel ueber die Fangregel, nachher
+    dieselben 6733 Pixel.
+
+    Liefert None, wenn ein NOT nicht direkt vor einer geschlossenen Gruppe
+    steht ('NOT [feld] = 1', gemessen ebenfalls abgelehnt) oder die Klammerung
+    unvollstaendig ist. Dann entfaellt die Klasse als Ganzes — eine Klasse
+    ohne Ausdruck wuerde alles treffen.
+    """
+    grenze = len(ausdruck)
+    while True:
+        treffer = None
+        for match in re.finditer(r"(?i)\bnot\b", ausdruck):
+            if match.start() >= grenze:
+                break
+            treffer = match
+        if treffer is None:
+            return ausdruck
+        grenze = treffer.start()
+        if ausdruck[:treffer.start()].count('"') % 2:
+            continue                             # "not" in einem Vergleichswert
+        start = treffer.start()
+        i = treffer.end()
+        while i < len(ausdruck) and ausdruck[i].isspace():
+            i += 1
+        if i >= len(ausdruck) or ausdruck[i] != "(":
+            return None
+        ende = _klammer_ende(ausdruck, i)
+        if ende is None:
+            return None
+        if ausdruck[:start].rstrip().endswith("(") \
+                and ausdruck[ende:].lstrip().startswith(")"):
+            continue                             # schon eingeklammert
+        ausdruck = (ausdruck[:start] + "(" + ausdruck[start:ende] + ")"
+                    + ausdruck[ende:])
+
+
+# ---------------------------------------------------------------------------
+# Was MapServer 8.4 mit NULL und mit fehlenden Spalten tut
+#
+# Gemessen an FP_BebauungsFlaeche des Wuppertaler FNP (1269 Objekte, Spalte
+# sonderNutzung: 1215 x NULL, 54 mit Wert; Eichpunkte derselben Sonde: ohne
+# Ausdruck 56897 px, '("[sonderNutzung]" = "1600")' 780 px fuer 25 Objekte):
+#
+#   Eine Null-Pruefung kennt der Ausdruckparser nicht. Alle Formen parsten
+#   nicht und fielen bei msEvalExpression um:
+#       [f] IS NULL   [f] NULL   [f] "NULL"   [f] = NULL
+#       [f] != NULL   [f] NOT NULL   ISNULL([f])
+#   Der OGR-Treiber liefert fuer eine NULL-Zelle den leeren Text, deshalb ist
+#   '("[f]" = "")' die einzige Form mit derselben Bedeutung: 54952 von 56897
+#   Pixeln — genau die 1215 NULL-Objekte —, '!= ""' die restlichen 2541 px.
+#
+#   Jede Bedingung auf eine Spalte, die die Ebene nicht fuehrt, entlaesst die
+#   ganze Ebene, nicht etwa nur die Regel:
+#       msOGRLayerInitItemInfo(): OGR error. Invalid Field name
+#   — gemessen auch fuer '("[fehlend]" = "")', der leere Vergleich hilft also
+#   nicht. Vor dem Zeichnen muss die Bedingung daher heraus. Was sie bedeutet,
+#   steht fest: die Spalte fehlt, ihr Wert ist ueberall der leere Text.
+#       IS NULL, = ""    -> wahr   (die Bedingung kann entfallen)
+#       = "wert"         -> falsch (trifft kein Objekt)
+#       != "wert"        -> wahr
+#       like muster      -> wie muster gegen "" antritt
+#   Faellt eine Bedingung einer UND-Gruppe falsch aus, ist die ganze Gruppe
+#   falsch: die Klasse zeichnet nichts und entfaellt. Uebrig bleibt ein
+#   Ausdruck ohne jede Referenz auf eine fehlende Spalte.
+#
+# Das ist kein Kleinproblem: 91 der 95 Ausdruecke, die der Erzeuger nach der
+# Korrektur von PropertyIsNull wieder liefert, enthalten diese Pruefung — die
+# Vorlagen sichern damit ab, dass ein Objekt nicht "von Genehmigung
+# ausgenommen" ist. In Planen ohne diese Spalte (der Regelfall) waeren sie
+# sonst unbrauchbar.
+# ---------------------------------------------------------------------------
+
+WAHR = ("wahr",)
+FALSCH = ("falsch",)
+
+# Die beiden Formen, die der Erzeuger schreibt: ("[feld]" = "wert") und
+# ([feld] = wert). Die Operatoren stehen laenger vor kuerzer, sonst frisst "="
+# das ">="; "is null" darf beliebig viel Whitespace zwischen den Woertern haben.
+VERGLEICH_MUSTER = re.compile(
+    r'^\s*"?\[(?P<feld>[^\]]+)\]?"\s*'
+    r'(?P<op>is\s+null|>=|<=|<>|!=|=~|like|=|<|>)'
+    r'\s*(?P<wert>.*?)\s*$', re.I)
+
+
+def _tokenisiere(ausdruck):
+    """Vergleichstexte, Klammern und Bindewoerter — oder None bei offenem Zitat.
+
+    Ein Vergleich ist alles zwischen Bindewort und Klammer. Die
+    Vergleichswerte stehen in Anfuehrungszeichen und koennen Leerzeichen,
+    Klammern und selbst die Bindewoerter enthalten ("Bucht (Nord)", "not"),
+    deshalb wird ein zitiertes Stueck als ganzes genommen und daran nicht
+    zerteilt."""
+    token, wort, i = [], [], 0
+    laenge = len(ausdruck)
+
+    def ablage():
+        if wort:
+            token.append("".join(wort))
+            del wort[:]
+
+    while i < laenge:
+        zeichen = ausdruck[i]
+        if zeichen == '"':
+            ende = ausdruck.find('"', i + 1)
+            if ende < 0:
+                return None
+            wort.append(ausdruck[i:ende + 1])
+            i = ende + 1
+        elif zeichen.isspace():
+            ablage()
+            i += 1
+        elif zeichen in "()":
+            ablage()
+            token.append(zeichen)
+            i += 1
+        else:
+            wort.append(zeichen)
+            i += 1
+    ablage()
+    return token
+
+
+def _gruppiere(token):
+    """Aneinandergereihte Worttoken zu je einem Vergleich zusammenfassen."""
+    erg, lauf = [], []
+    for teil in token:
+        if teil in ("(", ")") or teil.lower() in ("and", "or", "not"):
+            if lauf:
+                erg.append(" ".join(lauf))
+                del lauf[:]
+            erg.append(teil)
+        else:
+            lauf.append(teil)
+    if lauf:
+        erg.append(" ".join(lauf))
+    return erg
+
+
+def _lese_faktor(token, i, ende):
+    if i >= ende:
+        return None, i
+    teil = token[i]
+    if teil == "(":
+        innen, i = _lese_or(token, i + 1, ende)
+        if innen is None or i >= ende or token[i] != ")":
+            return None, i
+        return innen, i + 1
+    if teil.lower() == "not":
+        innen, i = _lese_faktor(token, i + 1, ende)
+        return (None, i) if innen is None else (("not", innen), i)
+    if teil in (")", "and", "or"):
+        return None, i
+    treffer = VERGLEICH_MUSTER.match(teil)
+    if not treffer:
+        return None, i
+    operator = re.sub(r"\s+", " ", treffer.group("op").lower())
+    return (("vergl", teil, treffer.group("feld"), operator,
+             treffer.group("wert")), i + 1)
+
+
+def _lese_und(token, i, ende):
+    erstes, i = _lese_faktor(token, i, ende)
+    if erstes is None:
+        return None, i
+    teile = [erstes]
+    while i < ende and token[i].lower() == "and":
+        weiteres, i = _lese_faktor(token, i + 1, ende)
+        if weiteres is None:
+            return None, i
+        teile.append(weiteres)
+    return (teile[0] if len(teile) == 1 else ("and", teile)), i
+
+
+def _lese_or(token, i, ende):
+    erstes, i = _lese_und(token, i, ende)
+    if erstes is None:
+        return None, i
+    teile = [erstes]
+    while i < ende and token[i].lower() == "or":
+        weiteres, i = _lese_und(token, i + 1, ende)
+        if weiteres is None:
+            return None, i
+        teile.append(weiteres)
+    return (teile[0] if len(teile) == 1 else ("or", teile)), i
+
+
+def _entlaste_vergleich(knoten, felder):
+    """Ein Vergleich, gegen die Spalten der Ebene entschieden.
+
+    Liefert den Vergleich zurueck (er bleibt stehen), WAHR oder FALSCH."""
+    _, text, feld, operator, wert = knoten
+    vorhanden = feld.lower() in felder
+    if operator == "is null":
+        if vorhanden:
+            return ('vergl', '("[%s]" = "")' % feld, feld, "=", '""')
+        return WAHR
+    if vorhanden:
+        return knoten
+    if operator == "=":
+        return WAHR if wert in ('""', "''") else FALSCH
+    if operator in ("!=", "<>"):
+        return FALSCH if wert in ('""', "''") else WAHR
+    if operator == "like":
+        return WAHR if _wie_like("", wert.strip('"')) else FALSCH
+    # Zahlen- oder Mustervergleich auf einer fehlenden Spalte: nicht
+    # entscheidbar, und stehenlassen geht nicht — ein Verweis auf die Spalte
+    # entlaesst die ganze Ebene
+    return FALSCH
+
+
+def _entlaste(knoten, felder):
+    operator = knoten[0]
+    if operator == "vergl":
+        return _entlaste_vergleich(knoten, felder)
+    if operator == "not":
+        return ("not", _entlaste(knoten[1], felder))
+    if operator in ("and", "or"):
+        return (operator, [_entlaste(teil, felder) for teil in knoten[1]])
+    return knoten
+
+
+def _kuerze(knoten):
+    """WAHR- und FALSCH-Teile aus dem Booleschen Baum entfernen."""
+    operator = knoten[0]
+    if operator in ("wahr", "falsch", "vergl"):
+        return knoten
+    if operator == "not":
+        innen = _kuerze(knoten[1])
+        if innen[0] == "wahr":
+            return FALSCH
+        if innen[0] == "falsch":
+            return WAHR
+        return ("not", innen)
+    teile = [_kuerze(teil) for teil in knoten[1]]
+    if operator == "and":
+        if any(teil[0] == "falsch" for teil in teile):
+            return FALSCH
+        teile = [teil for teil in teile if teil[0] != "wahr"]
+        if not teile:
+            return WAHR
+        return teile[0] if len(teile) == 1 else ("and", teile)
+    if any(teil[0] == "wahr" for teil in teile):
+        return WAHR
+    teile = [teil for teil in teile if teil[0] != "falsch"]
+    if not teile:
+        return FALSCH
+    return teile[0] if len(teile) == 1 else ("or", teile)
+
+
+def _schreibe(knoten):
+    """Ausdruckstext in der Form, die MapServer 8.4 annimmt.
+
+    Jede UND- und ODER-Gruppe erhaelt ihr eigenes Klammerpaar, jede NOT-Gruppe
+    zusaetzlich das ihre — ohne das Paar um das NOT lehnt loadClass() ab
+    (siehe die Vorbemerkung zu CLASS EXPRESSION)."""
+    operator = knoten[0]
+    if operator == "vergl":
+        text = knoten[1]
+        # Jeder Vergleich erhaelt sein eigenes Klammerpaar: die Klammern der
+        # Vorlage wurden beim Lesen als Gruppierung verbraucht, und ohne sie
+        # ist nicht gemessen, dass MapServer die Kette annimmt
+        if text.startswith("(") and text.endswith(")"):
+            return text
+        return "(%s)" % text
+    if operator == "not":
+        return "(NOT %s)" % _schreibe(knoten[1])
+    verbinder = " AND " if operator == "and" else " OR "
+    return "(" + verbinder.join(_schreibe(teil) for teil in knoten[1]) + ")"
+
+
+def _ausdruck_entlasten(ausdruck, felder):
+    """Ausdruck ohne Referenzen auf fehlende Spalten — oder None.
+
+    Rueckgaben: der Ausdruckstext ('' wenn die Bedingung fuer jedes Objekt
+    wahr ist, die Klasse dann ohne EXPRESSION wie die Vorlage es meint), oder
+    None, wenn die Klasse als Ganzes entfallen muss — weil die Bedingung fuer
+    kein Objekt wahr ist oder weil der Ausdruck eine fremde Spalte anspricht,
+    ohne die MapServer die ganze Ebene entlaesst.
+
+    Ein Ausdruck, den der Leser nicht versteht, bleibt unangetastet, solange
+    er nur vorhandene Spalten nennt; das von MapServer erlaubte `in (…)` geht
+    auf diesem Weg durch, ohne dass der Leser es zu kennen braucht.
+    """
+    rohe_token = _tokenisiere(ausdruck)
+    if rohe_token is None:
+        return None
+    token = _gruppiere(rohe_token)
+    baum, i = _lese_or(token, 0, len(token))
+    if baum is None or i != len(token):
+        # Verstanden hat der Leser das nicht — etwa das von MapServer erlaubte
+        # "in (…)", das die Vorlagen nie schreiben. Stehenlassen kann nur, was
+        # keine fremde Spalte anspricht: ein Verweis darauf entlaesst die ganze
+        # Ebene, und ratend umzuschreiben waere schlimmer als nichts zu tun.
+        if any(f.lower() not in felder for f in re.findall(r"\[([^\]]+)\]", ausdruck)):
+            return None
+        return ausdruck
+    entlastet = _kuerze(_entlaste(baum, felder))
+    if entlastet == baum:
+        # Kein Teil war wahr oder falsch, keine Null-Pruefung zu uebersetzen:
+        # die Vorlage bleibt Wort fuer Wort stehen, auch in ihrer Klammerung.
+        # Der Wiederaufbau ist nur so gut wie sein Leser — wo nichts zu tun
+        # war, darf er nichts anfassen.
+        return ausdruck
+    if entlastet[0] == "falsch":
+        return None
+    if entlastet[0] == "wahr":
+        return ""
+    return _schreibe(entlastet)
+
+
+# Die Wertebereiche der beiden Stricharten. BUTT ist ein Wert fuer die
+# Linienenden (LINECAP), nicht fuer die Ecken (LINEJOIN); die SE-Vorlagen der
+# XPlanBox schreiben BUTT in beide Felder, weil die SVG-Vorlage
+# stroke-linejoin: butt kennt, MapServer aber nicht. Ein einzelner
+# ungueltiger Wert kostet die Ebene: getSymbol(): Symbol definition error.
+# Parsing error near (BUTT) — gemessen an FP_Wasserwirtschaft.map.
+LINECAP_WERTE = {"none", "butt", "square", "round"}
+LINEJOIN_WERTE = {"none", "round", "miter", "bevel"}
+STRICHART = re.compile(r"(?im)^\s*(LINECAP|LINEJOIN)\s+(\w+)\s*$", re.M)
+
+
+def _stricharten_berichtigen(text):
+    """LINECAP- und LINEJOIN-Zeilen mit Werten ausserhalb ihrer Liste streichen.
+
+    Der Wert ist ungueltig, welche Darstellung gemeint war, ist nicht
+    entschieden — SVG kennt fuer die Ecke kein "butt". Also gilt, was auch ohne
+    das Schluesselwort gilt: MapServers eigene Voreinstellung. Einen Wert zu
+    erfinden (BEVEL statt BUTT) waere eine Zeichnung, die keine Vorlage meint.
+    """
+    def ersetze(match):
+        schluesselwort, wert = match.group(1).upper(), match.group(2).lower()
+        erlaubt = LINECAP_WERTE if schluesselwort == "LINECAP" else LINEJOIN_WERTE
+        return match.group(0) if wert in erlaubt else ""
+
+    return STRICHART.sub(ersetze, text)
+
+
 def _klasse_zulaessig(text, quell_pfad, ebenenname, felder):
     """CLASS-Text in einer Form, die MapServer parst — oder None.
 
@@ -903,11 +1334,27 @@ def _klasse_zulaessig(text, quell_pfad, ebenenname, felder):
         ausdruck = _LIKE_VERGLEICH.sub(ersetze, ausdruck)
         if gescheitert:
             return None
+    # Null-Pruefungen in die einzige Form bringen, die MapServer dafuer kennt,
+    # und Bedingungen uber Spalten aufloesen, die die Ebene nicht fuehrt
+    ausdruck = _ausdruck_entlasten(ausdruck, felder)
+    if ausdruck is None:
+        return None
+    if not ausdruck:
+        # Die Bedingung ist fuer jedes Objekt wahr — die Zeile entfaellt, die
+        # Klasse bleibt und zeichnet alles, wie die Vorlage es meint
+        ende = treffer.end()
+        if text[ende:ende + 1] == "\n":
+            ende += 1
+        return _stricharten_berichtigen(text[:treffer.start()] + text[ende:])
+    ausdruck = _not_einklammern(ausdruck)
+    if ausdruck is None:
+        return None
     ohne_werte = _ZITAT.sub("''", ausdruck)
     if _UNPARBAR.search(ohne_werte) or _UNZITIERTES_FELD.search(ohne_werte):
         return None
-    return (text[:treffer.start()] + einrueckung + "EXPRESSION " + ausdruck
-            + text[treffer.end():])
+    return _stricharten_berichtigen(
+        text[:treffer.start()] + einrueckung + "EXPRESSION " + ausdruck
+        + text[treffer.end():])
 
 
 _FRAGMENT_PUFFER = {}
@@ -1013,7 +1460,7 @@ def _mapfile_stil_sld(plan, ows_uri, kontext):
         layer["metadata"]["wms_title"] = ebenenname
         # Geltungsbereich des Plans als Layer-Extent — Clients zoomen damit
         # den Plan aus, nicht einzelne Objektarten
-        layer["metadata"]["wms_extent"] = extent
+        layer["metadata"]["wms_extent"] = _extent_in_projektion(extent, srid)
         map["layers"].append(layer)
     if not map["layers"]:
         return None
@@ -1049,7 +1496,7 @@ def _mapfile_stil_se_klassen(plan, ows_uri, kontext):
                       if "aufschrift" in felder else "")
         klassen_texte, meter, verworfen = [], False, 0
         for meta, text in _klassen_datei(ebenenname):
-            if not _klasse_zur_ebene(meta, typ, felder):
+            if not _klasse_zur_ebene(meta, typ, felder, text=text):
                 continue
             zulaessig = _klasse_zulaessig(text, quell_pfad, ebenenname, felder)
             if zulaessig is None:
@@ -1081,7 +1528,7 @@ def _mapfile_stil_se_klassen(plan, ows_uri, kontext):
         layer["data"] = ebenenname
         layer["projection"] = ["init=epsg:%d" % srid]
         layer["metadata"]["wms_title"] = ebenenname
-        layer["metadata"]["wms_extent"] = extent
+        layer["metadata"]["wms_extent"] = _extent_in_projektion(extent, srid)
         if meter:
             # die SE-Maesse sind Meter (Druckmasstab) — ohne diese Angabe
             # laege MapServer 2,8 auf einen Pixel und die Planzeichen
