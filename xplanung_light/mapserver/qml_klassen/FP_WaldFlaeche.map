@@ -1,0 +1,202 @@
+# Erzeugt von mapserver/qml_klassen/qml_nach_mapfile.py — nicht von Hand
+# aendern. Vorlage: xplan-reader 0.37.0 (GPL v3, kreis-viersen/xplan-reader).
+# Vorlagen: FP_WaldFlaeche_Flaeche.qml
+# Herkunftsvermerk statt Lizenztext, wie bei den SE-Vorlagen der XPlanBox im
+# Stil "mapfile" ueblich; die Lizenz des Vorlagenwerks pflegt das Repo.
+
+  CLASS
+    NAME "davon Naturwald"
+    EXPRESSION (([zweckbestimmung]=1000) or ([allgemein]=1000))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "allgemein,zweckbestimmung"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      COLOR 27 117 52
+      OUTLINECOLOR 35 35 35
+      WIDTH 0.010
+    END
+  END
+  CLASS
+    NAME "davon Waldschutzgebiet"
+    EXPRESSION (([zweckbestimmung]=10000) or ([allgemein]=10000))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "allgemein,zweckbestimmung"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      COLOR 27 117 52
+      OUTLINECOLOR 35 35 35
+      WIDTH 0.010
+    END
+  END
+  CLASS
+    NAME "davon Nutzwald"
+    EXPRESSION (([zweckbestimmung]=1200) or ([allgemein]=1200))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "allgemein,zweckbestimmung"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      COLOR 27 117 52
+      OUTLINECOLOR 35 35 35
+      WIDTH 0.010
+    END
+  END
+  CLASS
+    NAME "davon Erholungswald"
+    EXPRESSION (([zweckbestimmung]=1400) or ([allgemein]=1400))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "allgemein,zweckbestimmung"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      COLOR 27 117 52
+      OUTLINECOLOR 35 35 35
+      WIDTH 0.010
+    END
+  END
+  CLASS
+    NAME "davon Schutzwald"
+    EXPRESSION (([zweckbestimmung]=1600) or ([allgemein]=1600))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "allgemein,zweckbestimmung"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      COLOR 27 117 52
+      OUTLINECOLOR 35 35 35
+      WIDTH 0.010
+    END
+  END
+  CLASS
+    NAME "davon Bodenschutzwald"
+    EXPRESSION (([zweckbestimmung]=16000) or ([allgemein]=16000))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "allgemein,zweckbestimmung"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      COLOR 27 117 52
+      OUTLINECOLOR 35 35 35
+      WIDTH 0.010
+    END
+  END
+  CLASS
+    NAME "Biotopschutzwald"
+    EXPRESSION (([zweckbestimmung]=16001) or ([allgemein]=16001))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "allgemein,zweckbestimmung"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      COLOR 27 117 52
+      OUTLINECOLOR 35 35 35
+      WIDTH 0.010
+    END
+  END
+  CLASS
+    NAME "davon naturnaher Wald"
+    EXPRESSION (([zweckbestimmung]=16002) or ([allgemein]=16002))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "allgemein,zweckbestimmung"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      COLOR 27 117 52
+      OUTLINECOLOR 35 35 35
+      WIDTH 0.010
+    END
+  END
+  CLASS
+    NAME "davon Wald zum Schutz vor schädlichen Umwelteinwirkungen"
+    EXPRESSION (([zweckbestimmung]=16003) or ([allgemein]=16003))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "allgemein,zweckbestimmung"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      COLOR 27 117 52
+      OUTLINECOLOR 35 35 35
+      WIDTH 0.010
+    END
+  END
+  CLASS
+    NAME "davon Schonwald"
+    EXPRESSION (([zweckbestimmung]=16004) or ([allgemein]=16004))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "allgemein,zweckbestimmung"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      COLOR 27 117 52
+      OUTLINECOLOR 35 35 35
+      WIDTH 0.010
+    END
+  END
+  CLASS
+    NAME "davon Bannwald"
+    EXPRESSION (([zweckbestimmung]=1700) or ([allgemein]=1700))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "allgemein,zweckbestimmung"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      COLOR 27 117 52
+      OUTLINECOLOR 35 35 35
+      WIDTH 0.010
+    END
+  END
+  CLASS
+    NAME "davon Fläche für die Forstwirtschaft"
+    EXPRESSION (([zweckbestimmung]=1800) or ([allgemein]=1800))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "allgemein,zweckbestimmung"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      COLOR 27 117 52
+      OUTLINECOLOR 35 35 35
+      WIDTH 0.010
+    END
+  END
+  CLASS
+    NAME "davon Immissionsgeschädigter Wald"
+    EXPRESSION (([zweckbestimmung]=1900) or ([allgemein]=1900))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "allgemein,zweckbestimmung"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      COLOR 27 117 52
+      OUTLINECOLOR 35 35 35
+      WIDTH 0.010
+    END
+  END
+  CLASS
+    NAME "davon sonst. Wald"
+    EXPRESSION (([zweckbestimmung]=9999) or ([allgemein]=9999))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "allgemein,zweckbestimmung"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      COLOR 27 117 52
+      OUTLINECOLOR 35 35 35
+      WIDTH 0.010
+    END
+  END

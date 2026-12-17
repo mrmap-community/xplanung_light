@@ -1,0 +1,280 @@
+# Erzeugt von mapserver/qml_klassen/qml_nach_mapfile.py — nicht von Hand
+# aendern. Vorlage: xplan-reader 0.37.0 (GPL v3, kreis-viersen/xplan-reader).
+# Vorlagen: RP_ErneuerbareEnergie_Flaeche.qml, RP_ErneuerbareEnergie_Punkt.qml
+# Herkunftsvermerk statt Lizenztext, wie bei den SE-Vorlagen der XPlanBox im
+# Stil "mapfile" ueblich; die Lizenz des Vorlagenwerks pflegt das Repo.
+
+  CLASS
+    NAME "Windenergie"
+    EXPRESSION ([typ]=1000)
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "typ"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      SYMBOL "svg_qml_e74fa0ad95"
+      COLOR 0 225 0
+      OUTLINECOLOR 35 35 35
+      SIZE 1.181
+    END
+  END
+  CLASS
+    NAME "Solarenergie"
+    EXPRESSION ([typ]=2000)
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "typ"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      SYMBOL "svg_qml_5c983bc4e4"
+      COLOR 0 225 0
+      OUTLINECOLOR 35 35 35
+      SIZE 1.181
+    END
+  END
+  CLASS
+    NAME "Windenergie"
+    EXPRESSION ([typ]=1000)
+    METADATA
+      "qml_geometrie" "P"
+      "qml_felder" "typ"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      SYMBOL "xplan_circle"
+      COLOR 0 225 0
+      OUTLINECOLOR 255 255 255
+      SIZE 0.787
+    END
+    STYLE
+      SYMBOL "svg_qml_2197ae77b1"
+      COLOR 0 225 0
+      OUTLINECOLOR 61 128 53
+      SIZE 0.709
+    END
+  END
+  CLASS
+    NAME "Solarenergie"
+    EXPRESSION ([typ]=2000)
+    METADATA
+      "qml_geometrie" "P"
+      "qml_felder" "typ"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      SYMBOL "xplan_circle"
+      COLOR 0 225 0
+      OUTLINECOLOR 255 255 255
+      SIZE 0.787
+    END
+    STYLE
+      SYMBOL "xplan_circle"
+      COLOR 0 225 0
+      OUTLINECOLOR 61 128 53
+      SIZE 0.709
+    END
+  END
+  CLASS
+    NAME "Geothermie"
+    EXPRESSION ([typ]=3000)
+    METADATA
+      "qml_geometrie" "P"
+      "qml_felder" "typ"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      SYMBOL "xplan_circle"
+      COLOR 0 225 0
+      OUTLINECOLOR 255 255 255
+      SIZE 0.787
+    END
+    STYLE
+      SYMBOL "xplan_circle"
+      COLOR 0 225 0
+      OUTLINECOLOR 61 128 53
+      SIZE 0.709
+    END
+  END
+  CLASS
+    NAME "Biomasse"
+    EXPRESSION ([typ]=4000)
+    METADATA
+      "qml_geometrie" "P"
+      "qml_felder" "typ"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      SYMBOL "xplan_circle"
+      COLOR 0 225 0
+      OUTLINECOLOR 255 255 255
+      SIZE 0.787
+    END
+    STYLE
+      SYMBOL "xplan_circle"
+      COLOR 0 225 0
+      OUTLINECOLOR 61 128 53
+      SIZE 0.709
+    END
+  END
+  CLASS
+    NAME "Wasserkraft"
+    EXPRESSION ([typ]=5000)
+    METADATA
+      "qml_geometrie" "P"
+      "qml_felder" "typ"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      SYMBOL "xplan_circle"
+      COLOR 0 225 0
+      OUTLINECOLOR 255 255 255
+      SIZE 0.787
+    END
+    STYLE
+      SYMBOL "xplan_circle"
+      COLOR 0 225 0
+      OUTLINECOLOR 61 128 53
+      SIZE 0.709
+    END
+  END
+  CLASS
+    NAME "sonst.erneuerbare Energie"
+    EXPRESSION ([typ]=9999)
+    METADATA
+      "qml_geometrie" "P"
+      "qml_felder" "typ"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      SYMBOL "xplan_circle"
+      COLOR 0 225 0
+      OUTLINECOLOR 255 255 255
+      SIZE 0.787
+    END
+    STYLE
+      SYMBOL "xplan_circle"
+      COLOR 0 225 0
+      OUTLINECOLOR 61 128 53
+      SIZE 0.709
+    END
+  END
+  CLASS
+    NAME "Windenergie"
+    EXPRESSION ([typ]=1000)
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "typ"
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      OUTLINECOLOR 0 225 0
+      WIDTH 16.000
+    END
+    STYLE
+      OUTLINECOLOR 35 35 35
+      WIDTH 1.000
+    END
+  END
+  CLASS
+    NAME "Solarenergie"
+    EXPRESSION ([typ]=2000)
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "typ"
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      OUTLINECOLOR 0 225 0
+      WIDTH 16.000
+    END
+    STYLE
+      OUTLINECOLOR 35 35 35
+      WIDTH 1.000
+    END
+  END
+  CLASS
+    NAME "Geothermie"
+    EXPRESSION ([typ]=3000)
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "typ"
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      COLOR 0 225 0
+      OUTLINECOLOR 35 35 35
+    END
+    STYLE
+      OUTLINECOLOR 0 225 0
+      WIDTH 16.000
+    END
+    STYLE
+      OUTLINECOLOR 35 35 35
+      WIDTH 1.000
+    END
+  END
+  CLASS
+    NAME "Biomasse"
+    EXPRESSION ([typ]=4000)
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "typ"
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      COLOR 0 225 0
+      OUTLINECOLOR 35 35 35
+    END
+    STYLE
+      OUTLINECOLOR 0 225 0
+      WIDTH 16.000
+    END
+    STYLE
+      OUTLINECOLOR 35 35 35
+      WIDTH 1.000
+    END
+  END
+  CLASS
+    NAME "Wasserkraft"
+    EXPRESSION ([Typ]=5000)
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "Typ"
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      COLOR 0 225 0
+      OUTLINECOLOR 35 35 35
+    END
+    STYLE
+      OUTLINECOLOR 0 225 0
+      WIDTH 16.000
+    END
+    STYLE
+      OUTLINECOLOR 35 35 35
+      WIDTH 1.000
+    END
+  END
+  CLASS
+    NAME "sonst. Erneuerbare Energie."
+    EXPRESSION ([typ]=9999)
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "typ"
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      COLOR 0 225 0
+      OUTLINECOLOR 35 35 35
+    END
+    STYLE
+      OUTLINECOLOR 0 225 0
+      WIDTH 16.000
+    END
+    STYLE
+      OUTLINECOLOR 35 35 35
+      WIDTH 1.000
+    END
+  END

@@ -1,0 +1,48 @@
+# Erzeugt von mapserver/qml_klassen/qml_nach_mapfile.py — nicht von Hand
+# aendern. Vorlage: xplan-reader 0.37.0 (GPL v3, kreis-viersen/xplan-reader).
+# Vorlagen: BP_TechnischeMassnahmenFlaeche_Flaeche.qml
+# Herkunftsvermerk statt Lizenztext, wie bei den SE-Vorlagen der XPlanBox im
+# Stil "mapfile" ueblich; die Lizenz des Vorlagenwerks pflegt das Repo.
+
+  CLASS
+    NAME "davon Luftreinhaltung"
+    EXPRESSION ([zweckbestimmung] = 1000)
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "zweckbestimmung"
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      COLOR 147 26 228
+      OUTLINECOLOR 147 26 228
+      WIDTH 0.200
+    END
+  END
+  CLASS
+    NAME "davon Nutzung erneurerbarer Energien"
+    EXPRESSION ([zweckbestimmung] = 2000)
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "zweckbestimmung"
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      COLOR 147 26 228
+      OUTLINECOLOR 147 26 228
+      WIDTH 0.200
+    END
+  END
+  CLASS
+    NAME "davon Minderung Störfallfolgen"
+    EXPRESSION ([zweckbestimmung] = 3000)
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "zweckbestimmung"
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      COLOR 147 26 228
+      OUTLINECOLOR 147 26 228
+      WIDTH 0.200
+    END
+  END

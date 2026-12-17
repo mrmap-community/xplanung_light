@@ -1,0 +1,276 @@
+SYMBOLSET
+# Erzeugt von qml_nach_mapfile.py — nicht von Hand aendern.
+# Die svg_qml_*-Planzeichen stammen aus den RuleRenderern der
+# QMLs des xplan-reader 0.37.0 (GPL v3, kreis-viersen/xplan-reader)
+# und liegen als SVG-Dateien unter symbole/. Die vier einfachen
+# Vektorschriften (xplan_circle, xplan_square, xplan_triangle,
+# xplan_line) sind eigener Entwurf — sie stehen fuer die
+# QGIS-Marker ohne Vorlagebild. Die IMAGE-Pfade gelten relativ zu
+# DIESER Datei.
+  SYMBOL
+    NAME "xplan_circle"
+    TYPE ELLIPSE
+    FILLED TRUE
+    POINTS
+      1 1
+    END
+  END
+  SYMBOL
+    NAME "xplan_square"
+    TYPE VECTOR
+    FILLED TRUE
+    POINTS
+      0 0
+      1 0
+      1 1
+      0 1
+    END
+  END
+  SYMBOL
+    NAME "xplan_triangle"
+    TYPE VECTOR
+    FILLED TRUE
+    POINTS
+      0.5 0
+      1 1
+      0 1
+    END
+  END
+  SYMBOL
+    NAME "xplan_hexagon"
+    TYPE VECTOR
+    FILLED TRUE
+    POINTS
+      0.25 0
+      0.75 0
+      1 0.5
+      0.75 1
+      0.25 1
+      0 0.5
+    END
+  END
+  SYMBOL
+    NAME "xplan_octagon"
+    TYPE VECTOR
+    FILLED TRUE
+    POINTS
+      0.3 0
+      0.7 0
+      1 0.3
+      1 0.7
+      0.7 1
+      0.3 1
+      0 0.7
+      0 0.3
+    END
+  END
+  SYMBOL
+    NAME "xplan_line"
+    TYPE VECTOR
+    FILLED FALSE
+    POINTS
+      0 0.5
+      1 0.5
+    END
+  END
+  SYMBOL
+    NAME "svg_qml_091b8125ca"
+    TYPE SVG
+    IMAGE "symbole/qml_091b8125ca.svg"
+  END
+  SYMBOL
+    NAME "svg_qml_10e17731fb"
+    TYPE SVG
+    IMAGE "symbole/qml_10e17731fb.svg"
+  END
+  SYMBOL
+    NAME "svg_qml_14e0d1b46d"
+    TYPE SVG
+    IMAGE "symbole/qml_14e0d1b46d.svg"
+  END
+  SYMBOL
+    NAME "svg_qml_1b8f8313a8"
+    TYPE SVG
+    IMAGE "symbole/qml_1b8f8313a8.svg"
+  END
+  SYMBOL
+    NAME "svg_qml_2197ae77b1"
+    TYPE SVG
+    IMAGE "symbole/qml_2197ae77b1.svg"
+  END
+  SYMBOL
+    NAME "svg_qml_3a70ce0fd6"
+    TYPE SVG
+    IMAGE "symbole/qml_3a70ce0fd6.svg"
+  END
+  SYMBOL
+    NAME "svg_qml_3d185753c5"
+    TYPE SVG
+    IMAGE "symbole/qml_3d185753c5.svg"
+  END
+  SYMBOL
+    NAME "svg_qml_4265f782ba"
+    TYPE SVG
+    IMAGE "symbole/qml_4265f782ba.svg"
+  END
+  SYMBOL
+    NAME "svg_qml_4eb242e16c"
+    TYPE SVG
+    IMAGE "symbole/qml_4eb242e16c.svg"
+  END
+  SYMBOL
+    NAME "svg_qml_55d6a1e047"
+    TYPE SVG
+    IMAGE "symbole/qml_55d6a1e047.svg"
+  END
+  SYMBOL
+    NAME "svg_qml_577815390b"
+    TYPE SVG
+    IMAGE "symbole/qml_577815390b.svg"
+  END
+  SYMBOL
+    NAME "svg_qml_586bcc82a2"
+    TYPE SVG
+    IMAGE "symbole/qml_586bcc82a2.svg"
+  END
+  SYMBOL
+    NAME "svg_qml_5c983bc4e4"
+    TYPE SVG
+    IMAGE "symbole/qml_5c983bc4e4.svg"
+  END
+  SYMBOL
+    NAME "svg_qml_5e1f350494"
+    TYPE SVG
+    IMAGE "symbole/qml_5e1f350494.svg"
+  END
+  SYMBOL
+    NAME "svg_qml_62f5aaf412"
+    TYPE SVG
+    IMAGE "symbole/qml_62f5aaf412.svg"
+  END
+  SYMBOL
+    NAME "svg_qml_62fe233ca5"
+    TYPE SVG
+    IMAGE "symbole/qml_62fe233ca5.svg"
+  END
+  SYMBOL
+    NAME "svg_qml_658bc0e20e"
+    TYPE SVG
+    IMAGE "symbole/qml_658bc0e20e.svg"
+  END
+  SYMBOL
+    NAME "svg_qml_6c090fc862"
+    TYPE SVG
+    IMAGE "symbole/qml_6c090fc862.svg"
+  END
+  SYMBOL
+    NAME "svg_qml_7328b0aa45"
+    TYPE SVG
+    IMAGE "symbole/qml_7328b0aa45.svg"
+  END
+  SYMBOL
+    NAME "svg_qml_7c263f2c87"
+    TYPE SVG
+    IMAGE "symbole/qml_7c263f2c87.svg"
+  END
+  SYMBOL
+    NAME "svg_qml_94dc9ffeb4"
+    TYPE SVG
+    IMAGE "symbole/qml_94dc9ffeb4.svg"
+  END
+  SYMBOL
+    NAME "svg_qml_961bdf243d"
+    TYPE SVG
+    IMAGE "symbole/qml_961bdf243d.svg"
+  END
+  SYMBOL
+    NAME "svg_qml_9b531c4125"
+    TYPE SVG
+    IMAGE "symbole/qml_9b531c4125.svg"
+  END
+  SYMBOL
+    NAME "svg_qml_a0a78fbca0"
+    TYPE SVG
+    IMAGE "symbole/qml_a0a78fbca0.svg"
+  END
+  SYMBOL
+    NAME "svg_qml_c248521465"
+    TYPE SVG
+    IMAGE "symbole/qml_c248521465.svg"
+  END
+  SYMBOL
+    NAME "svg_qml_c902d01ae4"
+    TYPE SVG
+    IMAGE "symbole/qml_c902d01ae4.svg"
+  END
+  SYMBOL
+    NAME "svg_qml_cb7af7d64a"
+    TYPE SVG
+    IMAGE "symbole/qml_cb7af7d64a.svg"
+  END
+  SYMBOL
+    NAME "svg_qml_cc36352e3d"
+    TYPE SVG
+    IMAGE "symbole/qml_cc36352e3d.svg"
+  END
+  SYMBOL
+    NAME "svg_qml_d292cb2e72"
+    TYPE SVG
+    IMAGE "symbole/qml_d292cb2e72.svg"
+  END
+  SYMBOL
+    NAME "svg_qml_d57f8424b5"
+    TYPE SVG
+    IMAGE "symbole/qml_d57f8424b5.svg"
+  END
+  SYMBOL
+    NAME "svg_qml_d5996d6155"
+    TYPE SVG
+    IMAGE "symbole/qml_d5996d6155.svg"
+  END
+  SYMBOL
+    NAME "svg_qml_e74fa0ad95"
+    TYPE SVG
+    IMAGE "symbole/qml_e74fa0ad95.svg"
+  END
+  SYMBOL
+    NAME "svg_qml_e94e326a9f"
+    TYPE SVG
+    IMAGE "symbole/qml_e94e326a9f.svg"
+  END
+  SYMBOL
+    NAME "svg_qml_e9b364d5a8"
+    TYPE SVG
+    IMAGE "symbole/qml_e9b364d5a8.svg"
+  END
+  SYMBOL
+    NAME "svg_qml_ea1c2a7edf"
+    TYPE SVG
+    IMAGE "symbole/qml_ea1c2a7edf.svg"
+  END
+  SYMBOL
+    NAME "svg_qml_eefb23a772"
+    TYPE SVG
+    IMAGE "symbole/qml_eefb23a772.svg"
+  END
+  SYMBOL
+    NAME "svg_qml_f04760d516"
+    TYPE SVG
+    IMAGE "symbole/qml_f04760d516.svg"
+  END
+  SYMBOL
+    NAME "svg_qml_f8f87a3411"
+    TYPE SVG
+    IMAGE "symbole/qml_f8f87a3411.svg"
+  END
+  SYMBOL
+    NAME "svg_qml_fd2d2994b1"
+    TYPE SVG
+    IMAGE "symbole/qml_fd2d2994b1.svg"
+  END
+  SYMBOL
+    NAME "svg_qml_ff778c2323"
+    TYPE SVG
+    IMAGE "symbole/qml_ff778c2323.svg"
+  END
+END

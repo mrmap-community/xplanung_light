@@ -63,6 +63,21 @@ SE_KLASSEN_DIR = os.path.normpath(os.path.join(
 # der .sym — gemessen MapServer 8.4.
 SYMBOLSET_PFAD = os.path.join(SE_KLASSEN_DIR, "symbole_xplan.sym")
 
+# CLASS-Dateien des Stils "qml": erzeugt von
+# mapserver/qml_klassen/qml_nach_mapfile.py aus den QGIS-QML-Zeichenvorschriften
+# des xplan-reader. Wie beim "mapfile"-Stil liegen die Dateien im Repo, zur
+# Laufzeit wird kein QML gelesen.
+QML_KLASSEN_DIR = os.path.normpath(os.path.join(
+    os.path.dirname(os.path.abspath(__file__)),
+    "../mapserver/qml_klassen"))
+# Traegt neben den SVG-Planzeichen die einfachen Vektorschriften (Kreis,
+# Quadrat, Dreieck); IMAGE-Pfade gelten relativ zu dieser Datei.
+QML_SYMBOLSET_PFAD = os.path.join(QML_KLASSEN_DIR, "symbole_qml.sym")
+# Grunddarstellung fuer Objektarten, fuer die der xplan-reader keine QML fuehrt.
+# Der Konverter schreibt sie als eigene Datei — eine zweite Quelle desselben
+# Textes im Helper waere eine zweite Behauptung ueber die Darstellung.
+QML_GRUND_DATEI = "_grund"
+
 SLD_NS = "{http://www.opengis.net/sld}"
 
 
@@ -732,19 +747,26 @@ _KLASSEN_PUFFER = {}
 GEOMETRIE_BUCHSTABE = {"POLYGON": "S", "LINE": "L", "POINT": "P"}
 
 
-def _klassen_datei(objektart):
+def _klassen_datei(objektart, ordner=SE_KLASSEN_DIR, praefix="se"):
     """[(Metadaten, CLASS-Text)] der Objektart; [] wenn es keine Datei gibt.
 
     Puffer pro Prozess (Schluessel: Aenderungszeit der Datei) — die Dateien
-    sind erzeugt und aendern sich nur bei Katalog-Aktualisierungen."""
+    sind erzeugt und aendern sich nur bei Katalog-Aktualisierungen.
+
+    `ordner` und `praefix` (ohne Unterstrich: "se", "qml") holen die zweite
+    Zeichenvorschrift ins Boot: der "mapfile"-Stil liest `se_`-Vermerke aus
+    `mapserver/se_klassen/`, der "qml"-Stil `qml_`-Vermerke aus
+    `mapserver/qml_klassen/`. Die Vermerke selbst sind Abschriften der
+    Vorlagenherkunft und dienen nur der Vorauswahl (siehe _klasse_zur_ebene)."""
     if not objektart or any(t in objektart for t in ("/", "\\", "..", "\x00")):
         return []          # Ebenennamen kommen aus dem GML — kein Pfad sein
-    pfad = os.path.join(SE_KLASSEN_DIR, "%s.map" % objektart)
+    pfad = os.path.join(ordner, "%s.map" % objektart)
     try:
         stempel = os.path.getmtime(pfad)
     except OSError:
         return []
-    gepuffert = _KLASSEN_PUFFER.get(objektart)
+    schluessel = (praefix, objektart)
+    gepuffert = _KLASSEN_PUFFER.get(schluessel)
     if gepuffert is not None and gepuffert[0] == stempel:
         return gepuffert[1]
     try:
@@ -764,14 +786,14 @@ def _klassen_datei(objektart):
         # deren Abschluss trifft diese Pruefung nicht — nur der CLASS-Ende.
         if zeile == "  END":
             text = "\n".join(laufend)
-            klassen.append((dict(re.findall(r'"(se_[a-z_]+)" "([^"]*)"', text)),
+            klassen.append((dict(re.findall(r'"(%s_[a-z_]+)" "([^"]*)"' % praefix, text)),
                             text))
             laufend = None
-    _KLASSEN_PUFFER[objektart] = (stempel, klassen)
+    _KLASSEN_PUFFER[schluessel] = (stempel, klassen)
     return klassen
 
 
-def _klasse_zur_ebene(meta, typ, felder, text=None):
+def _klasse_zur_ebene(meta, typ, felder, praefix="se", text=None):
     """True, wenn die Regel zur Ebene passt (Geometrie und Filterfelder).
 
     Zwei Gruesnde zum Verwerfen: die Vorlage verlangt eine andere Geometrie,
@@ -790,8 +812,11 @@ def _klasse_zur_ebene(meta, typ, felder, text=None):
     verwerfen kostete den Wuppertaler FPlan 16 von 28 Ebenen, darunter die
     1269 Bebauungsflaechen: 17 seiner 18 Regeln pruefen
     "vonGenehmigungAusgenommen", fuehrten aber vor der Korrektur des Erzeugers
-    gar keinen Ausdruck und brauchten damit kein einziges Attribut."""
-    geometrie = meta.get("se_geometrie", "A")
+    gar keinen Ausdruck und brauchten damit kein einziges Attribut.
+
+    `praefix` (ohne Unterstrich) waehlt die Vermerke der Zeichenvorschrift:
+    "se" fuer die SE-Vorlagen des "mapfile"-Stils, "qml" fuer die des neuen."""
+    geometrie = meta.get(praefix + "_geometrie", "A")
     if "A" not in geometrie:
         erwartet = GEOMETRIE_BUCHSTABE.get(typ)
         if erwartet is None or erwartet not in geometrie:
@@ -800,7 +825,7 @@ def _klasse_zur_ebene(meta, typ, felder, text=None):
         # Die Feldpruefung haette die Regel verworfen, ohne zu fragen, ob ihr
         # Ausdruck das Feld nach der Vereinfachung ueberhaupt noch anspricht
         return True
-    for feld in (meta.get("se_felder") or "").split(","):
+    for feld in (meta.get(praefix + "_felder") or "").split(","):
         if feld and feld.lower() not in felder:
             return False
     return True
@@ -1540,12 +1565,189 @@ def _mapfile_stil_se_klassen(plan, ows_uri, kontext):
     return _setze_bloeche(mappyfile.dumps(map), layer_texte)
 
 
+# ---------------------------------------------------------------------------
+# Stil "qml": CLASS-Dateien aus den QGIS-Zeichenvorschriften des xplan-reader
+# ---------------------------------------------------------------------------
+
+# Ein Vergleich im Ausdruck eines QML-Regeltextes: das Feld in eckigen
+# Klammern, der Wert zitiert oder als Zahl. Der Konverter laesst beide Formen
+# stehen, welche passt, weiss allein die Spalte in den Daten.
+_VERGLEICH = re.compile(
+    r"\[([A-Za-z_][A-Za-z0-9_]*)\]\s*(!=|<>|<=|>=|=|<|>)\s*('(?:[^']|'')*'|[^\s)]+)")
+
+_TYP_PUFFER = {}
+
+
+def _typ_fuer_feld(quell_pfad, ebenenname, feld):
+    """Der Datentyp, den eine Spalte in den Daten hat ('integer', 'real',
+    'text'), oder None, wenn er nicht zu ermitteln ist — auch fuer eine
+    Spalte, die die Tabelle nicht fuehrt.
+
+    MapServer vergleicht `=` typstreng: ein ``[zweckbestimmung] = '1000'``
+    gegen eine integer-Spalte trifft nie — und die Regel zeichnet stillschwei-
+    gend nichts. Der QML-Konverter kennt die Daten nicht (er arbeitet allein
+    aus den Vorlagen), also entscheidet hier die GeoPackage-Zwischenablage.
+    Gepuffert pro Prozess nach Aenderungszeit der Datei, wie _werte_fuer_feld."""
+    try:
+        stempel = os.path.getmtime(quell_pfad)
+    except OSError:
+        return None
+    schluessel = (quell_pfad, stempel, ebenenname.lower(), feld.lower())
+    if schluessel in _TYP_PUFFER:
+        return _TYP_PUFFER[schluessel]
+    typ = None
+    try:
+        bank = sqlite3.connect("file:%s?mode=ro" % quell_pfad, uri=True)
+        try:
+            # Die Spalte muss wirklich in der Tabelle stehen. SQLite deutet
+            # eine unbekannte doppelt zitierte Kennung als Zeichenkette —
+            # `SELECT typeof("schriftinhalt")` antwortet dann mit 'text' statt
+            # zu scheitern (gemessen). Ohne diese Vorpruefung erhielte ein
+            # Vergleich auf eine erfundene Spalte einen Textwert verpasst.
+            spalten = {r[1].lower() for r in bank.execute(
+                'PRAGMA table_info("%s")' % ebenenname.replace('"', '""'))}
+            if feld.lower() in spalten:
+                zeile = bank.execute(
+                    'SELECT typeof("%s") FROM "%s" WHERE "%s" IS NOT NULL LIMIT 1'
+                    % (feld.replace('"', '""'), ebenenname.replace('"', '""'),
+                       feld.replace('"', '""'))).fetchone()
+                if zeile:
+                    typ = zeile[0]
+        finally:
+            bank.close()
+    except Exception:
+        logger.debug("Spaltentyp von %s.%s nicht ermittelbar",
+                     ebenenname, feld, exc_info=True)
+    _TYP_PUFFER[schluessel] = typ
+    return typ
+
+
+def _ausdruck_typgerecht(ausdruck, quell_pfad, ebenenname):
+    """Vergleichswerte an den Spaltentyp der Daten angepasst.
+
+    Gemessen an Plan 69: die QML-Regel ``([zweckbestimmung]=1000)`` trifft die
+    44 Baugebietsflaechen nur, wenn die Zahl unzitierter bleibt, als
+    ``'1000'`` verglichen trifft sie keine einzige."""
+    def ersetze(match):
+        feld, operator, wert = match.group(1), match.group(2), match.group(3)
+        typ = _typ_fuer_feld(quell_pfad, ebenenname, feld)
+        if typ is None:
+            return match.group(0)
+        inhalt = wert.strip("'") if wert.startswith("'") else wert
+        if typ in ("integer", "real"):
+            try:
+                float(inhalt)
+            except ValueError:
+                return match.group(0)
+            return "[%s] %s %s" % (feld, operator, inhalt)
+        return "[%s] %s '%s'" % (feld, operator, inhalt.replace("'", "''"))
+
+    return _VERGLEICH.sub(ersetze, ausdruck)
+
+
+def _klasse_zulaessig_qml(text, quell_pfad, ebenenname):
+    """CLASS-Text in einer Form, die MapServer parst — oder None.
+
+    Der QML-Weg braucht einen eigenen Waelter, weil seine Feldschreibweise
+    eine andere ist als die der SE-Vorlagen: ``([feld] = 1000)`` parst und
+    zeichnet (gemessen MapServer 8.4), ``"feld" = 1000`` und ein [feld] ohne
+    Klammern um den ganzen Ausdruck scheitern. Der Waelter des "mapfile"-Stils
+    (_klasse_zulaessig) verwirft unklammerte Feldverweise — fuer die QML-Regeln
+    waeren sie zu viel.
+
+    Wie dort gilt: unparbare Schluesselwoerter (like, between, IS NULL, =~)
+    lassen die Klasse als Ganzes entfallen, denn eine Klasse ohne Ausdruck
+    zeichnet alles."""
+    treffer = AUSDRUCK_ZEILE.search(text)
+    if not treffer:
+        return text
+    einrueckung, ausdruck = treffer.group(1), treffer.group(2).strip()
+    if _UNPARBAR.search(_ZITAT.sub("''", ausdruck)):
+        return None
+    if not (ausdruck.startswith("(") and ausdruck.endswith(")")):
+        # Ohne die Klammern liest MapServer den Ausdruck als Regex gegen den
+        # CLASSITEM: 'getSymbol(): Symbol definition error' (gemessen)
+        ausdruck = "(%s)" % ausdruck
+    ausdruck = _ausdruck_typgerecht(ausdruck, quell_pfad, ebenenname)
+    return (text[:treffer.start()] + einrueckung + "EXPRESSION " + ausdruck
+            + text[treffer.end():])
+
+
+def _mapfile_stil_qml(plan, ows_uri, kontext):
+    """Zeichenvorschrift aus den QGIS-QML des xplan-reader (Stil "qml").
+
+    Der Stil zeichnet, was QGIS-Nutzende aus dem Reader kennen — inklusive der
+    Planzeichen, die weder das SLD noch die SE-Vorlagen hergeben. Zwei Dinge
+    muss der Baumeister dabei leisten, die der "mapfile"-Stil nicht kennt:
+
+    1) ``SIZEUNITS`` gilt je Ebene, nicht je STYLE (gemessen: loadStyle():
+       Unknown identifier). Die QML mischen aber Millimeter und Kartenmasse,
+       deshalb entstehen aus einer Tabelle bis zu zwei Ebenen; die zweite
+       traegt das Suffix ``_m``.
+    2) Objektarten ohne QML-Vorlage fallen nicht weg, sondern zeichnen in der
+       Grunddarstellung (Datei ``_grund.map`` des Konverters)."""
+    import copy
+
+    import mappyfile
+    map, layer_vorlage, ebenen, quell_pfad, extent = kontext
+    map["symbolset"] = QML_SYMBOLSET_PFAD
+    felder_pro_ebene = felder_aus_quelle(quell_pfad)
+    stil_text = _fragment("style_unsichtbar_vollvektoriell.map")
+    layer_texte = []
+    for ebenenname, typ, srid in ebenen:
+        felder = {f.lower() for f in felder_pro_ebene.get(ebenenname, ())}
+        klassen = _klassen_datei(ebenenname, QML_KLASSEN_DIR, "qml")
+        if not klassen:
+            # Keine Vorlage von xplan-reader — die Grunddarstellung verhindert,
+            # dass die Objektart in diesem Stil ganz fehlt.
+            klassen = _klassen_datei(QML_GRUND_DATEI, QML_KLASSEN_DIR, "qml")
+        label_text = (_fragment("label_aufschrift_vollvektoriell.map")
+                      if "aufschrift" in felder else "")
+        gruppen = {"INCHES": [], "METERS": []}
+        verworfen = 0
+        for meta, text in klassen:
+            if not _klasse_zur_ebene(meta, typ, felder, "qml"):
+                continue
+            zulaessig = _klasse_zulaessig_qml(text, quell_pfad, ebenenname)
+            if zulaessig is None:
+                verworfen += 1
+                continue
+            einheit = meta.get("qml_sizeunits", "INCHES")
+            gruppen.setdefault(einheit, []).append(
+                _klasse_vervollstaendigen(zulaessig, label_text, stil_text))
+        if verworfen:
+            logger.info("%s: %d QML-Regel(n) mit von MapServer 8.4 nicht "
+                        "parbarem Ausdruck entfallen", ebenenname, verworfen)
+        # Die Einheit mit den meisten Regeln bekommt den ebenenreinen Namen,
+        # damit GetCapabilities die vertraute Objektart nennt.
+        geordnet = sorted(gruppen.items(), key=lambda kv: -len(kv[1]))
+        for lauf, (einheit, klassen_texte) in enumerate(geordnet):
+            if not klassen_texte:
+                continue
+            layer = copy.deepcopy(layer_vorlage)
+            layer.pop("styleitem", None)
+            layer["name"] = ebenenname if lauf == 0 else "%s_m" % ebenenname
+            layer["type"] = typ
+            layer["connection"] = quell_pfad
+            layer["data"] = ebenenname
+            layer["projection"] = ["init=epsg:%d" % srid]
+            layer["sizeunits"] = einheit
+            layer["metadata"]["wms_title"] = (
+                ebenenname if lauf == 0 else "%s (Kartenmasse)" % ebenenname)
+            layer["metadata"]["wms_extent"] = _extent_in_projektion(extent, srid)
+            layer_texte.append(_layer_text(mappyfile, layer, klassen_texte))
+    if not layer_texte:
+        return None
+    return _setze_bloeche(mappyfile.dumps(map), layer_texte)
+
+
 # Die umgesetzten Stile des Plan-OWS. Neue Zeichenvorschriften (z. B. QML aus
 # QGIS-Projekten) tragen sich hier ein und werden ueber die Einstellung
 # XPLANUNG_LIGHT_CONFIG['plan_ows_styles'] angeboten.
 STIL_ERZEUGER = {
     "sld": _mapfile_stil_sld,
     "mapfile": _mapfile_stil_se_klassen,
+    "qml": _mapfile_stil_qml,
 }
 
 

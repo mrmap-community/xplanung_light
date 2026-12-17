@@ -1,0 +1,258 @@
+# Erzeugt von mapserver/qml_klassen/qml_nach_mapfile.py — nicht von Hand
+# aendern. Vorlage: xplan-reader 0.37.0 (GPL v3, kreis-viersen/xplan-reader).
+# Vorlagen: FP_BebauungsFlaeche_Flaeche.qml
+# Herkunftsvermerk statt Lizenztext, wie bei den SE-Vorlagen der XPlanBox im
+# Stil "mapfile" ueblich; die Lizenz des Vorlagenwerks pflegt das Repo.
+
+  CLASS
+    NAME "Kleinsiedlungsgebiet"
+    EXPRESSION ([besondereArtDerBaulNutzung] = '1000')
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "besondereArtDerBaulNutzung"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      COLOR 255 138 103
+      OUTLINECOLOR 35 35 35
+      WIDTH 0.010
+    END
+  END
+  CLASS
+    NAME "Reines Wohngebiet"
+    EXPRESSION ([besondereArtDerBaulNutzung] = '1100')
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "besondereArtDerBaulNutzung"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      COLOR 255 138 103
+      OUTLINECOLOR 35 35 35
+      WIDTH 0.010
+    END
+  END
+  CLASS
+    NAME "Allgemeines Wohngebiet"
+    EXPRESSION ([besondereArtDerBaulNutzung] = '1200')
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "besondereArtDerBaulNutzung"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      COLOR 255 138 103
+      OUTLINECOLOR 35 35 35
+      WIDTH 0.010
+    END
+  END
+  CLASS
+    NAME "Besonderes Wohngebiet"
+    EXPRESSION ([besondereArtDerBaulNutzung] = '1300')
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "besondereArtDerBaulNutzung"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      COLOR 255 138 103
+      OUTLINECOLOR 35 35 35
+      WIDTH 0.010
+    END
+  END
+  CLASS
+    NAME "Wohnbaufläche allg."
+    EXPRESSION ([allgArtDerBaulNutzung] = '1000')
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "allgArtDerBaulNutzung"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      COLOR 255 138 103
+      OUTLINECOLOR 35 35 35
+      WIDTH 0.010
+    END
+  END
+  CLASS
+    NAME "Dorfgebiet"
+    EXPRESSION ([besondereArtDerBaulNutzung] = '1400')
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "besondereArtDerBaulNutzung"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      COLOR 168 112 0
+      OUTLINECOLOR 35 35 35
+      WIDTH 0.010
+    END
+  END
+  CLASS
+    NAME "Mischgebiet"
+    EXPRESSION ([besondereArtDerBaulNutzung] = '1500')
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "besondereArtDerBaulNutzung"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      COLOR 168 112 0
+      OUTLINECOLOR 35 35 35
+      WIDTH 0.010
+    END
+  END
+  CLASS
+    NAME "dörfliches Wohngebiet"
+    EXPRESSION ([besondereArtDerBaulNutzung] = '1450')
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "besondereArtDerBaulNutzung"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      COLOR 168 112 0
+      OUTLINECOLOR 35 35 35
+      WIDTH 0.010
+    END
+  END
+  CLASS
+    NAME "urbanes Gebiet"
+    EXPRESSION ([besondereartderbaulnutzung] = '1550')
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "besondereartderbaulnutzung"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      COLOR 168 112 0
+      OUTLINECOLOR 35 35 35
+      WIDTH 0.010
+    END
+  END
+  CLASS
+    NAME "Kerngebiet"
+    EXPRESSION ([besondereartderbaulnutzung] = '1600')
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "besondereartderbaulnutzung"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      COLOR 168 112 0
+      OUTLINECOLOR 35 35 35
+      WIDTH 0.010
+    END
+  END
+  CLASS
+    NAME "gemischte Baufläche allg."
+    EXPRESSION ([allgArtDerBaulNutzung] = '2000')
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "allgArtDerBaulNutzung"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      COLOR 168 112 0
+      OUTLINECOLOR 35 35 35
+      WIDTH 0.010
+    END
+  END
+  CLASS
+    NAME "Gewerbegebiet"
+    EXPRESSION ([besondereartderbaulnutzung] = '1700')
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "besondereartderbaulnutzung"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      COLOR 192 192 192
+      OUTLINECOLOR 35 35 35
+      WIDTH 0.010
+    END
+  END
+  CLASS
+    NAME "Industriegebiet"
+    EXPRESSION ([besondereartderbaulnutzung] = '1800')
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "besondereartderbaulnutzung"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      COLOR 192 192 192
+      OUTLINECOLOR 35 35 35
+      WIDTH 0.010
+    END
+  END
+  CLASS
+    NAME "Gewerbliche Baufläche allg."
+    EXPRESSION ([allgArtDerBaulNutzung] = '3000')
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "allgArtDerBaulNutzung"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      COLOR 192 192 192
+      OUTLINECOLOR 35 35 35
+      WIDTH 0.010
+    END
+  END
+  CLASS
+    NAME "Sondergebiet Erholung"
+    EXPRESSION ([besondereartderbaulnutzung] = '2000')
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "besondereartderbaulnutzung"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      COLOR 228 92 0
+      OUTLINECOLOR 35 35 35
+      WIDTH 0.010
+    END
+  END
+  CLASS
+    NAME "Sondergebiet sonstige"
+    EXPRESSION ([besondereartderbaulnutzung] = '2100')
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "besondereartderbaulnutzung"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      COLOR 228 92 0
+      OUTLINECOLOR 35 35 35
+      WIDTH 0.010
+    END
+  END
+  CLASS
+    NAME "Sonderbaufläche allg."
+    EXPRESSION ([allgArtDerBaulNutzung] = '4000')
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "allgArtDerBaulNutzung"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      COLOR 228 92 0
+      OUTLINECOLOR 35 35 35
+      WIDTH 0.010
+    END
+  END
+  CLASS
+    NAME "Fehler"
+    EXPRESSION ([allgArtDerBaulNutzung] = '9999')
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "allgArtDerBaulNutzung"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      COLOR 228 92 0
+      OUTLINECOLOR 35 35 35
+      WIDTH 0.010
+    END
+  END

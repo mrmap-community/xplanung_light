@@ -1,0 +1,96 @@
+# Erzeugt von mapserver/qml_klassen/qml_nach_mapfile.py — nicht von Hand
+# aendern. Vorlage: xplan-reader 0.37.0 (GPL v3, kreis-viersen/xplan-reader).
+# Vorlagen: BP_AusgleichsFlaeche_Flaeche.qml
+# Herkunftsvermerk statt Lizenztext, wie bei den SE-Vorlagen der XPlanBox im
+# Stil "mapfile" ueblich; die Lizenz des Vorlagenwerks pflegt das Repo.
+
+  CLASS
+    NAME "davon SchutzPflege"
+    EXPRESSION ([ziel]=1000)
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "ziel"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      OUTLINECOLOR 77 175 74
+      WIDTH 0.012
+    END
+    STYLE
+      COLOR 77 175 74
+      OUTLINECOLOR 77 175 74
+      WIDTH 0.018
+    END
+  END
+  CLASS
+    NAME "davon Entwicklung"
+    EXPRESSION ([ziel]=2000)
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "ziel"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      OUTLINECOLOR 77 175 74
+      WIDTH 0.012
+    END
+    STYLE
+      COLOR 77 175 74
+      OUTLINECOLOR 77 175 74
+      WIDTH 0.018
+    END
+  END
+  CLASS
+    NAME "davon Anlage"
+    EXPRESSION ([ziel]=3000)
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "ziel"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      OUTLINECOLOR 77 175 74
+      WIDTH 0.012
+    END
+    STYLE
+      COLOR 77 175 74
+      OUTLINECOLOR 77 175 74
+      WIDTH 0.018
+    END
+  END
+  CLASS
+    NAME "davon Schutz, Pflege und Entwicklung"
+    EXPRESSION ([ziel]=4000)
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "ziel"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      OUTLINECOLOR 77 175 74
+      WIDTH 0.012
+    END
+    STYLE
+      COLOR 77 175 74
+      OUTLINECOLOR 77 175 74
+      WIDTH 0.018
+    END
+  END
+  CLASS
+    NAME "davon sonstiges"
+    EXPRESSION ([ziel]=9999)
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "ziel"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      OUTLINECOLOR 77 175 74
+      WIDTH 0.012
+    END
+    STYLE
+      COLOR 77 175 74
+      OUTLINECOLOR 77 175 74
+      WIDTH 0.018
+    END
+  END

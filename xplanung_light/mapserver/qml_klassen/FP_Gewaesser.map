@@ -1,0 +1,217 @@
+# Erzeugt von mapserver/qml_klassen/qml_nach_mapfile.py — nicht von Hand
+# aendern. Vorlage: xplan-reader 0.37.0 (GPL v3, kreis-viersen/xplan-reader).
+# Vorlagen: FP_Gewaesser_Flaeche.qml, FP_Gewaesser_Linie.qml,
+#   FP_Gewaesser_Punkt.qml
+# Herkunftsvermerk statt Lizenztext, wie bei den SE-Vorlagen der XPlanBox im
+# Stil "mapfile" ueblich; die Lizenz des Vorlagenwerks pflegt das Repo.
+
+  CLASS
+    NAME "Fliessgewaesser"
+    EXPRESSION ([zweckbestimmung]=1200)
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "zweckbestimmung"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      COLOR 117 199 255
+      OUTLINECOLOR 117 199 255
+      WIDTH 0.010
+    END
+  END
+  CLASS
+    NAME "Wasserfläche"
+    EXPRESSION ([zweckbestimmung]=1100)
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "zweckbestimmung"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      COLOR 117 199 255
+      OUTLINECOLOR 117 199 255
+      WIDTH 0.010
+    END
+  END
+  CLASS
+    NAME "Hafen"
+    EXPRESSION ([zweckbestimmung]=1000)
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "zweckbestimmung"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      COLOR 117 199 255
+      OUTLINECOLOR 35 35 35
+      WIDTH 0.010
+    END
+  END
+  CLASS
+    NAME "Sportboothafen"
+    EXPRESSION ([zweckbestimmung]=10000)
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "zweckbestimmung"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      COLOR 117 199 255
+      OUTLINECOLOR 35 35 35
+      WIDTH 0.010
+    END
+  END
+  CLASS
+    NAME "Sonstiges"
+    EXPRESSION ([zweckbestimmung]=9999)
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "zweckbestimmung"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      COLOR 117 199 255
+      OUTLINECOLOR 35 35 35
+      WIDTH 0.010
+    END
+  END
+  CLASS
+    NAME "davon Hafen"
+    EXPRESSION ([zweckbestimmung]  =  1000)
+    METADATA
+      "qml_geometrie" "L"
+      "qml_felder" "zweckbestimmung"
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      COLOR 117 199 255
+      WIDTH 8.000
+    END
+  END
+  CLASS
+    NAME "davon Sportboothafen"
+    EXPRESSION ([zweckbestimmung]  =  10000)
+    METADATA
+      "qml_geometrie" "L"
+      "qml_felder" "zweckbestimmung"
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      COLOR 117 199 255
+      WIDTH 8.000
+    END
+  END
+  CLASS
+    NAME "stehende Wasserfläche, See, Teich"
+    EXPRESSION ([zweckbestimmung]  =  1100)
+    METADATA
+      "qml_geometrie" "L"
+      "qml_felder" "zweckbestimmung"
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      COLOR 117 199 255
+      WIDTH 8.000
+    END
+  END
+  CLASS
+    NAME "Fließgewässer, Fluss, Bach"
+    EXPRESSION ([zweckbestimmung]  =  1200)
+    METADATA
+      "qml_geometrie" "L"
+      "qml_felder" "zweckbestimmung"
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      COLOR 117 199 255
+      WIDTH 8.000
+    END
+  END
+  CLASS
+    NAME "sonst. Gewässer"
+    EXPRESSION ([zweckbestimmung]  =  9999)
+    METADATA
+      "qml_geometrie" "L"
+      "qml_felder" "zweckbestimmung"
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      COLOR 117 199 255
+      WIDTH 8.000
+    END
+  END
+  CLASS
+    NAME "Hafen"
+    EXPRESSION ([zweckbestimmung]=1000)
+    METADATA
+      "qml_geometrie" "P"
+      "qml_felder" "zweckbestimmung"
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      SYMBOL "xplan_circle"
+      COLOR 117 199 255
+      OUTLINECOLOR 35 35 35
+      SIZE 25.000
+    END
+  END
+  CLASS
+    NAME "Sportboothafen"
+    EXPRESSION ([zweckbestimmung]=10000)
+    METADATA
+      "qml_geometrie" "P"
+      "qml_felder" "zweckbestimmung"
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      SYMBOL "xplan_circle"
+      COLOR 117 199 255
+      OUTLINECOLOR 35 35 35
+      SIZE 25.000
+    END
+  END
+  CLASS
+    NAME "Wasserfläche"
+    EXPRESSION ([zweckbestimmung]=1100)
+    METADATA
+      "qml_geometrie" "P"
+      "qml_felder" "zweckbestimmung"
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      SYMBOL "xplan_circle"
+      COLOR 117 199 255
+      OUTLINECOLOR 35 35 35
+      SIZE 20.000
+    END
+  END
+  CLASS
+    NAME "Fliessgewässer"
+    EXPRESSION ([zweckbestimmung]=1200)
+    METADATA
+      "qml_geometrie" "P"
+      "qml_felder" "zweckbestimmung"
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      SYMBOL "xplan_circle"
+      COLOR 117 199 255
+      OUTLINECOLOR 35 35 35
+      SIZE 20.000
+    END
+  END
+  CLASS
+    NAME "Sonstiges"
+    EXPRESSION ([zweckbestimmung]=9999)
+    METADATA
+      "qml_geometrie" "P"
+      "qml_felder" "zweckbestimmung"
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      SYMBOL "xplan_circle"
+      COLOR 117 199 255
+      OUTLINECOLOR 35 35 35
+      SIZE 20.000
+    END
+  END

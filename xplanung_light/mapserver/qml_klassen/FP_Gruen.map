@@ -1,0 +1,106 @@
+# Erzeugt von mapserver/qml_klassen/qml_nach_mapfile.py — nicht von Hand
+# aendern. Vorlage: xplan-reader 0.37.0 (GPL v3, kreis-viersen/xplan-reader).
+# Vorlagen: FP_Gruen_Flaeche.qml, FP_Gruen_Linie.qml, FP_Gruen_Punkt.qml
+# Herkunftsvermerk statt Lizenztext, wie bei den SE-Vorlagen der XPlanBox im
+# Stil "mapfile" ueblich; die Lizenz des Vorlagenwerks pflegt das Repo.
+
+  CLASS
+    NAME "Grunddarstellung"
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" ""
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      COLOR 229 229 229
+      OUTLINECOLOR 90 90 90
+      WIDTH 0.300
+    END
+  END
+  CLASS
+    NAME "Grunddarstellung"
+    METADATA
+      "qml_geometrie" "L"
+      "qml_felder" ""
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      COLOR 90 90 90
+      WIDTH 0.400
+    END
+  END
+  CLASS
+    NAME "Sportplatz"
+    EXPRESSION (([zweckbestimmung]=1400) or ([allgemein]=1400))
+    METADATA
+      "qml_geometrie" "P"
+      "qml_felder" "allgemein,zweckbestimmung"
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      SYMBOL "svg_qml_a0a78fbca0"
+      COLOR 128 228 27
+      OUTLINECOLOR 0 0 0
+      SIZE 25.000
+    END
+  END
+  CLASS
+    NAME "Reitplatz"
+    EXPRESSION (([zweckbestimmung]=14000) or ([allgemein]=14000))
+    METADATA
+      "qml_geometrie" "P"
+      "qml_felder" "allgemein,zweckbestimmung"
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      SYMBOL "svg_qml_d5996d6155"
+      COLOR 133 182 111
+      OUTLINECOLOR 35 35 35
+      SIZE 25.000
+    END
+  END
+  CLASS
+    NAME "Tennis"
+    EXPRESSION (([zweckbestimmung]=14006) or ([allgemein]=14006))
+    METADATA
+      "qml_geometrie" "P"
+      "qml_felder" "allgemein,zweckbestimmung"
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      SYMBOL "svg_qml_c902d01ae4"
+      COLOR 183 72 75
+      OUTLINECOLOR 35 35 35
+      SIZE 25.000
+    END
+  END
+  CLASS
+    NAME "Spielplatz"
+    EXPRESSION (([zweckbestimmung]=1600) or ([allgemein]=1600))
+    METADATA
+      "qml_geometrie" "P"
+      "qml_felder" "allgemein,zweckbestimmung"
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      SYMBOL "svg_qml_9b531c4125"
+      COLOR 196 60 57
+      OUTLINECOLOR 35 35 35
+      SIZE 25.000
+    END
+  END
+  CLASS
+    NAME "sonstiges (9999)"
+    EXPRESSION (([zweckbestimmung]=9999) or ([allgemein]=9999))
+    METADATA
+      "qml_geometrie" "P"
+      "qml_felder" "allgemein,zweckbestimmung"
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      SYMBOL "xplan_circle"
+      COLOR 128 228 27
+      OUTLINECOLOR 255 255 255
+      SIZE 12.000
+    END
+  END

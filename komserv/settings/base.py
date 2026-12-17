@@ -302,8 +302,13 @@ XPLANUNG_LIGHT_CONFIG = {
     #                sed:PerpendicularOffset, GraphicStroke-Gaenge,
     #                Strichmuster und Groessen in Metern, die ein SLD nicht
     #                tragen kann
-    # Ein nicht eingetragener Stil (z. B. 'qml' fuer QGIS-Stile) ist auf der
-    # Route 404, auch wenn er hier genannt wird.
+    #   'qml'      — mapserver/qml_klassen/*.map, erzeugt aus den
+    #                QGIS-Zeichenvorschriften des xplan-reader
+    #                (mapserver/qml_klassen/qml_nach_mapfile.py); bringt die
+    #                Planzeichen und die Zeichenabstaende entlang von Linien
+    #                der QGIS-Vorlagen, die weder SLD noch SE-Vorlagen hergeben
+    # Ein nicht eingetragener Stil ist auf der Route 404, auch wenn er hier
+    # genannt wird; umgesetzt sind die Schluessel von STIL_ERZEUGER.
     'plan_ows_styles': ['sld', 'mapfile'],
     # libpq-Dienst (pg_service.conf) für die MapServer-Ebenen. MapServer
     # verbindet sich für jede Ebene selbst zur Bank: ohne diese Angabe werden

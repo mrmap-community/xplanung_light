@@ -1,0 +1,866 @@
+# Erzeugt von mapserver/qml_klassen/qml_nach_mapfile.py — nicht von Hand
+# aendern. Vorlage: xplan-reader 0.37.0 (GPL v3, kreis-viersen/xplan-reader).
+# Vorlagen: SO_Strassenverkehr_Flaeche.qml, SO_Strassenverkehr_Punkt.qml
+# Herkunftsvermerk statt Lizenztext, wie bei den SE-Vorlagen der XPlanBox im
+# Stil "mapfile" ueblich; die Lizenz des Vorlagenwerks pflegt das Repo.
+
+  CLASS
+    NAME "davon Autobahn "
+    EXPRESSION (([allgemein]=1000))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "allgemein"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      SYMBOL "svg_qml_5e1f350494"
+      COLOR 255 214 32
+      OUTLINECOLOR 35 35 35
+      SIZE 1.181
+    END
+  END
+  CLASS
+    NAME "davon verkehrsberuhigter Bereich"
+    EXPRESSION (([allgemein]=14000))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "allgemein"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      OUTLINECOLOR 255 217 47
+      WIDTH 0.157
+    END
+    STYLE
+      SYMBOL "svg_qml_e9b364d5a8"
+      COLOR 255 0 0
+      OUTLINECOLOR 35 35 35
+      SIZE 0.236
+    END
+  END
+  CLASS
+    NAME "davon Platz"
+    EXPRESSION (([allgemein]=14001))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "allgemein"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      OUTLINECOLOR 255 217 47
+      WIDTH 0.157
+    END
+    STYLE
+      SYMBOL "svg_qml_e9b364d5a8"
+      COLOR 255 0 0
+      OUTLINECOLOR 35 35 35
+      SIZE 0.236
+    END
+  END
+  CLASS
+    NAME "davon Fußgängerbereich"
+    EXPRESSION (([allgemein]=14002))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "allgemein"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      OUTLINECOLOR 255 217 47
+      WIDTH 0.157
+    END
+    STYLE
+      SYMBOL "svg_qml_091b8125ca"
+      COLOR 255 0 0
+      OUTLINECOLOR 35 35 35
+      SIZE 0.157
+    END
+  END
+  CLASS
+    NAME "davon Rad- und Fußweg"
+    EXPRESSION (([allgemein]=14003))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "allgemein"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      OUTLINECOLOR 255 217 47
+      WIDTH 0.157
+    END
+    STYLE
+      SYMBOL "svg_qml_3d185753c5"
+      COLOR 255 0 0
+      OUTLINECOLOR 35 35 35
+      SIZE 0.157
+    END
+  END
+  CLASS
+    NAME "davon Radweg"
+    EXPRESSION (([allgemein]=14004))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "allgemein"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      OUTLINECOLOR 255 217 47
+      WIDTH 0.157
+    END
+    STYLE
+      SYMBOL "svg_qml_e94e326a9f"
+      COLOR 255 0 0
+      OUTLINECOLOR 35 35 35
+      SIZE 0.236
+    END
+  END
+  CLASS
+    NAME "davon Gehweg"
+    EXPRESSION (([allgemein]=14005))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "allgemein"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      OUTLINECOLOR 255 217 47
+      WIDTH 0.157
+    END
+    STYLE
+      SYMBOL "svg_qml_091b8125ca"
+      COLOR 255 0 0
+      OUTLINECOLOR 35 35 35
+      SIZE 0.157
+    END
+  END
+  CLASS
+    NAME "davon Wanderweg"
+    EXPRESSION (([allgemein]=14006))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "allgemein"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      OUTLINECOLOR 255 217 47
+      WIDTH 0.157
+    END
+    STYLE
+      SYMBOL "svg_qml_6c090fc862"
+      COLOR 255 0 0
+      OUTLINECOLOR 35 35 35
+      SIZE 0.394
+    END
+  END
+  CLASS
+    NAME "davon Reit- und Kutschweg"
+    EXPRESSION (([allgemein]= 14007))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "allgemein"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      OUTLINECOLOR 255 217 47
+      WIDTH 0.157
+    END
+  END
+  CLASS
+    NAME "davon Rastanlage"
+    EXPRESSION (([allgemein]= 14008))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "allgemein"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      OUTLINECOLOR 255 217 47
+      WIDTH 0.157
+    END
+  END
+  CLASS
+    NAME "davon Busbahnhof"
+    EXPRESSION (([allgemein]= 14009))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "allgemein"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      OUTLINECOLOR 255 217 47
+      WIDTH 0.157
+    END
+  END
+  CLASS
+    NAME "davon Brückenbereich Überführung"
+    EXPRESSION (([allgemein]= 140010))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "allgemein"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      OUTLINECOLOR 255 217 47
+      WIDTH 0.157
+    END
+  END
+  CLASS
+    NAME "davon Brückenbereich Unterführung"
+    EXPRESSION (([allgemein]= 140011))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "allgemein"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      OUTLINECOLOR 255 217 47
+      WIDTH 0.157
+    END
+  END
+  CLASS
+    NAME "davon Wirtschaftsweg"
+    EXPRESSION (([allgemein]= 140012 ))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "allgemein"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      OUTLINECOLOR 255 217 47
+      WIDTH 0.157
+    END
+  END
+  CLASS
+    NAME "davon Landwirtschaftlicher Verkehr"
+    EXPRESSION (([allgemein]= 140013 ))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "allgemein"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      OUTLINECOLOR 255 217 47
+      WIDTH 0.157
+    END
+  END
+  CLASS
+    NAME "davon Anschlussfläche"
+    EXPRESSION (([allgemein]= 14014 ))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "allgemein"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      OUTLINECOLOR 255 217 47
+      WIDTH 0.157
+    END
+  END
+  CLASS
+    NAME "davon Verkehrsgrün"
+    EXPRESSION (([allgemein]= 14015 ))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "allgemein"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      OUTLINECOLOR 255 217 47
+      WIDTH 0.157
+    END
+  END
+  CLASS
+    NAME "davon ruhender Verkehr"
+    EXPRESSION (([allgemein]= 1600 ))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "allgemein"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      OUTLINECOLOR 255 217 47
+      WIDTH 0.157
+    END
+    STYLE
+      SYMBOL "svg_qml_c248521465"
+      COLOR 255 0 0
+      OUTLINECOLOR 35 35 35
+      SIZE 0.236
+    END
+  END
+  CLASS
+    NAME "davon Parkplatz"
+    EXPRESSION (([allgemein]= 16000 ))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "allgemein"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      OUTLINECOLOR 255 217 47
+      WIDTH 0.157
+    END
+    STYLE
+      SYMBOL "svg_qml_c248521465"
+      COLOR 255 0 0
+      OUTLINECOLOR 35 35 35
+      SIZE 0.236
+    END
+  END
+  CLASS
+    NAME "davon Fahrrad-Abstellplatz"
+    EXPRESSION (([allgemein]= 16001))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "allgemein"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      OUTLINECOLOR 255 217 47
+      WIDTH 0.157
+    END
+  END
+  CLASS
+    NAME "davon P+R Anlage"
+    EXPRESSION (([allgemein]= 16002 ))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "allgemein"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      OUTLINECOLOR 255 217 47
+      WIDTH 0.157
+    END
+    STYLE
+      SYMBOL "svg_qml_d292cb2e72"
+      COLOR 255 0 0
+      OUTLINECOLOR 35 35 35
+      SIZE 0.394
+    END
+  END
+  CLASS
+    NAME "davon B+R Anlage"
+    EXPRESSION (([allgemein]= 16003 ))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "allgemein"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      OUTLINECOLOR 255 217 47
+      WIDTH 0.157
+    END
+  END
+  CLASS
+    NAME "davon Parkhaus"
+    EXPRESSION (([allgemein]= 16004 ))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "allgemein"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      OUTLINECOLOR 255 217 47
+      WIDTH 0.157
+    END
+  END
+  CLASS
+    NAME "davon Car Sharing"
+    EXPRESSION (([allgemein]= 16005 ))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "allgemein"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      OUTLINECOLOR 255 217 47
+      WIDTH 0.157
+    END
+  END
+  CLASS
+    NAME "davon Bike Sharing"
+    EXPRESSION (([allgemein]= 16006 ))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "allgemein"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      OUTLINECOLOR 255 217 47
+      WIDTH 0.157
+    END
+  END
+  CLASS
+    NAME "davon Mischverkehrsfläche"
+    EXPRESSION (([allgemein]= 3400))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "allgemein"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      OUTLINECOLOR 255 217 47
+      WIDTH 0.157
+    END
+  END
+  CLASS
+    NAME "davon Ladestation"
+    EXPRESSION (([allgemein]= 3500))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "allgemein"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      OUTLINECOLOR 255 217 47
+      WIDTH 0.157
+    END
+  END
+  CLASS
+    NAME "davon sonstiges"
+    EXPRESSION (([allgemein]= 9999))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "allgemein"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      OUTLINECOLOR 255 217 47
+      WIDTH 0.157
+    END
+  END
+  CLASS
+    NAME "davon Hauptverkehrsstraße"
+    EXPRESSION (([allgemein]=1200))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "allgemein"
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      COLOR 255 217 47
+      OUTLINECOLOR 255 217 47
+      WIDTH 0.200
+    END
+  END
+  CLASS
+    NAME "davon sonst. Verkehrsweg"
+    EXPRESSION (([allgemein]=1400))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "allgemein"
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      COLOR 255 217 47
+      OUTLINECOLOR 255 217 47
+      WIDTH 0.200
+    END
+  END
+  CLASS
+    NAME "davon Autobahn "
+    EXPRESSION (([allgemein]=1000))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "allgemein"
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      COLOR 235 196 3
+      OUTLINECOLOR 0 0 0
+      WIDTH 0.200
+    END
+  END
+  CLASS
+    NAME "davon verkehrsberuhigter Bereich"
+    EXPRESSION (([allgemein]=14000))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "allgemein"
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      COLOR 255 255 255
+      OUTLINECOLOR 0 0 0
+      WIDTH 0.200
+    END
+  END
+  CLASS
+    NAME "davon Platz"
+    EXPRESSION (([allgemein]=14001))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "allgemein"
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      COLOR 255 255 255
+      OUTLINECOLOR 0 0 0
+      WIDTH 0.200
+    END
+  END
+  CLASS
+    NAME "davon Fußgängerbereich"
+    EXPRESSION (([allgemein]=14002))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "allgemein"
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      COLOR 255 255 255
+      OUTLINECOLOR 0 0 0
+      WIDTH 0.200
+    END
+  END
+  CLASS
+    NAME "davon Rad- und Fußweg"
+    EXPRESSION (([allgemein]=14003))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "allgemein"
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      COLOR 255 255 255
+      OUTLINECOLOR 0 0 0
+      WIDTH 0.200
+    END
+  END
+  CLASS
+    NAME "davon Radweg"
+    EXPRESSION (([allgemein]=14004))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "allgemein"
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      COLOR 255 255 255
+      OUTLINECOLOR 0 0 0
+      WIDTH 0.200
+    END
+  END
+  CLASS
+    NAME "davon Gehweg"
+    EXPRESSION (([allgemein]=14005))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "allgemein"
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      COLOR 255 255 255
+      OUTLINECOLOR 0 0 0
+      WIDTH 0.200
+    END
+  END
+  CLASS
+    NAME "davon Wanderweg"
+    EXPRESSION (([allgemein]=14006))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "allgemein"
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      COLOR 255 255 255
+      OUTLINECOLOR 0 0 0
+      WIDTH 0.200
+    END
+  END
+  CLASS
+    NAME "davon Reit- und Kutschweg"
+    EXPRESSION (([allgemein]= 14007))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "allgemein"
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      COLOR 255 255 255
+      OUTLINECOLOR 0 0 0
+      WIDTH 0.200
+    END
+  END
+  CLASS
+    NAME "davon Rastanlage"
+    EXPRESSION (([allgemein]= 14008))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "allgemein"
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      COLOR 255 255 255
+      OUTLINECOLOR 0 0 0
+      WIDTH 0.200
+    END
+  END
+  CLASS
+    NAME "davon Busbahnhof"
+    EXPRESSION (([allgemein]= 14009))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "allgemein"
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      COLOR 255 255 255
+      OUTLINECOLOR 0 0 0
+      WIDTH 0.200
+    END
+  END
+  CLASS
+    NAME "davon Brückenbereich Überführung"
+    EXPRESSION (([allgemein]= 140010))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "allgemein"
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      COLOR 255 255 255
+      OUTLINECOLOR 0 0 0
+      WIDTH 0.200
+    END
+  END
+  CLASS
+    NAME "davon Brückenbereich Unterführung"
+    EXPRESSION (([allgemein]= 140011))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "allgemein"
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      COLOR 255 255 255
+      OUTLINECOLOR 0 0 0
+      WIDTH 0.200
+    END
+  END
+  CLASS
+    NAME "davon Wirtschaftsweg"
+    EXPRESSION (([allgemein]= 140012 ))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "allgemein"
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      COLOR 255 255 255
+      OUTLINECOLOR 0 0 0
+      WIDTH 0.200
+    END
+  END
+  CLASS
+    NAME "davon Landwirtschaftlicher Verkehr"
+    EXPRESSION (([allgemein]= 140013 ))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "allgemein"
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      COLOR 255 255 255
+      OUTLINECOLOR 0 0 0
+      WIDTH 0.200
+    END
+  END
+  CLASS
+    NAME "davon Anschlussfläche"
+    EXPRESSION (([allgemein]= 14014 ))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "allgemein"
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      COLOR 255 255 255
+      OUTLINECOLOR 0 0 0
+      WIDTH 0.200
+    END
+  END
+  CLASS
+    NAME "davon Verkehrsgrün"
+    EXPRESSION (([allgemein]= 14015 ))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "allgemein"
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      COLOR 255 255 255
+      OUTLINECOLOR 0 0 0
+      WIDTH 0.200
+    END
+  END
+  CLASS
+    NAME "davon ruhender Verkehr"
+    EXPRESSION (([allgemein]= 1600 ))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "allgemein"
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      COLOR 255 255 255
+      OUTLINECOLOR 0 0 0
+      WIDTH 0.200
+    END
+  END
+  CLASS
+    NAME "davon Parkplatz"
+    EXPRESSION (([allgemein]= 16000 ))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "allgemein"
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      COLOR 255 255 255
+      OUTLINECOLOR 0 0 0
+      WIDTH 0.200
+    END
+  END
+  CLASS
+    NAME "davon Fahrrad-Abstellplatz"
+    EXPRESSION (([allgemein]= 16001))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "allgemein"
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      COLOR 255 255 255
+      OUTLINECOLOR 0 0 0
+      WIDTH 0.200
+    END
+  END
+  CLASS
+    NAME "davon P+R Anlage"
+    EXPRESSION (([allgemein]= 16002 ))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "allgemein"
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      COLOR 255 255 255
+      OUTLINECOLOR 0 0 0
+      WIDTH 0.200
+    END
+  END
+  CLASS
+    NAME "davon B+R Anlage"
+    EXPRESSION (([allgemein]= 16003 ))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "allgemein"
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      COLOR 255 255 255
+      OUTLINECOLOR 0 0 0
+      WIDTH 0.200
+    END
+  END
+  CLASS
+    NAME "davon Parkhaus"
+    EXPRESSION (([allgemein]= 16004 ))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "allgemein"
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      COLOR 255 255 255
+      OUTLINECOLOR 0 0 0
+      WIDTH 0.200
+    END
+  END
+  CLASS
+    NAME "davon Car Sharing"
+    EXPRESSION (([allgemein]= 16005 ))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "allgemein"
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      COLOR 255 255 255
+      OUTLINECOLOR 0 0 0
+      WIDTH 0.200
+    END
+  END
+  CLASS
+    NAME "davon Bike Sharing"
+    EXPRESSION (([allgemein]= 16006 ))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "allgemein"
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      COLOR 255 255 255
+      OUTLINECOLOR 0 0 0
+      WIDTH 0.200
+    END
+  END
+  CLASS
+    NAME "davon Mischverkehrsfläche"
+    EXPRESSION (([allgemein]= 3400))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "allgemein"
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      COLOR 255 255 255
+      OUTLINECOLOR 0 0 0
+      WIDTH 0.200
+    END
+  END
+  CLASS
+    NAME "davon Ladestation"
+    EXPRESSION (([allgemein]= 3500))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "allgemein"
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      COLOR 255 255 255
+      OUTLINECOLOR 0 0 0
+      WIDTH 0.200
+    END
+  END
+  CLASS
+    NAME "davon sonstiges"
+    EXPRESSION (([allgemein]= 9999))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "allgemein"
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      COLOR 255 255 255
+      OUTLINECOLOR 0 0 0
+      WIDTH 0.200
+    END
+  END
+  CLASS
+    NAME "Regel"
+    METADATA
+      "qml_geometrie" "P"
+      "qml_felder" ""
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      SYMBOL "xplan_circle"
+      COLOR 255 217 47
+      OUTLINECOLOR 255 255 255
+      SIZE 20.000
+    END
+  END
