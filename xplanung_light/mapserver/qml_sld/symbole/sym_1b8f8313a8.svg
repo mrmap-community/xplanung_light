@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- Created with Inkscape (http://www.inkscape.org/) -->
+<svg id="svg5184" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns="http://www.w3.org/2000/svg" height="15" width="15" version="1.1" xmlns:cc="http://creativecommons.org/ns#" xmlns:dc="http://purl.org/dc/elements/1.1/" viewBox="0 0 15 15">
+ <metadata id="metadata5189">
+  <rdf:RDF>
+   <cc:Work rdf:about="">
+    <dc:format>image/svg+xml</dc:format>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:title/>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <g id="layer1" transform="translate(0 -1037.4)">
+  <g id="cemetery-christian-15" transform="translate(-340 820)">
+   <rect id="rect8133" style="color:#000000" fill-opacity="0" height="15" width="15" y="217.36" x="340"/>
+   <g id="g4802" opacity=".5" transform="translate(14.5 4)" stroke="#fff" stroke-width="2">
+    <path id="path4804" style="color:#000000" d="m328.5 218.36c0-3 2.5-4 4.5-4s4.5 1 4.5 4v8h-9v-8z" stroke="#fff" stroke-width="2"/>
+   </g>
+   <g id="g4346" transform="translate(14.5 4)">
+    <path id="path4350" style="color:#000000" d="m328.5 218.36c0-3 2.5-4 4.5-4s4.5 1 4.5 4v8h-9v-8z"/>
+   </g>
+   <g id="g4357" transform="translate(14,22)" fill="#fff">
+    <rect id="rect6699-9" style="color:#000000" height="1" width="5" y="200.36" x="331"/>
+    <rect id="rect6701-0" style="color:#000000" height="8" width="1" y="198.36" x="333"/>
+   </g>
+  </g>
+ </g>
+</svg>
+<!-- Erzeugt von qml2sld.py aus den QML-Zeichenvorschriften des xplan-reader 0.37.0
+     (GPL v3, kreis-viersen/xplan-reader) — nicht von Hand aendern. -->
