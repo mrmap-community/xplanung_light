@@ -307,6 +307,10 @@ XPLANUNG_LIGHT_CONFIG = {
     #                (mapserver/qml_klassen/qml_nach_mapfile.py); bringt die
     #                Planzeichen und die Zeichenabstaende entlang von Linien
     #                der QGIS-Vorlagen, die weder SLD noch SE-Vorlagen hergeben
+    #   'qmlsld'   — mapserver/qml_sld/*.sld, QGIS' eigener SLD-Export
+    #                derselben QML (mapserver/qml_sld/qml2sld.py); malt am
+    #                naechsten am QGIS-Original, weil ihm Schraffuren und
+    #                verschachtelte Symbolizer nicht verloren gehen
     # Ein nicht eingetragener Stil ist auf der Route 404, auch wenn er hier
     # genannt wird; umgesetzt sind die Schluessel von STIL_ERZEUGER.
     'plan_ows_styles': ['sld', 'mapfile'],

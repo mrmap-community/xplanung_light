@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<!-- Creator: CorelDRAW X6 -->
+<svg xmlns="http://www.w3.org/2000/svg" xml:space="preserve" width="212.235mm" height="211.829mm" version="1.1" style="shape-rendering:geometricPrecision; text-rendering:geometricPrecision; image-rendering:optimizeQuality; fill-rule:evenodd; clip-rule:evenodd"
+viewBox="0 0 21392 21352"
+ xmlns:xlink="http://www.w3.org/1999/xlink"
+ xmlns:svg="http://www.w3.org/2000/svg">
+ <defs>
+  <style type="text/css">
+   <![CDATA[
+    .str0 {stroke:black;stroke-width:53.3414}
+    .fil1 {fill:#003399}
+    .fil0 {fill:white}
+   ]]>
+  </style>
+ </defs>
+ <g id="Ebene_x0020_1">
+  <metadata id="CorelCorpID_0Corel-Layer"/>
+  <g id="_240378464">
+   <path id="path3669" class="fil0 str0" d="M1198 27l19092 0c492,36 1049,538 1076,1130l0 19038c2,469 -536,1099 -1144,1130l-19065 0c-433,-27 -1111,-699 -1130,-1144l27 -19010c-49,-287 649,-1150 1144,-1144z"/>
+   <path id="path3661" class="fil1" d="M1395 527c-535,-23 -840,342 -820,926l0 18474c2,394 170,867 713,877l18839 -2c544,-9 713,-482 715,-876l0 -18476c20,-584 -285,-949 -820,-926l-18627 3z"/>
+   <path id="text5426" class="fil0" d="M7793 5385l0 4785 3339 0c835,0 1458,-251 1869,-753 410,-503 616,-1049 616,-1640 0,-895 -323,-1554 -968,-1975 -414,-278 -946,-417 -1598,-417l-3258 0zm-2250 12706l0 -14834 5386 0c577,0 1132,61 1664,183 533,123 1088,408 1665,856 448,346 828,823 1140,1430 313,607 469,1312 469,2113 0,1058 -396,2066 -1186,3023 -791,957 -1947,1436 -3467,1436l-3421 0 0 5793 -2250 0z"/>
+  </g>
+ </g>
+</svg>
+<!-- Erzeugt von qml2sld.py aus den QML-Zeichenvorschriften des xplan-reader 0.37.0
+     (GPL v3, kreis-viersen/xplan-reader) — nicht von Hand aendern. -->
