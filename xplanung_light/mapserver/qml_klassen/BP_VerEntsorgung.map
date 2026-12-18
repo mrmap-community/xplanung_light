@@ -6,16 +6,17 @@
 # Stil "mapfile" ueblich; die Lizenz des Vorlagenwerks pflegt das Repo.
 
   CLASS
-    NAME "Grunddarstellung"
+    NAME "davon Zweckbestimmung nicht definiert"
+    EXPRESSION ('[zweckbestimmung]' eq '' and '[allgemein]' eq '')
     METADATA
       "qml_geometrie" "S"
-      "qml_felder" ""
+      "qml_felder" "allgemein,zweckbestimmung"
       "qml_sizeunits" "INCHES"
     END
     STYLE
-      COLOR 229 229 229
-      OUTLINECOLOR 90 90 90
-      WIDTH 0.300
+      COLOR 255 0 0
+      OUTLINECOLOR 255 0 0
+      WIDTH 0.010
     END
   END
   CLASS
@@ -55,78 +56,99 @@
     END
   END
   CLASS
-    NAME "Grunddarstellung"
+    NAME "davon unterirdisch (Ebene <0)"
+    EXPRESSION ([ebene] < 0)
+    METADATA
+      "qml_geometrie" "L"
+      "qml_felder" "ebene"
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      COLOR 255 255 26
+      WIDTH 0.500
+    END
+    STYLE
+      SYMBOL "xplan_square"
+      COLOR 0 0 0
+      OUTLINECOLOR 35 35 35
+      SIZE 1.000
+      GAP 8.000
+      ANGLE AUTO
+    END
+  END
+  CLASS
+    NAME "davon Erdoberfläche (Ebene=0)"
+    EXPRESSION ([ebene] = 0)
+    METADATA
+      "qml_geometrie" "L"
+      "qml_felder" "ebene"
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      COLOR 255 255 26
+      WIDTH 0.500
+    END
+    STYLE
+      SYMBOL "xplan_square"
+      COLOR 0 0 0
+      OUTLINECOLOR 35 35 35
+      SIZE 1.000
+      GAP 8.000
+      ANGLE AUTO
+    END
+  END
+  CLASS
+    NAME "davon überirdisch (Ebene >1)"
+    EXPRESSION ([ebene] > 0)
+    METADATA
+      "qml_geometrie" "L"
+      "qml_felder" "ebene"
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      COLOR 255 255 26
+      WIDTH 0.500
+    END
+    STYLE
+      SYMBOL "xplan_square"
+      COLOR 0 0 0
+      OUTLINECOLOR 35 35 35
+      SIZE 1.000
+      GAP 8.000
+      ANGLE AUTO
+    END
+  END
+  CLASS
+    NAME "davon Zweckbest./allgemein nicht definiert"
+    EXPRESSION (('[zweckbestimmung]' eq '') and ('[allgemein]' eq ''))
+    METADATA
+      "qml_geometrie" "L"
+      "qml_felder" "allgemein,zweckbestimmung"
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      COLOR 255 0 0
+      WIDTH 0.500
+    END
+  END
+  CLASS
+    NAME "Zweckbest./allgemein nicht definiert"
+    EXPRESSION ('[zweckbestimmung]' eq '' and '[allgemein]' eq '')
     METADATA
       "qml_geometrie" "P"
-      "qml_felder" ""
-      "qml_sizeunits" "INCHES"
+      "qml_felder" "allgemein,zweckbestimmung"
+      "qml_sizeunits" "METERS"
     END
     STYLE
       SYMBOL "xplan_circle"
-      COLOR 90 90 90
-      SIZE 0.150
-    END
-  END
-  CLASS
-    NAME "davon unterirdisch (Ebene <0)"
-    EXPRESSION ([ebene] < 0)
-    METADATA
-      "qml_geometrie" "L"
-      "qml_felder" "ebene"
-      "qml_sizeunits" "METERS"
+      COLOR 255 0 0
+      OUTLINECOLOR 255 255 255
+      SIZE 2.300
     END
     STYLE
-      COLOR 255 255 26
-      WIDTH 0.500
-    END
-    STYLE
-      SYMBOL "xplan_square"
-      COLOR 0 0 0
+      SYMBOL "xplan_circle"
+      COLOR 255 0 0
       OUTLINECOLOR 35 35 35
-      SIZE 1.000
-      GAP 8.000
-      ANGLE AUTO
-    END
-  END
-  CLASS
-    NAME "davon Erdoberfläche (Ebene=0)"
-    EXPRESSION ([ebene] = 0)
-    METADATA
-      "qml_geometrie" "L"
-      "qml_felder" "ebene"
-      "qml_sizeunits" "METERS"
-    END
-    STYLE
-      COLOR 255 255 26
-      WIDTH 0.500
-    END
-    STYLE
-      SYMBOL "xplan_square"
-      COLOR 0 0 0
-      OUTLINECOLOR 35 35 35
-      SIZE 1.000
-      GAP 8.000
-      ANGLE AUTO
-    END
-  END
-  CLASS
-    NAME "davon überirdisch (Ebene >1)"
-    EXPRESSION ([ebene] > 0)
-    METADATA
-      "qml_geometrie" "L"
-      "qml_felder" "ebene"
-      "qml_sizeunits" "METERS"
-    END
-    STYLE
-      COLOR 255 255 26
-      WIDTH 0.500
-    END
-    STYLE
-      SYMBOL "xplan_square"
-      COLOR 0 0 0
-      OUTLINECOLOR 35 35 35
-      SIZE 1.000
-      GAP 8.000
-      ANGLE AUTO
+      SIZE 2.000
     END
   END

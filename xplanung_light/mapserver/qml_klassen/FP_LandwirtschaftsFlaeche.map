@@ -132,6 +132,20 @@
     END
   END
   CLASS
+    NAME "davon Zweckbestimmung nicht definiert"
+    EXPRESSION ('[zweckbestimmung]' eq '')
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "zweckbestimmung"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      COLOR 228 26 28
+      OUTLINECOLOR 128 14 16
+      WIDTH 0.010
+    END
+  END
+  CLASS
     NAME "Regel"
     METADATA
       "qml_geometrie" "P"

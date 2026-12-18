@@ -5,6 +5,20 @@
 # Stil "mapfile" ueblich; die Lizenz des Vorlagenwerks pflegt das Repo.
 
   CLASS
+    NAME "davon Zweckbestimmung nicht definiert"
+    EXPRESSION ('[zweckbestimmung]' eq '')
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "zweckbestimmung"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      COLOR 255 0 0
+      OUTLINECOLOR 255 0 0
+      WIDTH 0.010
+    END
+  END
+  CLASS
     NAME "davon Hafen"
     EXPRESSION ([zweckbestimmung] = 1000)
     METADATA
@@ -76,7 +90,7 @@
   END
   CLASS
     NAME "davon unterirdisch"
-    EXPRESSION (( [ebene] <0))
+    EXPRESSION (([ebene] <0))
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "ebene"

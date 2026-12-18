@@ -50,6 +50,13 @@ entkernt.
   try( X )                 -> ( X )        QGIS-Fehlerhülle, bricht die Grammatik
   "feld"[0] = 1            -> entfällt     das GeoPackage speichert skalar
   array_length("f") > 1    -> entfällt     dito
+  "f" = array(1000, 2000)  -> entfällt     dito; ein ``array`` im Ausdruck liess
+                                            MapServer 8.4 mit
+                                            ``msEvalExpression: Expression
+                                            parser error`` die ganze Anfrage
+                                            entlassen (gemessen an
+                                            BP_Wegerecht.map, 709 Stellen im
+                                            Katalog)
   case when … end          -> entfällt     keine MapServer-Grammatik
   "f" > ''                 -> entfällt     Vergleich mit leerer Zeichenkette wird
                                            abgelehnt (yyparse(): Expression
@@ -58,11 +65,26 @@ entkernt.
                                            ganzer Ausdruck in Klammern — beides
                                            gemessen nötig
 
+  "feld" = 'text'          -> ('[feld]' eq 'text')   ein zitiertes Feld mit
+                                            zitiertem Wert: die einzige Form,
+                                            die MapServer 8.4 für Text annimmt
+                                            (gemessen; ``[feld] = 'text'`` ist
+                                            ein Syntaxfehler und ``'[feld]' eq
+                                            1000`` ohne Wertquote ein
+                                            ``Invalid Field name``)
+  "feld" is null           -> ('[feld]' eq '')   trifft in GPKG die Zeilen ohne
+  "feld" is not null       -> ('[feld]' ne '')   Attributwert (gemessen: NULL
+                                            und Leerstring; 1824 Stellen im
+                                            Katalog, bisher verloren)
+
 Die Vergleichswerte bleiben, wie die QML sie schreibt. Ob ``1000`` als Zahl oder
 als Text verglichen werden muss, entscheiden die Daten: MapServer vergleicht
 ``=`` typstreng, und die Spaltentypen kennt erst das GeoPackage des Plans. Die
 Anpassung passiert deshalb zur Laufzeit in
-``helper.vollvektoriell._ausdruck_typgerecht``.
+``helper.vollvektoriell._ausdruck_typgerecht``. Für die is-null-Vergleiche
+eben dort: an Integer-Spalten wird ``('[feld]' eq '')`` zu ``[feld] = 0``
+(gemessen ebenfalls NULL-treffend), weil ein zitiertes Feld mit leerem
+Wertvergleich dort ``Invalid Field name`` meldet.
 
 Maße
 ----
@@ -115,12 +137,22 @@ GEOMETRIE_BUCHSTABE = {"POLYGON": "S", "LINESTRING": "L", "POINT": "P"}
 # verwirft die Regel — jede "Reparatur" wäre eine eigene Behauptung über die
 # Zeichenvorschrift.
 VERWORFEN = re.compile(
-    r"(?i)\b(array_length|array_agg|map_get|attribute_to_array|case|when|then|else|end"
-    r"|is\s+null|isnull|intersects|overlay_|geometry|get_feature|aggregate"
+    r"(?i)\b(array_length|array_agg|array|map_get|attribute_to_array|case|when|then|else|end"
+    r"|isnull|intersects|overlay_|geometry|get_feature|aggregate"
     r"|string_to_array|to_string|format_date|now|layer_property)\b")
 FELD_INDEX = re.compile(r'"[^"]*"\s*\[')            # "feld"[0] — Array-Zugriff
 FELD = re.compile(r'"([A-Za-z_][A-Za-z0-9_]*)"')    # doppelzitierter Attributname
 LEERER_VERGLEICH = re.compile(r"[=<>!]+\s*''")
+# "feld" is (not) null — 1824 Stellen im xplan-reader-Katalog. MapServer 8.4
+# kennt kein IS NULL (yyparse-Fehler, gemessen); die eq/ne-Formen treffen an
+# OGR/GPKG nachweislich die Zeilen ohne Attributwert (NULL und Leerstring).
+IS_NULL = re.compile(r'"([A-Za-z_][A-Za-z0-9_]*)"\s+is\s+not\s+null', re.I)
+IS_NULL_NUR = re.compile(r'"([A-Za-z_][A-Za-z0-9_]*)"\s+is\s+null', re.I)
+# "feld" = 'text' / "feld" <> 'text' — nur die eq/ne-Form mit zitiertem Feld
+# parst und trifft (gemessen; [feld] = 'text' ist Syntaxfehler).
+TEXT_VERGLEICH = re.compile(
+    r'"([A-Za-z_][A-Za-z0-9_]*)"\s*(=|<>)\s*\'((?:[^\']|\'\')*)\'')
+VERGLEICHSWORT = re.compile(r"(?i)\b(?:eq|ne|gt|lt|ge|le)\b")
 
 # Container-Ebenen, die ihr Zeichenbild in einer verschachtelten <layer> tragen.
 CONTAINER = {"CentroidFill", "PointPatternFill", "MarkerLine", "LinePatternFill",
@@ -226,8 +258,12 @@ def _klammern_balanciert(text):
 
 
 def _try_entfernen(text):
-    """try( X ) -> ( X ). Die QGIS-Huelle schluckt Auswertungsfehler; ihr
-    Weglassen ist der einzige Weg, der keine Bedeutung erfindet."""
+    """try( X ) -> ( X ) und try( X, 'Ausfallwert' ) -> ( X ). Die QGIS-Huelle
+    schluckt Auswertungsfehler; ihr Weglassen ist der einzige Weg, der keine
+    Bedeutung erfindet. Den Ausfallwert nach dem Top-Level-Komma muss sie mit
+    nehmen: sonst bliebe von try( "f" is NULL, '-' ) ein `,'-'` stehen, das
+    die Expression unparbar macht (gemessen: mappyfile-lastfehler an
+    BP_BaugebietsTeilFlaeche.map)."""
     vorher = None
     while vorher != text:
         vorher = text
@@ -245,7 +281,27 @@ def _try_entfernen(text):
             i += 1
         if i >= len(text):
             return None
-        text = text[:match.start()] + "(" + text[match.end():i] + ")" + text[i + 1:]
+        inhalte = text[match.end():i]
+        # alles ab dem ersten Komma auf dieser Klammer ebene ist der
+        # Ausfallwert — ausserhalb von Klammern und Zeichenketten suchen
+        klammer, j = 0, 0
+        while j < len(inhalte):
+            zeichen = inhalte[j]
+            if zeichen in "\"'":
+                ende = inhalte.find(zeichen, j + 1)
+                if ende < 0:
+                    return None
+                j = ende + 1
+                continue
+            if zeichen == "(":
+                klammer += 1
+            elif zeichen == ")":
+                klammer -= 1
+            elif zeichen == "," and klammer == 0:
+                break
+            j += 1
+        inhalte = inhalte[:j].strip()
+        text = text[:match.start()] + "(" + inhalte + ")" + text[i + 1:]
     return text
 
 
@@ -308,13 +364,24 @@ def ausdruck_uebersetzen(filter_roh):
     for or_teil in or_teile:
         gelebte_and = []
         for term in _terme(or_teil, "and") or []:
+            unveraendert = term
+            # is null / is not null und Textvergleiche in die von MapServer
+            # 8.4 allein angenommene eq/ne-Form bringen (gemessen; siehe
+            # Modul-Kopf). Die Felder stammen aus dem unveränderten Term —
+            # im umgeschriebenen stünde der Wert 'abc' neben dem Feld.
+            term = IS_NULL.sub(r"'[\1]' ne ''", term)
+            term = IS_NULL_NUR.sub(r"'[\1]' eq ''", term)
+            term = TEXT_VERGLEICH.sub(
+                lambda m: "('[%s]' %s '%s')" % (
+                    m.group(1), "eq" if m.group(2) == "=" else "ne",
+                    m.group(3)), term)
             if VERWORFEN.search(term) or FELD_INDEX.search(term):
                 continue
             if LEERER_VERGLEICH.search(term):
                 continue
-            if not re.search(r"[=<>!]", term):
+            if not (re.search(r"[=<>!]", term) or VERGLEICHSWORT.search(term)):
                 continue                              # kein Vergleich
-            im_term = FELD.findall(term)
+            im_term = FELD.findall(unveraendert)
             if not im_term:
                 continue                              # Term ohne Attribut: zu vage
             gelebte_and.append(_attribut_klammern(term.strip()))
@@ -465,6 +532,13 @@ def symbol_uebersetzen(symbol, geometrie, svg_sammlung, bericht):
             # durchsichtigen Flaeche des Bestands (FP_PrivilegiertesVorhaben,
             # Fuellung 255,0,112,0) eine deckend weisse.
             if _durchsichtig(ebene, "color"):
+                fuelle = None
+            elif (_option(ebene, "style") or "solid").strip().lower() == "no":
+                # QGIS' "kein Brush": die Flaeche bleibt unbemaelt, nur der
+                # Rand wird gemalt (gemessen 135 SimpleFill-Ebenen im Katalog,
+                # u. a. BP_Bereich — bisher als deckendes Grau 125,139,143
+                # gezeichnet). dichtN/diagonal-Muster (9 Ebenen) bleiben
+                # dokumentierte Vollflaechen, MapServer kennt die Muster nicht.
                 fuelle = None
             else:
                 fuelle = _qgis_farbe(_option(ebene, "color")) or notfall_farbe

@@ -17,7 +17,6 @@
       WIDTH 0.012
     END
     STYLE
-      COLOR 77 175 74
       OUTLINECOLOR 77 175 74
       WIDTH 0.018
     END
@@ -35,7 +34,6 @@
       WIDTH 0.012
     END
     STYLE
-      COLOR 77 175 74
       OUTLINECOLOR 77 175 74
       WIDTH 0.018
     END
@@ -53,7 +51,6 @@
       WIDTH 0.012
     END
     STYLE
-      COLOR 77 175 74
       OUTLINECOLOR 77 175 74
       WIDTH 0.018
     END
@@ -71,7 +68,6 @@
       WIDTH 0.012
     END
     STYLE
-      COLOR 77 175 74
       OUTLINECOLOR 77 175 74
       WIDTH 0.018
     END
@@ -89,8 +85,21 @@
       WIDTH 0.012
     END
     STYLE
-      COLOR 77 175 74
       OUTLINECOLOR 77 175 74
       WIDTH 0.018
+    END
+  END
+  CLASS
+    NAME "davon Ziel nicht definiert"
+    EXPRESSION ('[ziel]' eq '')
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "ziel"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      COLOR 255 0 0
+      OUTLINECOLOR 255 0 0
+      WIDTH 0.010
     END
   END

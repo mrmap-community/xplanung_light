@@ -6,10 +6,10 @@
 
   CLASS
     NAME "Wohnbaufläche"
-    EXPRESSION ([allgArtDerBaulNutzung]  =  1000)
+    EXPRESSION ([allgArtDerBaulNutzung]  =  1000 and ('[besondereArtDerBaulNutzung]' eq ''))
     METADATA
       "qml_geometrie" "S"
-      "qml_felder" "allgArtDerBaulNutzung"
+      "qml_felder" "allgArtDerBaulNutzung,besondereArtDerBaulNutzung"
       "qml_sizeunits" "METERS"
     END
     STYLE
@@ -20,10 +20,10 @@
   END
   CLASS
     NAME "Gemischte Baufläche"
-    EXPRESSION ([allgArtDerBaulNutzung]  =  2000)
+    EXPRESSION ([allgArtDerBaulNutzung]  =  2000 and ('[besondereArtDerBaulNutzung]' eq ''))
     METADATA
       "qml_geometrie" "S"
-      "qml_felder" "allgArtDerBaulNutzung"
+      "qml_felder" "allgArtDerBaulNutzung,besondereArtDerBaulNutzung"
       "qml_sizeunits" "METERS"
     END
     STYLE
@@ -34,10 +34,10 @@
   END
   CLASS
     NAME "gewerbliche Baufläche"
-    EXPRESSION ([allgArtDerBaulNutzung]  =  3000)
+    EXPRESSION ([allgArtDerBaulNutzung]  =  3000 and ('[besondereArtDerBaulNutzung]' eq ''))
     METADATA
       "qml_geometrie" "S"
-      "qml_felder" "allgArtDerBaulNutzung"
+      "qml_felder" "allgArtDerBaulNutzung,besondereArtDerBaulNutzung"
       "qml_sizeunits" "METERS"
     END
     STYLE
@@ -48,10 +48,10 @@
   END
   CLASS
     NAME "Sonderbaufläche"
-    EXPRESSION ([allgArtDerBaulNutzung]  =  4000)
+    EXPRESSION ([allgArtDerBaulNutzung]  =  4000 and ('[besondereArtDerBaulNutzung]' eq ''))
     METADATA
       "qml_geometrie" "S"
-      "qml_felder" "allgArtDerBaulNutzung"
+      "qml_felder" "allgArtDerBaulNutzung,besondereArtDerBaulNutzung"
       "qml_sizeunits" "METERS"
     END
     STYLE
@@ -62,10 +62,10 @@
   END
   CLASS
     NAME "sonstige Baufläche"
-    EXPRESSION ([allgArtDerBaulNutzung]  =  9999)
+    EXPRESSION ([allgArtDerBaulNutzung]  =  9999 and ('[besondereArtDerBaulNutzung]' eq ''))
     METADATA
       "qml_geometrie" "S"
-      "qml_felder" "allgArtDerBaulNutzung"
+      "qml_felder" "allgArtDerBaulNutzung,besondereArtDerBaulNutzung"
       "qml_sizeunits" "METERS"
     END
     STYLE
@@ -76,7 +76,7 @@
   END
   CLASS
     NAME "Kleinsiedlungsgebiet §2 BauNVO"
-    EXPRESSION (( [besondereArtDerBaulNutzung] = 1000))
+    EXPRESSION (([besondereArtDerBaulNutzung] = 1000))
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "besondereArtDerBaulNutzung"
@@ -90,7 +90,7 @@
   END
   CLASS
     NAME "Reines Wohngebiet §3 BauNVO"
-    EXPRESSION (( [besondereArtDerBaulNutzung] = 1100))
+    EXPRESSION (([besondereArtDerBaulNutzung] = 1100))
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "besondereArtDerBaulNutzung"
@@ -104,7 +104,7 @@
   END
   CLASS
     NAME "Allge. Wohngebiet §4 BauNVO"
-    EXPRESSION (( [besondereArtDerBaulNutzung] = 1200))
+    EXPRESSION (([besondereArtDerBaulNutzung] = 1200))
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "besondereArtDerBaulNutzung"
@@ -118,7 +118,7 @@
   END
   CLASS
     NAME "Bes. Wohngebiet §4a BauNVO"
-    EXPRESSION (( [besondereArtDerBaulNutzung] = 1300))
+    EXPRESSION (([besondereArtDerBaulNutzung] = 1300))
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "besondereArtDerBaulNutzung"
@@ -132,7 +132,7 @@
   END
   CLASS
     NAME "Dorfgebiet §5 BauNVO"
-    EXPRESSION (( [besondereArtDerBaulNutzung] = 1400))
+    EXPRESSION (([besondereArtDerBaulNutzung] = 1400))
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "besondereArtDerBaulNutzung"
@@ -146,7 +146,7 @@
   END
   CLASS
     NAME "Dörfliches Wohngebiet §5a BauNVO"
-    EXPRESSION (( [besondereArtDerBaulNutzung] = 1450))
+    EXPRESSION (([besondereArtDerBaulNutzung] = 1450))
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "besondereArtDerBaulNutzung"
@@ -160,7 +160,7 @@
   END
   CLASS
     NAME "Mischgebiet §6 BauNVO"
-    EXPRESSION (( [besondereArtDerBaulNutzung] = 1500))
+    EXPRESSION (([besondereArtDerBaulNutzung] = 1500))
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "besondereArtDerBaulNutzung"
@@ -174,7 +174,7 @@
   END
   CLASS
     NAME "Urbanes Gebiet §6a BauNVO"
-    EXPRESSION (( [besondereArtDerBaulNutzung] = 1550))
+    EXPRESSION (([besondereArtDerBaulNutzung] = 1550))
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "besondereArtDerBaulNutzung"
@@ -188,7 +188,7 @@
   END
   CLASS
     NAME "Kerngebiet"
-    EXPRESSION (( [besondereArtDerBaulNutzung] = 1600))
+    EXPRESSION (([besondereArtDerBaulNutzung] = 1600))
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "besondereArtDerBaulNutzung"
@@ -202,7 +202,7 @@
   END
   CLASS
     NAME "Gewerbegebiet §8 BauNVO"
-    EXPRESSION (( [besondereArtDerBaulNutzung] = 1700))
+    EXPRESSION (([besondereArtDerBaulNutzung] = 1700))
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "besondereArtDerBaulNutzung"
@@ -216,7 +216,7 @@
   END
   CLASS
     NAME "Industriegebiet §9 BauNVO"
-    EXPRESSION (( [besondereArtDerBaulNutzung] = 1800))
+    EXPRESSION (([besondereArtDerBaulNutzung] = 1800))
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "besondereArtDerBaulNutzung"
@@ -230,7 +230,7 @@
   END
   CLASS
     NAME "Sondergebiet Erholung §10 BauNVO 1977/1990"
-    EXPRESSION (( [besondereArtDerBaulNutzung] = 2000))
+    EXPRESSION (([besondereArtDerBaulNutzung] = 2000))
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "besondereArtDerBaulNutzung"
@@ -244,7 +244,7 @@
   END
   CLASS
     NAME "sonst. Sondergebiet §11BauNVO 1977/1990"
-    EXPRESSION (( [besondereArtDerBaulNutzung] = 2100))
+    EXPRESSION (([besondereArtDerBaulNutzung] = 2100))
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "besondereArtDerBaulNutzung"
@@ -258,7 +258,7 @@
   END
   CLASS
     NAME "Wochenendhausgebiet §10 BauNVO 1962/1968"
-    EXPRESSION (( [besondereArtDerBaulNutzung] = 3000))
+    EXPRESSION (([besondereArtDerBaulNutzung] = 3000))
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "besondereArtDerBaulNutzung"
@@ -272,7 +272,7 @@
   END
   CLASS
     NAME "Sondergebiet §11BauNVO 1962/1968"
-    EXPRESSION (( [besondereArtDerBaulNutzung] = 4000))
+    EXPRESSION (([besondereArtDerBaulNutzung] = 4000))
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "besondereArtDerBaulNutzung"
@@ -286,7 +286,7 @@
   END
   CLASS
     NAME "sonst. Gebiet"
-    EXPRESSION (( [besondereArtDerBaulNutzung] = 9999))
+    EXPRESSION (([besondereArtDerBaulNutzung] = 9999))
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "besondereArtDerBaulNutzung"
@@ -296,5 +296,19 @@
       COLOR 240 240 240
       OUTLINECOLOR 35 35 35
       WIDTH 0.500
+    END
+  END
+  CLASS
+    NAME "ELSE"
+    EXPRESSION (('[besondereArtDerBaulNutzung]' eq '') and ('[allgArtDerBaulNutzung]' eq ''))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "allgArtDerBaulNutzung,besondereArtDerBaulNutzung"
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      COLOR 255 0 0
+      OUTLINECOLOR 255 0 0
+      WIDTH 2.000
     END
   END

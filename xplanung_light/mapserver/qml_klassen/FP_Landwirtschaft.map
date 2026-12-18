@@ -131,15 +131,31 @@
     END
   END
   CLASS
-    NAME "Grunddarstellung"
+    NAME "davon Zweckbestimmung nicht definiert"
+    EXPRESSION ('[zweckbestimmung]' eq '' and '[allgemein]' eq '')
     METADATA
-      "qml_geometrie" "P"
-      "qml_felder" ""
+      "qml_geometrie" "S"
+      "qml_felder" "allgemein,zweckbestimmung"
       "qml_sizeunits" "INCHES"
     END
     STYLE
+      COLOR 255 0 0
+      OUTLINECOLOR 128 14 16
+      WIDTH 0.010
+    END
+  END
+  CLASS
+    NAME "nicht definiert"
+    EXPRESSION ('[zweckbestimmung]' eq '')
+    METADATA
+      "qml_geometrie" "P"
+      "qml_felder" "zweckbestimmung"
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
       SYMBOL "xplan_circle"
-      COLOR 90 90 90
-      SIZE 0.150
+      COLOR 255 0 0
+      OUTLINECOLOR 35 35 35
+      SIZE 12.000
     END
   END

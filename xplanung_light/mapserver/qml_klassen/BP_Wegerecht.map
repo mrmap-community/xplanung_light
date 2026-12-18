@@ -14,7 +14,6 @@
       "qml_sizeunits" "INCHES"
     END
     STYLE
-      COLOR 242 242 242
       OUTLINECOLOR 35 35 35
       WIDTH 0.010
     END
@@ -28,7 +27,6 @@
       "qml_sizeunits" "INCHES"
     END
     STYLE
-      COLOR 242 242 242
       OUTLINECOLOR 35 35 35
       WIDTH 0.010
     END
@@ -42,7 +40,6 @@
       "qml_sizeunits" "INCHES"
     END
     STYLE
-      COLOR 242 242 242
       OUTLINECOLOR 35 35 35
       WIDTH 0.010
     END
@@ -56,63 +53,58 @@
       "qml_sizeunits" "INCHES"
     END
     STYLE
-      COLOR 242 242 242
       OUTLINECOLOR 35 35 35
       WIDTH 0.010
     END
   END
   CLASS
     NAME "GehFahrrecht"
-    EXPRESSION (([typ] = 3000) or ([typ] = 10002000) or ([typ]= array(1000, 2000) ) or ([typ]= array(2000, 1000) ))
+    EXPRESSION (([typ] = 3000) or ([typ] = 10002000))
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "typ"
       "qml_sizeunits" "INCHES"
     END
     STYLE
-      COLOR 242 242 242
       OUTLINECOLOR 35 35 35
       WIDTH 0.010
     END
   END
   CLASS
     NAME "GehLeitungsrecht"
-    EXPRESSION (([typ] = 4100) or ([typ] = 10004000) or ([typ]= array(1000, 4000) ) or ([typ]= array(4000, 1000) ))
+    EXPRESSION (([typ] = 4100) or ([typ] = 10004000))
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "typ"
       "qml_sizeunits" "INCHES"
     END
     STYLE
-      COLOR 242 242 242
       OUTLINECOLOR 35 35 35
       WIDTH 0.010
     END
   END
   CLASS
     NAME "FahrLeitungsrecht"
-    EXPRESSION (([typ] = 4200) or ([typ] = 20004000) or ([typ]= array(2000, 4000) ) or ([typ]= array(4000, 2000) ))
+    EXPRESSION (([typ] = 4200) or ([typ] = 20004000))
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "typ"
       "qml_sizeunits" "INCHES"
     END
     STYLE
-      COLOR 242 242 242
       OUTLINECOLOR 35 35 35
       WIDTH 0.010
     END
   END
   CLASS
     NAME "GehFahrLeitungsrecht"
-    EXPRESSION (([typ] = 5000) or ([typ] = 100020004000) or ([typ]= array(1000, 2000, 4000)) or ([typ]= array(1000, 4000, 2000)) or ([typ]= array(2000, 1000, 4000)) or ([typ]= array(2000, 4000, 1000)) or ([typ]= array(4000, 1000, 2000)) or ([typ]= array(4000, 2000, 1000)))
+    EXPRESSION (([typ] = 5000) or ([typ] = 100020004000))
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "typ"
       "qml_sizeunits" "INCHES"
     END
     STYLE
-      COLOR 242 242 242
       OUTLINECOLOR 35 35 35
       WIDTH 0.010
     END
@@ -126,8 +118,21 @@
       "qml_sizeunits" "INCHES"
     END
     STYLE
-      COLOR 242 242 242
       OUTLINECOLOR 35 35 35
+      WIDTH 0.010
+    END
+  END
+  CLASS
+    NAME "Typ nicht definiert"
+    EXPRESSION (('[typ]' eq ''))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "typ"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      COLOR 255 0 0
+      OUTLINECOLOR 255 0 0
       WIDTH 0.010
     END
   END
@@ -172,7 +177,7 @@
   END
   CLASS
     NAME "GehFahrrecht"
-    EXPRESSION (([typ] = 3000) or ([typ] = 10002000) or ([typ]= array(1000, 2000) ) or ([typ]= array(2000, 1000) ))
+    EXPRESSION (([typ] = 3000) or ([typ] = 10002000))
     METADATA
       "qml_geometrie" "L"
       "qml_felder" "typ"
@@ -198,7 +203,7 @@
   END
   CLASS
     NAME "GehLeitungsrecht"
-    EXPRESSION (([typ] = 4100) or ([typ] = 10004000) or ([typ]= array(1000, 4000) ) or ([typ]= array(4000, 1000) ))
+    EXPRESSION (([typ] = 4100) or ([typ] = 10004000))
     METADATA
       "qml_geometrie" "L"
       "qml_felder" "typ"
@@ -211,7 +216,7 @@
   END
   CLASS
     NAME "FahrLeitungsrecht"
-    EXPRESSION (([typ] = 4200) or ([typ] = 20004000) or ([typ]= array(2000, 4000) ) or ([typ]= array(4000, 2000) ))
+    EXPRESSION (([typ] = 4200) or ([typ] = 20004000))
     METADATA
       "qml_geometrie" "L"
       "qml_felder" "typ"
@@ -224,7 +229,7 @@
   END
   CLASS
     NAME "GehFahrLeitungsrecht"
-    EXPRESSION (([typ] = 5000) or ([typ] = 100020004000) or ([typ]= array(1000, 2000, 4000)) or ([typ]= array(1000, 4000, 2000)) or ([typ]= array(2000, 1000, 4000)) or ([typ]= array(2000, 4000, 1000)) or ([typ]= array(4000, 1000, 2000)) or ([typ]= array(4000, 2000, 1000)))
+    EXPRESSION (([typ] = 5000) or ([typ] = 100020004000))
     METADATA
       "qml_geometrie" "L"
       "qml_felder" "typ"
@@ -238,6 +243,19 @@
   CLASS
     NAME "Sonstiges Nutzungsrecht"
     EXPRESSION (([typ] = 9999))
+    METADATA
+      "qml_geometrie" "L"
+      "qml_felder" "typ"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      COLOR 0 0 0
+      WIDTH 0.010
+    END
+  END
+  CLASS
+    NAME "Typ nicht definiert"
+    EXPRESSION (('[typ]' eq ''))
     METADATA
       "qml_geometrie" "L"
       "qml_felder" "typ"
@@ -316,7 +334,7 @@
   END
   CLASS
     NAME "GehFahrrecht"
-    EXPRESSION (([typ] = 3000) or ([typ] = 10002000) or ([typ]= array(1000, 2000) ) or ([typ]= array(2000, 1000) ))
+    EXPRESSION (([typ] = 3000) or ([typ] = 10002000))
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "typ"
@@ -329,7 +347,7 @@
   END
   CLASS
     NAME "GehLeitungsrecht"
-    EXPRESSION (([typ] = 4100) or ([typ] = 10004000) or ([typ]= array(1000, 4000) ) or ([typ]= array(4000, 1000) ))
+    EXPRESSION (([typ] = 4100) or ([typ] = 10004000))
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "typ"
@@ -342,7 +360,7 @@
   END
   CLASS
     NAME "FahrLeitungsrecht"
-    EXPRESSION (([typ] = 4200) or ([typ] = 20004000) or ([typ]= array(2000, 4000) ) or ([typ]= array(4000, 2000) ))
+    EXPRESSION (([typ] = 4200) or ([typ] = 20004000))
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "typ"
@@ -355,7 +373,7 @@
   END
   CLASS
     NAME "GehFahrLeitungsrecht"
-    EXPRESSION (([typ] = 5000) or ([typ] = 100020004000) or ([typ]= array(1000, 2000, 4000)) or ([typ]= array(1000, 4000, 2000)) or ([typ]= array(2000, 1000, 4000)) or ([typ]= array(2000, 4000, 1000)) or ([typ]= array(4000, 1000, 2000)) or ([typ]= array(4000, 2000, 1000)))
+    EXPRESSION (([typ] = 5000) or ([typ] = 100020004000))
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "typ"
@@ -420,7 +438,7 @@
   END
   CLASS
     NAME "GehFahrrecht"
-    EXPRESSION (([typ] = 3000) or ([typ] = 10002000) or ([typ]= array(1000, 2000) ) or ([typ]= array(2000, 1000) ))
+    EXPRESSION (([typ] = 3000) or ([typ] = 10002000))
     METADATA
       "qml_geometrie" "L"
       "qml_felder" "typ"
@@ -446,7 +464,7 @@
   END
   CLASS
     NAME "GehLeitungsrecht"
-    EXPRESSION (([typ] = 4100) or ([typ] = 10004000) or ([typ]= array(1000, 4000) ) or ([typ]= array(4000, 1000) ))
+    EXPRESSION (([typ] = 4100) or ([typ] = 10004000))
     METADATA
       "qml_geometrie" "L"
       "qml_felder" "typ"
@@ -459,7 +477,7 @@
   END
   CLASS
     NAME "FahrLeitungsrecht"
-    EXPRESSION (([typ] = 4200) or ([typ] = 20004000) or ([typ]= array(2000, 4000) ) or ([typ]= array(4000, 2000) ))
+    EXPRESSION (([typ] = 4200) or ([typ] = 20004000))
     METADATA
       "qml_geometrie" "L"
       "qml_felder" "typ"
@@ -472,7 +490,7 @@
   END
   CLASS
     NAME "GehFahrLeitungsrecht"
-    EXPRESSION (([typ] = 5000) or ([typ] = 100020004000) or ([typ]= array(1000, 2000, 4000)) or ([typ]= array(1000, 4000, 2000)) or ([typ]= array(2000, 1000, 4000)) or ([typ]= array(2000, 4000, 1000)) or ([typ]= array(4000, 1000, 2000)) or ([typ]= array(4000, 2000, 1000)))
+    EXPRESSION (([typ] = 5000) or ([typ] = 100020004000))
     METADATA
       "qml_geometrie" "L"
       "qml_felder" "typ"
@@ -493,6 +511,19 @@
     END
     STYLE
       COLOR 255 217 47
+      WIDTH 1.000
+    END
+  END
+  CLASS
+    NAME "Typ nicht definiert"
+    EXPRESSION (('[typ]' eq ''))
+    METADATA
+      "qml_geometrie" "L"
+      "qml_felder" "typ"
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      COLOR 255 0 0
       WIDTH 1.000
     END
   END

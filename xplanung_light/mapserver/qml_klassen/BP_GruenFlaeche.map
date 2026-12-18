@@ -6,7 +6,7 @@
 
   CLASS
     NAME "davon privat"
-    EXPRESSION (( [nutzungsform] =1000))
+    EXPRESSION (([nutzungsform] =1000))
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "nutzungsform"
@@ -90,5 +90,19 @@
       COLOR 255 0 0
       OUTLINECOLOR 35 35 35
       SIZE 8.000
+    END
+  END
+  CLASS
+    NAME "davon Zweckbestimmung nicht definiert"
+    EXPRESSION (('[allgemein]' eq '') and ('[allgemein]' eq ''))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "allgemein"
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      COLOR 255 0 0
+      OUTLINECOLOR 255 0 0
+      WIDTH 0.500
     END
   END

@@ -12,7 +12,6 @@
       "qml_sizeunits" "METERS"
     END
     STYLE
-      COLOR 0 0 255
       OUTLINECOLOR 35 35 35
       WIDTH 2.000
     END
