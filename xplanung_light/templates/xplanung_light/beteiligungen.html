@@ -7,6 +7,20 @@
 {% block content %}
 <!-- add boostrap form css - if wished -->
 {% load django_bootstrap5 %}
+{% if markers %}
+{# Die Kartenansicht samt Umschaltung erscheint nur, wenn die View die #}
+{# Geltungsbereiche als Klickflaechen mitliefert (BeteiligungenListView). #}
+{# Die TÖB-Liste nutzt dieselbe Vorlage und bleibt ohne markers unveraendert. #}
+{{ markers|json_script:"markers-data" }}
+{% leaflet_css plugins="ALL" %}
+{% leaflet_js plugins="ALL" %}
+{# Umschaltung zwischen Listen- und Kartenansicht #}
+<div class="btn-group mb-3" role="group" aria-label="Ansicht der Beteiligungsverfahren umschalten">
+    <button type="button" class="btn btn-primary" id="beteiligungen_ansicht_liste" aria-pressed="true">Liste</button>
+    <button type="button" class="btn btn-outline-primary" id="beteiligungen_ansicht_karte" aria-pressed="false">Karte</button>
+</div>
+{% endif %}
+<div id="beteiligungen_liste">
 <!-- https://stackoverflow.com/questions/44572682/dynamically-set-per-page-in-django-tables2 -->
 {% render_table table %}
 {% comment "Optionaler Hinweis" %}
@@ -25,5 +39,106 @@ Plan mit zwei laufenden Verfahren ist ein Punkt auf der Karte, aber zwei Zeilen 
 einen Punkt; Punkte, die auf dem Schirm weniger als 20 Pixel auseinanderliegen, fasst die
 Karte zu einem Symbol zusammen — die Ziffer darin ist die Zahl der Pläne in diesem Bündel.
 Weit herausgezoomt erscheinen deshalb weniger Punkte, als hier Verfahren laufen.</small></p>
+{% endif %}
+</div>
+{% if markers %}
+<div id="beteiligungen_karte" hidden>
+    {# csp_nonce leer: ohne django-csp wuerde django-leaflet (ab 0.34) sonst #}
+    {# nonce="None" ausgeben; auf dieser Seite darf "None" nicht erscheinen. #}
+    {% leaflet_map "beteiligungen_list_map" callback="window.map_init_beteiligungen" csp_nonce="" %}
+</div>
+<script>
+var mapGlobal = null;
+var clickLayer = null;
+var fitted = false;
+// Ausweichblick, wenn die Liste keine Treffer mit Geometrie hat
+var fallbackBounds = [[48.9, 5.8], [51.1, 8.7]];
+
+function map_init_beteiligungen (map, options) {
+    mapGlobal = map;
+    var layerControl = L.control.layers().addTo(map);
+    {% for base_layer in further_base_layers %}
+    var {{ base_layer.name }} = L.tileLayer.wms('{{ base_layer.url }}', {
+                layers: '{{ base_layer.layer_name }}',
+                format: 'image/png',
+                maxZoom: 20,
+                transparent: true,
+                attribution: '{{ base_layer.attribution }}',
+    }).addTo(mapGlobal);
+    layerControl.addBaseLayer({{ base_layer.name }}, "{{ base_layer.title }}");
+    {% endfor %}
+    {% for overlay_layer in overlay_layers %}
+    var {{ overlay_layer.name }} = L.tileLayer.wms('{{ overlay_layer.url }}', {
+                layers: '{{ overlay_layer.layer_name }}',
+                format: 'image/png',
+                maxZoom: 20,
+                transparent: true,
+                attribution: '{{ overlay_layer.attribution }}',
+    });
+    layerControl.addOverlay({{ overlay_layer.name }}, "{{ overlay_layer.title }}");
+    {% endfor %}
+    // Die laufenden Verfahren selbst: der WMS-Dienst des MapServers, also mit
+    // denselben Symbolen (Schraffuren je Planart), die auch in externen
+    // Fachprogrammen erscheinen
+    var offenlagen = L.tileLayer.wms('{% url "beteiligungen-map" %}', {
+                layers: 'offenlagen',
+                format: 'image/png',
+                maxZoom: 20,
+                transparent: true,
+                attribution: 'Darstellung: MapServer xplanung_light',
+    }).addTo(mapGlobal);
+    layerControl.addOverlay(offenlagen, "Bauleitpläne im Verfahren");
+    // Unsichtbare Flächen über den MapServer-Symbolen: ein Klick auf ein
+    // Verfahren öffnet dessen öffentliche Seite in einem neuen Fenster
+    const data = document.getElementById("markers-data");
+    const markers = JSON.parse(data.textContent);
+    clickLayer = L.geoJSON(markers, {
+        style: {stroke: false, fillColor: "#0000ff", fillOpacity: 0, opacity: 0},
+        className: "beteiligungen-klickflaeche",
+        onEachFeature: function (feature, layer) {
+            layer.on("click", function () {
+                window.open("/" + feature.properties.plantyp + "/" + feature.properties.pk + "/", "_blank");
+            });
+        }
+    }).addTo(mapGlobal);
+}
+
+// Die Karte liegt anfangs verborgen; Leaflet misst dann keine Breite. Beim
+// ersten Umschalten bekommt sie daher ihren Ausschnitt: die Umhuellende
+// aller gespeicherten Geltungsbereiche, sodass jeder Treffer der Liste auf
+// dem Schirm ist. Die passende Zoomstufe richtet sich nach der
+// Browsergroesse; ohne Treffer bleibt der Blick auf das Bundesland.
+(function () {
+    var knopfListe = document.getElementById("beteiligungen_ansicht_liste");
+    var knopfKarte = document.getElementById("beteiligungen_ansicht_karte");
+    var bereichListe = document.getElementById("beteiligungen_liste");
+    var bereichKarte = document.getElementById("beteiligungen_karte");
+    function ansicht(zeigeKarte) {
+        bereichListe.hidden = zeigeKarte;
+        bereichKarte.hidden = !zeigeKarte;
+        knopfListe.classList.toggle("btn-primary", !zeigeKarte);
+        knopfListe.classList.toggle("btn-outline-primary", zeigeKarte);
+        knopfListe.setAttribute("aria-pressed", String(!zeigeKarte));
+        knopfKarte.classList.toggle("btn-primary", zeigeKarte);
+        knopfKarte.classList.toggle("btn-outline-primary", !zeigeKarte);
+        knopfKarte.setAttribute("aria-pressed", String(zeigeKarte));
+        if (zeigeKarte && mapGlobal && !fitted) {
+            mapGlobal.invalidateSize();
+            fitted = true;
+            // Der vorgegebene Geltungsbereich (ganz Deutschland) wuerde das
+            // Einpassen an den Raendern verschieben
+            mapGlobal.setMaxBounds(null);
+            if (clickLayer && clickLayer.getBounds().isValid()) {
+                mapGlobal.fitBounds(clickLayer.getBounds(),
+                                    {padding: [30, 30], animate: false});
+            } else {
+                mapGlobal.fitBounds(fallbackBounds, {padding: [10, 10], animate: false});
+            }
+        }
+    }
+    knopfListe.addEventListener("click", function () { ansicht(false); });
+    knopfKarte.addEventListener("click", function () { ansicht(true); });
+})();
+</script>
 {% endif %}
 {% endblock %}
