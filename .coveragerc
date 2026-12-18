@@ -2,6 +2,7 @@
 # Schließt Verzeichnisse bereits bei der Aufzeichnung aus
 omit =
     .venv/*
+    docs/*
     */migrations/*
     */tests/*
     manage.py
