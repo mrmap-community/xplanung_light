@@ -78,6 +78,22 @@ QML_SYMBOLSET_PFAD = os.path.join(QML_KLASSEN_DIR, "symbole_qml.sym")
 # Textes im Helper waere eine zweite Behauptung ueber die Darstellung.
 QML_GRUND_DATEI = "_grund"
 
+# SLD-Dateien des Stils "qmlsld": erzeugt von mapserver/qml_sld/qml2sld.py mit
+# QGIS' eigenem SLD-Export aus denselben QML-Zeichenvorschriften des
+# xplan-reader wie beim "qml"-Stil. Wie dort liegen die Dateien im Repo, zur
+# Laufzeit wird kein QGIS gebraucht.
+QML_SLD_DIR = os.path.normpath(os.path.join(
+    os.path.dirname(os.path.abspath(__file__)),
+    "../mapserver/qml_sld"))
+# Kopien mit Laufzeitschutz (siehe qmlsld_fuer_mapfile), analog zum
+# SLD-Ordner des "sld"-Stils unter MEDIA_ROOT
+QML_SLD_VERZEICHNIS = "ows_qmlsldcache"
+# QGIS fuehrt die SLD-Dateien nach dem Vorbild der QML-Namen
+# "Objektart_Geometrie"; der Anhang entscheidet, welche Datei zu einer Ebene
+# gehoert (dieselbe Objektart kann in einem Plan flaechig, in einem anderen
+# linienhaft vorkommen — siehe _klasse_zur_ebene)
+QML_SLD_ANHANG = {"POLYGON": "Flaeche", "LINE": "Linie", "POINT": "Punkt"}
+
 SLD_NS = "{http://www.opengis.net/sld}"
 
 
@@ -312,6 +328,113 @@ def sld_fuer_mapfile(sld_pfad=SLD_PFAD, beschriftete_ebenen=frozenset()):
     except Exception:
         logger.warning("SLD-Zusammenfassung fehlgeschlagen, Original "
                        "wird verwendet", exc_info=True)
+        return sld_pfad
+
+
+def qmlsld_datei_fuer(ebenenname, typ, ordner=QML_SLD_DIR):
+    """Pfad der QGIS-SLD-Datei einer Ebene, None wenn der Export keine fuehrt.
+
+    Dateien heissen wie das QML-Vorbild ``Objektart_Geometrie`` (Anhang aus
+    QML_SLD_ANHANG); ohne Treffer wird die Namenserweiterung allein versucht.
+    Der Ebenenname kommt aus dem GML — dieselbe Pfad-Pruefung wie bei
+    _klassen_datei."""
+    if not ebenenname or any(t in ebenenname for t in ("/", "\\", "..", "\x00")):
+        return None
+    anhang = QML_SLD_ANHANG.get(typ)
+    for dateiname in (n for n in (
+            "%s_%s.sld" % (ebenenname, anhang) if anhang else None,
+            "%s.sld" % ebenenname) if n):
+        pfad = os.path.join(ordner, dateiname)
+        if os.path.isfile(pfad):
+            return pfad
+    return None
+
+
+def qmlsld_fuer_mapfile(sld_pfad, ebenenname, felder):
+    """Pfad einer Kopie des QGIS-SLD, die MapServer an den echten Daten annimmt.
+
+    Das eingecheckte SLD stammt unveraendert aus dem QGIS-Export; zwei Dinge
+    kann es nicht mitbringen, weil sie von den Daten des aufgerufenen Plans
+    bzw. vom Auslieferungsort abhaengen:
+
+    1) Regeln, deren ``ogc:PropertyName`` eine Spalte nennt, die die Ebene
+       nicht fuehrt, muessen raus. MapServer verwirft nicht etwa nur die
+       Regel, sondern entlaesst den ganzen Layer (``Invalid Field name:
+       nutzungsform``, gemessen MapServer 8.4 an BP_StrassenVerkehrsFlaeche
+       des Beispielplans) — dieselbe Voraussetzung, nach der die Stile
+       "mapfile" und "qml" ihre CLASS-Dateien vorauswaehlen
+       (siehe _klasse_zur_ebene).
+    2) Die ExternalGraphic-Verweise stehen relativ im SLD
+       (``symbole/sym_*.svg``), MapServer loest sie aber gegen den mappath
+       der Karte auf — der zeigt auf mapserver/sld/ (siehe KARTE_PFADE),
+       nicht in den Ordner dieser SLD. Ohne absolute Pfade findet kein
+       Planzeichen seine Datei; die Absolutheit ermoeglicht erst ein enges
+       VALIDATION-Muster (siehe _mapfile_stil_qmlsld).
+
+    Bearbeitet wird im Rohtext, nicht mit ElementTree: ein Umschreiben
+    verliert die Namespace-Deklarationen (aus ``xlink:`` wird ``ns0:``) und
+    MapServer weist das Ergebnis als "Invalid SLD document" zurueck
+    (gemessen). Ein leeres ``felder`` (unlesbare Quelle) entscheidet wie
+    ueberall gegen das Extra, nicht gegen den Layer — es bleibt alles
+    stehen. Liefert den Originalpfad, wenn nichts zu aendern war oder etwas
+    schiefging; der Dienst zeichnet dann mit dem unveraenderten SLD. Die
+    Kopie liegt, nach Content-Stempel benannt, unter
+    MEDIA_ROOT/ows_qmlsldcache."""
+    try:
+        with open(sld_pfad, "rb") as quell:
+            inhalt = quell.read()
+        text = inhalt.decode("utf-8")
+        entfernt = []
+        if felder:
+            def ohne_fremde(match):
+                block = match.group(0)
+                for spalte in re.findall(r"<(?:\w+:)?PropertyName>([^<]+)<",
+                                         block):
+                    if spalte.lower() not in felder:
+                        entfernt.append(spalte)
+                        return ""
+                return block
+            # Regeln sind nicht verschachtelt und der Export ist je Datei
+            # einheitlich vorformatiert; nicht-gierige Blocksuche ist die
+            # schonendste Form der Rohtextbearbeitung.
+            text = re.sub(r"[ \t]*<Rule>.*?</Rule>\s*", ohne_fremde, text,
+                          flags=re.S)
+        # Der Export schreibt die hrefs bereits mit Ordner ("symbole/sym_*.svg",
+        # --href-prefix); die Umwandlung haengt nur den Repo-Ordner davor.
+        umgeschrieben = [0]
+
+        def absolut(match):
+            wert = match.group(1)
+            if wert.startswith(("http://", "https://", "/")):
+                return match.group(0)
+            umgeschrieben[0] += 1
+            return 'xlink:href="%s"' % os.path.join(QML_SLD_DIR, wert)
+
+        text = re.sub(r'xlink:href="([^"]*)"', absolut, text)
+        if not entfernt and not umgeschrieben[0]:
+            return sld_pfad
+        # "v1;" saltet den Stempel: Kopien aus frueheren Fassungen der
+        # Aufbereitung duerfen nicht weiterverwendet werden
+        stempel = hashlib.sha1(
+            inhalt + b"|v1;|" + ebenenname.encode("utf-8") + b"|"
+            + ",".join(sorted(set(entfernt))).encode("utf-8")).hexdigest()[:16]
+        verzeichnis = os.path.join(str(settings.MEDIA_ROOT), QML_SLD_VERZEICHNIS)
+        os.makedirs(verzeichnis, exist_ok=True)
+        ziel = os.path.join(verzeichnis, "%s_%s.sld" % (
+            os.path.splitext(os.path.basename(sld_pfad))[0], stempel))
+        if not os.path.exists(ziel):
+            temporar = "%s.tmp%d" % (ziel, os.getpid())
+            with open(temporar, "w", encoding="utf-8") as datei:
+                datei.write(text)
+            os.replace(temporar, ziel)
+        if entfernt:
+            logger.info("%s: %d QGIS-SLD-Regel(n) ohne Spalte(n) %s entfallen",
+                        ebenenname, len(entfernt),
+                        ", ".join(sorted(set(entfernt))))
+        return ziel
+    except Exception:
+        logger.warning("QGIS-SLD-Aufbereitung fehlgeschlagen, Original wird "
+                       "verwendet", exc_info=True)
         return sld_pfad
 
 
@@ -1741,6 +1864,74 @@ def _mapfile_stil_qml(plan, ows_uri, kontext):
     return _setze_bloeche(mappyfile.dumps(map), layer_texte)
 
 
+def _mapfile_stil_qmlsld(plan, ows_uri, kontext):
+    """Zeichenvorschrift aus dem QGIS-eigenen SLD-Export der QML (Stil "qmlsld").
+
+    QGIS malt mit seinen QML selbst am genauesten — dieser Stil haelt fest,
+    was QGIS' eigener SLD-Export daraus macht (mapserver/qml_sld/), und
+    erspart damit dem Hand-Uebersetzer des "qml"-Stils die Details, die ihm
+    entgehen. Gemessen am Beispielplan Alt-Hamborn gegen das von QGIS mit
+    denselben QML gerenderte Referenzbild (1000x600 ueber dem vollen
+    Geltungsbereich): 56,8 % exakte Pixel bei mittlerer Farbdistanz 96,1,
+    der Hand-Konverter 42,1 % bei 123,7 — der Ausschlag kommt von Schraffuren
+    und verschachtelten Symbolizern, die er zu deckenden Vollflaechen macht
+    (BP_Bereich uebergoss dort die ganze Karte grau: 82 535 Pixel einer
+    Farbe, die QGIS nie malt).
+
+    Gegenueber dem "sld"-Stil sind zwei Laufzeit-Schutze noetig, beide
+    gemessen an MapServer 8.4 und beide in qmlsld_fuer_mapfile begruendet:
+    Regeln auf fehlende Spalten entlassen sonst die ganze Ebene, und die
+    relativ referenzierten SVG-Planzeichen brauchen absolute Pfade. Das
+    zugehoerige VALIDATION-Muster laesst gezielt nur die eingecheckten
+    Dateien des Planzeichen-Ordners durch — SLD kommen in diesem Stil
+    ausschliesslich aus dem Repo, niemals aus einem Nutzerrequest
+    (SLD/SLD_BODY wirft die View vorher aus). Objektarten, fuer die der
+    Export keine SLD fuehrt (leere Stile wie BP_GemeinschaftsanlagenZuordnung),
+    erscheinen nicht — der Dienst publiziert nur, was er zeichnen kann; die
+    Grunddarstellung des "qml"-Stils ist hier bewusst nicht nachgebaut."""
+    import copy
+
+    import mappyfile
+    map, layer_vorlage, ebenen, quell_pfad, extent = kontext
+    felder_pro_ebene = felder_aus_quelle(quell_pfad)
+    # Das VALIDATION-Muster prueft den rohen xlink:href-Wert und muss im
+    # WEB-Block des MAP stehen (ein Layer-VALIDATION wird dafuer nicht
+    # gelesen, gemessen 8.4). Anker ist der eingecheckte Planzeichen-Ordner.
+    map["web"]["validation"]["sld_external_graphic"] = (
+        r"^%s/symbole/[A-Za-z0-9_.\-/]+\.svg$" % re.escape(QML_SLD_DIR))
+    for ebenenname, typ, srid in ebenen:
+        sld_pfad = qmlsld_datei_fuer(ebenenname, typ)
+        if sld_pfad is None:
+            logger.info("%s: keine QGIS-SLD-Datei, Ebene wird nicht "
+                        "publiziert", ebenenname)
+            continue
+        felder = {f.lower() for f in felder_pro_ebene.get(ebenenname, ())}
+        kopie = qmlsld_fuer_mapfile(sld_pfad, ebenenname, felder)
+        with open(kopie, encoding="utf-8") as datei:
+            if "<Rule>" not in datei.read():
+                # Alle Regeln entfallen (nur die des "qml"-Stils bekannte
+                # Ursache: fehlende Spalten) — eine Ebene ohne jede Regel
+                # zeichnet nichts und waere nur Ballast in GetCapabilities.
+                logger.info("%s: alle Regeln der QGIS-SLD entfallen, Ebene "
+                            "wird nicht publiziert", ebenenname)
+                continue
+        layer = copy.deepcopy(layer_vorlage)
+        layer["name"] = ebenenname
+        layer["type"] = typ
+        layer["connection"] = quell_pfad
+        layer["data"] = ebenenname
+        layer["styleitem"] = "sld://" + kopie
+        layer["projection"] = ["init=epsg:%d" % srid]
+        layer["metadata"]["wms_title"] = ebenenname
+        # Geltungsbereich des Plans als Layer-Extent — Clients zoomen damit
+        # den Plan aus, nicht einzelne Objektarten
+        layer["metadata"]["wms_extent"] = _extent_in_projektion(extent, srid)
+        map["layers"].append(layer)
+    if not map["layers"]:
+        return None
+    return mappyfile.dumps(map)
+
+
 # Die umgesetzten Stile des Plan-OWS. Neue Zeichenvorschriften (z. B. QML aus
 # QGIS-Projekten) tragen sich hier ein und werden ueber die Einstellung
 # XPLANUNG_LIGHT_CONFIG['plan_ows_styles'] angeboten.
@@ -1748,6 +1939,7 @@ STIL_ERZEUGER = {
     "sld": _mapfile_stil_sld,
     "mapfile": _mapfile_stil_se_klassen,
     "qml": _mapfile_stil_qml,
+    "qmlsld": _mapfile_stil_qmlsld,
 }
 
 
