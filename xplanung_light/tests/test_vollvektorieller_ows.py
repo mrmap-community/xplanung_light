@@ -2,7 +2,7 @@
 """
 Tests des vollvektoriellen Plan-OWS (/bplan/<pk>/ows/, /fplan/<pk>/ows/).
 
-Was wird geprüft: Dass der Plan-OWS nur öffentliche, wirksame Pläne mit im
+Was wird geprüft: Dass der Plan-OWS nur öffentliche Pläne mit im
 Modell hinterlegtem XPlanung-GML bedient (dieselbe Objektberechtigung wie
 der Plan selbst, kein separater Anhang), dass GetCapabilities genau die
 Objektarten des GML listet, für die das mitgelieferte SLD eine
@@ -15,12 +15,15 @@ um die aktuellen Datenbank-Attribute (derselbe Stand wie die Proxy-Route
 /bplan/<pk>/xplan/), mit den mitgelieferten SLD-Dateien. Ein Plan ohne GML
 oder mit einem GML ohne zeichnetbare Objekte soll keinen leeren Dienst
 publizieren — Portale würden ihn sonst als nutzbare Karte anzeigen. Die
-Rechtekette (public-Plan, Wirksamkeit) darf nicht aufweichen.
+Rechtekette (public-Plan) darf nicht aufweichen. Auf Wirksamkeit prüft
+der Dienst bewusst nicht mehr (Ausdruckliche Entscheidung vom 21.12.2026):
+Auch Pläne vor dem Inkrafttretensdatum sollen als Vektordienst verfügbar
+sein; die Uebersichts-WMS der Kommune (Falle 5.2) bleiben davon unberührt.
 
 Erwartung: GetCapabilities nennt BP_BaugebietsTeilFlaeche und
 BP_StrassenVerkehrsFlaeche, aber weder BP_TextAbschnitt noch BP_Plan;
-ohne GML, ohne public oder ohne Wirksamkeit antwortet der Endpunkt mit 404;
-GetMap liefert ein PNG.
+ohne GML oder ohne public antwortet der Endpunkt mit 404, ohne
+Wirksamkeitsdatum bedient er; GetMap liefert ein PNG.
 """
 import datetime
 import os
@@ -97,7 +100,8 @@ class EbenenAusGmlTests(TestCase):
 
 
 class PlanOwsZugriffTests(TestCase):
-    """Der Endpunkt bedient nur öffentliche, wirksame Pläne mit GML."""
+    """Der Endpunkt bedient nur öffentliche Pläne mit GML — Wirksamkeit ist
+    keine Voraussetzung mehr (Entscheidung 21.12.2026)."""
 
     def tearDown(self):
         from django.conf import settings
@@ -117,11 +121,20 @@ class PlanOwsZugriffTests(TestCase):
             inkrafttretens_datum=datetime.date(2020, 1, 1))
         self.assertEqual(capabilities(self.client, plan).status_code, 404)
 
-    def test_404_wenn_plan_nicht_wirksam(self):
-        """Ohne Inkrafttretensdatum (Aufstellungsbeschluss-Plan) bleibt der
-        Dienst zu — wie im Kommune-OWS (Falle 5.2)."""
+    def test_dient_auch_ohne_wirksamkeit(self):
+        """Ohne Inkrafttretensdatum (Aufstellungsbeschluss-Plan) bedient der
+        Plan-OWS trotzdem — Ausdruckliche Entscheidung vom 21.12.2026: Der
+        Vektordienst eines Plans soll schon vor dem Inkrafttreten nutzbar
+        sein; an der Regel der Kommune-Uebersichts-WMS (Falle 5.2: nur
+        wirksame Plaene) aendert das nichts. Erwartung: 200 mit denselben
+        Layern wie beim wirksamen Plan."""
         plan = plan_mit_gml(wirksam=False)
-        self.assertEqual(capabilities(self.client, plan).status_code, 404)
+        antwort = capabilities(self.client, plan)
+        self.assertEqual(antwort.status_code, 200,
+                         antwort.content[:500].decode(errors="replace"))
+        inhalt = antwort.content.decode()
+        self.assertIn("BP_BaugebietsTeilFlaeche", inhalt)
+        self.assertIn("BP_StrassenVerkehrsFlaeche", inhalt)
 
     def test_404_wenn_plan_nicht_public(self):
         """Anonyme sehen den Vektordienst eines nicht öffentlichen Plans
@@ -181,17 +194,21 @@ class PlanOwsZugriffTests(TestCase):
         self.assertNotIn(reverse("bplan-ows", kwargs={"pk": ohne.pk}),
                          antwort.content.decode())
 
-    def test_detailseite_ohne_link_ohne_wirksamkeit(self):
+    def test_detailseite_verlinkt_auch_ohne_wirksamkeit(self):
         """Was: Plan mit GML, aber ohne inkrafttretens_datum. Warum: der
-        Endpunkt antwortet fuer nicht wirksame Plaene mit 404 — die
-        Detailseite darf dann nicht auf ihn verlinken (Alt-Hamborn-Fall:
-        Link sichtbar, Dienst 404). Erwartung: kein bplan-ows-Link."""
+        Endpunkt bedient nicht wirksame Plaene jetzt bewusst
+        (Entscheidung 21.12.2026) — Detailseiten-Link und Endpunkt muessen
+        dieselbe Regel tragen, damit der Buergertipp nie auf einen 404 laeuft
+        (der fruehere Alt-Hamborn-Fall waere jetzt der Umkehrfall: Dienst
+        da, Link weg). Erwartung: bplan-ows-Link sichtbar, und der verlinkte
+        Endpunkt antwortet tatsaechlich 200."""
         from django.urls import reverse
         plan = plan_mit_gml(wirksam=False)
         antwort = self.client.get(reverse("bplan-detail", kwargs={"pk": plan.pk}))
         self.assertEqual(antwort.status_code, 200)
-        self.assertNotIn(reverse("bplan-ows", kwargs={"pk": plan.pk}),
-                         antwort.content.decode())
+        self.assertIn(reverse("bplan-ows", kwargs={"pk": plan.pk}),
+                      antwort.content.decode())
+        self.assertEqual(capabilities(self.client, plan).status_code, 200)
 
     def test_getmap_ohne_styles_parameter(self):
         """Clients wie Leaflet senden STYLES= (leer), was parse_qs schluckt —
@@ -969,8 +986,9 @@ class StilwahlTests(TestCase):
         Warum: die Seite haengt ihren WMS-Link an ows_verfuegbar_fuer_plan(),
         der die Stil-Registry nicht kannte — die Buergerin sieht dann einen
         WMS-Dienst, der beim Klick 404 gibt (derselbe Alt-Hamborn-Fehler, den
-        test_detailseite_ohne_link_ohne_wirksamkeit fuer das Datum schliesst,
-        hier ueber die Zeichenvorschrift). Erwartung: kein bplan-ows-Link."""
+        die GML-Pruefung in ows_verfuegbar_fuer_plan schon beim fehlenden
+        GML schliesst, hier ueber die Zeichenvorschrift). Erwartung: kein
+        bplan-ows-Link."""
         from django.conf import settings
         from django.urls import reverse
         config = dict(settings.XPLANUNG_LIGHT_CONFIG)

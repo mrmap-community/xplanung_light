@@ -137,10 +137,13 @@ class XPlanungImportTests(TestCase):
             (bzw. es nicht führt).
 
         Warum:
-            Der vollvektorielle Plan-OWS zeichnet nur wirksame Plaene
-            (views/vollvektoriell.py). Uebernimmt der Import das Datum nicht
-            aus dem GML, bleibt jeder importierte Plan dafuer 404 — beim
-            Beispiel Alt-Hamborn (Namespace 5.2) genau dieser Fall.
+            Das Inkrafttretensdatum steuert die Sichtbarkeit in den
+            Kommune-Uebersichts-WMS (Falle 5.2: nur wirksame Plaene) und die
+            Datumsanzeige — der vollvektorielle Plan-OWS zeichnet Plaene
+            dagegen auch ohne Datum (Entscheidung vom 21.12.2026).
+            Uebernimmt der Import das Datum nicht aus dem GML, fehlt es
+            ueberall sonst — beim Beispiel Alt-Hamborn (Namespace 5.2) genau
+            dieser Fall.
 
         Erwartung:
             Mit Element steht inkrafttretens_datum auf dem Datum, ohne
