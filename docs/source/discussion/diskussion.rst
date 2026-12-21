@@ -9,7 +9,7 @@ Rendering der vollvektoriellen Pläne
 Hintergrundinformationen
 ^^^^^^^^^^^^^^^^^^^^^^^^
 
-Aktuell werden vollvektorielle Pläne nicht visualisiert. Um diese Pläne halbwegs ordentlich
+Aktuell werden vollvektorielle Pläne nur rudimentär visualisiert. Um diese Pläne halbwegs ordentlich
 darstellen zu können, muss man eine einheitliche Zeichenvorschrift haben.
 Diese liegt derzeit nicht vor. 
 
@@ -95,7 +95,7 @@ Lokale Ablage der SLDs aus der GDI-DE-Registry
 
 .. warning::
 
-   Zwei Fallen beim ``STYLEITEM "sld://"`` (MapServer 8.4):
+   Zwei Probleme bei ``STYLEITEM "sld://"`` (MapServer 8.4):
 
    1. **Layer-Auswahl über den NamedLayer-Namen.** MapServer wählt den
       ``<sld:NamedLayer>`` dessen ``<sld:Name>`` dem Layernamen entspricht;
@@ -151,12 +151,8 @@ und in der Kopfzeile des Konverters):
 * SE-Strichbreiten stehen in Metern und wären im WMS in 25832 unsichtbar;
   sie werden auf 1..10 px begrenzt.
 
-Darstellung des Mapserver WMS in QGIS
-"""""""""""""""""""""""""""""""""""""
-.. image:: ../media/xplan_wms_mapserver_sld.png
-
-Varianten
-"""""""""
+Implementierte Darstellungsvarianten
+""""""""""""""""""""""""""""""""""""
 
 In XPlanung-light sind aktuell vier verschiedene Varianten implementiert um die vollvektoriellen XPlan-Dokumente
 über eine WMS-Schnittstelle objektartensepariert zu visualisieren:
@@ -186,14 +182,32 @@ In XPlanung-light sind aktuell vier verschiedene Varianten implementiert um die 
       F -->J["{bplan|fplan}/{id}/ows/qmlsld/?"]
   end
  
+Beispielbilder
+++++++++++++++
+
+Hier die Darstellung eines FNP aus Wuppertal (XPlanung 5.2) über die verschiedenen Renderverfahren
+
+1. sld (se2sld)
+
+  .. image:: ../media/sld.png
+
+2. mapfile (se2mapfile)
+
+  .. image:: ../media/mapfile.png
+
+3. qml (qml2mapfile)
+
+  .. image:: ../media/qml.png
+
+4. qmlsld (qml2sld)
+
+  .. image:: ../media/qmlsld.png
+
 
 Weitere Hinweise
 """"""""""""""""
 
-* Transformation der xml-Files aus dem XPlanBox-Projekt nach SLD — im Repo
-  mitgeliefert: ``xplanung_light/mapserver/sld/se_nach_sld.py`` (eigener
-  Konverter; die qml-Files des XPlan-Reader koennen damit nicht gewandelt
-  werden, fuer einen SE-Parser kam **Geostyler-cli** https://github.com/geostyler/geostyler-cli
-  nicht in Frage — er beherrscht SE 1.1 nicht)
+* Für einen SE-Parser kam **Geostyler-cli** https://github.com/geostyler/geostyler-cli
+  nicht in Frage — er beherrscht SE 1.1 nicht
 
-* Definition eigener Styles für die jeweiligen Layer - das sind sehr viele ;-)
+* Optional: Definition eigener Styles für die jeweiligen Layer - das sind sehr viele ;-)

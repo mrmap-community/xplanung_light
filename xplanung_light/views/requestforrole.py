@@ -177,6 +177,9 @@ class RequestForRoleAdminListView(ExtentUserOrgaInfo, LoginRequiredMixin, Single
                 .values('history_date')[:1]
             )
         ).order_by('-last_changed')
+        # wenn man die historischen Einträge haben will - also alles was schon abgearbeitet wurde
+        # es ist besser, dass in einem eigenen View zu bauen!
+        # base_qs = RequestForRole.history.all().order_by('-history_date')
 
         if self.request.user.is_superuser:
             qs = base_qs

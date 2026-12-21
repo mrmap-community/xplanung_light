@@ -418,7 +418,8 @@ def qmlsld_fuer_mapfile(sld_pfad, ebenenname, felder):
         stempel = hashlib.sha1(
             inhalt + b"|v1;|" + ebenenname.encode("utf-8") + b"|"
             + ",".join(sorted(set(entfernt))).encode("utf-8")).hexdigest()[:16]
-        verzeichnis = os.path.join(str(settings.MEDIA_ROOT), QML_SLD_VERZEICHNIS)
+        verzeichnis = os.path.join(
+            str(settings.MEDIA_ROOT), QML_SLD_VERZEICHNIS)
         os.makedirs(verzeichnis, exist_ok=True)
         ziel = os.path.join(verzeichnis, "%s_%s.sld" % (
             os.path.splitext(os.path.basename(sld_pfad))[0], stempel))
@@ -812,8 +813,8 @@ def ows_verfuegbar_fuer_plan(plan):
         # verlinken, den es beim Klick nicht gibt. Derselbe Alt-Hamborn-
         # Fehler wie beim fehlenden Datum, hier ueber die Zeichenvorschrift.
         return False
-    if not plan_wirksam(plan):
-        return False
+    # if not plan_wirksam(plan):
+    #    return False
     datei = gml_datei_fuer_plan(plan)
     if datei is None:
         return False
@@ -838,7 +839,8 @@ _VORLAGEN_PUFFER = {}
 def _vorlagen_laden():
     """[(MAP-dict, Layer-Vorlage-dict)] aus den Template-Dateien, gecacht."""
     dateien = ("map_plan_vollvektoriell.map", "layer_obj_vollvektoriell.map")
-    stempel = tuple(os.path.getmtime(os.path.join(TEMPLAT_DIR, d)) for d in dateien)
+    stempel = tuple(os.path.getmtime(os.path.join(TEMPLAT_DIR, d))
+                    for d in dateien)
     if _VORLAGEN_PUFFER.get("stempel") != stempel:
         import mappyfile
         mit_inhalten = {}
@@ -1857,7 +1859,8 @@ def _mapfile_stil_qml(plan, ows_uri, kontext):
             layer["sizeunits"] = einheit
             layer["metadata"]["wms_title"] = (
                 ebenenname if lauf == 0 else "%s (Kartenmasse)" % ebenenname)
-            layer["metadata"]["wms_extent"] = _extent_in_projektion(extent, srid)
+            layer["metadata"]["wms_extent"] = _extent_in_projektion(
+                extent, srid)
             layer_texte.append(_layer_text(mappyfile, layer, klassen_texte))
     if not layer_texte:
         return None

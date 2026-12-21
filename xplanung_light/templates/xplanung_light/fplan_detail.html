@@ -192,6 +192,19 @@
       <th scope="row">XPlan-ZIP-Archiv V {% if fplan.xplan_gml_version %}{{ fplan.xplan_gml_version }}{% else %}6.0{% endif %}</th>
       <td><a href="{% url 'fplan-export-xplan-raster-6-zip' pk=fplan.id %}">ZIP-Archiv herunterladen</a></td>
     </tr>
+    {% if plan_wfs_url or plan_wms_url %}
+    <tr>
+      <th scope="row">OGC Interfaces (vektoriell)</th>
+      <td>
+      {% if plan_wms_url %}
+        <a href="{{ plan_wms_url }}">WMS-Dienst</a> — zeichnet die Objektarten des XPlanung-GML nach der XPlan-Zeichenvorschrift<br>
+      {% endif %}
+      {% if plan_wfs_url %}
+        <a href="{{ plan_wfs_url }}">WFS-Dienst</a> — Vektordatenzugriff auf die Objektarten des XPlan-GML
+      {% endif %}
+      </td>
+    </tr>
+    {% endif %}
     <tr>
       <th scope="row">Geo-Metadaten (ISO19139)</th>
       <td><a href="{% url 'fplan-export-iso19139' pk=fplan.id %}">GML herunterladen</a></td>

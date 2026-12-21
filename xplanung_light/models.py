@@ -4,11 +4,14 @@ from django.utils import timezone
 from django.contrib.auth.models import User
 import uuid
 import os
+import tempfile
+import json
 from simple_history.models import HistoricalRecords, HistoricForeignKey
 from django.contrib.gis.db import models
 from django.contrib.gis.db.models.functions import Envelope
 from django.contrib.gis.gdal.raster.source import GDALRaster
 from django.contrib.gis.gdal import SpatialReference
+from django.contrib.gis.gdal import datasource
 from xplanung_light.helper.geometrie import ohne_tiefenachse
 from xplanung_light.helper.plan_kennung import nummer_ist_kennung, erzeuge_kennung, kennung_ist_belegt
 from django.core.files import File
@@ -525,6 +528,33 @@ Achtung neu: https://xleitstelle.de/releases/objektartenkatalog_6_1
 2025-04-01
 """
 
+"""
+Wir brauchen eine Funktion, die uns Metadaten aus den XPlan-GML Dateien extrahiert - hierüber können wir filtern,
+ob die Pläne vollvektoriell sind oder nicht.
+"""
+
+
+def extract_gml_metadata_from_string(gml_content: str) -> list[dict]:
+    with tempfile.TemporaryDirectory() as tmp_dir:
+        gml_path = os.path.join(tmp_dir, "xplan.gml")
+        with open(gml_path, "w", encoding="utf-8") as f:
+            f.write(gml_content)
+        ds = datasource.DataSource(gml_path)
+        metadata = []
+        for layer in ds:
+            try:
+                geom_type = layer.geom_type.name
+            except:
+                geom_type = None
+            metadata.append({
+                "layer_name": layer.name,
+                "feature_count": len(layer),
+                "geometry_type": geom_type,
+            })
+        # Explicitly release DataSource before TemporaryDirectory cleans up files
+        del ds
+        return metadata
+
 
 class XPlan(GenericMetadata):
 
@@ -582,6 +612,10 @@ class XPlan(GenericMetadata):
         null=True, blank=True, verbose_name="XPlan GML-Dokument", help_text="")
     xplan_gml_version = models.CharField(
         null=True, blank=True, max_length=5, verbose_name='XPlan GML-Dokument Version', help_text='')
+    # Neues Feld um Informationen hinsichtlich vorhandener Objektarten und -zahlen abzulegen. In Zukunft ggf. über Relationen umsetzen.
+    # Hängt von der Performance ab.
+    xplan_gml_metadata = models.JSONField(
+        default=list, blank=True, verbose_name="Metadaten zum XPlan GML-Dokument", help_text="")
     public = models.BooleanField(null=False, blank=False, default=False, verbose_name="Plan öffentlich verfügbar",
                                  help_text="Gibt an, ob Informationen zum Plan über die frei verfügbaren Schnittstellen publiziert werden.")
 
@@ -600,8 +634,23 @@ class XPlan(GenericMetadata):
 
         Nicht erfasst, weil ohne save(): `loaddata`, `.update()`, `.bulk_create()`.
         Darum sind die Beispieldaten in fixtures/fplan.json selbst 2d.
+
+        Zusätzlich werden die Geometrie-Metadaten aus dem GML in ein JSONField geschrieben.
+        Damit lässt sich im Anschluss filtern uns selektieren (Dashboards/Statistiken/Views)
         """
         self.geltungsbereich = ohne_tiefenachse(self.geltungsbereich)
+
+        if self.xplan_gml:
+            self.xplan_gml_metadata = extract_gml_metadata_from_string(
+                self.xplan_gml)
+        else:
+            self.xplan_gml_metadata = []
+        if "update_fields" in kwargs and kwargs["update_fields"] is not None:
+            update_fields = set(kwargs["update_fields"])
+            if "xplan_gml" in update_fields:
+                update_fields.add("xplan_gml_metadata")
+                kwargs["update_fields"] = list(update_fields)
+
         super().save(*args, **kwargs)
 
     class Meta:

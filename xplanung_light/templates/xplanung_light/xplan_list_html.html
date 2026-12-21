@@ -9,7 +9,7 @@
 <!-- Template für die HTML_Rückgabe der GetFeatureInfo Operation der Plan-WMS -->
 {% for plan in fplan_list.qs %}
 <center>
-<h3>Flächennutzungsplan <b>"{{ plan.name }}"</b> ({{ plan.id }})</h3>
+<h3>Flächennutzungsplan <b>"{{ plan.name }}"</b> (<a href="{% url 'fplan-detail' pk=plan.id %}" target="_blank">{{ plan.id }}</a>)</h3>
 </center>
 <center>
 {% for gemeinde in plan.gemeinde.all %}
@@ -183,6 +183,19 @@
       <th scope="row">XPlan-ZIP-Archiv V {% if plan.xplan_gml_version %}{{ plan.xplan_gml_version }}{% else %}6.0{% endif %}</th>
       <td><a href="{% url 'fplan-export-xplan-raster-6-zip' pk=plan.id %}">ZIP-Archiv herunterladen</a></td>
     </tr>
+    {% if plan_wfs_url or plan_wms_url %}
+    <tr>
+      <td>
+      <th scope="row">Vollvektorieller Plan</th>
+      {% if plan_wms_url %}
+        <a href="{{ plan_wms_url }}">WMS-Dienst des Plans</a> — zeichnet die Objektarten des XPlanung-GML nach der XPlan-Zeichenvorschrift<br>
+      {% endif %}
+      {% if plan_wfs_url %}
+        <a href="{{ plan_wfs_url }}">WFS-Dienst des Plans</a> — Vektordatenzugriff auf die Objektarten des XPlan-GML
+      {% endif %}
+      </td>
+    </tr>
+    {% endif %}
     <tr>
       <th scope="row">Geo-Metadaten (ISO19139)</th>
       <td><a href="{% url 'fplan-export-iso19139' pk=plan.id %}">GML herunterladen</a></td>
@@ -194,7 +207,7 @@
 <hr>
 {%for plan in bplan_list.qs %}
 <center>
-<h3>Bebauungsplan <b>"{{ plan.name }}"</b> ({{ plan.id }})</h3>
+<h3>Bebauungsplan <b>"{{ plan.name }}"</b> (<a href="{% url 'bplan-detail' pk=plan.id %}" target="_blank">{{ plan.id }}</a>)</h3>
 </center>
 <center>
 {% for gemeinde in plan.gemeinde.all %}
@@ -380,6 +393,19 @@
       <th scope="row">XPlan-ZIP-Archiv V {% if plan.xplan_gml_version %}{{ plan.xplan_gml_version }}{% else %}6.0{% endif %}</th>
       <td><a href="{% url 'bplan-export-xplan-raster-6-zip' pk=plan.id %}">ZIP-Archiv herunterladen</a></td>
     </tr>
+    {% if plan_wfs_url or plan_wms_url %}
+    <tr>
+      <td>
+      <th scope="row">Vollvektorieller Plan</th>
+      {% if plan_wms_url %}
+        <a href="{{ plan_wms_url }}">WMS-Dienst des Plans</a> — zeichnet die Objektarten des XPlanung-GML nach der XPlan-Zeichenvorschrift<br>
+      {% endif %}
+      {% if plan_wfs_url %}
+        <a href="{{ plan_wfs_url }}">WFS-Dienst des Plans</a> — Vektordatenzugriff auf die Objektarten des XPlan-GML
+      {% endif %}
+      </td>
+    </tr>
+    {% endif %}
     <tr>
       <th scope="row">Geo-Metadaten (ISO19139)</th>
       <td><a href="{% url 'bplan-export-iso19139' pk=plan.id %}">GML herunterladen</a></td>

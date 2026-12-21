@@ -701,11 +701,15 @@ class XPlanDetailView(PublicOrGemeindeAdminRequiredMixin, DetailView):
         if ows_verfuegbar_fuer_plan(plan):
             # Mit GetCapabilities-Parametern, damit der Link direkt in
             # beliebige WMS-Clients (Leaflet, QGIS, ...) haengbar ist.
-            context["plan_ows_url"] = reverse(
+            context["plan_wms_url"] = reverse(
                 "%s-ows" % self.model_name_lower, kwargs={"pk": plan.pk}) + \
                 "?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetCapabilities"
+            context["plan_wfs_url"] = reverse(
+                "%s-ows" % self.model_name_lower, kwargs={"pk": plan.pk}) + \
+                "?SERVICE=WFS&VERSION=2.0.0&REQUEST=GetCapabilities"
         else:
-            context["plan_ows_url"] = None
+            context["plan_wms_url"] = None
+            context["plan_wfs_url"] = None
         # Geometrien
         ogr_geom = OGRGeometry(
             str(context[self.model_name_lower].geltungsbereich), srs=4326)
