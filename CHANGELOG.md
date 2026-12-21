@@ -51,6 +51,21 @@ hierher. Das Verfahren steht in `RELEASING.md`.
   `styles`-Ordner an `mapserver/qml_klassen/qml_nach_mapfile.py`. Die
   erzeugten Dateien tragen einen Herkunftsvermerk auf die Vorlagen.
 
+### Fixed
+
+- **Raumindex-Reparatur nach der GML-Metadaten-Migration**: der Punkt
+  `0007_repariere_spatiale_indizes_nach_0006` holt die R-trees zurück, die
+  `0006` (AddField `xplan_gml_metadata`) still zerstört hat. Für eine
+  nicht-nullbare Spalte mit Vorgabewert baut SQLite die Tabelle komplett neu —
+  danach stand `spatial_index_enabled` an `geltungsbereich` von BPlan, FPlan
+  und beiden Historientabellen auf 0, ohne dass `makemigrations` etwas zeigte;
+  MapServer zeichnete leere Karten. Bestandsinstallationen nehmen den Punkt
+  einfach mit (`migrate`), der Helper ist idempotent. Regel fürs Team: nach
+  jeder Migration, die per AlterField **oder** AddField mit nicht-nullbarem
+  Vorgabewert eine Tabelle mit Geometriespalte neu baut, gehört ein eigener
+  Reparaturschritt (Wächter:
+  `test_spatial_index.RaumindexNachMigrationslaufTests`).
+
 ## [1.0.0] – 2026-12-02
 
 Die erste nummerierte Veröffentlichung mit Tag. Der Abschnitt fasst die Zeit seit
