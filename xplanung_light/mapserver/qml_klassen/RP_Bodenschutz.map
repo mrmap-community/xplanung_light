@@ -240,7 +240,7 @@
     END
   END
   CLASS
-    NAME "Grunddarstellung"
+    NAME "alle"
     METADATA
       "qml_geometrie" "P"
       "qml_felder" ""
@@ -248,7 +248,8 @@
     END
     STYLE
       SYMBOL "xplan_circle"
-      COLOR 90 90 90
-      SIZE 0.150
+      COLOR 189 137 73
+      OUTLINECOLOR 189 137 73
+      SIZE 0.591
     END
   END

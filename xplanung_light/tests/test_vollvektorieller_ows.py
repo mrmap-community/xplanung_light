@@ -2561,6 +2561,81 @@ class QmlErzeugerTests(SimpleTestCase):
                   encoding="utf-8") as datei:
             return datei.read()
 
+    def test_regel_ohne_filter_wird_letzte_klasse(self):
+        """Was wird geprüft: Eine QML mit zwei Regeln — erst die reglose
+        „alle" (gelb), danach „privat" mit Filter auf nutzungsform=1000
+        (blau). Warum: MapServer zeichnet pro Feature nur die ERSTE passende
+        CLASS (gemessen MapServer 8.4, /tmp/opencode/klassenfang/
+        sonde_stapel.py: [alle, privat] lässt das Feature mit 1000 gelb —
+        die reglose CLASS greift zuerst; vertauscht blau). Die reglose Regel
+        durfte daher nie verworfen werden (sie fehlte z. B. bei
+        BP_StrassenVerkehrsFlaeche komplett), aber sie muss zuletzt stehen:
+        die erste passende CLASS entspricht der obersten zeichnenden
+        QGIS-Regel, die reglose fängt darunter den Rest — dasselbe Bild wie
+        in QGIS, wo sie unten liegt und übermalt wird.
+        Erwartung: beide CLASSen in der Datei, die reglose zuletzt, ohne
+        EXPRESSION."""
+        fuellung = lambda farbe: self.ebene("SimpleFill", **{
+            "color": farbe, "outline_color": "0,0,0,255",
+            "outline_style": "solid", "outline_width": "0.26"})
+        symbol = ('      <symbol name="%s" type="fill">\n%s\n      </symbol>')
+        text = (self.KOPF
+                + '    <rules>\n'
+                  '      <rule symbol="0" label="alle"/>\n'
+                  '      <rule symbol="1" label="privat"'
+                  ' filter=" &quot;nutzungsform&quot; =1000"/>\n'
+                + '    </rules>\n'
+                  '    <symbols>\n'
+                + (symbol % (0, fuellung("255,217,47,255"))) + "\n"
+                + (symbol % (1, fuellung("0,0,255,255"))) + "\n"
+                  '    </symbols>\n'
+                + self.FUSS)
+        with open(os.path.join(self.quelle, "BP_SondenFlaeche_Flaeche.qml"),
+                  "w", encoding="utf-8") as datei:
+            datei.write(text)
+        self.kon.erzeuge(self.quelle, self.ausgabe)
+        with open(os.path.join(self.ausgabe, "BP_SondenFlaeche.map"),
+                  encoding="utf-8") as datei:
+            ergebnis = datei.read()
+        self.assertIn('NAME "privat"', ergebnis)
+        self.assertIn('NAME "alle"', ergebnis)
+        self.assertLess(ergebnis.index('NAME "privat"'),
+                        ergebnis.index('NAME "alle"'),
+                        "die reglose CLASS muss zuletzt stehen — vorn "
+                        "traeffe sie alles und verdeckte die Filterregeln")
+        letzte = ergebnis.rindex("  CLASS")
+        self.assertNotIn("EXPRESSION", ergebnis[letzte:],
+                         "die CLASS ohne Filter darf keinen Ausdruck tragen")
+
+    def test_bp_strassenverkehrsflaeche_faengt_mit_alle(self):
+        """Was wird geprüft: Die erzeugte CLASS-Datei der Objektart
+        BP_StrassenVerkehrsFlaeche im Repo. Warum: ihre QML fuehrt zwei
+        Regeln — „alle" (gelb 255 217 47, ohne Filter) und „davon Private
+        Nutzung" ([nutzungsform]=1000). Bis auf Weiteres wurde die reglose
+        Regel verworfen, Strassen ohne 1000 blieben ohne Zeichensatz des
+        Vorlagenwerks. Erwartung: die „alle"-CLASS ist da und steht in
+        ihrer (Geometrie-, Einheiten-)-Gruppe zuletzt, hinter den
+        Privatregeln."""
+        from xplanung_light.helper.vollvektoriell import _klassen_datei, QML_KLASSEN_DIR
+        klassen = _klassen_datei("BP_StrassenVerkehrsFlaeche",
+                                 QML_KLASSEN_DIR, "qml")
+        texte = [text for meta, text in klassen]
+        self.assertTrue(any('NAME "alle"' in t and "EXPRESSION" not in t
+                            for t in texte),
+                        "die Fangklasse der QML fehlt in der CLASS-Datei")
+        # Innerhalb jeder (Geometrie-, Einheiten-)-Gruppe muss die reglose
+        # Klasse zuletzt stehen: MapServer zeichnet nur die erste treffernde
+        # CLASS (Sonde sonde_stapel.py), vorn traefe sie alles.
+        for i, (meta, text) in enumerate(klassen):
+            if "EXPRESSION" in text:
+                continue
+            for spaeter_meta, spaeter_text in klassen[i + 1:]:
+                self.assertFalse(
+                    spaeter_meta["qml_geometrie"] == meta["qml_geometrie"]
+                    and spaeter_meta["qml_sizeunits"] == meta["qml_sizeunits"],
+                    "Fangklasse vor einer gefilterten Klasse derselben Ebene")
+
+
     @staticmethod
     def fuell_werte(text):
         """Die COLOR-Werte der STYLE-Blöcke — OUTLINECOLOR nicht mitgezählt,

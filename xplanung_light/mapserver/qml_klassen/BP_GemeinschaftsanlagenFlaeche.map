@@ -242,3 +242,16 @@
       PATTERN 2.500 2.500 END
     END
   END
+  CLASS
+    NAME "alle"
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" ""
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      OUTLINECOLOR 253 52 31
+      WIDTH 0.400
+      PATTERN 2.500 2.500 END
+    END
+  END

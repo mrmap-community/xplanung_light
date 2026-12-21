@@ -56,3 +56,15 @@
       WIDTH 0.500
     END
   END
+  CLASS
+    NAME "alle"
+    METADATA
+      "qml_geometrie" "L"
+      "qml_felder" ""
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      COLOR 190 178 84
+      WIDTH 0.500
+    END
+  END

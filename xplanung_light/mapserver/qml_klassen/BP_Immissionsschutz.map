@@ -173,6 +173,27 @@
     END
   END
   CLASS
+    NAME "alle"
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" ""
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      SYMBOL "svg_qml_ea1c2a7edf"
+      COLOR 0 0 0
+      OUTLINECOLOR 255 255 255
+      SIZE 10.000
+      GAP 10.000
+      ANGLE AUTO
+    END
+    STYLE
+      COLOR 0 0 0
+      OUTLINECOLOR 6 0 0
+      WIDTH 0.300
+    END
+  END
+  CLASS
     NAME "davon Lärmpegelbereich als Linie"
     EXPRESSION (('[laermpegelbereich]' ne ''))
     METADATA
@@ -196,5 +217,25 @@
     STYLE
       COLOR 255 0 0
       WIDTH 0.400
+    END
+  END
+  CLASS
+    NAME "alle"
+    METADATA
+      "qml_geometrie" "L"
+      "qml_felder" ""
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      COLOR 145 82 45
+      WIDTH 0.300
+    END
+    STYLE
+      SYMBOL "svg_qml_ea1c2a7edf"
+      COLOR 255 0 0
+      OUTLINECOLOR 0 0 0
+      SIZE 4.000
+      GAP 10.000
+      ANGLE AUTO
     END
   END

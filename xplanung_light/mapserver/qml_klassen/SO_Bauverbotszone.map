@@ -19,6 +19,32 @@
     END
   END
   CLASS
+    NAME "alle"
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" ""
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      SYMBOL "xplan_circle"
+      COLOR 196 60 57
+      OUTLINECOLOR 196 60 57
+      SIZE 0.024
+    END
+  END
+  CLASS
+    NAME "alle"
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" ""
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      OUTLINECOLOR 196 60 57
+      WIDTH 0.360
+    END
+  END
+  CLASS
     NAME "davon artDerFestlegung nicht definiert"
     EXPRESSION ('[artDerFestlegung]' eq '')
     METADATA
@@ -28,6 +54,18 @@
     END
     STYLE
       COLOR 255 0 0
+      WIDTH 3.000
+    END
+  END
+  CLASS
+    NAME "alle"
+    METADATA
+      "qml_geometrie" "L"
+      "qml_felder" ""
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      COLOR 194 7 13
       WIDTH 3.000
     END
   END
