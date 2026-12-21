@@ -6,7 +6,7 @@
 
   CLASS
     NAME "Grenze Bund/Land/BezReg/Bezirk"
-    EXPRESSION (( [typ] <1251 ))
+    EXPRESSION (([typ] <1251))
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "typ"
@@ -19,7 +19,7 @@
   END
   CLASS
     NAME "Kreisgrenze"
-    EXPRESSION (( [typ] =1300 ))
+    EXPRESSION (([typ] =1300))
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "typ"
@@ -32,7 +32,7 @@
   END
   CLASS
     NAME "nachgeordnete Grenze"
-    EXPRESSION (( [typ] >1300 ))
+    EXPRESSION (([typ] >1300))
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "typ"
@@ -45,7 +45,7 @@
   END
   CLASS
     NAME "Grenze Bund/Land/BezReg/Bezirk"
-    EXPRESSION (( [typ] <1251 ))
+    EXPRESSION (([typ] <1251))
     METADATA
       "qml_geometrie" "L"
       "qml_felder" "typ"
@@ -58,7 +58,7 @@
   END
   CLASS
     NAME "Kreisgrenze"
-    EXPRESSION (( [typ] =1300 ))
+    EXPRESSION (([typ] =1300))
     METADATA
       "qml_geometrie" "L"
       "qml_felder" "typ"
@@ -71,7 +71,7 @@
   END
   CLASS
     NAME "nachgeordnete Grenze"
-    EXPRESSION (( [typ] >1300 ))
+    EXPRESSION (([typ] >1300))
     METADATA
       "qml_geometrie" "L"
       "qml_felder" "typ"

@@ -5,14 +5,23 @@
 # Stil "mapfile" ueblich; die Lizenz des Vorlagenwerks pflegt das Repo.
 
   CLASS
-    NAME "Grunddarstellung"
+    NAME "Typ nicht definiert"
+    EXPRESSION ('[typ]' eq '')
     METADATA
       "qml_geometrie" "L"
-      "qml_felder" ""
-      "qml_sizeunits" "INCHES"
+      "qml_felder" "typ"
+      "qml_sizeunits" "METERS"
     END
     STYLE
-      COLOR 90 90 90
-      WIDTH 0.400
+      SYMBOL "xplan_octagon"
+      COLOR 255 0 0
+      OUTLINECOLOR 255 0 0
+      SIZE 1.000
+      GAP 3.000
+      ANGLE AUTO
+    END
+    STYLE
+      COLOR 255 0 0
+      WIDTH 0.260
     END
   END

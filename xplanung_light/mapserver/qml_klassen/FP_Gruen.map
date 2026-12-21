@@ -18,15 +18,16 @@
     END
   END
   CLASS
-    NAME "Grunddarstellung"
+    NAME "zweckbestimmung nicht definiert"
+    EXPRESSION ('[zweckbestimmung]' eq '')
     METADATA
       "qml_geometrie" "L"
-      "qml_felder" ""
-      "qml_sizeunits" "INCHES"
+      "qml_felder" "zweckbestimmung"
+      "qml_sizeunits" "METERS"
     END
     STYLE
-      COLOR 90 90 90
-      WIDTH 0.400
+      COLOR 255 0 0
+      WIDTH 5.000
     END
   END
   CLASS

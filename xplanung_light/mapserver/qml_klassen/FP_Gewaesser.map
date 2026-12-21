@@ -76,6 +76,33 @@
     END
   END
   CLASS
+    NAME "Zweckbestimmung nicht definiert"
+    EXPRESSION ('[zweckbestimmung]' eq '')
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "zweckbestimmung"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      COLOR 255 0 0
+      OUTLINECOLOR 255 0 0
+      WIDTH 0.010
+    END
+  END
+  CLASS
+    NAME "zweckbestimmung nicht definiert"
+    EXPRESSION ('[zweckbestimmung]' eq '')
+    METADATA
+      "qml_geometrie" "L"
+      "qml_felder" "zweckbestimmung"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      COLOR 219 30 42
+      WIDTH 0.039
+    END
+  END
+  CLASS
     NAME "davon Hafen"
     EXPRESSION ([zweckbestimmung]  =  1000)
     METADATA
@@ -211,6 +238,21 @@
     STYLE
       SYMBOL "xplan_circle"
       COLOR 117 199 255
+      OUTLINECOLOR 35 35 35
+      SIZE 20.000
+    END
+  END
+  CLASS
+    NAME "undefinierte Zweckbestimmung"
+    EXPRESSION ('[zweckbestimmung]' eq '')
+    METADATA
+      "qml_geometrie" "P"
+      "qml_felder" "zweckbestimmung"
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      SYMBOL "xplan_circle"
+      COLOR 255 0 0
       OUTLINECOLOR 35 35 35
       SIZE 20.000
     END

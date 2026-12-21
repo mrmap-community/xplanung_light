@@ -6,7 +6,7 @@
 
   CLASS
     NAME "Vorbehaltsgebiet für besondere Klimafunktionen"
-    EXPRESSION ([gliederung2]  =  'Vorbehaltsgebiet für besondere Klimafunktionen')
+    EXPRESSION (('[gliederung2]' eq 'Vorbehaltsgebiet für besondere Klimafunktionen'))
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "gliederung2"

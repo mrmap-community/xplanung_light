@@ -96,6 +96,19 @@
     END
   END
   CLASS
+    NAME "davon Zweckbestimmung nicht definiert"
+    EXPRESSION (('[zweckbestimmung]' eq ''))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "zweckbestimmung"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      OUTLINECOLOR 255 0 0
+      WIDTH 0.157
+    END
+  END
+  CLASS
     NAME "Regel"
     METADATA
       "qml_geometrie" "P"
@@ -118,7 +131,6 @@
       "qml_sizeunits" "METERS"
     END
     STYLE
-      COLOR 55 126 184
       OUTLINECOLOR 0 0 0
       WIDTH 0.200
     END
@@ -132,7 +144,6 @@
       "qml_sizeunits" "METERS"
     END
     STYLE
-      COLOR 55 126 184
       OUTLINECOLOR 0 0 0
       WIDTH 0.200
     END
@@ -146,7 +157,6 @@
       "qml_sizeunits" "METERS"
     END
     STYLE
-      COLOR 55 126 184
       OUTLINECOLOR 0 0 0
       WIDTH 0.200
     END
@@ -160,7 +170,6 @@
       "qml_sizeunits" "METERS"
     END
     STYLE
-      COLOR 55 126 184
       OUTLINECOLOR 0 0 0
       WIDTH 0.200
     END
@@ -174,8 +183,20 @@
       "qml_sizeunits" "METERS"
     END
     STYLE
-      COLOR 51 160 44
       OUTLINECOLOR 0 0 0
+      WIDTH 0.200
+    END
+  END
+  CLASS
+    NAME "davon Zweckbestimmung nicht definiert"
+    EXPRESSION (('[zweckbestimmung]' eq ''))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "zweckbestimmung"
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      OUTLINECOLOR 255 0 0
       WIDTH 0.200
     END
   END

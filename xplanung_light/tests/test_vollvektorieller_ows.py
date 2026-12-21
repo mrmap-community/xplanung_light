@@ -2010,7 +2010,12 @@ class QmlKlassenTests(SimpleTestCase):
         """MapServer vergleicht ``=`` typstreng: die Zahl gegen eine
         Textspalte trifft nie, der Text gegen eine Zahlenspalte ebenso
         selten. Der Konverter kennt die Daten nicht, also richtet die
-        Laufzeit die Werte nach der GeoPackage-Zwischenablage aus."""
+        Laufzeit die Werte nach der GeoPackage-Zwischenablage aus.
+        Erwartung (gemessen MapServer 8.4 mit Sondenbanken): an der
+        Integer-Spalte bleibt die unqutierte Zahl stehen, an der Textspalte
+        muss der Vergleich in die eq/ne-Form mit zitiertem Feld —
+        ``[name] = '1000'`` waere dort ein yyparse-Fehler, der die ganze
+        Anfrage entlaesst."""
         from xplanung_light.helper.vollvektoriell import _klasse_zulaessig_qml
         pfad = self.quelle({"zweckbestimmung": [1000, 1100], "name": ["Sued", None]})
         nach_zahl = _klasse_zulaessig_qml(
@@ -2020,7 +2025,54 @@ class QmlKlassenTests(SimpleTestCase):
         nach_text = _klasse_zulaessig_qml(
             self.klasse("([name] = 1000)", felder="name"), pfad,
             "BP_BaugebietsTeilFlaeche")
-        self.assertIn("EXPRESSION ([name] = '1000')", nach_text)
+        self.assertIn("EXPRESSION (('[name]' eq '1000'))", nach_text)
+
+    def test_eq_form_wird_an_der_zahlspalte_auf_null_gegenzt(self):
+        """Der Konverter schreibt ``is null`` als ``('[feld]' eq '')`` — an
+        einer TEXT-Spalte die einzig parbare Form, doch an einer Integer-
+        Spalte meldet MapServer 8.4 darauf ``Invalid Field name`` und
+        entlaesst die ganze Ebene (gemessen, je Form ein eigener Prozess).
+        Die Laufzeit muss sie dort auf die unqutierte Null stellen, die nach
+        derselben Messung die NULL-Zeile trifft wie die Leerstring-Zeile —
+        NULL verhaelt sich in der GeoPackage-Zwischenablage wie 0."""
+        from xplanung_light.helper.vollvektoriell import _klasse_zulaessig_qml
+        pfad = self.quelle({"zweckbestimmung": [1000, None]})
+        gleich = _klasse_zulaessig_qml(
+            self.klasse("('[zweckbestimmung]' eq '')"), pfad,
+            "BP_BaugebietsTeilFlaeche")
+        self.assertIn("EXPRESSION ([zweckbestimmung] = 0)", gleich)
+        ungleich = _klasse_zulaessig_qml(
+            self.klasse("('[zweckbestimmung]' ne '')"), pfad,
+            "BP_BaugebietsTeilFlaeche")
+        self.assertIn("EXPRESSION ([zweckbestimmung] != 0)", ungleich)
+
+    def test_eq_form_an_der_textspalte_bleibt_stehen(self):
+        """Das Gegenufer: an der TEXT-Spalte ist die eq/ne-Form mit zitiertem
+        Feld die einzig parbare (gemessen: ``[name] = 'Sued'`` ist ein
+        yyparse-Fehler, der nicht nur die Regel, sondern die Anfrage
+        entlaesst) — die Laufzeit darf sie nicht in die Grundform zurueck
+        verwandeln."""
+        from xplanung_light.helper.vollvektoriell import _klasse_zulaessig_qml
+        pfad = self.quelle({"name": ["Sued", None]})
+        text = _klasse_zulaessig_qml(
+            self.klasse("('[name]' eq 'Sued')", felder="name"), pfad,
+            "BP_BaugebietsTeilFlaeche")
+        self.assertIn("('[name]' eq 'Sued')", text)
+        self.assertNotIn("[name] =", text)
+
+    def test_leerer_wert_an_unbekannter_spalte_wird_null(self):
+        """Ist der Spaltentyp nicht zu ermitteln (etwa eine Spalte, deren
+        einzige Werte NULL sind — `typeof`-Abfrage mit `IS NOT NULL` liefert
+        keine Zeile), entscheidet die Sicherheit: die unqutierte Null parst
+        an jeder Spalte, die eq/ne-Form kann an einer Integer-Spalte die
+        ganze Ebene toeten."""
+        from xplanung_light.helper.vollvektoriell import (
+            _ausdruck_typgerecht, _typ_fuer_feld)
+        pfad = self.quelle({"nurNull": [None, None]})
+        self.assertIsNone(_typ_fuer_feld(pfad, "BP_BaugebietsTeilFlaeche",
+                                         "nurNull"))
+        self.assertEqual("([nurNull] = 0)", _ausdruck_typgerecht(
+            "('[nurNull]' eq '')", pfad, "BP_BaugebietsTeilFlaeche"))
 
     def test_erfundene_spalte_bekommt_keinen_typ(self):
         """SQLite deutet eine unbekannte doppelt zitierte Kennung als
@@ -2115,6 +2167,91 @@ class QmlKlassenTests(SimpleTestCase):
             "%s)" % (len(kaputt), len(alle), kaputt[:3]))
 
 
+class QmlAusdruckTests(SimpleTestCase):
+    """Der Ausdrucksumbau des Konverters (`ausdruck_uebersetzen`).
+
+    Was wird geprüft: Dass ``is null``/``is not null`` in die eq/ne-Form mit
+    zitiertem Feld uebersetzt werden statt die Regel zu kosten, dass
+    Textvergleiche mit ``=`` und ``<>`` dieselbe Form bekommen, dass
+    ``array(...)``-Vergleichspartner_termweise entfallen (ein einzelner
+    ueberlebt nicht die Anfrage), und dass ``try( X, 'Ausfallwert' )`` ohne
+    den Ausfallwert bleibt.
+
+    Warum: 1824 ``is null``-Stellen und 117 Textvergleiche standen im
+    xplan-reader-Katalog 0.37.0 — bisher verlor der Konverter die Regel
+    still oder schrieb eine Form, die MapServer 8.4 ablehnt:gemessen an
+    Sondenbanken (je Expression ein eigener Prozess) sind ``IS NULL``,
+    ``[f] = 'text'`` und ``array(...)`` yyparse-Fehler, die nicht die Regel,
+    sondern die ganze Anfrage entlassen (an BP_Wegerecht.map belegt);
+    ``('[f]' eq 'text')`` ist die einzige Form, die parst und trifft
+    ( Leerstring trifft dort NULL und Leerstring, ``ne`` die echten Werte).
+    Beim ``try`` blieb bisher das Komma mit dem Ausfallwert stehen und machte
+    die Expression unparbar (mappyfile-lastfehler an
+    BP_BaugebietsTeilFlaeche.map).
+
+    Erwartung: die genannten Formen erscheinen als eq/ne-Ausdruck mit
+    eckigen Klammern im Zitat; array-Teile fehlen, der Rest des Ausdrucks
+    bleibt; Feldervermerke nennen weiter die Attributnamen der QML.
+    """
+
+    def setUp(self):
+        import importlib.util
+        pfad = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                            "..", "mapserver", "qml_klassen", "qml_nach_mapfile.py")
+        spec = importlib.util.spec_from_file_location("qml_nach_mapfile",
+                                                      os.path.normpath(pfad))
+        self.kon = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(self.kon)
+
+    def uebersetzt(self, filter_text):
+        ausdruck, felder = self.kon.ausdruck_uebersetzen(filter_text)
+        return ausdruck, felder
+
+    def test_is_null_wird_eq_form_statt_verworfen(self):
+        """``"feld" is null`` war bisher ein Verwerfungsgrund (MapServer kennt
+        kein IS NULL) — 1824 Stellen im Katalog verloren damit ihre Regel."""
+        self.assertEqual(("('[nutzungsform]' eq '')", ("nutzungsform",)),
+                         self.uebersetzt('"nutzungsform" is null'))
+        self.assertEqual(("('[name]' ne '')", ("name",)),
+                         self.uebersetzt('"name" is not null'))
+
+    def test_textvergleich_bekommt_eq_form(self):
+        """``[feld] = 'text'`` (die alte Grundform des Konverters) ist an
+        TEXT-Spalten ein yyparse-Fehler; nur die eq/ne-Form mit zitiertem
+        Feld parst — auch ``<>`` muss deshalb als ``ne`` enden."""
+        ausdruck, felder = self.uebersetzt('"bezeichnung" = \'Hauptstra\xdfe\'')
+        self.assertEqual("(('[bezeichnung]' eq 'Hauptstra\xdfe'))", ausdruck)
+        self.assertEqual(("bezeichnung",), felder)
+        ausdruck, _ = self.uebersetzt('"sID" <> \'x\'')
+        self.assertEqual("(('[sID]' ne 'x'))", ausdruck)
+
+    def test_array_faellt_termweise_und_ueberlebt_nicht_ganz(self):
+        """Ein ``array(...)`` ueberlebt den Konverter und wirft die Anfrage
+        bei MapServer (gemessen: msEvalExpression parser error an
+        BP_Wegerecht.map). Der Term darf deshalb nicht durchrutschen — die
+        Geschwister-Terme derselben Regel aber wohl."""
+        self.assertEqual((None, ()), self.uebersetzt('"typ" = array(1000, 2000)'))
+        self.assertEqual((None, ()), self.uebersetzt('array_length("typ") > 1'))
+        ausdruck, felder = self.uebersetzt(
+            '("typ" = 3000) or ("typ" = array(1000, 2000))')
+        self.assertEqual("(([typ] = 3000))", ausdruck)
+        self.assertEqual(("typ",), felder)
+
+    def test_try_ohne_ausfallwert(self):
+        """Die QGIS-Huelle try( X, 'Ausfallwert' ) musste bisher das Komma
+        samt Ausfallwert zuruecklassen — die Expression wurde dadurch
+        unparbar (gemessen: mappyfile LAST-FEHLER Token COMMA an
+        BP_BaugebietsTeilFlaeche.map)."""
+        ausdruck, felder = self.uebersetzt(
+            '"allgArtDerBaulNutzung" = 1000 and '
+            "try( \"besondereArtDerBaulNutzung\" is NULL,'-')")
+        self.assertEqual(
+            "([allgArtDerBaulNutzung] = 1000 and ('[besondereArtDerBaulNutzung]'"
+            " eq ''))", ausdruck)
+        self.assertEqual(("allgArtDerBaulNutzung", "besondereArtDerBaulNutzung"),
+                         felder)
+
+
 class QmlZeichenTests(TestCase):
     """Der Plan-OWS im dritten Stil: /bplan/<pk>/ows/qml/.
 
@@ -2128,10 +2265,13 @@ class QmlZeichenTests(TestCase):
     SE-Vorlagen der XPlanBox; beides kennt die Planzeichen und Schraffuren der
     QGIS-Vorlagen nicht. Der neue Stil bringt 176 uebersetzte Objektarten und
     40 SVG-Planzeichen mit — gemessen am Beispielplan Alt-Hamborn (900x700 ueber
-    dem vollen Geltungsbereich der GetCapabilities) zeichnet er 373 368
-    nicht-weisse Pixel in 8301 verschiedenen Farben, der SLD-Stil 344 665 in
+    dem vollen Geltungsbereich der GetCapabilities) zeichnet er 342 602
+    nicht-weisse Pixel in 4951 verschiedenen Farben, der SLD-Stil 344 665 in
     2259 und der mapfile-Stil 340 501 in 5842; der Ausschlag liegt an den
-    Planzeichen, die kein anderer Stil kennt. Weil ein einziger Ausdruck auf ein
+    Planzeichen, die kein anderer Stil kennt. (Die Zahlen stammen vom
+    Konverterlauf nach der Ausdruck-Reparatur: die 135 „kein Brush"-Flaechen
+    des Katalogs, bisher als deckende Farbe gezeichnet, lassen die Flaechen
+    jetzt unbemaelt.) Weil ein einziger Ausdruck auf ein
     fehlendes Attribut die ganze Ebene entlaesst (der Grund, warum der
     "mapfile"-Stil dieselbe Vorauswahl schon hat), muss sie auch hier halten.
     ``SIZEUNITS`` kennt MapServer ausserdem nur je Ebene, nicht je STYLE
@@ -2259,6 +2399,39 @@ class QmlZeichenTests(TestCase):
                       "linienhafte Objektart ohne QML faellt ganz weg: %s" % ebenen)
         self.assertIn("Grunddarstellung", mapfile)
 
+    def test_sind_alle_regeln_entfallen_zeichnet_die_grunddarstellung(self):
+        """Existiert die Klassendatei einer Objektart, entfallen aber ihre
+        samtlichen Regeln zur Laufzeit (von MapServer 8.4 nicht parbarer
+        Ausdruck oder ausgefilterte Felder), verschwand bisher die ganze
+        Ebene — ein Plan, der die Objektart fuehrt, war im Dienst nicht mehr
+        sichtbar. Die Grunddarstellung soll die Ebene halten, genau wie bei
+        einer Objektart ohne Vorlage."""
+        from xplanung_light.helper import vollvektoriell as hv
+        plan = plan_mit_gml()
+        import shutil
+        grund_vorlage = os.path.join(hv.QML_KLASSEN_DIR, "_grund.map")
+        kaputt = ('  CLASS\n    NAME "unparbar"\n    METADATA\n'
+                  '      "qml_geometrie" "A"\n      "qml_felder" "name"\n'
+                  '      "qml_sizeunits" "INCHES"\n    END\n'
+                  "    EXPRESSION ([name] like 'x%')\n"
+                  '    STYLE\n      COLOR 0 0 0\n    END\n  END\n')
+        with mock.patch.object(hv, "QML_KLASSEN_DIR", self.ordner.name):
+            with open(os.path.join(self.ordner.name,
+                                   "BP_BaugebietsTeilFlaeche.map"),
+                      "w", encoding="utf-8") as datei:
+                datei.write(kaputt)
+            shutil.copy(grund_vorlage, self.ordner.name)
+            mapfile = self._mapfile(plan)
+        self.assertIsNotNone(mapfile)
+        ebenen = [name for name, _daten, _einheit in self._ebenen(mapfile)]
+        self.assertIn("BP_BaugebietsTeilFlaeche", ebenen,
+                      "alle Regeln entfallen — die Ebene fehlt ganz: %s" % ebenen)
+        block = mapfile.split("\n  LAYER\n")[1:]
+        block = [b for b in block if "\n    NAME \"BP_BaugebietsTeilFlaeche\"\n"
+                 in b[:400]]
+        self.assertTrue(block and "Grunddarstellung" in block[0],
+                        "die Ebene zeichnet nicht in der Grunddarstellung")
+
     def test_gemischte_maszeinheiten_erzeugen_zwei_ebenen(self):
         """``SIZEUNITS`` gilt je Ebene, nicht je STYLE (gemessen:
         'loadStyle(): Unknown identifier' im STYLE). Die QML mischen
@@ -2384,6 +2557,21 @@ class QmlErzeugerTests(SimpleTestCase):
         self.assertIn("OUTLINECOLOR 255 0 112", text)
         self.assertEqual([], self.fuell_werte(text),
                          "die durchsichtige Fuellung ist wieder eine deckende: %s"
+                         % self.fuell_werte(text))
+
+    def test_kein_pinselfuelle_bleibt_ohne_farbe(self):
+        """QGIS' SimpleFill mit ``style=no`` („kein Brush“) malt die Flaeche
+        unbemaelt — 135 Ebenen des Katalogs, u. a. BP_Bereich, zeichneten als
+        deckendes Grau 125,139,143 und uebermalten alles Darunterliegende
+        (gemessen 82 535 Deckpixel am Beispielplan, die QGIS nie malt). Die
+        Option muss als „keine Fuellung“ gelesen werden; der Rand bleibt."""
+        text = self.erzeuge("Sonde_Flaeche.qml", "fill", [
+            self.ebene("SimpleFill", color="125,139,143,255",
+                       outline_color="160,160,160,255", outline_width="1.5",
+                       style="no")])
+        self.assertIn("OUTLINECOLOR 160 160 160", text)
+        self.assertEqual([], self.fuell_werte(text),
+                         "die „kein Brush“-Flaeche ist wieder eine deckende: %s"
                          % self.fuell_werte(text))
 
     def test_linie_auf_polygon_ebene_ohne_weisse_fuelle(self):

@@ -6,7 +6,7 @@
 
   CLASS
     NAME "Kleinsiedlungsgebiet"
-    EXPRESSION ([besondereArtDerBaulNutzung] = '1000')
+    EXPRESSION (('[besondereArtDerBaulNutzung]' eq '1000'))
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "besondereArtDerBaulNutzung"
@@ -20,7 +20,7 @@
   END
   CLASS
     NAME "Reines Wohngebiet"
-    EXPRESSION ([besondereArtDerBaulNutzung] = '1100')
+    EXPRESSION (('[besondereArtDerBaulNutzung]' eq '1100'))
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "besondereArtDerBaulNutzung"
@@ -34,7 +34,7 @@
   END
   CLASS
     NAME "Allgemeines Wohngebiet"
-    EXPRESSION ([besondereArtDerBaulNutzung] = '1200')
+    EXPRESSION (('[besondereArtDerBaulNutzung]' eq '1200'))
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "besondereArtDerBaulNutzung"
@@ -48,7 +48,7 @@
   END
   CLASS
     NAME "Besonderes Wohngebiet"
-    EXPRESSION ([besondereArtDerBaulNutzung] = '1300')
+    EXPRESSION (('[besondereArtDerBaulNutzung]' eq '1300'))
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "besondereArtDerBaulNutzung"
@@ -62,10 +62,10 @@
   END
   CLASS
     NAME "Wohnbaufläche allg."
-    EXPRESSION ([allgArtDerBaulNutzung] = '1000')
+    EXPRESSION (('[allgArtDerBaulNutzung]' eq '1000') and '[besondereartderbaulnutzung]' eq '')
     METADATA
       "qml_geometrie" "S"
-      "qml_felder" "allgArtDerBaulNutzung"
+      "qml_felder" "allgArtDerBaulNutzung,besondereartderbaulnutzung"
       "qml_sizeunits" "INCHES"
     END
     STYLE
@@ -76,7 +76,7 @@
   END
   CLASS
     NAME "Dorfgebiet"
-    EXPRESSION ([besondereArtDerBaulNutzung] = '1400')
+    EXPRESSION (('[besondereArtDerBaulNutzung]' eq '1400'))
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "besondereArtDerBaulNutzung"
@@ -90,7 +90,7 @@
   END
   CLASS
     NAME "Mischgebiet"
-    EXPRESSION ([besondereArtDerBaulNutzung] = '1500')
+    EXPRESSION (('[besondereArtDerBaulNutzung]' eq '1500'))
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "besondereArtDerBaulNutzung"
@@ -104,7 +104,7 @@
   END
   CLASS
     NAME "dörfliches Wohngebiet"
-    EXPRESSION ([besondereArtDerBaulNutzung] = '1450')
+    EXPRESSION (('[besondereArtDerBaulNutzung]' eq '1450'))
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "besondereArtDerBaulNutzung"
@@ -118,7 +118,7 @@
   END
   CLASS
     NAME "urbanes Gebiet"
-    EXPRESSION ([besondereartderbaulnutzung] = '1550')
+    EXPRESSION (('[besondereartderbaulnutzung]' eq '1550'))
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "besondereartderbaulnutzung"
@@ -132,7 +132,7 @@
   END
   CLASS
     NAME "Kerngebiet"
-    EXPRESSION ([besondereartderbaulnutzung] = '1600')
+    EXPRESSION (('[besondereartderbaulnutzung]' eq '1600'))
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "besondereartderbaulnutzung"
@@ -146,10 +146,10 @@
   END
   CLASS
     NAME "gemischte Baufläche allg."
-    EXPRESSION ([allgArtDerBaulNutzung] = '2000')
+    EXPRESSION (('[allgArtDerBaulNutzung]' eq '2000') and '[besondereartderbaulnutzung]' eq '')
     METADATA
       "qml_geometrie" "S"
-      "qml_felder" "allgArtDerBaulNutzung"
+      "qml_felder" "allgArtDerBaulNutzung,besondereartderbaulnutzung"
       "qml_sizeunits" "INCHES"
     END
     STYLE
@@ -160,7 +160,7 @@
   END
   CLASS
     NAME "Gewerbegebiet"
-    EXPRESSION ([besondereartderbaulnutzung] = '1700')
+    EXPRESSION (('[besondereartderbaulnutzung]' eq '1700'))
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "besondereartderbaulnutzung"
@@ -174,7 +174,7 @@
   END
   CLASS
     NAME "Industriegebiet"
-    EXPRESSION ([besondereartderbaulnutzung] = '1800')
+    EXPRESSION (('[besondereartderbaulnutzung]' eq '1800'))
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "besondereartderbaulnutzung"
@@ -188,10 +188,10 @@
   END
   CLASS
     NAME "Gewerbliche Baufläche allg."
-    EXPRESSION ([allgArtDerBaulNutzung] = '3000')
+    EXPRESSION (('[allgArtDerBaulNutzung]' eq '3000') and '[besondereartderbaulnutzung]' eq '')
     METADATA
       "qml_geometrie" "S"
-      "qml_felder" "allgArtDerBaulNutzung"
+      "qml_felder" "allgArtDerBaulNutzung,besondereartderbaulnutzung"
       "qml_sizeunits" "INCHES"
     END
     STYLE
@@ -202,7 +202,7 @@
   END
   CLASS
     NAME "Sondergebiet Erholung"
-    EXPRESSION ([besondereartderbaulnutzung] = '2000')
+    EXPRESSION (('[besondereartderbaulnutzung]' eq '2000'))
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "besondereartderbaulnutzung"
@@ -216,7 +216,7 @@
   END
   CLASS
     NAME "Sondergebiet sonstige"
-    EXPRESSION ([besondereartderbaulnutzung] = '2100')
+    EXPRESSION (('[besondereartderbaulnutzung]' eq '2100'))
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "besondereartderbaulnutzung"
@@ -230,7 +230,21 @@
   END
   CLASS
     NAME "Sonderbaufläche allg."
-    EXPRESSION ([allgArtDerBaulNutzung] = '4000')
+    EXPRESSION (('[allgArtDerBaulNutzung]' eq '4000') and '[besondereartderbaulnutzung]' eq '')
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "allgArtDerBaulNutzung,besondereartderbaulnutzung"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      COLOR 228 92 0
+      OUTLINECOLOR 35 35 35
+      WIDTH 0.010
+    END
+  END
+  CLASS
+    NAME "Fehler"
+    EXPRESSION (('[allgArtDerBaulNutzung]' eq '9999'))
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "allgArtDerBaulNutzung"
@@ -244,15 +258,29 @@
   END
   CLASS
     NAME "Fehler"
-    EXPRESSION ([allgArtDerBaulNutzung] = '9999')
+    EXPRESSION (('[sonderNutzung]' ne ''))
     METADATA
       "qml_geometrie" "S"
-      "qml_felder" "allgArtDerBaulNutzung"
+      "qml_felder" "sonderNutzung"
       "qml_sizeunits" "INCHES"
     END
     STYLE
       COLOR 228 92 0
       OUTLINECOLOR 35 35 35
+      WIDTH 0.010
+    END
+  END
+  CLASS
+    NAME "Fehler"
+    EXPRESSION ('[allgArtDerBaulNutzung]' eq '' and '[besondereArtDerBaulNutzung]' eq '' and '[sonderNutzung]' eq '')
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "allgArtDerBaulNutzung,besondereArtDerBaulNutzung,sonderNutzung"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      COLOR 255 0 0
+      OUTLINECOLOR 255 0 0
       WIDTH 0.010
     END
   END

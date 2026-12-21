@@ -6,29 +6,17 @@
 # Stil "mapfile" ueblich; die Lizenz des Vorlagenwerks pflegt das Repo.
 
   CLASS
-    NAME "Grunddarstellung"
+    NAME "artDerFestlegung nicht definiert"
+    EXPRESSION (('[artDerFestlegung]' eq ''))
     METADATA
       "qml_geometrie" "S"
-      "qml_felder" ""
+      "qml_felder" "artDerFestlegung"
       "qml_sizeunits" "INCHES"
     END
     STYLE
-      COLOR 229 229 229
-      OUTLINECOLOR 90 90 90
-      WIDTH 0.300
-    END
-  END
-  CLASS
-    NAME "Grunddarstellung"
-    METADATA
-      "qml_geometrie" "P"
-      "qml_felder" ""
-      "qml_sizeunits" "INCHES"
-    END
-    STYLE
-      SYMBOL "xplan_circle"
-      COLOR 90 90 90
-      SIZE 0.150
+      COLOR 255 0 0
+      OUTLINECOLOR 255 0 0
+      WIDTH 0.010
     END
   END
   CLASS
@@ -41,5 +29,35 @@
     STYLE
       COLOR 255 0 0
       WIDTH 5.000
+    END
+  END
+  CLASS
+    NAME "artDerFestlegung definiert"
+    EXPRESSION ('[artDerFestlegung]' ne '')
+    METADATA
+      "qml_geometrie" "P"
+      "qml_felder" "artDerFestlegung"
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      SYMBOL "xplan_circle"
+      COLOR 0 0 255
+      OUTLINECOLOR 255 255 255
+      SIZE 25.000
+    END
+  END
+  CLASS
+    NAME "artDerFestlegung nicht definiert/fehlende WS-Zone"
+    EXPRESSION ('[artDerFestlegung]' eq '' or ([artDerFestlegung] = 1000 and '[zone]' eq ''))
+    METADATA
+      "qml_geometrie" "P"
+      "qml_felder" "artDerFestlegung,zone"
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      SYMBOL "xplan_circle"
+      COLOR 255 0 0
+      OUTLINECOLOR 255 0 0
+      SIZE 25.000
     END
   END

@@ -6,6 +6,20 @@
 # Stil "mapfile" ueblich; die Lizenz des Vorlagenwerks pflegt das Repo.
 
   CLASS
+    NAME "Zweckbestimmung nicht definiert"
+    EXPRESSION (('[zweckbestimmung]' eq ''))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "zweckbestimmung"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      COLOR 255 0 0
+      OUTLINECOLOR 128 14 16
+      WIDTH 0.010
+    END
+  END
+  CLASS
     NAME "Regel"
     METADATA
       "qml_geometrie" "L"
@@ -23,19 +37,6 @@
       SIZE 0.047
       GAP 0.118
       ANGLE AUTO
-    END
-  END
-  CLASS
-    NAME "Grunddarstellung"
-    METADATA
-      "qml_geometrie" "P"
-      "qml_felder" ""
-      "qml_sizeunits" "INCHES"
-    END
-    STYLE
-      SYMBOL "xplan_circle"
-      COLOR 90 90 90
-      SIZE 0.150
     END
   END
   CLASS
@@ -225,5 +226,35 @@
       SIZE 14.000
       GAP 30.000
       ANGLE AUTO
+    END
+  END
+  CLASS
+    NAME "Zweckbestimmung definiert"
+    EXPRESSION ('[zweckbestimmung]' ne '')
+    METADATA
+      "qml_geometrie" "P"
+      "qml_felder" "zweckbestimmung"
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      SYMBOL "xplan_triangle"
+      COLOR 0 0 0
+      OUTLINECOLOR 255 255 255
+      SIZE 23.000
+    END
+  END
+  CLASS
+    NAME "Zweckbestimmung nicht definiert"
+    EXPRESSION ('[zweckbestimmung]' eq '')
+    METADATA
+      "qml_geometrie" "P"
+      "qml_felder" "zweckbestimmung"
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      SYMBOL "xplan_circle"
+      COLOR 255 0 0
+      OUTLINECOLOR 255 0 0
+      SIZE 10.000
     END
   END
