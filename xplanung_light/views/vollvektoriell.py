@@ -29,7 +29,7 @@ import mapscript
 from django.apps import apps
 
 from xplanung_light.helper.vollvektoriell import (
-    gml_datei_fuer_plan, generate_mapfile_plan, plan_wirksam, plan_ows_stile,
+    gml_datei_fuer_plan, generate_mapfile_plan, plan_ows_stile,
     standard_stil, KARTE_PFADE)
 from xplanung_light.models import BPlan, FPlan
 from xplanung_light.views.views import verwerfe_ows_schreibparameter
@@ -43,18 +43,16 @@ from xplanung_light.views.views import verwerfe_ows_schreibparameter
 _DISPATCH_SPERRE = threading.Lock()
 
 
-def _wirksam(plan, plantyp):
-    """Sichtbarkeitsregel des WMS (Falle: nur wirksame Plaene zeichnen) —
-    dieselbe Regel, mit der helper/vollvektoriell.py den Link auf der
-    Detailseite steuert, damit beide nicht auseinanderlaufen."""
-    return plan_wirksam(plan)
-
-
 def ows_plan(request, pk: int, plantyp: str, stil=None):
     """OWS-Proxy fuer die vollvektoriellen Ebenen eines einzelnen Plans.
 
-    Anonym zugaenglich wie der Kommune-OWS, aber nur fuer oeffentliche und
-    wirksame Plaene mit XPlanung-GML im Modell; sonst 404.
+    Anonym zugaenglich wie der Kommune-OWS, aber nur fuer oeffentliche
+    Plaene mit XPlanung-GML im Modell; sonst 404. Auf Wirksamkeit wird
+    nicht geprueft (Ausdruckliche Entscheidung vom 21.12.2026): Der Dienst
+    soll Plaene auch vor dem Inkrafttretensdatum zeichnen koennen — die
+    Uebersichts-WMS der Kommune (Falle 5.2: nur wirksame Plaene) bleiben
+    davon unberuehrt. Der Link auf der Detailseite faellt mit derselben
+    Regel in helper/vollvektoriell.py, damit beide nicht auseinanderlaufen.
 
     Der optionale Pfadteil nach /ows/ waehlt die Zeichenvorschrift
     (`/bplan/3/ows/mapfile/`): angeboten werden die Stile aus
@@ -73,8 +71,6 @@ def ows_plan(request, pk: int, plantyp: str, stil=None):
         raise Http404("Stil nicht verfuegbar: %s" % stil)
     plan = get_object_or_404(BPlan if plantyp == 'bplan' else FPlan,
                              pk=pk, public=True)
-    if not _wirksam(plan, plantyp):
-        raise Http404("Plan ist nicht wirksam")
     datei = gml_datei_fuer_plan(plan)
     if datei is None:
         raise Http404("Kein XPlanung-GML vorhanden")
