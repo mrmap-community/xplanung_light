@@ -5,6 +5,10 @@ Bauleitplanung
 Die Bauleitplanung wird grundsätzlich im BauGB geregelt. Bis Ende 2026 beinhaltete diese Norm keine konkreten Vorgaben zur 
 Verwendung des Standards XPlanung. Der Entwurf der Bundesregierung vom Mai 2026 sah erstmals die Verwendung des Standards vor.
 
+++++++++++++++++++++++
+Gesetzliche Regelungen
+++++++++++++++++++++++
+
 *************************************************************
 Regelungen des Entwurfs bezüglich der Verwendung von XPlanung
 *************************************************************
@@ -99,3 +103,4 @@ Neue Aussage (S. 21)::
 .. _BauGB Entwurf Bundesregierung Mai 2026: https://dserver.bundestag.de/btd/21/065/2106588.pdf
 
 .. _Beschlussempfehlung und Bericht des 24. Ausschusses (09.12.2026): https://dserver.bundestag.de/btd/21/096/2109695.pdf
+

@@ -181,6 +181,8 @@ In XPlanung-light sind aktuell vier verschiedene Varianten implementiert um die 
       E -->I["{bplan|fplan}/{id}/ows/qml/?"]
       F -->J["{bplan|fplan}/{id}/ows/qmlsld/?"]
   end
+
+  Flow1~~~Flow2
  
 Beispielbilder
 ++++++++++++++

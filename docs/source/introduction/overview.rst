@@ -69,7 +69,7 @@ Als Verwaltungs- und Publikationstool für Bauleitpläne ist **XPlanung-light** 
 
    Die Software wird auf aktuell auf Github entwickelt: `Github Repo`_
 
-   Für die Phase bis zur Einführung im Sommer 2026 gibt es in Rheinland-Pfalz eine Testinstanz: `XPlanung-light`_.
+   Für die Phase bis zur Einführung Anfang 2027 gibt es in Rheinland-Pfalz eine Testinstanz: `XPlanung-light`_.
 
    .. _Django-Tutorial: https://mrmap-community.github.io/django-tutorial/  
 

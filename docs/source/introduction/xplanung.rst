@@ -38,6 +38,12 @@ Weitere Informationen
 
 * `Forum`_ (Wuppertal)
 
+* `Deutschland und seine Bebauungspläne - Monitoring, Analyse und generative Künstliche Intelligenz`_ (Fraunhofer IIS)
+
+
+
+.. _Deutschland und seine Bebauungspläne - Monitoring, Analyse und generative Künstliche Intelligenz: https://zenodo.org/records/18803032
+
 .. _Validator: https://xleitstelle.de/validator
 
 .. _Forum: https://forum-xplanung.de

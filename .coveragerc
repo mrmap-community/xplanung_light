@@ -9,6 +9,7 @@ omit =
     komserv/settings/__init__.py
     xplanung_light/mapserver/qml_klassen/qml_nach_mapfile.py
     xplanung_light/management/commands/repariere_spatiale_indizes.py
+    xplanung_light/mapserver/sld/se_nach_mapfile.py
 [html]
 # Zielordner für den HTML-Bericht
 directory = htmlcov
