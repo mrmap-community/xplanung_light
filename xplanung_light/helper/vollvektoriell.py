@@ -4,14 +4,15 @@
 Quelle ist das am Plan gespeicherte XPlanung-GML (`XPlan.xplan_gml`),
 aufgefrischt um die aktuellen Datenbank-Attribute — exakt das Dokument, das
 auch die Proxy-Route `/bplan/<pk>/xplan/` ausliefert. Damit gilt fuer den
-Vektordienst dieselbe Objektberechtigung wie fuer den Plan selbst (public +
-Wirksamkeit), und Attributaenderungen des Verwalters sind sofort gezeichnet.
+Vektordienst dieselbe Objektberechtigung wie fuer den Plan selbst (public),
+und Attributaenderungen des Verwalters sind sofort gezeichnet. Auf
+Wirksamkeit wird nicht geprueft (Entscheidung 21.12.2026): Plaene sind als
+Vektordienst auch vor dem Inkrafttretensdatum verfuegbar.
 Ein Plan gilt als vollvektoriell, wenn sein GML per GDAL Objektarten mit
 Geometrie und Features enthaelt, fuer die das mitgelieferte SLD eine
 Zeichenvorschrift hat (NamedLayer). Was nicht gerendert werden kann,
 erscheint nicht als Layer — der Dienst publiziert nur, was er zeichnet.
 """
-import datetime
 import hashlib
 import logging
 import os
@@ -781,29 +782,16 @@ def _extent_in_projektion(extent, srid):
                                          max(a.x, b.x), max(a.y, b.y)))
 
 
-def plan_wirksam(plan):
-    """Sichtbarkeitsregel des Plan-OWS: nur wirksame Plaene zeichnen.
-
-    BPlans fuehren das Datum des Inkrafttretens (inkrafttretens_datum),
-    FPlans das der Wirksamkeit (wirksamkeits_datum). Der Import uebernimmt
-    beide aus dem GML (xplan:inkrafttretensDatum bzw.
-    xplan:wirksamkeitsDatum); Plaene ohne Datum bleiben unsichtbar, bis
-    die Verwaltung es nachtraegt.
-    """
-    feld = ("wirksamkeits_datum" if type(plan).__name__ == "FPlan"
-            else "inkrafttretens_datum")
-    datum = getattr(plan, feld, None)
-    return bool(datum and datum <= datetime.date.today())
-
-
 def ows_verfuegbar_fuer_plan(plan):
     """True, wenn der vollvektorielle Plan-OWS diesen Plan zeichnen kann:
-    oeffentlicher und wirksamer Plan, GML im Modell, mindestens eine
-    renderbare Objektart. Das Ergebnis wird kurz gecacht, damit die Plan-Detailseite
+    oeffentlicher Plan, GML im Modell, mindestens eine renderbare Objektart.
+    Das Ergebnis wird kurz gecacht, damit die Plan-Detailseite
     nicht bei jedem Aufruf das GML oeffnet. Defensiv gegen Attrappen ohne
-    oeffentlichkeits-Feld: ohne Nachweis kein Link. Die Wirksamkeitspruefung
-    muss hier stehen, sonst verlinkt die Detailseite auf einen Dienst, der
-    in views/vollvektoriell.py mit 404 antwortet (gemessen am Beispiel
+    oeffentlichkeits-Feld: ohne Nachweis kein Link. Auf Wirksamkeit wird
+    nicht geprueft (Ausdruckliche Entscheidung vom 21.12.2026): Der
+    Plan-OWS soll auch Plaene vor dem Inkrafttretensdatum zeichnen; die
+    Regel muss mit views/vollvektoriell.py uebereinstimmen, damit der Link
+    der Detailseite nie auf einen 404 zeigt (gemessen am Beispiel
     Alt-Hamborn: Plan ohne inkrafttretens_datum)."""
     if not getattr(plan, "public", False):
         return False
@@ -813,8 +801,6 @@ def ows_verfuegbar_fuer_plan(plan):
         # verlinken, den es beim Klick nicht gibt. Derselbe Alt-Hamborn-
         # Fehler wie beim fehlenden Datum, hier ueber die Zeichenvorschrift.
         return False
-    # if not plan_wirksam(plan):
-    #    return False
     datei = gml_datei_fuer_plan(plan)
     if datei is None:
         return False
