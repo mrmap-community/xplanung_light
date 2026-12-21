@@ -940,7 +940,8 @@ class StilwahlTests(TestCase):
         self.assertNotIn("plan_ows_styles", config)
         plan = plan_mit_gml()
         with override_settings(XPLANUNG_LIGHT_CONFIG=config):
-            self.assertEqual(plan_ows_stile(), ["sld", "mapfile", "qml"])
+            self.assertEqual(plan_ows_stile(),
+                             ["sld", "mapfile", "qml", "qmlsld"])
             antwort = self.client.get(
                 "/bplan/%d/ows/" % plan.pk,
                 {"SERVICE": "WMS", "VERSION": "1.3.0", "REQUEST": "GetCapabilities"})
@@ -2644,3 +2645,322 @@ class QmlErzeugerTests(SimpleTestCase):
         self.assertTrue(os.path.exists(os.path.join(self.ausgabe, "symbole_qml.sym")),
                         "SYMBOLSET fehlt im Ausgabeverzeichnis — sie liegt "
                         "wieder hart im Verzeichnis des Konverters")
+
+
+class QmlsldStilTests(TestCase):
+    """Der Plan-OWS im vierten Stil: /bplan/<pk>/ows/qmlsld/.
+
+    Was wird geprüft: Dass der Stil an der echten Anwendung zeichnet, dass
+    jede Ebene ein aufbereitetes QGIS-SLD trägt, darin kein
+    PropertyName-Feldverweis auf eine Spalte fehlt, die die Daten nicht
+    führen, dass die Planzeichen über absolute Pfade aus dem Repo-Ordner
+    geladen werden (mit VALIDATION-Muster darauf verankert), und dass eine
+    Ebene ohne überlebensfähige Regel nicht publiziert wird.
+
+    Warum: Dieser Stil malt mit QGIS' eigenem SLD-Export derselben
+    xplan-reader-QML, die dem "qml"-Konverter entgehen: gemessen am
+    Beispielplan Alt-Hamborn (1000x600 über dem vollen Geltungsbereich,
+    Entwicklungsbank Plan 3) erreicht er gegen das von QGIS mit denselben
+    QML gerenderte Referenzbild 56,8 % exakte Pixel bei mittlerer
+    Farbdistanz 96,1 — der Hand-Konverter nur 42,1 % bei 123,7, weil er
+    Schraffuren und verschachtelte Symbolizer zu deckenden Vollflächen
+    macht (BP_Bereich übergoss dort die ganze Karte grau: 82 535 Pixel
+    einer Farbe, die QGIS nie malt). Dieselbe Messung zählt 362 190
+    nicht-weisse Pixel in 7 380 Farben über 18 Ebenen. Zwei Laufzeit-Schutze
+    sind nötig, weil MapServer 8.4 sonst die ganze Ebene entlässt: Regeln
+    auf fehlende Spalten (gemessen: "Invalid Field name: nutzungsform" an
+    BP_StrassenVerkehrsFlaeche, "aufschrift" an BP_GenerischesObjekt des
+    Beispielplans) und die relativ referenzierten SVG-Planzeichen, die
+    MapServer gegen den mappath der Karte — mapserver/sld/ — auflöst, nicht
+    gegen den Ordner dieser SLD (gemessen:
+    "msPreloadSVGSymbol(): Renderer error").
+
+    Erwartung: GetMap liefert ein PNG mit Bildinhalt, jede STYLEITEM-Kopie
+    liegt unter MEDIA_ROOT/ows_qmlsldcache und nennt nur Spalten der
+    Ebene, das WEB-VALIDATION verankert die Planzeichen am Repo-Ordner,
+    und eine Ebene ohne Regel fehlt in GetCapabilities.
+    """
+
+    def setUp(self):
+        self.ordner = tempfile.TemporaryDirectory(prefix="ows_qmlsld_")
+        leere_caches()
+
+    def tearDown(self):
+        import shutil
+        from django.conf import settings
+        self.ordner.cleanup()
+        for ordner in ("ows_vektorcache", "ows_gmlcache", "ows_qmlsldcache"):
+            shutil.rmtree(os.path.join(str(settings.MEDIA_ROOT), ordner),
+                          ignore_errors=True)
+        leere_caches()
+
+    def _mapfile(self, plan):
+        from xplanung_light.helper.vollvektoriell import generate_mapfile_plan
+        with override_settings(MEDIA_ROOT=self.ordner.name):
+            return generate_mapfile_plan(
+                plan, "http://x/bplan/%d/ows/qmlsld/" % plan.pk, "qmlsld")
+
+    def _ebenen(self, mapfile):
+        """[(Ebenenname, DATA, STYLEITEM-Pfad)] der LAYER-Blöcke.
+
+        Der sld-Weg dumpt die Karte mit mappyfile — LAYER rueckt dort mit
+        vier Leerzeichen ein (der CLASS-Weg haelt Rohtext mit zwei)."""
+        ebenen = []
+        for block in mapfile.split("\n    LAYER\n")[1:]:
+            block = block.split("\n    METADATA")[0]
+            name = re.search(r'^\s+NAME\s+"([^"]+)"', block, re.M)
+            daten = re.search(r'^\s+DATA\s+"([^"]+)"', block, re.M)
+            stil = re.search(r'STYLEITEM\s+"sld://([^"]+)"', block)
+            if name and daten:
+                ebenen.append((name.group(1), daten.group(1),
+                               stil.group(1) if stil else None))
+        return ebenen
+
+    def test_qmlsld_stil_zeichnet_pixel(self):
+        """Der Stil zeichnet an der echten Anwendung — auch die Ebene mit
+        SVG-Planzeichen, die ohne die absoluten Pfade an
+        'msPreloadSVGSymbol(): Renderer error' scheiterte."""
+        plan = plan_mit_gml()
+        from django.conf import settings
+        config = dict(settings.XPLANUNG_LIGHT_CONFIG)
+        config["plan_ows_styles"] = ["qmlsld"]
+        with override_settings(XPLANUNG_LIGHT_CONFIG=config):
+            antwort = self.client.get("/bplan/%d/ows/qmlsld/" % plan.pk, {
+                "SERVICE": "WMS", "VERSION": "1.3.0", "REQUEST": "GetMap",
+                "LAYERS": "BP_BaugebietsTeilFlaeche,"
+                          "BP_VerkehrsflaecheBesondererZweckbestimmung",
+                "BBOX": "51.4886,6.767,51.4916,6.7747", "WIDTH": "300",
+                "HEIGHT": "300", "CRS": "EPSG:4326", "FORMAT": "image/png",
+                "STYLES": ","})
+            mapserver_sitzungen_schliessen()
+        self.assertEqual(antwort.status_code, 200,
+                         antwort.content[:500].decode(errors="replace"))
+        self.assertEqual(antwort["Content-Type"], "image/png")
+        self.assertGreater(len(antwort.content), 5000,
+                           "PNG ohne Bildinhalt — die QGIS-SLD greifen nicht")
+
+    def test_styleitem_zeigt_auf_aufbereitete_kopie(self):
+        """Jede Ebene zeigt per STYLEITEM auf eine Kopie unter
+        MEDIA_ROOT/ows_qmlsldcache — nicht aufs eingecheckte SLD: erst die
+        Kopie fuehrt die Planzeichen-Relative als absoluten Pfad und hat die
+        Regeln auf fehlende Spalten verloren."""
+        from xplanung_light.helper.vollvektoriell import QML_SLD_VERZEICHNIS
+        plan = plan_mit_gml()
+        mapfile = self._mapfile(plan)
+        self.assertIsNotNone(mapfile)
+        ebenen = self._ebenen(mapfile)
+        self.assertTrue(ebenen, "Mapfile ohne Ebenen")
+        kopien = 0
+        for name, _daten, stil in ebenen:
+            self.assertIsNotNone(stil, "Ebene %s ohne STYLEITEM" % name)
+            self.assertTrue(os.path.isfile(stil),
+                            "STYLEITEM zeigt auf fehlende Datei: %s" % stil)
+            if QML_SLD_VERZEICHNIS in stil:
+                kopien += 1
+        self.assertGreater(kopien, 0,
+                           "keine einzige aufbereitete Kopie — der Schutz "
+                           "laeuft ins Leere")
+
+    def test_kopie_nennt_keine_fehlende_spalte(self):
+        """End-to-End: in keinem PropertyName einer STYLEITEM-Datei steht
+        eine Spalte, die die DATA-Tabelle des Layers nicht fuehrt — ein
+        einziger solcher Verweis entlaesst bei MapServer die ganze Ebene.
+        Der Beispielplan trifft zweimal wirklich: BP_GenerischesObjekt
+        (aufschrift) und BP_StrassenVerkehrsFlaeche (nutzungsform) — beide
+        muessen bereinigt sein, sonst fehlt die Ebene lautlos."""
+        from xplanung_light.helper.vollvektoriell import (
+            gml_datei_fuer_plan, gpkg_fuer_datei, felder_aus_quelle)
+        plan = plan_mit_gml()
+        mapfile = self._mapfile(plan)
+        self.assertIsNotNone(mapfile)
+        gml_pfad, _ = gml_datei_fuer_plan(plan)
+        quell_pfad = gpkg_fuer_datei(gml_pfad) or gml_pfad
+        felder = {ebene.lower(): {f.lower() for f in w}
+                  for ebene, w in felder_aus_quelle(quell_pfad).items()}
+        geprueft = 0
+        erwartete_bereinigungen = {
+            # (DATA-Tabelle, Feld) — beide fehlen in den Daten des
+            # Beispielplans und werden von der Vorlage trotzdem gefiltert
+            # (gemessen als "Invalid Field name"-Ebenen des qml-Stils)
+            "BP_GenerischesObjekt": "aufschrift",
+            "BP_StrassenVerkehrsFlaeche": "nutzungsform",
+        }
+        for name, daten, stil in self._ebenen(mapfile):
+            self.assertIsNotNone(stil, "Ebene %s ohne STYLEITEM" % name)
+            with open(stil, encoding="utf-8") as datei:
+                inhalt = datei.read()
+            spalten = felder.get(daten.lower())
+            self.assertIsNotNone(
+                spalten, "Ebene %s fehlt in der Zwischenablage" % daten)
+            for feld in re.findall(r"<(?:\w+:)?PropertyName>([^<]+)<", inhalt):
+                self.assertIn(feld.lower(), spalten,
+                              "Ebene %s fuehrt Feld %s nicht — die ganze "
+                              "Ebene waere entlassen" % (daten, feld))
+                geprueft += 1
+            feld = erwartete_bereinigungen.get(daten)
+            if feld is not None:
+                self.assertNotIn(
+                    "<ogc:PropertyName>%s<" % feld, inhalt,
+                    "Ebene %s haelt noch die Regel auf das fehlende Feld %s "
+                    "— MapServer entlaesst damit die ganze Ebene"
+                    % (daten, feld))
+        self.assertGreater(geprueft, 0, "keine Feldverweise geprueft")
+
+    def test_planzeichen_werden_absolut_aus_dem_repo_geladen(self):
+        """Die ExternalGraphic-Verweise der Kopie sind absolute Pfade in
+        den eingecheckten Planzeichen-Ordner, und das WEB-VALIDATION laesst
+        genau diese zu — der mappath der Karte zeigt woandershin
+        (mapserver/sld/, KARTE_PFADE)."""
+        from xplanung_light.helper.vollvektoriell import QML_SLD_DIR
+        plan = plan_mit_gml()
+        mapfile = self._mapfile(plan)
+        self.assertIsNotNone(mapfile)
+        self.assertIn("sld_external_graphic", mapfile)
+        self.assertIn(QML_SLD_DIR, mapfile)
+        mit_planzeichen = 0
+        for name, _daten, stil in self._ebenen(mapfile):
+            with open(stil, encoding="utf-8") as datei:
+                inhalt = datei.read()
+            if 'xlink:href="%s' % QML_SLD_DIR in inhalt:
+                mit_planzeichen += 1
+            self.assertNotIn('xlink:href="symbole/', inhalt,
+                             "Ebene %s traegt noch einen relativen "
+                             "Planzeichen-Pfad" % name)
+        self.assertGreater(mit_planzeichen, 0,
+                           "keine einzige Referenz in den Planzeichen-Ordner "
+                           "— entweder nutzt der Beispielplan keine SVG mehr "
+                           "oder die Umwandlung laeuft nicht")
+
+    def test_ebene_ohne_ueberlebende_regel_fehlt(self):
+        """Sind alle Regeln einer Ebene entfallen (etwa, weil ihre Spalten
+        fehlen), darf die Ebene nicht als leerer Layer mitlaufen — sie
+        zeichnet nichts und waere nur Ballast in GetCapabilities. Geprueft
+        mit einer vorgegebenen SLD-Datei ohne jede Regel."""
+        from unittest import mock
+        from xplanung_light.helper import vollvektoriell as hv
+        leer = os.path.join(self.ordner.name, "leer.sld")
+        with open(leer, "w", encoding="utf-8") as datei:
+            datei.write(
+                '<?xml version="1.0" encoding="utf-8"?>\n'
+                '<StyledLayerDescriptor version="1.0.0" '
+                'xmlns="http://www.opengis.net/sld">'
+                '<NamedLayer><Name>Sonde</Name><UserStyle>'
+                '<FeatureTypeStyle></FeatureTypeStyle>'
+                '</UserStyle></NamedLayer></StyledLayerDescriptor>')
+        plan = plan_mit_gml()
+        echt = hv.qmlsld_datei_fuer
+        def sonde(ebenenname, typ, ordner=hv.QML_SLD_DIR):
+            return leer if ebenenname == "BP_BaugebietsTeilFlaeche" \
+                else echt(ebenenname, typ, ordner)
+        with mock.patch.object(hv, "qmlsld_datei_fuer", sonde):
+            mapfile = self._mapfile(plan)
+        self.assertIsNotNone(mapfile)
+        namen = [name for name, _d, _s in self._ebenen(mapfile)]
+        self.assertNotIn("BP_BaugebietsTeilFlaeche", namen,
+                         "Ebene ohne ueberlebende Regel wurde publiziert")
+        self.assertIn("BP_StrassenVerkehrsFlaeche", namen,
+                      "der Ausfall einer Ebene loescht gleich die ganze Karte")
+
+
+class QmlsldErzeugerTests(SimpleTestCase):
+    """Die eingecheckten Erzeugnisse von `mapserver/qml_sld/qml2sld.py`.
+
+    Was wird geprüft: Dass die SLD- und SVG-Dateien des Ordners samt
+    Herkunftsvermerk auf das GPL-v3-Vorlagenwerk vorliegen und als XML
+    lesbar sind, dass die fuenf leeren QML des xplan-reader (nachweislich)
+    keine Datei haben, dass die Erzeuger-Skripte syntaxfehlerfrei im Ordner
+    liegen — und dass qmlsld_datei_fuer ebeneennamen aus dem GML
+    Pfad-Pruefung durchlaeuft.
+
+    Warum: Der Ordner ist Erzeugnis, keine Handarbeit: fehlt der
+    Herkunftsvermerk, fehlt die Lizenzinformation des Vorlagenwerks
+    (Konvention wie bei se_klassen und qml_klassen); wird eine leere Datei
+    doch eingecheckt, publiziert der Stil eine Ebene, die nichts zeichnet;
+    und die Pfad-Pruefung ist dieselbe, die _klassen_datei gegen
+    Ebenennamen wie "../../etc/passwd" schuetzt.
+
+    Erwartung: ueber 250 SLD und ueber 40 SVG, jede mit
+    Herkunftsvermerk auf den xplan-reader; die fuenf als leer erkannten
+    Vorlagen fehlen; die Skripte parsen; die Dateisuche findet
+    BP_BaugebietsTeilFlaeche_Flaeche.sld und lehnt Pfadzeichen ab.
+    """
+
+    def _dateien(self, endung):
+        from xplanung_light.helper.vollvektoriell import QML_SLD_DIR
+        return sorted(n for n in os.listdir(QML_SLD_DIR)
+                      if n.endswith(endung))
+
+    def test_sld_dateien_mit_herkunftsvermerk(self):
+        """Jede SLD ist lesbares XML und fuehrt den Vermerk auf das
+        GPL-v3-Vorlagenwerk — die Lizenz des Vorlagenwerks pflegt das Repo,
+        den Vermerk schuldet jede erzeugte Datei."""
+        import xml.etree.ElementTree as ET
+        from xplanung_light.helper.vollvektoriell import QML_SLD_DIR
+        dateien = self._dateien(".sld")
+        self.assertGreater(len(dateien), 250,
+                           "der Export wurde nicht (vollstaendig) eingecheckt")
+        for dateiname in dateien:
+            pfad = os.path.join(QML_SLD_DIR, dateiname)
+            with open(pfad, encoding="utf-8") as datei:
+                text = datei.read()
+            self.assertIn("xplan-reader", text.split("</StyledLayerDescriptor>")[0][:400],
+                          "%s: Herkunftsvermerk fehlt" % dateiname)
+            wurzel = ET.fromstring(text)
+            self.assertTrue(wurzel.tag.endswith("StyledLayerDescriptor"),
+                            "%s: keine SLD-Wurzel" % dateiname)
+
+    def test_leere_vorlagen_fehlen_erkennbar(self):
+        """Fuenf QML des xplan-reader enthalten keinen einzigen
+        Symbolizer (gemessen: 'kein Symbolizer erzeugt (leerer Stil)') —
+        fuer sie fuehrt der Ordner bewusst keine Datei, damit der Stil
+        diese Ebenen nicht als leere Layer publiziert."""
+        from xplanung_light.helper.vollvektoriell import QML_SLD_DIR
+        dateien = set(os.listdir(QML_SLD_DIR))
+        for dateiname in ("BP_AbstandsMass_Linie.sld",
+                          "BP_BaugebietsTeilFlaeche-Beschriftung_Flaeche.sld",
+                          "BP_GemeinschaftsanlagenZuordnung_Flaeche.sld",
+                          "XP_FPO_Flaeche.sld", "XP_PTO_Punkt.sld"):
+            self.assertNotIn(dateiname, dateien,
+                             "%s ist (wieder?) als leere Datei eingecheckt"
+                             % dateiname)
+
+    def test_svg_planzeichen_mit_herkunftsvermerk(self):
+        """Auch die Planzeichen stammen aus den QML des xplan-reader und
+        tragen den Vermerk — ihr Ordner ist das einzige Verzeichnis, das
+        das Laufzeit-VALIDATION ueberhaupt zulaesst."""
+        from xplanung_light.helper.vollvektoriell import QML_SLD_DIR
+        ordner = os.path.join(QML_SLD_DIR, "symbole")
+        dateien = sorted(n for n in os.listdir(ordner) if n.endswith(".svg"))
+        self.assertGreater(len(dateien), 40,
+                           "die SVG-Planzeichen fehlen im Ordner")
+        for dateiname in dateien:
+            with open(os.path.join(ordner, dateiname), encoding="utf-8") as datei:
+                self.assertIn("xplan-reader", datei.read(),
+                              "%s: Herkunftsvermerk fehlt" % dateiname)
+
+    def test_erzeuger_skripte_parsen(self):
+        """qml2sld.py und qgis_filter.py liegen im Ordner und sind
+        syntaxfehlerfrei. Importiert wird hier nicht: das Skript braucht
+        PyQGIS, das zur Laufzeit des Dienstes gerade nicht vorhanden sein
+        darf — eingecheckt sind die erzeugten Dateien."""
+        import ast
+        from xplanung_light.helper.vollvektoriell import QML_SLD_DIR
+        for dateiname in ("qml2sld.py", "qgis_filter.py"):
+            pfad = os.path.join(QML_SLD_DIR, dateiname)
+            self.assertTrue(os.path.isfile(pfad), "%s fehlt" % dateiname)
+            with open(pfad, encoding="utf-8") as datei:
+                ast.parse(datei.read(), filename=pfad)
+
+    def test_dateisuche_lehnt_pfadzeichen_ab(self):
+        """Der Ebenenname kommt aus dem GML — er darf kein Pfad sein
+        (dieselbe Pruefung wie _klassen_datei), und die Geometrie steuert
+        den Anhang der QGIS-Datei."""
+        from xplanung_light.helper.vollvektoriell import (
+            QML_SLD_DIR, qmlsld_datei_fuer)
+        for boeser_name in ("", "..", "../../etc/passwd", "a\\b", "x\x00y"):
+            self.assertIsNone(qmlsld_datei_fuer(boeser_name, "POLYGON"))
+        pfad = qmlsld_datei_fuer("BP_BaugebietsTeilFlaeche", "POLYGON")
+        self.assertEqual(pfad,
+                         os.path.join(QML_SLD_DIR,
+                                      "BP_BaugebietsTeilFlaeche_Flaeche.sld"))
+        self.assertIsNone(qmlsld_datei_fuer("Gibt_es_nicht", "POLYGON"))

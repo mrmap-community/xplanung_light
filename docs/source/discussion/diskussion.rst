@@ -95,9 +95,9 @@ Lokale Ablage der SLDs aus der GDI-DE-Registry
 
 .. warning::
 
-   Zwei Fallen beim ``STYLEITEM "sld://"`` (beide gemessen mit MapServer 8.4):
+   Zwei Fallen beim ``STYLEITEM "sld://"`` (MapServer 8.4):
 
-   1. **Layer-Auswahl ueber den NamedLayer-Namen.** MapServer waehlt den
+   1. **Layer-Auswahl über den NamedLayer-Namen.** MapServer wählt den
       ``<sld:NamedLayer>`` dessen ``<sld:Name>`` dem Layernamen entspricht;
       die Namen der ``FeatureTypeStyle`` spielen keine Rolle. Passt kein Name,
       wird der erste NamedLayer benutzt — und dann bekommen *alle* Layer *alle*
@@ -138,17 +138,17 @@ Darstellung des Beispielplans 780 Alt-Hamborn mit diesen SLD-Dateien:
 
 .. image:: ../media/xplan_sld_vollvektoriell.png
 
-Bewusste Naeherungen der Umwandlung (Details in ``UMWANDLUNGSBERICHT.txt``
+Bewusste Näherungen der Umwandlung (Details in ``UMWANDLUNGSBERICHT.txt``
 und in der Kopfzeile des Konverters):
 
 * Attributfilter der SE-Regeln (``xplan:typ``, ``xplan:stylesheetId``, …)
   entfallen — diese deegree-internen Felder existieren nicht in den
-  OGR-GML-Attributen, die MapServer bedient. Pro Objektart wird die erste
+  OGR-GML-Attributen, die MapServer verwendet. Pro Objektart wird die erste
   Regel mit nutzbaren Symbolizierern dargestellt.
 * ``GraphicStroke`` (Rand-Schraffuren), ``sed:PerpendicularOffset`` und die
   TextSymbolizer der SE-Dateien (leere Etiketten, Text zieht deegree aus
   ``xplan:schriftinhalt``) entfallen.
-* SE-Strichbreiten stehen in Metern und waeren im WMS in 25832 unsichtbar;
+* SE-Strichbreiten stehen in Metern und wären im WMS in 25832 unsichtbar;
   sie werden auf 1..10 px begrenzt.
 
 Darstellung des Mapserver WMS in QGIS
@@ -158,9 +158,42 @@ Darstellung des Mapserver WMS in QGIS
 Varianten
 """""""""
 
+In XPlanung-light sind aktuell vier verschiedene Varianten implementiert um die vollvektoriellen XPlan-Dokumente
+über eine WMS-Schnittstelle objektartensepariert zu visualisieren:
+
+.. mermaid::
+  :config: {"layout": "elk", "theme": "redux-color"}
+
+  flowchart TD
+
+  subgraph Flow1 ["XPlanBox - Umsetzung"]
+      A[XPlanBox-SE-Files]
+      A -->|"./mapserver/sld/se_nach_sld.py"| C["SLD ./mapserver/sld/*"]
+      A -->|"./mapserver/sld/se_nach_mapfile.py"| D["Mapfiles ./mapserver/se_klassen/*"]
+      A -->|"./mapserver/sld/se_nach_sld.py"| N["Symbols ./mapserver/sld/symbols/*"]
+      D -->H["{bplan|fplan}/{id}/ows/mapfile/?"]
+      C -->G["{bplan|fplan}/{id}/ows/sld/?"]
+  end
+
+  subgraph Flow2 ["QGIS-XPlan-Reader - Umsetzung"]
+
+      B[QGIS XPlan-Reader qml-Files]
+      B -->|./mapserver/qml_klassen/qml_nach_mapfile.py| E["Mapfiles ./mapserver/qml_klassen/*"]
+      B -->|./mapserver/qml_klassen/qml_nach_mapfile.py| P["Symbols ./mapserver/qml_klassen/symbole/*"]
+      B -->|"./mapserver/qml_sld/qml2sld.py"| F["SLD ./mapserver/qml_sld/*"]
+      B -->|"./mapserver/qml_sld/qml2sld.py"| O["Symbols ./mapserver/qml_sld/symbole/*"]
+      E -->I["{bplan|fplan}/{id}/ows/qml/?"]
+      F -->J["{bplan|fplan}/{id}/ows/qmlsld/?"]
+  end
+ 
+
+Weitere Hinweise
+""""""""""""""""
+
 * Transformation der xml-Files aus dem XPlanBox-Projekt nach SLD — im Repo
   mitgeliefert: ``xplanung_light/mapserver/sld/se_nach_sld.py`` (eigener
   Konverter; die qml-Files des XPlan-Reader koennen damit nicht gewandelt
   werden, fuer einen SE-Parser kam **Geostyler-cli** https://github.com/geostyler/geostyler-cli
   nicht in Frage — er beherrscht SE 1.1 nicht)
+
 * Definition eigener Styles für die jeweiligen Layer - das sind sehr viele ;-)
