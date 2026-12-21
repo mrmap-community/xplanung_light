@@ -19,7 +19,7 @@
   END
   CLASS
     NAME "Oberzentrum"
-    EXPRESSION (( [typ] =1000))
+    EXPRESSION (([typ] =1000))
     METADATA
       "qml_geometrie" "P"
       "qml_felder" "typ"
@@ -34,7 +34,7 @@
   END
   CLASS
     NAME "Mittelzentrum"
-    EXPRESSION (( [typ] =2000))
+    EXPRESSION (([typ] =2000))
     METADATA
       "qml_geometrie" "P"
       "qml_felder" "typ"
@@ -49,7 +49,7 @@
   END
   CLASS
     NAME "Grundzentrum"
-    EXPRESSION (( [typ] =3000))
+    EXPRESSION (([typ] =3000))
     METADATA
       "qml_geometrie" "P"
       "qml_felder" "typ"
@@ -64,7 +64,7 @@
   END
   CLASS
     NAME "sonst. zentraler Ort"
-    EXPRESSION (( [typ] =9999))
+    EXPRESSION (([typ] =9999))
     METADATA
       "qml_geometrie" "P"
       "qml_felder" "typ"

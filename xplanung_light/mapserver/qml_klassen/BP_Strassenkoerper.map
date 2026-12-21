@@ -6,7 +6,7 @@
 
   CLASS
     NAME "Aufschüttung"
-    EXPRESSION ([typ]  = 1000 or [typ]  =  'Aufschuettung')
+    EXPRESSION ([typ]  = 1000 or ('[typ]' eq 'Aufschuettung'))
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "typ"
@@ -31,7 +31,7 @@
   END
   CLASS
     NAME "Abgrabung"
-    EXPRESSION ([typ]  = 2000 or [typ]  =  'Abgrabung')
+    EXPRESSION ([typ]  = 2000 or ('[typ]' eq 'Abgrabung'))
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "typ"
@@ -56,7 +56,7 @@
   END
   CLASS
     NAME "Stützmauer"
-    EXPRESSION ([typ]  = 3000 or [typ]  =  'Stuetzmauer')
+    EXPRESSION ([typ]  = 3000 or ('[typ]' eq 'Stuetzmauer'))
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "typ"
@@ -81,7 +81,7 @@
   END
   CLASS
     NAME "Aufschüttung"
-    EXPRESSION ([typ]  = 1000 or [typ]  = 'Aufschuettung')
+    EXPRESSION ([typ]  = 1000 or ('[typ]' eq 'Aufschuettung'))
     METADATA
       "qml_geometrie" "L"
       "qml_felder" "typ"
@@ -106,7 +106,7 @@
   END
   CLASS
     NAME "Abgrabung"
-    EXPRESSION ([typ]  = 2000 or [typ]  = 'Abgrabung')
+    EXPRESSION ([typ]  = 2000 or ('[typ]' eq 'Abgrabung'))
     METADATA
       "qml_geometrie" "L"
       "qml_felder" "typ"
@@ -131,7 +131,7 @@
   END
   CLASS
     NAME "Stützmauer"
-    EXPRESSION ([typ]  = 3000 or [typ]  = 'Stuetzmauer')
+    EXPRESSION ([typ]  = 3000 or ('[typ]' eq 'Stuetzmauer'))
     METADATA
       "qml_geometrie" "L"
       "qml_felder" "typ"

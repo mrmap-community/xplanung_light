@@ -43,3 +43,16 @@
       WIDTH 0.500
     END
   END
+  CLASS
+    NAME "typ nicht definiert"
+    EXPRESSION ('[typ]' eq '')
+    METADATA
+      "qml_geometrie" "L"
+      "qml_felder" "typ"
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      COLOR 255 0 0
+      WIDTH 0.500
+    END
+  END

@@ -67,6 +67,33 @@
     END
   END
   CLASS
+    NAME "Ziel nicht definiert"
+    EXPRESSION ('[ziel]' eq '')
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "ziel"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      COLOR 255 0 0
+      OUTLINECOLOR 255 0 0
+      WIDTH 0.010
+    END
+  END
+  CLASS
+    NAME "Ziel nicht definiert"
+    EXPRESSION ('[ziel]' eq '')
+    METADATA
+      "qml_geometrie" "L"
+      "qml_felder" "ziel"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      COLOR 255 0 0
+      WIDTH 0.010
+    END
+  END
+  CLASS
     NAME "davon SchutzPflege"
     EXPRESSION ([ziel] = 1000)
     METADATA

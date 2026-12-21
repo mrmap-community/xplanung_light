@@ -35,6 +35,20 @@
     END
   END
   CLASS
+    NAME "Typ nicht definiert"
+    EXPRESSION ('[typ]' eq '')
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "typ"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      COLOR 255 0 0
+      OUTLINECOLOR 255 0 0
+      WIDTH 0.010
+    END
+  END
+  CLASS
     NAME "Windenergie"
     EXPRESSION ([typ]=1000)
     METADATA

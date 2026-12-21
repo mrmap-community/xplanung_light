@@ -219,7 +219,7 @@
   END
   CLASS
     NAME "davon Wirtschaftsweg"
-    EXPRESSION (([allgemein]= 140012 ))
+    EXPRESSION (([allgemein]= 140012))
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "allgemein"
@@ -232,7 +232,7 @@
   END
   CLASS
     NAME "davon Landwirtschaftlicher Verkehr"
-    EXPRESSION (([allgemein]= 140013 ))
+    EXPRESSION (([allgemein]= 140013))
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "allgemein"
@@ -245,7 +245,7 @@
   END
   CLASS
     NAME "davon Anschlussfläche"
-    EXPRESSION (([allgemein]= 14014 ))
+    EXPRESSION (([allgemein]= 14014))
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "allgemein"
@@ -258,7 +258,7 @@
   END
   CLASS
     NAME "davon Verkehrsgrün"
-    EXPRESSION (([allgemein]= 14015 ))
+    EXPRESSION (([allgemein]= 14015))
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "allgemein"
@@ -271,7 +271,7 @@
   END
   CLASS
     NAME "davon ruhender Verkehr"
-    EXPRESSION (([allgemein]= 1600 ))
+    EXPRESSION (([allgemein]= 1600))
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "allgemein"
@@ -290,7 +290,7 @@
   END
   CLASS
     NAME "davon Parkplatz"
-    EXPRESSION (([allgemein]= 16000 ))
+    EXPRESSION (([allgemein]= 16000))
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "allgemein"
@@ -322,7 +322,7 @@
   END
   CLASS
     NAME "davon P+R Anlage"
-    EXPRESSION (([allgemein]= 16002 ))
+    EXPRESSION (([allgemein]= 16002))
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "allgemein"
@@ -341,7 +341,7 @@
   END
   CLASS
     NAME "davon B+R Anlage"
-    EXPRESSION (([allgemein]= 16003 ))
+    EXPRESSION (([allgemein]= 16003))
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "allgemein"
@@ -354,7 +354,7 @@
   END
   CLASS
     NAME "davon Parkhaus"
-    EXPRESSION (([allgemein]= 16004 ))
+    EXPRESSION (([allgemein]= 16004))
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "allgemein"
@@ -367,7 +367,7 @@
   END
   CLASS
     NAME "davon Car Sharing"
-    EXPRESSION (([allgemein]= 16005 ))
+    EXPRESSION (([allgemein]= 16005))
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "allgemein"
@@ -380,7 +380,7 @@
   END
   CLASS
     NAME "davon Bike Sharing"
-    EXPRESSION (([allgemein]= 16006 ))
+    EXPRESSION (([allgemein]= 16006))
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "allgemein"
@@ -427,6 +427,19 @@
     END
     STYLE
       OUTLINECOLOR 255 217 47
+      WIDTH 0.157
+    END
+  END
+  CLASS
+    NAME "davon allgemein nicht definiert"
+    EXPRESSION (('[allgemein]' eq ''))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "allgemein"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      OUTLINECOLOR 255 0 0
       WIDTH 0.157
     END
   END
@@ -642,7 +655,7 @@
   END
   CLASS
     NAME "davon Wirtschaftsweg"
-    EXPRESSION (([allgemein]= 140012 ))
+    EXPRESSION (([allgemein]= 140012))
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "allgemein"
@@ -656,7 +669,7 @@
   END
   CLASS
     NAME "davon Landwirtschaftlicher Verkehr"
-    EXPRESSION (([allgemein]= 140013 ))
+    EXPRESSION (([allgemein]= 140013))
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "allgemein"
@@ -670,7 +683,7 @@
   END
   CLASS
     NAME "davon Anschlussfläche"
-    EXPRESSION (([allgemein]= 14014 ))
+    EXPRESSION (([allgemein]= 14014))
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "allgemein"
@@ -684,7 +697,7 @@
   END
   CLASS
     NAME "davon Verkehrsgrün"
-    EXPRESSION (([allgemein]= 14015 ))
+    EXPRESSION (([allgemein]= 14015))
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "allgemein"
@@ -698,7 +711,7 @@
   END
   CLASS
     NAME "davon ruhender Verkehr"
-    EXPRESSION (([allgemein]= 1600 ))
+    EXPRESSION (([allgemein]= 1600))
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "allgemein"
@@ -712,7 +725,7 @@
   END
   CLASS
     NAME "davon Parkplatz"
-    EXPRESSION (([allgemein]= 16000 ))
+    EXPRESSION (([allgemein]= 16000))
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "allgemein"
@@ -740,7 +753,7 @@
   END
   CLASS
     NAME "davon P+R Anlage"
-    EXPRESSION (([allgemein]= 16002 ))
+    EXPRESSION (([allgemein]= 16002))
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "allgemein"
@@ -754,7 +767,7 @@
   END
   CLASS
     NAME "davon B+R Anlage"
-    EXPRESSION (([allgemein]= 16003 ))
+    EXPRESSION (([allgemein]= 16003))
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "allgemein"
@@ -768,7 +781,7 @@
   END
   CLASS
     NAME "davon Parkhaus"
-    EXPRESSION (([allgemein]= 16004 ))
+    EXPRESSION (([allgemein]= 16004))
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "allgemein"
@@ -782,7 +795,7 @@
   END
   CLASS
     NAME "davon Car Sharing"
-    EXPRESSION (([allgemein]= 16005 ))
+    EXPRESSION (([allgemein]= 16005))
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "allgemein"
@@ -796,7 +809,7 @@
   END
   CLASS
     NAME "davon Bike Sharing"
-    EXPRESSION (([allgemein]= 16006 ))
+    EXPRESSION (([allgemein]= 16006))
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "allgemein"
@@ -847,6 +860,20 @@
     STYLE
       COLOR 255 255 255
       OUTLINECOLOR 0 0 0
+      WIDTH 0.200
+    END
+  END
+  CLASS
+    NAME "davon allgemein nicht definiert"
+    EXPRESSION (('[allgemein]' eq ''))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "allgemein"
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      COLOR 255 0 0
+      OUTLINECOLOR 255 0 0
       WIDTH 0.200
     END
   END

@@ -5,6 +5,20 @@
 # Stil "mapfile" ueblich; die Lizenz des Vorlagenwerks pflegt das Repo.
 
   CLASS
+    NAME "zweckbestimmung nicht definiert"
+    EXPRESSION ('[zweckbestimmung]' eq '')
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "zweckbestimmung"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      COLOR 255 0 0
+      OUTLINECOLOR 255 0 0
+      WIDTH 0.010
+    END
+  END
+  CLASS
     NAME "davon Luftreinhaltung"
     EXPRESSION ([zweckbestimmung] = 1000)
     METADATA

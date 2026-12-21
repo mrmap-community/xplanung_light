@@ -21,7 +21,6 @@
       WIDTH 0.012
     END
     STYLE
-      COLOR 35 129 235
       OUTLINECOLOR 35 115 235
       WIDTH 0.018
     END
@@ -43,7 +42,6 @@
       WIDTH 0.012
     END
     STYLE
-      COLOR 35 129 235
       OUTLINECOLOR 35 115 235
       WIDTH 0.018
     END
@@ -65,7 +63,6 @@
       WIDTH 0.012
     END
     STYLE
-      COLOR 35 129 235
       OUTLINECOLOR 35 115 235
       WIDTH 0.018
     END
@@ -87,7 +84,6 @@
       WIDTH 0.012
     END
     STYLE
-      COLOR 35 129 235
       OUTLINECOLOR 35 115 235
       WIDTH 0.018
     END
@@ -109,7 +105,6 @@
       WIDTH 0.012
     END
     STYLE
-      COLOR 35 129 235
       OUTLINECOLOR 35 115 235
       WIDTH 0.018
     END
@@ -131,7 +126,6 @@
       WIDTH 0.012
     END
     STYLE
-      COLOR 35 129 235
       OUTLINECOLOR 35 115 235
       WIDTH 0.018
     END
@@ -153,8 +147,21 @@
       WIDTH 0.012
     END
     STYLE
-      COLOR 35 129 235
       OUTLINECOLOR 35 115 235
       WIDTH 0.018
+    END
+  END
+  CLASS
+    NAME "davon Zweckbestimmung nicht definiert"
+    EXPRESSION ('[artDerFestlegung]' eq '')
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "artDerFestlegung"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      COLOR 255 0 0
+      OUTLINECOLOR 255 0 0
+      WIDTH 0.010
     END
   END

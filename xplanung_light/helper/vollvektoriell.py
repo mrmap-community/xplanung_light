@@ -991,8 +991,13 @@ def _klasse_zur_ebene(meta, typ, felder, praefix="se", text=None):
 # '("[stylesheetId]" = "symbolparkanlage")' trifft die 14 Punkte nicht.
 AUSDRUCK_ZEILE = re.compile(r"(?m)^([ \t]*)EXPRESSION[ \t]+(.*)$")
 # Schluesselworte, die der Parser nicht kennt — gesucht, nachdem die
-# zitierten Textwerte entfernt sind, damit "= \"a like b\"" nicht taeuscht
-_UNPARBAR = re.compile(r"(?i)\b(?:like|between)\b|=~|\bis\s+null\b")
+# zitierten Textwerte entfernt sind, damit "= \"a like b\"" nicht taeuscht.
+# array( ... ) (und array_length/array_agg) gehoeren seit der Konverter-
+# Reparatur dazu: ein array im Ausdruck liess MapServer 8.4 mit
+# ``msEvalExpression: Expression parser error`` die ganze Anfrage entlassen
+# (gemessen an BP_Wegerecht.map), die Klasse muss also als Ganzes entfallen.
+_UNPARBAR = re.compile(r"(?i)\b(?:like|between)\b|=~|\bis\s+null\b"
+                       r"|\barray[a-z_]*\s*\(")
 _UNZITIERTES_FELD = re.compile(r"\[[^\]]+\]")
 _ZITAT = re.compile(r'"[^"]*"')
 _LIKE_VERGLEICH = re.compile(r'(?i)"\[([^\]]+)\]"\s+like\s+"([^"]*)"')
@@ -1699,6 +1704,17 @@ def _mapfile_stil_se_klassen(plan, ows_uri, kontext):
 # stehen, welche passt, weiss allein die Spalte in den Daten.
 _VERGLEICH = re.compile(
     r"\[([A-Za-z_][A-Za-z0-9_]*)\]\s*(!=|<>|<=|>=|=|<|>)\s*('(?:[^']|'')*'|[^\s)]+)")
+# Die eq/ne-Form mit zitiertem Feld — die einzige, die MapServer 8.4 fuer
+# Textvergleiche annimmt (gemessen: ``[f] = 'text'`` ist ein yyparse-Fehler,
+# der die ganze Anfrage entlaesst; ``('[f]' eq 'text')`` parst und trifft).
+_VERGLEICH_WORT = re.compile(
+    r"'\[([A-Za-z_][A-Za-z0-9_]*)\]'\s*(eq|ne|gt|lt|ge|le)\s*"
+    r"('(?:[^']|'')*'|[^\s)]+)", re.I)
+_WORT_OPERATUR = {"eq": "=", "ne": "!=", "gt": ">", "lt": "<", "ge": ">=",
+                  "le": "<="}
+# Rueckrichtung: Grundform in das MapServer-Grammatikwort der eq/ne-Form
+_OPERATUR_WORT = {"=": "eq", "!=": "ne", "<>": "ne", "<": "lt", "<=": "le",
+                  ">": "gt", ">=": "ge"}
 
 _TYP_PUFFER = {}
 
@@ -1752,22 +1768,59 @@ def _ausdruck_typgerecht(ausdruck, quell_pfad, ebenenname):
 
     Gemessen an Plan 69: die QML-Regel ``([zweckbestimmung]=1000)`` trifft die
     44 Baugebietsflaechen nur, wenn die Zahl unzitierter bleibt, als
-    ``'1000'`` verglichen trifft sie keine einzige."""
-    def ersetze(match):
-        feld, operator, wert = match.group(1), match.group(2), match.group(3)
+    ``'1000'`` verglichen trifft sie keine einzige.
+
+    Und gemessen an MapServer 8.4 mit Sondenbanken (je Form ein eigener
+    Prozess): an einer TEXT-Spalte ist ``[f] = 'text'`` ein yyparse-Fehler,
+    der die ganze Anfrage entlaesst — dort trifft nur die eq/ne-Form mit
+    zitiertem Feld ``('[f]' eq 'text')``. An einer INTEGER-Spalte meldet
+    dieselbe Form bei LEEREM Wert ``Invalid Field name`` und entlaesst die
+    Ebene; dort trifft die NULL-Zeile stattdessen die unqutierte Null
+    ``[f] = 0`` (NULL verhaelt sich in OGR/GPKG wie 0, gemessen: ``<= 0``
+    und ``= 0`` treffen sie, ``> 0`` und ``!= 0`` nicht). Ist der Typ nicht
+    zu ermitteln, fuehrt am leeren Wert ebenfalls die Null vorbei: die
+    eq/ne-Form kann an einer Integer-Spalte die ganze Ebene toeten, die
+    numerische Form ist an jeder Spalte atleast parbar."""
+    def anpassung(feld, operator, inhalt):
+        """(operator, wert) fuer die unqutierte Grundform, oder None, wenn
+        nur die eq/ne-Form mit zitiertem Feld in Frage kommt."""
         typ = _typ_fuer_feld(quell_pfad, ebenenname, feld)
-        if typ is None:
-            return match.group(0)
-        inhalt = wert.strip("'") if wert.startswith("'") else wert
-        if typ in ("integer", "real"):
+        if typ == "text":
+            return None
+        if inhalt == "":
+            # leerer Wert: an Integer-Spalten toetet die eq/ne-Form die ganze
+            # Ebene (Invalid Field name, gemessen) — die unqutierte Null
+            # trifft dort nachweislich die NULL-Zeile wie die Leerstring-Zeile
+            return operator, "0"
+        if typ is None or typ in ("integer", "real"):
             try:
                 float(inhalt)
             except ValueError:
-                return match.group(0)
-            return "[%s] %s %s" % (feld, operator, inhalt)
-        return "[%s] %s '%s'" % (feld, operator, inhalt.replace("'", "''"))
+                return None              # Textwert: nur die eq/ne-Form parst
+            return operator, inhalt
+        return None
 
-    return _VERGLEICH.sub(ersetze, ausdruck)
+    def ersetze(match):
+        feld, operator, wert = match.group(1), match.group(2), match.group(3)
+        inhalt = wert.strip("'") if wert.startswith("'") else wert
+        getragen = anpassung(feld, operator, inhalt)
+        if getragen is not None:
+            return "[%s] %s %s" % (feld, getragen[0], getragen[1])
+        # Grundform mit zitiertem Text ist an TEXT-Spalten ein yyparse-Fehler
+        # (gemessen) — in die eq/ne-Form hinueberretten statt zu verlieren
+        return "('[%s]' %s '%s')" % (feld, _OPERATUR_WORT[operator],
+                                     inhalt.replace("'", "''"))
+
+    def ersetze_wort(match):
+        feld, wort, wert = match.group(1), match.group(2).lower(), match.group(3)
+        inhalt = wert.strip("'") if wert.startswith("'") else wert
+        getragen = anpassung(feld, _WORT_OPERATUR[wort], inhalt)
+        if getragen is not None:
+            return "[%s] %s %s" % (feld, getragen[0], getragen[1])
+        return match.group(0)            # eq/ne-Form ist an TEXT-Spalten richtig
+
+    ausdruck = _VERGLEICH.sub(ersetze, ausdruck)
+    return _VERGLEICH_WORT.sub(ersetze_wort, ausdruck)
 
 
 def _klasse_zulaessig_qml(text, quell_pfad, ebenenname):
@@ -1818,6 +1871,7 @@ def _mapfile_stil_qml(plan, ows_uri, kontext):
     map["symbolset"] = QML_SYMBOLSET_PFAD
     felder_pro_ebene = felder_aus_quelle(quell_pfad)
     stil_text = _fragment("style_unsichtbar_vollvektoriell.map")
+    grund_klassen = _klassen_datei(QML_GRUND_DATEI, QML_KLASSEN_DIR, "qml")
     layer_texte = []
     for ebenenname, typ, srid in ebenen:
         felder = {f.lower() for f in felder_pro_ebene.get(ebenenname, ())}
@@ -1825,21 +1879,32 @@ def _mapfile_stil_qml(plan, ows_uri, kontext):
         if not klassen:
             # Keine Vorlage von xplan-reader — die Grunddarstellung verhindert,
             # dass die Objektart in diesem Stil ganz fehlt.
-            klassen = _klassen_datei(QML_GRUND_DATEI, QML_KLASSEN_DIR, "qml")
+            klassen = grund_klassen
         label_text = (_fragment("label_aufschrift_vollvektoriell.map")
                       if "aufschrift" in felder else "")
         gruppen = {"INCHES": [], "METERS": []}
         verworfen = 0
-        for meta, text in klassen:
-            if not _klasse_zur_ebene(meta, typ, felder, "qml"):
-                continue
-            zulaessig = _klasse_zulaessig_qml(text, quell_pfad, ebenenname)
-            if zulaessig is None:
-                verworfen += 1
-                continue
-            einheit = meta.get("qml_sizeunits", "INCHES")
-            gruppen.setdefault(einheit, []).append(
-                _klasse_vervollstaendigen(zulaessig, label_text, stil_text))
+
+        def einlegen(klassenliste):
+            """CLASS-Texte einer Vorlagendatei in die Einheitsgruppen sortieren."""
+            nonlocal verworfen
+            for meta, text in klassenliste:
+                if not _klasse_zur_ebene(meta, typ, felder, "qml"):
+                    continue
+                zulaessig = _klasse_zulaessig_qml(text, quell_pfad, ebenenname)
+                if zulaessig is None:
+                    verworfen += 1
+                    continue
+                einheit = meta.get("qml_sizeunits", "INCHES")
+                gruppen.setdefault(einheit, []).append(
+                    _klasse_vervollstaendigen(zulaessig, label_text, stil_text))
+
+        einlegen(klassen)
+        if not any(gruppen.values()) and klassen is not grund_klassen:
+            # Alle Regeln dieser Objektart sind zur Laufzeit entfallen — die
+            # Ebene nicht streichen (ein Plan, der die Objektart fuehrt, waere
+            # im Dienst unsichtbar), sondern in der Grunddarstellung zeichnen.
+            einlegen(grund_klassen)
         if verworfen:
             logger.info("%s: %d QML-Regel(n) mit von MapServer 8.4 nicht "
                         "parbarem Ausdruck entfallen", ebenenname, verworfen)
