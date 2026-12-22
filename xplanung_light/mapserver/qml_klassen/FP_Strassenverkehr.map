@@ -6,44 +6,30 @@
 # Stil "mapfile" ueblich; die Lizenz des Vorlagenwerks pflegt das Repo.
 
   CLASS
-    NAME "davon unterirdisch"
-    EXPRESSION (([ebene] <0))
-    METADATA
-      "qml_geometrie" "S"
-      "qml_felder" "ebene"
-      "qml_sizeunits" "INCHES"
-    END
-    STYLE
-      COLOR 255 217 47
-      OUTLINECOLOR 0 0 0
-      WIDTH 0.010
-    END
-  END
-  CLASS
-    NAME "davon über Level 0"
-    EXPRESSION (([ebene]>0))
-    METADATA
-      "qml_geometrie" "S"
-      "qml_felder" "ebene"
-      "qml_sizeunits" "INCHES"
-    END
-    STYLE
-      COLOR 255 217 47
-      OUTLINECOLOR 0 0 0
-      WIDTH 0.010
-    END
-  END
-  CLASS
-    NAME "davon Hauptverkehrsstraße"
-    EXPRESSION ([zweckbestimmung]=1200)
+    NAME "Zweckbestimmung nicht definiert"
+    EXPRESSION ('[zweckbestimmung]' eq '')
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "zweckbestimmung"
       "qml_sizeunits" "INCHES"
     END
     STYLE
-      COLOR 255 201 47
-      OUTLINECOLOR 255 201 47
+      COLOR 255 0 0
+      OUTLINECOLOR 255 0 0
+      WIDTH 0.010
+    END
+  END
+  CLASS
+    NAME "davon Autobahn"
+    EXPRESSION ([zweckbestimmung]=1000)
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "zweckbestimmung"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      COLOR 196 60 57
+      OUTLINECOLOR 0 0 0
       WIDTH 0.010
     END
   END
@@ -63,30 +49,44 @@
     END
   END
   CLASS
-    NAME "davon Autobahn"
-    EXPRESSION ([zweckbestimmung]=1000)
+    NAME "davon Hauptverkehrsstraße"
+    EXPRESSION ([zweckbestimmung]=1200)
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "zweckbestimmung"
       "qml_sizeunits" "INCHES"
     END
     STYLE
-      COLOR 196 60 57
+      COLOR 255 201 47
+      OUTLINECOLOR 255 201 47
+      WIDTH 0.010
+    END
+  END
+  CLASS
+    NAME "davon über Level 0"
+    EXPRESSION (([ebene]>0))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "ebene"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      COLOR 255 217 47
       OUTLINECOLOR 0 0 0
       WIDTH 0.010
     END
   END
   CLASS
-    NAME "Zweckbestimmung nicht definiert"
-    EXPRESSION ('[zweckbestimmung]' eq '')
+    NAME "davon unterirdisch"
+    EXPRESSION (([ebene] <0))
     METADATA
       "qml_geometrie" "S"
-      "qml_felder" "zweckbestimmung"
+      "qml_felder" "ebene"
       "qml_sizeunits" "INCHES"
     END
     STYLE
-      COLOR 255 0 0
-      OUTLINECOLOR 255 0 0
+      COLOR 255 217 47
+      OUTLINECOLOR 0 0 0
       WIDTH 0.010
     END
   END
@@ -143,18 +143,18 @@
     END
   END
   CLASS
-    NAME "davon Park & Ride"
-    EXPRESSION ([zweckbestimmung]=16002)
+    NAME "Zweckbestimmung nicht definiert"
+    EXPRESSION ('[zweckbestimmung]' eq '')
     METADATA
       "qml_geometrie" "P"
       "qml_felder" "zweckbestimmung"
       "qml_sizeunits" "METERS"
     END
     STYLE
-      SYMBOL "svg_qml_d292cb2e72"
-      COLOR 190 178 151
-      OUTLINECOLOR 35 35 35
-      SIZE 25.000
+      SYMBOL "xplan_circle"
+      COLOR 255 0 0
+      OUTLINECOLOR 255 0 0
+      SIZE 10.000
     END
   END
   CLASS
@@ -173,18 +173,18 @@
     END
   END
   CLASS
-    NAME "Zweckbestimmung nicht definiert"
-    EXPRESSION ('[zweckbestimmung]' eq '')
+    NAME "davon Park & Ride"
+    EXPRESSION ([zweckbestimmung]=16002)
     METADATA
       "qml_geometrie" "P"
       "qml_felder" "zweckbestimmung"
       "qml_sizeunits" "METERS"
     END
     STYLE
-      SYMBOL "xplan_circle"
-      COLOR 255 0 0
-      OUTLINECOLOR 255 0 0
-      SIZE 10.000
+      SYMBOL "svg_qml_d292cb2e72"
+      COLOR 190 178 151
+      OUTLINECOLOR 35 35 35
+      SIZE 25.000
     END
   END
   CLASS

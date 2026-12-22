@@ -20,8 +20,8 @@
     END
   END
   CLASS
-    NAME "davon unterirdisch (Ebene <0)"
-    EXPRESSION ([ebene] < 0)
+    NAME "davon überirdisch (Ebene >1)"
+    EXPRESSION ([ebene] > 0)
     METADATA
       "qml_geometrie" "L"
       "qml_felder" "ebene"
@@ -44,8 +44,8 @@
     END
   END
   CLASS
-    NAME "davon überirdisch (Ebene >1)"
-    EXPRESSION ([ebene] > 0)
+    NAME "davon unterirdisch (Ebene <0)"
+    EXPRESSION ([ebene] < 0)
     METADATA
       "qml_geometrie" "L"
       "qml_felder" "ebene"
@@ -80,8 +80,21 @@
     END
   END
   CLASS
-    NAME "davon unterirdisch (Ebene <0)"
-    EXPRESSION ([ebene] < 0)
+    NAME "davon Zweckbest./allgemein nicht definiert"
+    EXPRESSION (('[zweckbestimmung]' eq '') and ('[allgemein]' eq ''))
+    METADATA
+      "qml_geometrie" "L"
+      "qml_felder" "allgemein,zweckbestimmung"
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      COLOR 255 0 0
+      WIDTH 0.500
+    END
+  END
+  CLASS
+    NAME "davon überirdisch (Ebene >1)"
+    EXPRESSION ([ebene] > 0)
     METADATA
       "qml_geometrie" "L"
       "qml_felder" "ebene"
@@ -122,8 +135,8 @@
     END
   END
   CLASS
-    NAME "davon überirdisch (Ebene >1)"
-    EXPRESSION ([ebene] > 0)
+    NAME "davon unterirdisch (Ebene <0)"
+    EXPRESSION ([ebene] < 0)
     METADATA
       "qml_geometrie" "L"
       "qml_felder" "ebene"
@@ -140,19 +153,6 @@
       SIZE 1.000
       GAP 8.000
       ANGLE AUTO
-    END
-  END
-  CLASS
-    NAME "davon Zweckbest./allgemein nicht definiert"
-    EXPRESSION (('[zweckbestimmung]' eq '') and ('[allgemein]' eq ''))
-    METADATA
-      "qml_geometrie" "L"
-      "qml_felder" "allgemein,zweckbestimmung"
-      "qml_sizeunits" "METERS"
-    END
-    STYLE
-      COLOR 255 0 0
-      WIDTH 0.500
     END
   END
   CLASS

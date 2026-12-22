@@ -18,8 +18,8 @@
     END
   END
   CLASS
-    NAME "Oberzentrum"
-    EXPRESSION (([typ] =1000))
+    NAME "sonst. zentraler Ort"
+    EXPRESSION (([typ] =9999))
     METADATA
       "qml_geometrie" "P"
       "qml_felder" "typ"
@@ -27,24 +27,9 @@
     END
     STYLE
       SYMBOL "xplan_circle"
-      COLOR 255 255 255
+      COLOR 34 34 34
       OUTLINECOLOR 0 0 0
-      SIZE 1.575
-    END
-  END
-  CLASS
-    NAME "Mittelzentrum"
-    EXPRESSION (([typ] =2000))
-    METADATA
-      "qml_geometrie" "P"
-      "qml_felder" "typ"
-      "qml_sizeunits" "INCHES"
-    END
-    STYLE
-      SYMBOL "xplan_circle"
-      COLOR 255 255 255
-      OUTLINECOLOR 0 0 0
-      SIZE 1.181
+      SIZE 0.787
     END
   END
   CLASS
@@ -63,8 +48,8 @@
     END
   END
   CLASS
-    NAME "sonst. zentraler Ort"
-    EXPRESSION (([typ] =9999))
+    NAME "Mittelzentrum"
+    EXPRESSION (([typ] =2000))
     METADATA
       "qml_geometrie" "P"
       "qml_felder" "typ"
@@ -72,8 +57,23 @@
     END
     STYLE
       SYMBOL "xplan_circle"
-      COLOR 34 34 34
+      COLOR 255 255 255
       OUTLINECOLOR 0 0 0
-      SIZE 0.787
+      SIZE 1.181
+    END
+  END
+  CLASS
+    NAME "Oberzentrum"
+    EXPRESSION (([typ] =1000))
+    METADATA
+      "qml_geometrie" "P"
+      "qml_felder" "typ"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      SYMBOL "xplan_circle"
+      COLOR 255 255 255
+      OUTLINECOLOR 0 0 0
+      SIZE 1.575
     END
   END

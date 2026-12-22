@@ -769,11 +769,25 @@ def klassen_texte(geometrie, regeln, symbole, svg_sammlung):
 
     Sind am Ende alle Regeln entfallen (unparbarer Ausdruck, kein zeichenbares
     Symbol), bleibt die Grunddarstellung — die Objektart fehlt dann nicht ganz,
-    zeichnet aber in einer bewusst eigenmaechtigen Darstellung."""
+    zeichnet aber in einer bewusst eigenmaechtigen Darstellung.
+
+    Die Liste der Regeln wird umgekehrt abgearbeitet. QGIS zeichnet alle
+    treffenden Regeln in Listenreihenfolge und uebermalt sie — sichtbar ist
+    die ZULETZT getroffene (oberste) Regel; MapServer nimmt pro Feature die
+    ERSTE passende CLASS (gemessen, s. o.). Umgekehrte LISTENREIHENFOLGE
+    macht aus der obersten QGIS-Regel die erste passende CLASS. Fuer disjunkte
+    Regeln (der Katalog-Scan zehlt nur 25 Ueberlappungspaare in 7 von 176
+    Objektarten) ist die Umkehr wirkungslos; ohne sie gewannen ueberlappende
+    Regeln in QML-Reihenfolge — gemessen an BP_AnpflanzungBindungErhaltung:
+    „davon Bindung Erhaltung" (([massnahme] eq 1000)) verdeckte die QGIS-oberste
+    „Gegenstand nicht definiert" ('[gegenstand]' eq '') fuer Merkmale mit
+    beidem (Katalog-Scan ueber alle Klassendateien). Die Fangregeln (ohne
+    Filter) bleiben davon unberuehrt: sie stehen in jeder QML als erste und
+    landen durch die Umkehr wie durch die Faenger-Tonne zuletzt."""
     bericht = collections.Counter()
     nach_einheit = {"MM": [], "KARTE": [], "PIXEL": []}
     fangstoesse = {"MM": [], "KARTE": [], "PIXEL": []}
-    for filter_roh, symbolname, label in regeln:
+    for filter_roh, symbolname, label in reversed(regeln):
         ausdruck, felder = (ausdruck_uebersetzen(filter_roh)
                             if (filter_roh or "").strip() else (None, ()))
         if (filter_roh or "").strip() and ausdruck is None:

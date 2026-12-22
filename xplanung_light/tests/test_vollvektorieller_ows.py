@@ -2656,6 +2656,61 @@ class QmlErzeugerTests(SimpleTestCase):
         self.assertNotIn("EXPRESSION", ergebnis[letzte:],
                          "die CLASS ohne Filter darf keinen Ausdruck tragen")
 
+    def test_ueberlappende_regeln_umklappen_richtig(self):
+        """Was wird geprüft: Eine QML mit drei Regeln in QGIS-Reihenfolge
+        (unten nach oben): erst die reglose „alle", danach „massstab" mit
+        Filter auf massnahme=1000, zuoberst „gegenstandlos" mit Filter
+        „gegenstand is null". Ein Merkmal mit massnahme=1000 und leerem
+        gegenstand trifft beide gefilterten Regeln. Warum: QGIS zeichnet
+        alle treffenden Regeln und uebermalt sie in Listenreihenfolge —
+        sichtbar ist die ZULETZT getroffene (oberste) Regel. MapServer
+        zeichnet dagegen nur die ERSTE passende CLASS (gemessen MapServer
+        8.4, /tmp/opencode/klassenfang/: [gelb ohne, blau =1000] laesst das
+        1000er-Merkmal gelb, vertauscht blau). Lieferte der Konverter die
+        Regeln in QML-Reihenfolge, gewann die in QGIS untere Regel — der
+        externe Befund zu BP_AnpflanzungBindungErhaltung: „davon Bindung
+        Erhaltung" (([massnahme] eq 1000)) stand vor „Gegenstand nicht
+        definiert" ('[gegenstand]' eq '') und verdeckte sie fuer Merkmale
+        mit beidem (Katalog-Scan scan_paare.py: 25 Paare in 7 Objektarten,
+        u. a. „davon unterirdisch" vor den artDerFestlegung-Regeln von
+        SO_Schienenverkehrsrecht). Erwartung: die CLASSen der gefilterten
+        Regeln stehen umgekehrt zur QML-Liste (oberste QGIS-Regel zuerst),
+        die reglose zuletzt — fuer disjunkte Regeln ist die Umkehr
+        wirkungslos."""
+        fuellung = lambda farbe: self.ebene("SimpleFill", **{
+            "color": farbe, "outline_color": "0,0,0,255",
+            "outline_style": "solid", "outline_width": "0.26"})
+        symbol = ('      <symbol name="%s" type="fill">\n%s\n      </symbol>')
+        text = (self.KOPF
+                + '    <rules>\n'
+                  '      <rule symbol="0" label="alle"/>\n'
+                  '      <rule symbol="1" label="massstab"'
+                  ' filter=" &quot;massnahme&quot; =1000"/>\n'
+                  '      <rule symbol="2" label="gegenstandlos"'
+                  ' filter=" &quot;gegenstand&quot; is null"/>\n'
+                + '    </rules>\n'
+                  '    <symbols>\n'
+                + (symbol % (0, fuellung("255,217,47,255"))) + "\n"
+                + (symbol % (1, fuellung("0,0,255,255"))) + "\n"
+                + (symbol % (2, fuellung("255,0,112,255"))) + "\n"
+                  '    </symbols>\n'
+                + self.FUSS)
+        with open(os.path.join(self.quelle, "BP_SondenFlaeche_Flaeche.qml"),
+                  "w", encoding="utf-8") as datei:
+            datei.write(text)
+        self.kon.erzeuge(self.quelle, self.ausgabe)
+        with open(os.path.join(self.ausgabe, "BP_SondenFlaeche.map"),
+                  encoding="utf-8") as datei:
+            ergebnis = datei.read()
+        self.assertLess(ergebnis.index('NAME "gegenstandlos"'),
+                        ergebnis.index('NAME "massstab"'),
+                        "die ueberlappende, in QGIS oberste Regel muss in "
+                        "der CLASS-Liste zuerst stehen — MapServer nimmt pro "
+                        "Merkmal nur die erste passende CLASS")
+        self.assertLess(ergebnis.index('NAME "massstab"'),
+                        ergebnis.index('NAME "alle"'),
+                        "die reglose CLASS bleibt zuletzt (Faenger, #107)")
+
     def test_bp_strassenverkehrsflaeche_faengt_mit_alle(self):
         """Was wird geprüft: Die erzeugte CLASS-Datei der Objektart
         BP_StrassenVerkehrsFlaeche im Repo. Warum: ihre QML fuehrt zwei

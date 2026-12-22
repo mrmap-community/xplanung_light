@@ -64,8 +64,8 @@
     END
   END
   CLASS
-    NAME "restliche"
-    EXPRESSION ([zweckbestimmung]<>18000)
+    NAME "Zweckbestimmung nicht definiert"
+    EXPRESSION ('[zweckbestimmung]' eq '')
     METADATA
       "qml_geometrie" "P"
       "qml_felder" "zweckbestimmung"
@@ -73,8 +73,8 @@
     END
     STYLE
       SYMBOL "xplan_circle"
-      COLOR 255 0 112
-      OUTLINECOLOR 35 35 35
+      COLOR 255 0 0
+      OUTLINECOLOR 255 0 0
       SIZE 25.000
     END
   END
@@ -100,8 +100,8 @@
     END
   END
   CLASS
-    NAME "Zweckbestimmung nicht definiert"
-    EXPRESSION ('[zweckbestimmung]' eq '')
+    NAME "restliche"
+    EXPRESSION ([zweckbestimmung]<>18000)
     METADATA
       "qml_geometrie" "P"
       "qml_felder" "zweckbestimmung"
@@ -109,8 +109,8 @@
     END
     STYLE
       SYMBOL "xplan_circle"
-      COLOR 255 0 0
-      OUTLINECOLOR 255 0 0
+      COLOR 255 0 112
+      OUTLINECOLOR 35 35 35
       SIZE 25.000
     END
   END

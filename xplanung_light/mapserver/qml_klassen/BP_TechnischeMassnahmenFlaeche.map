@@ -19,8 +19,8 @@
     END
   END
   CLASS
-    NAME "davon Luftreinhaltung"
-    EXPRESSION ([zweckbestimmung] = 1000)
+    NAME "davon Minderung Störfallfolgen"
+    EXPRESSION ([zweckbestimmung] = 3000)
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "zweckbestimmung"
@@ -47,8 +47,8 @@
     END
   END
   CLASS
-    NAME "davon Minderung Störfallfolgen"
-    EXPRESSION ([zweckbestimmung] = 3000)
+    NAME "davon Luftreinhaltung"
+    EXPRESSION ([zweckbestimmung] = 1000)
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "zweckbestimmung"

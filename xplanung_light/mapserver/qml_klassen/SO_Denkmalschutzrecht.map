@@ -83,18 +83,18 @@
     END
   END
   CLASS
-    NAME "Bodendenkmal"
-    EXPRESSION ([artDerFestlegung] =1600)
+    NAME "davon artDerFestlegung nicht definiert"
+    EXPRESSION ('[artDerFestlegung]' eq '')
     METADATA
       "qml_geometrie" "P"
       "qml_felder" "artDerFestlegung"
       "qml_sizeunits" "METERS"
     END
     STYLE
-      SYMBOL "svg_qml_f8f87a3411"
-      COLOR 141 90 153
-      OUTLINECOLOR 35 35 35
-      SIZE 15.000
+      SYMBOL "xplan_circle"
+      COLOR 255 0 0
+      OUTLINECOLOR 255 0 0
+      SIZE 25.000
     END
   END
   CLASS
@@ -113,17 +113,17 @@
     END
   END
   CLASS
-    NAME "davon artDerFestlegung nicht definiert"
-    EXPRESSION ('[artDerFestlegung]' eq '')
+    NAME "Bodendenkmal"
+    EXPRESSION ([artDerFestlegung] =1600)
     METADATA
       "qml_geometrie" "P"
       "qml_felder" "artDerFestlegung"
       "qml_sizeunits" "METERS"
     END
     STYLE
-      SYMBOL "xplan_circle"
-      COLOR 255 0 0
-      OUTLINECOLOR 255 0 0
-      SIZE 25.000
+      SYMBOL "svg_qml_f8f87a3411"
+      COLOR 141 90 153
+      OUTLINECOLOR 35 35 35
+      SIZE 15.000
     END
   END
