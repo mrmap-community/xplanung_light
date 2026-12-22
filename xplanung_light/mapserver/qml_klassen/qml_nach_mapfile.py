@@ -105,11 +105,17 @@ als SVG-Datei ausgepackt und in der SYMBOLSET geführt (IMAGE-Pfad relativ zur
 ``MarkerLine`` wird ``SYMBOL`` mit ``GAP`` und ``ANGLE AUTO`` (gemessen: 2 812
 Pixel mit Abstand statt 9 320 ohne), ``CentroidFill`` und ``PointPatternFill``
 zeichnen das Zeichen auf dem Punktansatz der Ebene, weil MapServer Flächen
-nicht mit Symbolen kachelt. Eine ``LinePatternFill``-Schraffur kann MapServer
-nicht nachbilden: ``STYLE HATCH``, ``DIAGONAL_FILL`` und ``CROSS_FILL`` lehnt
-der Parser ab, ``PATTERN`` wirkt in Flächen nicht (gemessen identisch zur
-Deckfüllung). Solche Muster entfallen sichtbar — die Deckfläche der Ebene
-bleibt erhalten.
+nicht mit Symbolen kachelt. Eine ``LinePatternFill``-Schraffur baut der
+Konverter als ``STYLE SYMBOL`` mit einem ``TYPE HATCH``-Symbol der SYMBOLSET:
+gemessen zeichnet MapServer 8.4 das nur auf Ebenen ohne ``SIZEUNITS``-Zeile
+(mit ``INCHES``/``TRUE`` haengt der Renderer bei kleinen Werten, mit
+ausdruecklichem ``FALSE`` bleibt die Zeichnung leer) — solche Klassen bekommen
+die dritte Maszeinheit ``PIXEL``. ``SIZE`` ist dann der Linienabstand in
+Pixeln, ``WIDTH`` die Staerke, ``ANGLE`` die Richtung wie in QGIS (0 =
+waagerecht). ``distance_unit`` ``MapUnit`` (36 Regeln) bleibt unuebersetzbar:
+Pixelabstand laesst sich nicht nachtraeglich in Kartenmasse umrechnen, ohne
+den Massstab des einzelnen Renderlaufs zu kennen; ebenso Muster unter 1.5 px
+Linienabstand (MapServer verschmilzt sie zur Deckflaeche).
 """
 import base64
 import collections
@@ -185,6 +191,19 @@ MARKER_FORM = {"circle": "xplan_circle", "ellipse": "xplan_circle",
 
 MM_AUF_ZOLL = 25.4
 EINHEIT_KARTE = "RenderMetersInMapUnits"
+# Schraffur (LinePatternFill der QML-Vorlagen): MapServer 8.4 zeichnet
+# TYPE-HATCH-Symbole nur, wenn die Ebene die SIZEUNITS-Zeile gar nicht traegt
+# (gemessen MapServer 8.4, Sonden /tmp/opencode/klassenfang/sonde_kalib*.py):
+# ``SIZEUNITS INCHES`` oder ``TRUE`` lassen den Renderer bei kleinen SIZE-
+# Werten endlos laufen (Hang), ein ausdrueckliches ``FALSE`` zeichnet gar
+# nichts. Auf der maszeinheitlosen Ebene ist SIZE der Linienabstand in Pixeln
+# (linear gemessen: 3, 6, 12, 24, 48 — Pitch 3..48 px) und WIDTH die
+# Linienstaerke; ANGLE 0 malt waagerechte, 90 senkrechte Linien — dieselbe
+# Richtungsauffassung wie QGIS. Unter SIZE 1.5 px verschmelzen die Linien zur
+# Deckflaeche (gemessen: SIZE 1 = vollflaechig), deshalb die Untergrenze.
+PIXEL_AUF_MM = 72.0 / 25.4          # MapServer zeichnet mit 72 dpi
+SCHRAFFUR_SYMBOL = "qml_schraffur"
+MIN_ABSTAND_PX = 1.5
 # Groessenbestimmende Option je Ebenenklasse, dazu die Option ihrer Einheit
 GROESSEN_OPTION = {"SimpleMarker": ("size", "size_unit"),
                    "SimpleLine": ("line_width", "line_width_unit"),
@@ -506,21 +525,94 @@ def _svg_auspacken(ebene, svg_sammlung):
     return kennung
 
 
+def _schraffur_farbe(container, notfall):
+    """Farbe der Schraffurlinien: die des verschachtelten SimpleLine, sonst
+    die des Containers, sonst die erste Farbe des Symbols — dieselbe
+    Vererbung wie in ``ebenen_des_symbols`` (Zeichenbild im Container,
+    Farbe meist am Kind). None, wenn gar keine Farbe zu finden ist."""
+    for unter in container.iter("layer"):
+        if (unter is not container and unter.get("enabled") != "0"
+                and unter.get("class") == "SimpleLine"):
+            return (_qgis_farbe(_option(unter, "line_color")
+                                or _option(unter, "color"))
+                    or _qgis_farbe(_option(container, "color")) or notfall)
+    return None
+
+
+def _schraffur_baubar(container, notfall):
+    """Kann diese LinePatternFill-Ebene als HATCH-STYLE gebaut werden?
+
+    Zwei Formen bleiben unuebersetzbar (Verlustbericht): ``distance_unit``
+    ``MapUnit`` — ein Pixelabstand laesst sich ohne den Massstab des
+    Renderlaufs nicht in Kartenmasse umrechnen — und Muster unter
+    ``MIN_ABSTAND_PX``, die MapServer zur Deckflaeche verschmelzen laesst
+    (gemessen: SIZE 1 = vollflaechig, SIZE 0.5 = unsichtbar)."""
+    if (_option(container, "distance_unit") or "MM") != "MM":
+        return False
+    if _zahl(container, "distance", 0) * PIXEL_AUF_MM < MIN_ABSTAND_PX:
+        return False
+    return _schraffur_farbe(container, notfall) is not None
+
+
 def symbol_uebersetzen(symbol, geometrie, svg_sammlung, bericht):
     """[(einheit, STYLE-Text)] eines QGIS-Symbols; leer, wenn nichts zeichenbar.
 
     Die Einheit wandert mit, weil MapServer SIZEUNITS je STYLE nicht kennt und
     die Regeln einer Objektart spaeter nach Einheiten getrennt werden."""
     stile = []
+    schraffurt = set()
     if symbol is not None:
         # Zaehlbar festhalten, was verloren geht: eine Schraffur, die still
         # verschwindet, ist von einer falschen Zeichenvorschrift nicht zu
         # unterscheiden.
+        notfall = None
+        for ebene in symbol.iter("layer"):
+            notfall = notfall or _qgis_farbe(_option(ebene, "color"))
         for ebene in symbol.findall("layer"):
-            if ebene.get("class") in NICHT_NACHBILDBAR and ebene.get("enabled") != "0":
-                bericht["Muster, das MapServer nicht baut: %s"
-                        % ebene.get("class")] += 1
+            klasse = ebene.get("class")
+            if klasse not in NICHT_NACHBILDBAR or ebene.get("enabled") == "0":
+                continue
+            if (klasse == "LinePatternFill" and geometrie == "POLYGON"
+                    and _schraffur_baubar(ebene, notfall)):
+                continue                      # wird Schraffur — kein Verlust
+            bericht["Muster, das MapServer nicht baut: %s" % klasse] += 1
     for klasse, ebene, notfall_farbe, container in ebenen_des_symbols(symbol):
+        if (container is not None
+                and container.get("class") == "LinePatternFill"
+                and geometrie == "POLYGON"):
+            if id(container) in schraffurt:
+                continue        # uebrige Innen-Ebenen des Containers: die
+                                # Linien zeichnet jetzt das HATCH-Symbol, ein
+                                # zuschaetzlicher Rand waere eine Erfindung
+            # Der Container wird als Ganzes zu einem Schraffur-STYLE statt die
+            # Linien einzeln: der verschachtelte SimpleLine gibt Linienfarbe
+            # und -staerke, der Container Abstand (distance) und Richtung
+            # (angle). Auf die maszeinheitlose PIXEL-Ebene, weil MapServer
+            # TYPE HATCH nachweislich nur dort zeichnet (Vermerk bei
+            # PIXEL_AUF_MM); als zweite STYLE-Zeile ueber der Fuellung, deren
+            # Grundflaeche laut Sonde durchscheint.
+            farbe = _schraffur_farbe(container, notfall_farbe)
+            abstand = _zahl(container, "distance", 0)
+            if (_option(container, "distance_unit") or "MM") == "MM" \
+                    and farbe is not None \
+                    and abstand * PIXEL_AUF_MM >= MIN_ABSTAND_PX:
+                schraffurt.add(id(container))
+                breite = 0.26                 # QGIS-Standardfeder (gemessen
+                for unter in container.iter("layer"):      # 279 von 283 Regeln)
+                    if (unter is not container
+                            and unter.get("enabled") != "0"
+                            and unter.get("class") == "SimpleLine"):
+                        breite = _zahl(unter, "line_width", 0.26) or 0.26
+                        break
+                zeilen = ["      COLOR %s" % " ".join(str(x) for x in farbe),
+                          '      SYMBOL "%s"' % SCHRAFFUR_SYMBOL,
+                          "      SIZE %.3f" % (abstand * PIXEL_AUF_MM),
+                          "      WIDTH %.3f" % (breite * PIXEL_AUF_MM),
+                          "      ANGLE %.4g" % _zahl(container, "angle", 0)]
+                stile.append(("PIXEL",
+                              "    STYLE\n%s\n    END" % "\n".join(zeilen)))
+                bericht["Schraffur uebernommen"] += 1
+                continue
         # Die Einheit der Groesse kommt aus der Ebene selbst; der Abstand einer
         # MarkerLine traegt seine eigene Einheit (interval_unit) und wird unten
         # separat umgerechnet.
@@ -671,7 +763,7 @@ def klassen_texte(geometrie, regeln, symbole, svg_sammlung):
     Symbol), bleibt die Grunddarstellung — die Objektart fehlt dann nicht ganz,
     zeichnet aber in einer bewusst eigenmaechtigen Darstellung."""
     bericht = collections.Counter()
-    nach_einheit = {"MM": [], "KARTE": []}
+    nach_einheit = {"MM": [], "KARTE": [], "PIXEL": []}
     for filter_roh, symbolname, label in regeln:
         ausdruck, felder = (ausdruck_uebersetzen(filter_roh)
                             if (filter_roh or "").strip() else (None, ()))
@@ -687,7 +779,7 @@ def klassen_texte(geometrie, regeln, symbole, svg_sammlung):
             bericht["Symbol nicht zeichenbar"] += 1
             continue
         # Nach Einheiten trennen: SIZEUNITS gilt je Ebene, nicht je STYLE.
-        for einheit in ("MM", "KARTE"):
+        for einheit in ("MM", "KARTE", "PIXEL"):
             eigene = [text for einheit_stil, text in stile if einheit_stil == einheit]
             if not eigene:
                 continue
@@ -698,8 +790,8 @@ def klassen_texte(geometrie, regeln, symbole, svg_sammlung):
             kopf += '    METADATA\n'
             kopf += '      "qml_geometrie" "%s"\n' % GEOMETRIE_BUCHSTABE[geometrie]
             kopf += '      "qml_felder" "%s"\n' % ",".join(felder)
-            kopf += '      "qml_sizeunits" "%s"\n' % ("INCHES" if einheit == "MM"
-                                                        else "METERS")
+            kopf += '      "qml_sizeunits" "%s"\n' % (
+                {"MM": "INCHES", "KARTE": "METERS", "PIXEL": "FALSE"}[einheit])
             kopf += '    END\n'
             nach_einheit[einheit].append(kopf + "\n".join(eigene) + "\n  END")
         bericht["uebernommen"] += 1
@@ -785,7 +877,7 @@ def erzeuge(qml_ordner, ausgabe=KLASSEN_DIR):
         os.makedirs(ausgabe)
     for objektart, gruppen in sorted(objektarten.items()):
         zeilen = [VORKOPF.format(vorlagen=vorlagen_vermerk(herkunft[objektart]))]
-        for einheit in ("MM", "KARTE"):
+        for einheit in ("MM", "KARTE", "PIXEL"):
             zeilen.extend(gruppen.get(einheit, []))
         with open(os.path.join(ausgabe, "%s.map" % objektart), "w",
                   encoding="utf-8") as datei:
@@ -846,6 +938,18 @@ def erzeuge(qml_ordner, ausgabe=KLASSEN_DIR):
               "  SYMBOL", '    NAME "xplan_line"', "    TYPE VECTOR",
               "    FILLED FALSE", "    POINTS", "      0 0.5", "      1 0.5",
               "    END", "  END"]
+    if any(SCHRAFFUR_SYMBOL in text
+           for gruppen in objektarten.values()
+           for klassen in gruppen.values()
+           for text in klassen):
+        # Eine HATCH-Einheitszelle fuer alle Schraffuren: Abstand, Staerke
+        # und Richtung tragen die STYLEs der CLASS-Dateien. Die Punkte muessen
+        # einen geschlossenen Umriss bilden — mit offenem Zweit-Punktesegment
+        # zeichnet MapServer nichts (gemessen, Sonde sonde_groesse.py).
+        zeilen += ['  SYMBOL', '    NAME "%s"' % SCHRAFFUR_SYMBOL,
+                   "    TYPE HATCH", "    POINTS",
+                   "      0 0", "      1 0", "      1 1", "      0 1",
+                   "      0 0", "    END", "  END"]
     for dateiname in sorted(svg_sammlung):
         kennung = dateiname[len("qml_"):-len(".svg")]
         zeilen.append('  SYMBOL\n    NAME "svg_qml_%s"\n    TYPE SVG\n'

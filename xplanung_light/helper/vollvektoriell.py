@@ -1846,8 +1846,13 @@ def _mapfile_stil_qml(plan, ows_uri, kontext):
 
     1) ``SIZEUNITS`` gilt je Ebene, nicht je STYLE (gemessen: loadStyle():
        Unknown identifier). Die QML mischen aber Millimeter und Kartenmasse,
-       deshalb entstehen aus einer Tabelle bis zu zwei Ebenen; die zweite
-       traegt das Suffix ``_m``.
+       deshalb entstehen aus einer Tabelle bis zu drei Ebenen; die zweite
+       traegt das Suffix ``_m``, die Schraffur-Ebene (Maszeinheit ``FALSE``,
+       Pixel) das Suffix ``_p``. Auf ihr darf die ``SIZEUNITS``-Zeile gar
+       nicht stehen — nur dann zeichnet MapServer 8.4 ``TYPE HATCH``
+       (gemessen: mit ``INCHES``/``TRUE`` laeuft der Renderer bei kleinen
+       Werten endlos, mit ausdruecklichem ``FALSE`` bleibt die Zeichnung
+       leer; Sonden /tmp/opencode/klassenfang/sonde_kalib*.py).
     2) Objektarten ohne QML-Vorlage fallen nicht weg, sondern zeichnen in der
        Grunddarstellung (Datei ``_grund.map`` des Konverters)."""
     import copy
@@ -1895,21 +1900,32 @@ def _mapfile_stil_qml(plan, ows_uri, kontext):
             logger.info("%s: %d QML-Regel(n) mit von MapServer 8.4 nicht "
                         "parbarem Ausdruck entfallen", ebenenname, verworfen)
         # Die Einheit mit den meisten Regeln bekommt den ebenenreinen Namen,
-        # damit GetCapabilities die vertraute Objektart nennt.
-        geordnet = sorted(gruppen.items(), key=lambda kv: -len(kv[1]))
+        # damit GetCapabilities die vertraute Objektart nennt. Die
+        # Schraffur-Ebene (FALSE = Pixel ohne SIZEUNITS-Zeile) zeichnet immer
+        # zuletzt — als Muster gehort sie uber die Flachenfuellungen.
+        geordnet = sorted(gruppen.items(), key=lambda kv: (kv[0] == "FALSE",
+                                                            -len(kv[1])))
         for lauf, (einheit, klassen_texte) in enumerate(geordnet):
             if not klassen_texte:
                 continue
             layer = copy.deepcopy(layer_vorlage)
             layer.pop("styleitem", None)
-            layer["name"] = ebenenname if lauf == 0 else "%s_m" % ebenenname
+            anhang = {"METERS": "_m", "FALSE": "_p"}.get(einheit, "_x")
+            layer["name"] = ebenenname if lauf == 0 else ebenenname + anhang
             layer["type"] = typ
             layer["connection"] = quell_pfad
             layer["data"] = ebenenname
             layer["projection"] = ["init=epsg:%d" % srid]
-            layer["sizeunits"] = einheit
+            if einheit == "FALSE":
+                # Schraffur-Ebene ohne SIZEUNITS-Zeile — siehe Docstring.
+                layer.pop("sizeunits", None)
+            else:
+                layer["sizeunits"] = einheit
             layer["metadata"]["wms_title"] = (
-                ebenenname if lauf == 0 else "%s (Kartenmasse)" % ebenenname)
+                ebenenname if lauf == 0
+                else "%s%s" % (ebenenname, {"METERS": " (Kartenmasse)",
+                                            "FALSE": " (Pixelmasse)"
+                                            }.get(einheit, "")))
             layer["metadata"]["wms_extent"] = _extent_in_projektion(
                 extent, srid)
             layer_texte.append(_layer_text(mappyfile, layer, klassen_texte))
