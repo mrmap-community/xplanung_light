@@ -28,14 +28,6 @@
     END
     STYLE
       OUTLINECOLOR 35 115 235
-      WIDTH 0.012
-    END
-    STYLE
-      OUTLINECOLOR 35 115 235
-      WIDTH 0.012
-    END
-    STYLE
-      OUTLINECOLOR 35 115 235
       WIDTH 0.018
     END
   END
@@ -78,5 +70,27 @@
       COLOR 35 115 235
       OUTLINECOLOR 255 255 255
       SIZE 15.000
+    END
+  END
+  CLASS
+    NAME "alles"
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" ""
+      "qml_sizeunits" "FALSE"
+    END
+    STYLE
+      COLOR 35 115 235
+      SYMBOL "qml_schraffur"
+      SIZE 5.669
+      WIDTH 0.850
+      ANGLE 45
+    END
+    STYLE
+      COLOR 35 115 235
+      SYMBOL "qml_schraffur"
+      SIZE 5.669
+      WIDTH 0.850
+      ANGLE 135
     END
   END

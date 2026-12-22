@@ -13,14 +13,28 @@
     END
     STYLE
       OUTLINECOLOR 209 58 120
-      WIDTH 0.007
-    END
-    STYLE
-      OUTLINECOLOR 209 58 120
-      WIDTH 0.007
-    END
-    STYLE
-      OUTLINECOLOR 209 58 120
       WIDTH 0.028
+    END
+  END
+  CLASS
+    NAME "Regel"
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" ""
+      "qml_sizeunits" "FALSE"
+    END
+    STYLE
+      COLOR 209 58 120
+      SYMBOL "qml_schraffur"
+      SIZE 7.937
+      WIDTH 0.510
+      ANGLE 90
+    END
+    STYLE
+      COLOR 209 58 120
+      SYMBOL "qml_schraffur"
+      SIZE 7.002
+      WIDTH 0.510
+      ANGLE 0
     END
   END

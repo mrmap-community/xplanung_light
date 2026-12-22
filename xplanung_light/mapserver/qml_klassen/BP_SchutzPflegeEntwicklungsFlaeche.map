@@ -14,10 +14,6 @@
     END
     STYLE
       OUTLINECOLOR 77 175 74
-      WIDTH 0.012
-    END
-    STYLE
-      OUTLINECOLOR 77 175 74
       WIDTH 0.018
     END
   END
@@ -28,10 +24,6 @@
       "qml_geometrie" "S"
       "qml_felder" "ziel"
       "qml_sizeunits" "INCHES"
-    END
-    STYLE
-      OUTLINECOLOR 77 175 74
-      WIDTH 0.012
     END
     STYLE
       OUTLINECOLOR 77 175 74
@@ -48,10 +40,6 @@
     END
     STYLE
       OUTLINECOLOR 77 175 74
-      WIDTH 0.012
-    END
-    STYLE
-      OUTLINECOLOR 77 175 74
       WIDTH 0.018
     END
   END
@@ -65,10 +53,6 @@
     END
     STYLE
       OUTLINECOLOR 77 175 74
-      WIDTH 0.012
-    END
-    STYLE
-      OUTLINECOLOR 77 175 74
       WIDTH 0.018
     END
   END
@@ -79,10 +63,6 @@
       "qml_geometrie" "S"
       "qml_felder" "ziel"
       "qml_sizeunits" "INCHES"
-    END
-    STYLE
-      OUTLINECOLOR 77 175 74
-      WIDTH 0.012
     END
     STYLE
       OUTLINECOLOR 77 175 74
@@ -112,10 +92,101 @@
     END
     STYLE
       OUTLINECOLOR 77 175 74
-      WIDTH 0.012
+      WIDTH 0.018
+    END
+  END
+  CLASS
+    NAME "davon SchutzPflege"
+    EXPRESSION ([ziel]=1000)
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "ziel"
+      "qml_sizeunits" "FALSE"
     END
     STYLE
-      OUTLINECOLOR 77 175 74
-      WIDTH 0.018
+      COLOR 77 175 74
+      SYMBOL "qml_schraffur"
+      SIZE 8.504
+      WIDTH 0.850
+      ANGLE 45
+    END
+  END
+  CLASS
+    NAME "davon Entwicklung"
+    EXPRESSION ([ziel]=2000)
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "ziel"
+      "qml_sizeunits" "FALSE"
+    END
+    STYLE
+      COLOR 77 175 74
+      SYMBOL "qml_schraffur"
+      SIZE 8.504
+      WIDTH 0.850
+      ANGLE 45
+    END
+  END
+  CLASS
+    NAME "davon Anlage"
+    EXPRESSION ([ziel]=3000)
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "ziel"
+      "qml_sizeunits" "FALSE"
+    END
+    STYLE
+      COLOR 77 175 74
+      SYMBOL "qml_schraffur"
+      SIZE 8.504
+      WIDTH 0.850
+      ANGLE 45
+    END
+  END
+  CLASS
+    NAME "davon Schutz, Pflege und Entwicklung"
+    EXPRESSION ([ziel]=4000)
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "ziel"
+      "qml_sizeunits" "FALSE"
+    END
+    STYLE
+      COLOR 77 175 74
+      SYMBOL "qml_schraffur"
+      SIZE 8.504
+      WIDTH 0.850
+      ANGLE 45
+    END
+  END
+  CLASS
+    NAME "davon sonstiges"
+    EXPRESSION ([ziel]=9999)
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "ziel"
+      "qml_sizeunits" "FALSE"
+    END
+    STYLE
+      COLOR 77 175 74
+      SYMBOL "qml_schraffur"
+      SIZE 8.504
+      WIDTH 0.850
+      ANGLE 45
+    END
+  END
+  CLASS
+    NAME "alles"
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" ""
+      "qml_sizeunits" "FALSE"
+    END
+    STYLE
+      COLOR 77 175 74
+      SYMBOL "qml_schraffur"
+      SIZE 8.504
+      WIDTH 0.850
+      ANGLE 45
     END
   END

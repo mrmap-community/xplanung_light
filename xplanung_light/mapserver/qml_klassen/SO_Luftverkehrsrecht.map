@@ -15,10 +15,6 @@
     END
     STYLE
       OUTLINECOLOR 204 204 204
-      WIDTH 0.012
-    END
-    STYLE
-      OUTLINECOLOR 204 204 204
       WIDTH 0.018
     END
     STYLE
@@ -37,10 +33,6 @@
     END
     STYLE
       OUTLINECOLOR 204 204 204
-      WIDTH 0.012
-    END
-    STYLE
-      OUTLINECOLOR 204 204 204
       WIDTH 0.018
     END
     STYLE
@@ -56,10 +48,6 @@
       "qml_geometrie" "S"
       "qml_felder" "artDerFestlegung"
       "qml_sizeunits" "INCHES"
-    END
-    STYLE
-      OUTLINECOLOR 204 204 204
-      WIDTH 0.012
     END
     STYLE
       OUTLINECOLOR 204 204 204
@@ -293,5 +281,53 @@
       COLOR 164 113 88
       OUTLINECOLOR 35 35 35
       SIZE 23.000
+    END
+  END
+  CLASS
+    NAME "Lärmschutzbereich nach LuftVG"
+    EXPRESSION ([artDerFestlegung] =6000)
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "artDerFestlegung"
+      "qml_sizeunits" "FALSE"
+    END
+    STYLE
+      COLOR 204 204 204
+      SYMBOL "qml_schraffur"
+      SIZE 5.669
+      WIDTH 0.850
+      ANGLE 45
+    END
+  END
+  CLASS
+    NAME "Höhenbeschränkung nach §12 LuftVG"
+    EXPRESSION ([artDerFestlegung] =7000)
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "artDerFestlegung"
+      "qml_sizeunits" "FALSE"
+    END
+    STYLE
+      COLOR 204 204 204
+      SYMBOL "qml_schraffur"
+      SIZE 5.669
+      WIDTH 0.850
+      ANGLE 45
+    END
+  END
+  CLASS
+    NAME "sonst. Klassifi.  Luftverkehrsrecht"
+    EXPRESSION ([artDerFestlegung] =9999)
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "artDerFestlegung"
+      "qml_sizeunits" "FALSE"
+    END
+    STYLE
+      COLOR 204 204 204
+      SYMBOL "qml_schraffur"
+      SIZE 5.669
+      WIDTH 0.850
+      ANGLE 45
     END
   END

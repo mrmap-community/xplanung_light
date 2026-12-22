@@ -15,14 +15,6 @@
     END
     STYLE
       OUTLINECOLOR 65 65 65
-      WIDTH 0.012
-    END
-    STYLE
-      OUTLINECOLOR 65 65 65
-      WIDTH 0.012
-    END
-    STYLE
-      OUTLINECOLOR 65 65 65
       WIDTH 0.018
     END
   END
@@ -33,14 +25,6 @@
       "qml_geometrie" "S"
       "qml_felder" "artDerFestlegung"
       "qml_sizeunits" "INCHES"
-    END
-    STYLE
-      OUTLINECOLOR 65 65 65
-      WIDTH 0.012
-    END
-    STYLE
-      OUTLINECOLOR 65 65 65
-      WIDTH 0.012
     END
     STYLE
       OUTLINECOLOR 65 65 65
@@ -57,14 +41,6 @@
     END
     STYLE
       OUTLINECOLOR 65 65 65
-      WIDTH 0.012
-    END
-    STYLE
-      OUTLINECOLOR 65 65 65
-      WIDTH 0.012
-    END
-    STYLE
-      OUTLINECOLOR 65 65 65
       WIDTH 0.018
     END
   END
@@ -75,14 +51,6 @@
       "qml_geometrie" "S"
       "qml_felder" "artDerFestlegung"
       "qml_sizeunits" "INCHES"
-    END
-    STYLE
-      OUTLINECOLOR 65 65 65
-      WIDTH 0.012
-    END
-    STYLE
-      OUTLINECOLOR 65 65 65
-      WIDTH 0.012
     END
     STYLE
       OUTLINECOLOR 65 65 65
@@ -99,14 +67,6 @@
     END
     STYLE
       OUTLINECOLOR 65 65 65
-      WIDTH 0.012
-    END
-    STYLE
-      OUTLINECOLOR 65 65 65
-      WIDTH 0.012
-    END
-    STYLE
-      OUTLINECOLOR 65 65 65
       WIDTH 0.018
     END
   END
@@ -117,14 +77,6 @@
       "qml_geometrie" "S"
       "qml_felder" "artDerFestlegung"
       "qml_sizeunits" "INCHES"
-    END
-    STYLE
-      OUTLINECOLOR 65 65 65
-      WIDTH 0.012
-    END
-    STYLE
-      OUTLINECOLOR 65 65 65
-      WIDTH 0.012
     END
     STYLE
       OUTLINECOLOR 65 65 65
@@ -141,14 +93,6 @@
     END
     STYLE
       OUTLINECOLOR 65 65 65
-      WIDTH 0.012
-    END
-    STYLE
-      OUTLINECOLOR 65 65 65
-      WIDTH 0.012
-    END
-    STYLE
-      OUTLINECOLOR 65 65 65
       WIDTH 0.018
     END
   END
@@ -159,14 +103,6 @@
       "qml_geometrie" "S"
       "qml_felder" "artDerFestlegung"
       "qml_sizeunits" "INCHES"
-    END
-    STYLE
-      OUTLINECOLOR 65 65 65
-      WIDTH 0.012
-    END
-    STYLE
-      OUTLINECOLOR 65 65 65
-      WIDTH 0.012
     END
     STYLE
       OUTLINECOLOR 65 65 65
@@ -183,14 +119,6 @@
     END
     STYLE
       OUTLINECOLOR 65 65 65
-      WIDTH 0.012
-    END
-    STYLE
-      OUTLINECOLOR 65 65 65
-      WIDTH 0.012
-    END
-    STYLE
-      OUTLINECOLOR 65 65 65
       WIDTH 0.018
     END
   END
@@ -201,14 +129,6 @@
       "qml_geometrie" "S"
       "qml_felder" "artDerFestlegung"
       "qml_sizeunits" "INCHES"
-    END
-    STYLE
-      OUTLINECOLOR 65 65 65
-      WIDTH 0.012
-    END
-    STYLE
-      OUTLINECOLOR 65 65 65
-      WIDTH 0.012
     END
     STYLE
       OUTLINECOLOR 65 65 65
@@ -225,14 +145,6 @@
     END
     STYLE
       OUTLINECOLOR 65 65 65
-      WIDTH 0.012
-    END
-    STYLE
-      OUTLINECOLOR 65 65 65
-      WIDTH 0.012
-    END
-    STYLE
-      OUTLINECOLOR 65 65 65
       WIDTH 0.018
     END
   END
@@ -243,14 +155,6 @@
       "qml_geometrie" "S"
       "qml_felder" "artDerFestlegung"
       "qml_sizeunits" "INCHES"
-    END
-    STYLE
-      OUTLINECOLOR 65 65 65
-      WIDTH 0.012
-    END
-    STYLE
-      OUTLINECOLOR 65 65 65
-      WIDTH 0.012
     END
     STYLE
       OUTLINECOLOR 65 65 65
@@ -267,14 +171,6 @@
     END
     STYLE
       OUTLINECOLOR 65 65 65
-      WIDTH 0.012
-    END
-    STYLE
-      OUTLINECOLOR 65 65 65
-      WIDTH 0.012
-    END
-    STYLE
-      OUTLINECOLOR 65 65 65
       WIDTH 0.018
     END
   END
@@ -285,14 +181,6 @@
       "qml_geometrie" "S"
       "qml_felder" "artDerFestlegung"
       "qml_sizeunits" "INCHES"
-    END
-    STYLE
-      OUTLINECOLOR 65 65 65
-      WIDTH 0.012
-    END
-    STYLE
-      OUTLINECOLOR 65 65 65
-      WIDTH 0.012
     END
     STYLE
       OUTLINECOLOR 65 65 65
@@ -309,14 +197,6 @@
     END
     STYLE
       OUTLINECOLOR 65 65 65
-      WIDTH 0.012
-    END
-    STYLE
-      OUTLINECOLOR 65 65 65
-      WIDTH 0.012
-    END
-    STYLE
-      OUTLINECOLOR 65 65 65
       WIDTH 0.018
     END
   END
@@ -327,14 +207,6 @@
       "qml_geometrie" "S"
       "qml_felder" "artDerFestlegung"
       "qml_sizeunits" "INCHES"
-    END
-    STYLE
-      OUTLINECOLOR 65 65 65
-      WIDTH 0.012
-    END
-    STYLE
-      OUTLINECOLOR 65 65 65
-      WIDTH 0.012
     END
     STYLE
       OUTLINECOLOR 65 65 65
@@ -351,14 +223,6 @@
     END
     STYLE
       OUTLINECOLOR 65 65 65
-      WIDTH 0.012
-    END
-    STYLE
-      OUTLINECOLOR 65 65 65
-      WIDTH 0.012
-    END
-    STYLE
-      OUTLINECOLOR 65 65 65
       WIDTH 0.018
     END
   END
@@ -372,14 +236,6 @@
     END
     STYLE
       OUTLINECOLOR 65 65 65
-      WIDTH 0.012
-    END
-    STYLE
-      OUTLINECOLOR 65 65 65
-      WIDTH 0.012
-    END
-    STYLE
-      OUTLINECOLOR 65 65 65
       WIDTH 0.018
     END
   END
@@ -390,14 +246,6 @@
       "qml_geometrie" "S"
       "qml_felder" "artDerFestlegung"
       "qml_sizeunits" "INCHES"
-    END
-    STYLE
-      OUTLINECOLOR 65 65 65
-      WIDTH 0.012
-    END
-    STYLE
-      OUTLINECOLOR 65 65 65
-      WIDTH 0.012
     END
     STYLE
       OUTLINECOLOR 65 65 65
@@ -471,5 +319,442 @@
       COLOR 164 113 88
       OUTLINECOLOR 35 35 35
       SIZE 16.000
+    END
+  END
+  CLASS
+    NAME "davon unterirdisch"
+    EXPRESSION (([ebene] <0))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "ebene"
+      "qml_sizeunits" "FALSE"
+    END
+    STYLE
+      COLOR 65 65 65
+      SYMBOL "qml_schraffur"
+      SIZE 5.669
+      WIDTH 0.850
+      ANGLE 45
+    END
+    STYLE
+      COLOR 65 65 65
+      SYMBOL "qml_schraffur"
+      SIZE 5.669
+      WIDTH 0.850
+      ANGLE 135
+    END
+  END
+  CLASS
+    NAME "davon Bahnanlage allg."
+    EXPRESSION ([artDerFestlegung]  =  1000)
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "artDerFestlegung"
+      "qml_sizeunits" "FALSE"
+    END
+    STYLE
+      COLOR 65 65 65
+      SYMBOL "qml_schraffur"
+      SIZE 5.669
+      WIDTH 0.850
+      ANGLE 45
+    END
+    STYLE
+      COLOR 65 65 65
+      SYMBOL "qml_schraffur"
+      SIZE 5.669
+      WIDTH 0.850
+      ANGLE 135
+    END
+  END
+  CLASS
+    NAME "davon Bahnanlage der DB"
+    EXPRESSION ([artDerFestlegung]  =  10000)
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "artDerFestlegung"
+      "qml_sizeunits" "FALSE"
+    END
+    STYLE
+      COLOR 65 65 65
+      SYMBOL "qml_schraffur"
+      SIZE 5.669
+      WIDTH 0.850
+      ANGLE 45
+    END
+    STYLE
+      COLOR 65 65 65
+      SYMBOL "qml_schraffur"
+      SIZE 5.669
+      WIDTH 0.850
+      ANGLE 135
+    END
+  END
+  CLASS
+    NAME "davon Personenbahnhof"
+    EXPRESSION ([artDerFestlegung]  =  10001)
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "artDerFestlegung"
+      "qml_sizeunits" "FALSE"
+    END
+    STYLE
+      COLOR 65 65 65
+      SYMBOL "qml_schraffur"
+      SIZE 5.669
+      WIDTH 0.850
+      ANGLE 45
+    END
+    STYLE
+      COLOR 65 65 65
+      SYMBOL "qml_schraffur"
+      SIZE 5.669
+      WIDTH 0.850
+      ANGLE 135
+    END
+  END
+  CLASS
+    NAME "davon Fernbahnhof"
+    EXPRESSION ([artDerFestlegung]  =  10002)
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "artDerFestlegung"
+      "qml_sizeunits" "FALSE"
+    END
+    STYLE
+      COLOR 65 65 65
+      SYMBOL "qml_schraffur"
+      SIZE 5.669
+      WIDTH 0.850
+      ANGLE 45
+    END
+    STYLE
+      COLOR 65 65 65
+      SYMBOL "qml_schraffur"
+      SIZE 5.669
+      WIDTH 0.850
+      ANGLE 135
+    END
+  END
+  CLASS
+    NAME "davon Güterbahnhof"
+    EXPRESSION ([artDerFestlegung]  =  10003)
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "artDerFestlegung"
+      "qml_sizeunits" "FALSE"
+    END
+    STYLE
+      COLOR 65 65 65
+      SYMBOL "qml_schraffur"
+      SIZE 5.669
+      WIDTH 0.850
+      ANGLE 45
+    END
+    STYLE
+      COLOR 65 65 65
+      SYMBOL "qml_schraffur"
+      SIZE 5.669
+      WIDTH 0.850
+      ANGLE 135
+    END
+  END
+  CLASS
+    NAME "davon Bahnlinie allgemein"
+    EXPRESSION ([artDerFestlegung]  =  1200)
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "artDerFestlegung"
+      "qml_sizeunits" "FALSE"
+    END
+    STYLE
+      COLOR 65 65 65
+      SYMBOL "qml_schraffur"
+      SIZE 5.669
+      WIDTH 0.850
+      ANGLE 45
+    END
+    STYLE
+      COLOR 65 65 65
+      SYMBOL "qml_schraffur"
+      SIZE 5.669
+      WIDTH 0.850
+      ANGLE 135
+    END
+  END
+  CLASS
+    NAME "davon Personenbahnlinie"
+    EXPRESSION ([artDerFestlegung]  =  12000)
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "artDerFestlegung"
+      "qml_sizeunits" "FALSE"
+    END
+    STYLE
+      COLOR 65 65 65
+      SYMBOL "qml_schraffur"
+      SIZE 5.669
+      WIDTH 0.850
+      ANGLE 45
+    END
+    STYLE
+      COLOR 65 65 65
+      SYMBOL "qml_schraffur"
+      SIZE 5.669
+      WIDTH 0.850
+      ANGLE 135
+    END
+  END
+  CLASS
+    NAME "davon Regionalbahn"
+    EXPRESSION ([artDerFestlegung]  =  12001)
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "artDerFestlegung"
+      "qml_sizeunits" "FALSE"
+    END
+    STYLE
+      COLOR 65 65 65
+      SYMBOL "qml_schraffur"
+      SIZE 5.669
+      WIDTH 0.850
+      ANGLE 45
+    END
+    STYLE
+      COLOR 65 65 65
+      SYMBOL "qml_schraffur"
+      SIZE 5.669
+      WIDTH 0.850
+      ANGLE 135
+    END
+  END
+  CLASS
+    NAME "davon Kleinbahn"
+    EXPRESSION ([artDerFestlegung]  =  12002)
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "artDerFestlegung"
+      "qml_sizeunits" "FALSE"
+    END
+    STYLE
+      COLOR 65 65 65
+      SYMBOL "qml_schraffur"
+      SIZE 5.669
+      WIDTH 0.850
+      ANGLE 45
+    END
+    STYLE
+      COLOR 65 65 65
+      SYMBOL "qml_schraffur"
+      SIZE 5.669
+      WIDTH 0.850
+      ANGLE 135
+    END
+  END
+  CLASS
+    NAME "davon Güterbahnlinie"
+    EXPRESSION ([artDerFestlegung]  =  12003)
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "artDerFestlegung"
+      "qml_sizeunits" "FALSE"
+    END
+    STYLE
+      COLOR 65 65 65
+      SYMBOL "qml_schraffur"
+      SIZE 5.669
+      WIDTH 0.850
+      ANGLE 45
+    END
+    STYLE
+      COLOR 65 65 65
+      SYMBOL "qml_schraffur"
+      SIZE 5.669
+      WIDTH 0.850
+      ANGLE 135
+    END
+  END
+  CLASS
+    NAME "davon Werks- oder Hafenbahnlinie"
+    EXPRESSION ([artDerFestlegung]  =  12004)
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "artDerFestlegung"
+      "qml_sizeunits" "FALSE"
+    END
+    STYLE
+      COLOR 65 65 65
+      SYMBOL "qml_schraffur"
+      SIZE 5.669
+      WIDTH 0.850
+      ANGLE 45
+    END
+    STYLE
+      COLOR 65 65 65
+      SYMBOL "qml_schraffur"
+      SIZE 5.669
+      WIDTH 0.850
+      ANGLE 135
+    END
+  END
+  CLASS
+    NAME "Seilbahn"
+    EXPRESSION ([artDerFestlegung]  =  12005)
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "artDerFestlegung"
+      "qml_sizeunits" "FALSE"
+    END
+    STYLE
+      COLOR 65 65 65
+      SYMBOL "qml_schraffur"
+      SIZE 5.669
+      WIDTH 0.850
+      ANGLE 45
+    END
+    STYLE
+      COLOR 65 65 65
+      SYMBOL "qml_schraffur"
+      SIZE 5.669
+      WIDTH 0.850
+      ANGLE 135
+    END
+  END
+  CLASS
+    NAME "davon Schienengebundener ÖPNV allg."
+    EXPRESSION ([artDerFestlegung]  =  1400)
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "artDerFestlegung"
+      "qml_sizeunits" "FALSE"
+    END
+    STYLE
+      COLOR 65 65 65
+      SYMBOL "qml_schraffur"
+      SIZE 5.669
+      WIDTH 0.850
+      ANGLE 45
+    END
+    STYLE
+      COLOR 65 65 65
+      SYMBOL "qml_schraffur"
+      SIZE 5.669
+      WIDTH 0.850
+      ANGLE 135
+    END
+  END
+  CLASS
+    NAME "davon Straßenbahn"
+    EXPRESSION ([artDerFestlegung]  =  14000)
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "artDerFestlegung"
+      "qml_sizeunits" "FALSE"
+    END
+    STYLE
+      COLOR 65 65 65
+      SYMBOL "qml_schraffur"
+      SIZE 5.669
+      WIDTH 0.850
+      ANGLE 45
+    END
+    STYLE
+      COLOR 65 65 65
+      SYMBOL "qml_schraffur"
+      SIZE 5.669
+      WIDTH 0.850
+      ANGLE 135
+    END
+  END
+  CLASS
+    NAME "davon U-Bahn"
+    EXPRESSION ([artDerFestlegung]  =  14001)
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "artDerFestlegung"
+      "qml_sizeunits" "FALSE"
+    END
+    STYLE
+      COLOR 65 65 65
+      SYMBOL "qml_schraffur"
+      SIZE 5.669
+      WIDTH 0.850
+      ANGLE 45
+    END
+    STYLE
+      COLOR 65 65 65
+      SYMBOL "qml_schraffur"
+      SIZE 5.669
+      WIDTH 0.850
+      ANGLE 135
+    END
+  END
+  CLASS
+    NAME "davon S-Bahn"
+    EXPRESSION ([artDerFestlegung]  =  14002)
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "artDerFestlegung"
+      "qml_sizeunits" "FALSE"
+    END
+    STYLE
+      COLOR 65 65 65
+      SYMBOL "qml_schraffur"
+      SIZE 5.669
+      WIDTH 0.850
+      ANGLE 45
+    END
+    STYLE
+      COLOR 65 65 65
+      SYMBOL "qml_schraffur"
+      SIZE 5.669
+      WIDTH 0.850
+      ANGLE 135
+    END
+  END
+  CLASS
+    NAME "davon Haltestelle im ÖPNV"
+    EXPRESSION ([artDerFestlegung]  =  14003)
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "artDerFestlegung"
+      "qml_sizeunits" "FALSE"
+    END
+    STYLE
+      COLOR 65 65 65
+      SYMBOL "qml_schraffur"
+      SIZE 5.669
+      WIDTH 0.850
+      ANGLE 45
+    END
+    STYLE
+      COLOR 65 65 65
+      SYMBOL "qml_schraffur"
+      SIZE 5.669
+      WIDTH 0.850
+      ANGLE 135
+    END
+  END
+  CLASS
+    NAME "davon sonst. Klassif. Schienenverkehrsrecht"
+    EXPRESSION ([artDerFestlegung]  =  9999)
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "artDerFestlegung"
+      "qml_sizeunits" "FALSE"
+    END
+    STYLE
+      COLOR 65 65 65
+      SYMBOL "qml_schraffur"
+      SIZE 5.669
+      WIDTH 0.850
+      ANGLE 45
+    END
+    STYLE
+      COLOR 65 65 65
+      SYMBOL "qml_schraffur"
+      SIZE 5.669
+      WIDTH 0.850
+      ANGLE 135
     END
   END

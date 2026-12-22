@@ -16,10 +16,6 @@
     END
     STYLE
       OUTLINECOLOR 38 115 0
-      WIDTH 0.014
-    END
-    STYLE
-      OUTLINECOLOR 38 115 0
       WIDTH 0.021
     END
   END
@@ -30,10 +26,6 @@
       "qml_geometrie" "S"
       "qml_felder" "artDerFestlegung"
       "qml_sizeunits" "INCHES"
-    END
-    STYLE
-      OUTLINECOLOR 0 170 0
-      WIDTH 0.012
     END
     STYLE
       OUTLINECOLOR 0 170 0
@@ -50,10 +42,6 @@
     END
     STYLE
       OUTLINECOLOR 0 170 0
-      WIDTH 0.012
-    END
-    STYLE
-      OUTLINECOLOR 0 170 0
       WIDTH 0.018
     END
   END
@@ -64,10 +52,6 @@
       "qml_geometrie" "S"
       "qml_felder" "artDerFestlegung"
       "qml_sizeunits" "INCHES"
-    END
-    STYLE
-      OUTLINECOLOR 56 168 0
-      WIDTH 0.014
     END
     STYLE
       OUTLINECOLOR 56 168 0
@@ -84,10 +68,6 @@
     END
     STYLE
       OUTLINECOLOR 0 170 0
-      WIDTH 0.012
-    END
-    STYLE
-      OUTLINECOLOR 0 170 0
       WIDTH 0.018
     END
   END
@@ -98,10 +78,6 @@
       "qml_geometrie" "S"
       "qml_felder" "artDerFestlegung"
       "qml_sizeunits" "INCHES"
-    END
-    STYLE
-      OUTLINECOLOR 0 170 0
-      WIDTH 0.012
     END
     STYLE
       OUTLINECOLOR 0 170 0
@@ -118,10 +94,6 @@
     END
     STYLE
       OUTLINECOLOR 0 170 0
-      WIDTH 0.012
-    END
-    STYLE
-      OUTLINECOLOR 0 170 0
       WIDTH 0.018
     END
   END
@@ -132,10 +104,6 @@
       "qml_geometrie" "S"
       "qml_felder" "artDerFestlegung"
       "qml_sizeunits" "INCHES"
-    END
-    STYLE
-      OUTLINECOLOR 0 170 0
-      WIDTH 0.012
     END
     STYLE
       OUTLINECOLOR 0 170 0
@@ -152,10 +120,6 @@
     END
     STYLE
       OUTLINECOLOR 0 170 0
-      WIDTH 0.012
-    END
-    STYLE
-      OUTLINECOLOR 0 170 0
       WIDTH 0.018
     END
   END
@@ -166,10 +130,6 @@
       "qml_geometrie" "S"
       "qml_felder" "artDerFestlegung"
       "qml_sizeunits" "INCHES"
-    END
-    STYLE
-      OUTLINECOLOR 0 170 0
-      WIDTH 0.012
     END
     STYLE
       OUTLINECOLOR 0 170 0
@@ -186,10 +146,6 @@
     END
     STYLE
       OUTLINECOLOR 0 170 0
-      WIDTH 0.012
-    END
-    STYLE
-      OUTLINECOLOR 0 170 0
       WIDTH 0.018
     END
   END
@@ -203,10 +159,6 @@
     END
     STYLE
       OUTLINECOLOR 0 170 0
-      WIDTH 0.012
-    END
-    STYLE
-      OUTLINECOLOR 0 170 0
       WIDTH 0.018
     END
   END
@@ -217,10 +169,6 @@
       "qml_geometrie" "S"
       "qml_felder" "artDerFestlegung"
       "qml_sizeunits" "INCHES"
-    END
-    STYLE
-      OUTLINECOLOR 0 170 0
-      WIDTH 0.012
     END
     STYLE
       OUTLINECOLOR 0 170 0
@@ -326,5 +274,213 @@
       COLOR 255 255 255
       OUTLINECOLOR 35 35 35
       SIZE 7.000
+    END
+  END
+  CLASS
+    NAME "davon Naturschutzgebiet"
+    EXPRESSION ([artDerFestlegung] =1000)
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "artDerFestlegung"
+      "qml_sizeunits" "FALSE"
+    END
+    STYLE
+      COLOR 38 115 0
+      SYMBOL "qml_schraffur"
+      SIZE 2.976
+      WIDTH 0.992
+      ANGLE 0
+    END
+  END
+  CLASS
+    NAME "davon Nationalpark"
+    EXPRESSION ([artDerFestlegung] =1100)
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "artDerFestlegung"
+      "qml_sizeunits" "FALSE"
+    END
+    STYLE
+      COLOR 0 170 0
+      SYMBOL "qml_schraffur"
+      SIZE 8.504
+      WIDTH 0.850
+      ANGLE 45
+    END
+  END
+  CLASS
+    NAME "davon Biosphärenreservat"
+    EXPRESSION ([artDerFestlegung] =1200)
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "artDerFestlegung"
+      "qml_sizeunits" "FALSE"
+    END
+    STYLE
+      COLOR 0 170 0
+      SYMBOL "qml_schraffur"
+      SIZE 8.504
+      WIDTH 0.850
+      ANGLE 45
+    END
+  END
+  CLASS
+    NAME "davon Landschaftsschutzgebiet"
+    EXPRESSION ([artDerFestlegung] =1300)
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "artDerFestlegung"
+      "qml_sizeunits" "FALSE"
+    END
+    STYLE
+      COLOR 56 168 0
+      SYMBOL "qml_schraffur"
+      SIZE 9.921
+      WIDTH 0.992
+      ANGLE 90
+    END
+  END
+  CLASS
+    NAME "davon Naturpark"
+    EXPRESSION ([artDerFestlegung] =1400)
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "artDerFestlegung"
+      "qml_sizeunits" "FALSE"
+    END
+    STYLE
+      COLOR 0 170 0
+      SYMBOL "qml_schraffur"
+      SIZE 8.504
+      WIDTH 0.850
+      ANGLE 45
+    END
+  END
+  CLASS
+    NAME "davon Naturdenkmal"
+    EXPRESSION ([artDerFestlegung] =1500)
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "artDerFestlegung"
+      "qml_sizeunits" "FALSE"
+    END
+    STYLE
+      COLOR 0 170 0
+      SYMBOL "qml_schraffur"
+      SIZE 8.504
+      WIDTH 0.850
+      ANGLE 45
+    END
+  END
+  CLASS
+    NAME "davon Geschützter Landschaftsbestandteil"
+    EXPRESSION ([artDerFestlegung] =1600)
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "artDerFestlegung"
+      "qml_sizeunits" "FALSE"
+    END
+    STYLE
+      COLOR 0 170 0
+      SYMBOL "qml_schraffur"
+      SIZE 8.504
+      WIDTH 0.850
+      ANGLE 45
+    END
+  END
+  CLASS
+    NAME "davon Gesetzlich geschütztes Biotop"
+    EXPRESSION ([artDerFestlegung] =1700)
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "artDerFestlegung"
+      "qml_sizeunits" "FALSE"
+    END
+    STYLE
+      COLOR 0 170 0
+      SYMBOL "qml_schraffur"
+      SIZE 8.504
+      WIDTH 0.850
+      ANGLE 45
+    END
+  END
+  CLASS
+    NAME "davon Natura 2000"
+    EXPRESSION ([artDerFestlegung] =1800)
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "artDerFestlegung"
+      "qml_sizeunits" "FALSE"
+    END
+    STYLE
+      COLOR 0 170 0
+      SYMBOL "qml_schraffur"
+      SIZE 8.504
+      WIDTH 0.850
+      ANGLE 45
+    END
+  END
+  CLASS
+    NAME "davon Gebiet gemeinschaftlicher Bedeutung"
+    EXPRESSION ([artDerFestlegung] =18000)
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "artDerFestlegung"
+      "qml_sizeunits" "FALSE"
+    END
+    STYLE
+      COLOR 0 170 0
+      SYMBOL "qml_schraffur"
+      SIZE 8.504
+      WIDTH 0.850
+      ANGLE 45
+    END
+  END
+  CLASS
+    NAME "davon Europäisches Vogelschutzgebiet"
+    EXPRESSION ([artDerFestlegung] =18001)
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "artDerFestlegung"
+      "qml_sizeunits" "FALSE"
+    END
+    STYLE
+      COLOR 0 170 0
+      SYMBOL "qml_schraffur"
+      SIZE 8.504
+      WIDTH 0.850
+      ANGLE 45
+    END
+  END
+  CLASS
+    NAME "davon Nationales Naturmonument"
+    EXPRESSION ([artDerFestlegung] =2000)
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "artDerFestlegung"
+      "qml_sizeunits" "FALSE"
+    END
+    STYLE
+      COLOR 0 170 0
+      SYMBOL "qml_schraffur"
+      SIZE 8.504
+      WIDTH 0.850
+      ANGLE 45
+    END
+  END
+  CLASS
+    NAME "davon sonstige Schutzgebietskategorie"
+    EXPRESSION ([artDerFestlegung] =9999)
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "artDerFestlegung"
+      "qml_sizeunits" "FALSE"
+    END
+    STYLE
+      COLOR 0 170 0
+      SYMBOL "qml_schraffur"
+      SIZE 8.504
+      WIDTH 0.850
+      ANGLE 45
     END
   END

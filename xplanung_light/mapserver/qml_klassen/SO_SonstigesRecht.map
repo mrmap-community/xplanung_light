@@ -28,10 +28,6 @@
     END
     STYLE
       OUTLINECOLOR 237 170 15
-      WIDTH 0.012
-    END
-    STYLE
-      OUTLINECOLOR 237 170 15
       WIDTH 0.018
     END
   END
@@ -102,5 +98,20 @@
       COLOR 237 170 15
       OUTLINECOLOR 237 170 15
       SIZE 20.000
+    END
+  END
+  CLASS
+    NAME "alles"
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" ""
+      "qml_sizeunits" "FALSE"
+    END
+    STYLE
+      COLOR 237 170 15
+      SYMBOL "qml_schraffur"
+      SIZE 5.669
+      WIDTH 0.850
+      ANGLE 135
     END
   END

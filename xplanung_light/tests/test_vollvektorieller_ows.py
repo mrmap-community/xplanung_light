@@ -1933,7 +1933,7 @@ class QmlKlassenTests(SimpleTestCase):
         for meta, text in klassen:
             self.assertIn("qml_geometrie", meta)
             self.assertIn("qml_sizeunits", meta)
-            self.assertIn(meta["qml_sizeunits"], ("INCHES", "METERS"))
+            self.assertIn(meta["qml_sizeunits"], ("INCHES", "METERS", "FALSE"))
             self.assertTrue(text.startswith("  CLASS"))
             self.assertTrue(text.endswith("  END"))
             self.assertFalse([k for k in meta if k.startswith("se_")],
@@ -1988,7 +1988,8 @@ class QmlKlassenTests(SimpleTestCase):
                 self.assertIn(meta.get("qml_geometrie"), ("S", "L", "P", "A"),
                               "Klasse ohne qml_geometrie-Vermerk in %s: %r"
                               % (dateiname, meta))
-                self.assertIn(meta.get("qml_sizeunits"), ("INCHES", "METERS"),
+                self.assertIn(meta.get("qml_sizeunits"),
+                              ("INCHES", "METERS", "FALSE"),
                               "Klasse ohne qml_sizeunits-Vermerk in %s: %r"
                               % (dateiname, meta))
                 ebenen.setdefault((dateiname, meta["qml_geometrie"],
@@ -2463,18 +2464,66 @@ class QmlZeichenTests(TestCase):
         nach_tabelle = {}
         for name, daten, einheit in ebenen:
             nach_tabelle.setdefault(daten, []).append((name, einheit))
+        # Pixel-Schraffurebenen (ohne SIZEUNITS-Zeile, einheit None) bleiben
+        # aussen vor — es geht hier um die INCHES/METERS-Aufteilung.
         gemischt = {daten: gruppe for daten, gruppe in nach_tabelle.items()
-                    if len({e for _n, e in gruppe}) > 1}
+                    if len({e for _n, e in gruppe
+                            if e in ("INCHES", "METERS")}) > 1}
         self.assertTrue(gemischt,
                         "keine Tabelle mit beiden Maszeinheiten — entweder ist "
                         "die Aufteilung weg oder der Beispielplan hat keine "
                         "gemischte Vorlage mehr: %s" % nach_tabelle)
-        for daten, (erste, zweite) in list(gemischt.items())[:1]:
+        for daten, gruppe in list(gemischt.items())[:1]:
+            erste = [g for g in gruppe if g[1] == "INCHES"][0]
+            zweite = [g for g in gruppe if g[1] == "METERS"][0]
             self.assertEqual(zweite[0], "%s_m" % daten,
-                             "die zweite Ebene der Tabelle %s traegt nicht das "
-                             "erwartete Suffix: %s" % (daten, zweite[0]))
+                             "die Karte-Masse-Ebene der Tabelle %s traegt nicht "
+                             "das erwartete Suffix: %s" % (daten, zweite[0]))
             self.assertEqual(erste[1], "INCHES")
             self.assertEqual(zweite[1], "METERS")
+
+    def test_pixelebene_zeichnet_ohne_sizeunits_und_zuletzt(self):
+        """``TYPE HATCH`` zeichnet MapServer 8.4 nur, wenn die Ebene die
+        ``SIZEUNITS``-Zeile gar nicht trägt (gemessen: ``INCHES``/``TRUE``
+        lassen den Renderer bei kleinen SIZE-Werten endlos laufen, ein
+        ausdrückliches ``FALSE`` zeichnet nichts — Sonden sonde_kalib*.py).
+        Klassen mit Vermerk ``"qml_sizeunits" "FALSE"`` müssen daher eine
+        eigene, maszeinheitlose Ebene bekommen — und zwar als letzte, damit
+        das Muster über den Flächenfüllungen liegt."""
+        from xplanung_light.helper import vollvektoriell as hv
+        plan = plan_mit_gml()
+        klassen = (
+            '  CLASS\n    NAME "fuellung"\n    METADATA\n'
+            '      "qml_geometrie" "S"\n      "qml_felder" ""\n'
+            '      "qml_sizeunits" "INCHES"\n    END\n'
+            '    STYLE\n      COLOR 255 0 0\n    END\n  END\n'
+            '  CLASS\n    NAME "schraffur"\n    METADATA\n'
+            '      "qml_geometrie" "S"\n      "qml_felder" ""\n'
+            '      "qml_sizeunits" "FALSE"\n    END\n'
+            '    STYLE\n      COLOR 0 0 0\n      SYMBOL "qml_schraffur"\n'
+            '      SIZE 7.937\n      WIDTH 0.737\n      ANGLE 45\n'
+            '    END\n  END\n')
+        with mock.patch.object(hv, "QML_KLASSEN_DIR", self.ordner.name):
+            with open(os.path.join(self.ordner.name,
+                                   "BP_BaugebietsTeilFlaeche.map"),
+                      "w", encoding="utf-8") as datei:
+                datei.write(klassen)
+            mapfile = self._mapfile(plan)
+        self.assertIsNotNone(mapfile)
+        ebenen = self._ebenen(mapfile)
+        namen = [name for name, daten, _e in ebenen
+                 if daten == "BP_BaugebietsTeilFlaeche"]
+        self.assertIn("BP_BaugebietsTeilFlaeche_p", namen,
+                      "die Schraffur-Ebene fehlt: %s" % namen)
+        pixel = [e for e in ebenen if e[0] == "BP_BaugebietsTeilFlaeche_p"][0]
+        self.assertIsNone(pixel[2],
+                          "die Schraffur-Ebene trägt eine SIZEUNITS-Zeile — "
+                          "dann zeichnet MapServer das HATCH nicht (oder "
+                          "hängt)")
+        self.assertLess(namen.index("BP_BaugebietsTeilFlaeche"),
+                        namen.index("BP_BaugebietsTeilFlaeche_p"),
+                        "die Schraffur muss über der Füllung liegen, also "
+                        "als letzte Ebene der Tabelle gezeichnet werden")
 
 
 class QmlErzeugerTests(SimpleTestCase):
@@ -2635,6 +2684,93 @@ class QmlErzeugerTests(SimpleTestCase):
                     and spaeter_meta["qml_sizeunits"] == meta["qml_sizeunits"],
                     "Fangklasse vor einer gefilterten Klasse derselben Ebene")
 
+
+    @staticmethod
+    def schraffur_ebene(abstand="2.8", einheit="MM", winkel="45",
+                        linien_farbe="209,58,120,255", linien_breite="0.26"):
+        """Eine LinePatternFill-Ebene mit verschachtelter SimpleLine, wie der
+        Katalog sie schreibt (Abstand in MM, Winkel in Grad, Farbe und
+        Staerke am Kind)."""
+        innen = ('          <layer class="SimpleLine" enabled="1">\n'
+                 '            <Option type="Map">\n'
+                 '              <Option name="line_color" type="QString" value="%s"/>\n'
+                 '              <Option name="line_width" type="QString" value="%s"/>\n'
+                 '              <Option name="line_width_unit" type="QString" value="MM"/>\n'
+                 '            </Option>\n'
+                 '          </layer>\n' % (linien_farbe, linien_breite))
+        return ('        <layer class="LinePatternFill" enabled="1">\n'
+                '          <Option type="Map">\n'
+                '            <Option name="angle" type="QString" value="%s"/>\n'
+                '            <Option name="distance" type="QString" value="%s"/>\n'
+                '            <Option name="distance_unit" type="QString" value="%s"/>\n'
+                '          </Option>\n'
+                + innen +
+                '        </layer>\n') % (winkel, abstand, einheit)
+
+    def test_linepatternfill_wird_hatch_stil(self):
+        """Was wird geprüft: Eine Flächen-QML mit SimpleFill (Füllung
+        233 235 235) und LinePatternFill (Winkel 45, Abstand 2.8 MM,
+        verschachtelte SimpleLine rosa 209 58 120, Breite 0.26 MM). Warum:
+        283 Regeln des Vorlagenwerks zeichnen Schraffuren als LinePatternFill;
+        der Konverter verwarf das Muster bisher ganz. MapServer 8.4 zeichnet
+        ``TYPE HATCH`` nachweislich nur auf Ebenen ohne ``SIZEUNITS``-Zeile
+        (mit ``INCHES``/``TRUE`` läuft der Renderer bei kleinen Werten endlos,
+        mit ausdrücklichem ``FALSE`` bleibt die Zeichnung leer — Sonden
+        /tmp/opencode/klassenfang/sonde_kalib*.py); die Stile gehören daher in
+        die dritte Maszeinheit, und Millimeter sind bei 72 dpi in Pixel zu
+        übersetzen (SIZE 6 zeichnete Linien im Pitch von 6 px, gemessen).
+        Erwartung: STYLE mit COLOR 209 58 120, SYMBOL "qml_schraffur",
+        SIZE 7.937 (2.8 · 72/25.4), WIDTH 0.737, ANGLE 45; Klasse mit
+        Vermerk ``"qml_sizeunits" "FALSE"``; SYMBOLSET trägt TYPE HATCH."""
+        text = self.erzeuge("BP_SondenFlaeche_Flaeche.qml", "fill", [
+            self.ebene("SimpleFill", **{"color": "233,235,235,255",
+                                        "outline_color": "0,0,0,255",
+                                        "outline_style": "solid",
+                                        "outline_width": "0.26"}),
+            self.schraffur_ebene()])
+        self.assertIn('SYMBOL "qml_schraffur"', text)
+        self.assertIn("COLOR 209 58 120", text)
+        self.assertIn("SIZE 7.937", text)
+        self.assertIn("WIDTH 0.737", text)
+        self.assertIn("ANGLE 45", text)
+        self.assertIn('"qml_sizeunits" "FALSE"', text)
+        with open(os.path.join(self.ausgabe, "symbole_qml.sym"),
+                  encoding="utf-8") as datei:
+            self.assertIn("TYPE HATCH", datei.read())
+
+    def test_linepatternfill_in_kartenmasse_bleibt_musterlos(self):
+        """Was wird geprüft: dieselbe QML, aber ``distance_unit`` ``MapUnit``
+        (36 Regeln des Katalogs). Warum: einen Pixelabstand kann der
+        Konverter nicht nachträglich in Kartenmasse umrechnen, ohne den
+        Massstab des einzelnen Renderlaufs zu behaupten — andernfalls
+        erschiene bei einem Zoom eine Deckfläche statt des Musters.
+        Erwartung: kein Schraffur-Stil, keine HATCH-Symbolzeile; die
+        Flächenfüllung der SimpleFill-Ebene bleibt erhalten."""
+        text = self.erzeuge("BP_SondenFlaeche_Flaeche.qml", "fill", [
+            self.ebene("SimpleFill", **{"color": "233,235,235,255",
+                                        "outline_color": "0,0,0,255",
+                                        "outline_style": "solid",
+                                        "outline_width": "0.26"}),
+            self.schraffur_ebene(abstand="8", einheit="MapUnit")])
+        self.assertNotIn("qml_schraffur", text)
+        self.assertIn("COLOR 233 235 235", text)
+        with open(os.path.join(self.ausgabe, "symbole_qml.sym"),
+                  encoding="utf-8") as datei:
+            self.assertNotIn("TYPE HATCH", datei.read())
+
+    def test_linepatternfill_unter_mindestabstand_ohne_muster(self):
+        """Was wird geprüft: LinePatternFill mit Abstand 0.4 MM (1.1 px).
+        Warum: bei einem Linienabstand unter ~1.5 px verschmelzen die Linien
+        zur Deckfläche (gemessen: SIZE 1 zeichnet vollflächig, SIZE 0.5
+        unsichtbar) — ein Muster, das eine andere Fläche vorgaukelt, ist
+        schlechter als keines. Erwartung: kein Schraffur-Stil."""
+        text = self.erzeuge("BP_SondenFlaeche_Flaeche.qml", "fill", [
+            self.ebene("SimpleFill", **{"color": "233,235,235,255",
+                                        "outline_color": "0,0,0,255",
+                                        "outline_style": "solid",
+                                        "outline_width": "0.26"}),
+            self.schraffur_ebene(abstand="0.4")])
+        self.assertNotIn("qml_schraffur", text)
 
     @staticmethod
     def fuell_werte(text):

@@ -10,19 +10,6 @@
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "nutzungsform"
-      "qml_sizeunits" "INCHES"
-    END
-    STYLE
-      OUTLINECOLOR 0 0 255
-      WIDTH 0.010
-    END
-  END
-  CLASS
-    NAME "davon Private Nutzung"
-    EXPRESSION ([nutzungsform] =1000)
-    METADATA
-      "qml_geometrie" "S"
-      "qml_felder" "nutzungsform"
       "qml_sizeunits" "METERS"
     END
     STYLE
@@ -42,5 +29,21 @@
       COLOR 255 217 47
       OUTLINECOLOR 0 0 0
       WIDTH 0.200
+    END
+  END
+  CLASS
+    NAME "davon Private Nutzung"
+    EXPRESSION ([nutzungsform] =1000)
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "nutzungsform"
+      "qml_sizeunits" "FALSE"
+    END
+    STYLE
+      COLOR 0 0 255
+      SYMBOL "qml_schraffur"
+      SIZE 14.173
+      WIDTH 0.737
+      ANGLE 45
     END
   END

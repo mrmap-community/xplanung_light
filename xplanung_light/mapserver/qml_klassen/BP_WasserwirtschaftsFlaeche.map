@@ -13,14 +13,6 @@
       "qml_sizeunits" "INCHES"
     END
     STYLE
-      OUTLINECOLOR 35 129 235
-      WIDTH 0.012
-    END
-    STYLE
-      OUTLINECOLOR 35 129 235
-      WIDTH 0.012
-    END
-    STYLE
       OUTLINECOLOR 35 115 235
       WIDTH 0.018
     END
@@ -32,14 +24,6 @@
       "qml_geometrie" "S"
       "qml_felder" "zweckbestimmung"
       "qml_sizeunits" "INCHES"
-    END
-    STYLE
-      OUTLINECOLOR 35 129 235
-      WIDTH 0.012
-    END
-    STYLE
-      OUTLINECOLOR 35 129 235
-      WIDTH 0.012
     END
     STYLE
       OUTLINECOLOR 35 115 235
@@ -55,14 +39,6 @@
       "qml_sizeunits" "INCHES"
     END
     STYLE
-      OUTLINECOLOR 35 129 235
-      WIDTH 0.012
-    END
-    STYLE
-      OUTLINECOLOR 35 129 235
-      WIDTH 0.012
-    END
-    STYLE
       OUTLINECOLOR 35 115 235
       WIDTH 0.018
     END
@@ -74,14 +50,6 @@
       "qml_geometrie" "S"
       "qml_felder" "zweckbestimmung"
       "qml_sizeunits" "INCHES"
-    END
-    STYLE
-      OUTLINECOLOR 35 129 235
-      WIDTH 0.012
-    END
-    STYLE
-      OUTLINECOLOR 35 129 235
-      WIDTH 0.012
     END
     STYLE
       OUTLINECOLOR 35 115 235
@@ -97,14 +65,6 @@
       "qml_sizeunits" "INCHES"
     END
     STYLE
-      OUTLINECOLOR 35 129 235
-      WIDTH 0.012
-    END
-    STYLE
-      OUTLINECOLOR 35 129 235
-      WIDTH 0.012
-    END
-    STYLE
       OUTLINECOLOR 35 115 235
       WIDTH 0.018
     END
@@ -118,14 +78,6 @@
       "qml_sizeunits" "INCHES"
     END
     STYLE
-      OUTLINECOLOR 35 129 235
-      WIDTH 0.012
-    END
-    STYLE
-      OUTLINECOLOR 35 129 235
-      WIDTH 0.012
-    END
-    STYLE
       OUTLINECOLOR 35 115 235
       WIDTH 0.018
     END
@@ -137,14 +89,6 @@
       "qml_geometrie" "S"
       "qml_felder" "zweckbestimmung"
       "qml_sizeunits" "INCHES"
-    END
-    STYLE
-      OUTLINECOLOR 35 129 235
-      WIDTH 0.012
-    END
-    STYLE
-      OUTLINECOLOR 35 129 235
-      WIDTH 0.012
     END
     STYLE
       OUTLINECOLOR 35 115 235
@@ -173,15 +117,190 @@
       "qml_sizeunits" "INCHES"
     END
     STYLE
-      OUTLINECOLOR 35 129 235
-      WIDTH 0.012
-    END
-    STYLE
-      OUTLINECOLOR 35 129 235
-      WIDTH 0.012
-    END
-    STYLE
       OUTLINECOLOR 35 115 235
       WIDTH 0.018
+    END
+  END
+  CLASS
+    NAME "davon Hochwasser-Rückhaltebecken"
+    EXPRESSION ([zweckbestimmung]=1000)
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "zweckbestimmung"
+      "qml_sizeunits" "FALSE"
+    END
+    STYLE
+      COLOR 35 129 235
+      SYMBOL "qml_schraffur"
+      SIZE 5.669
+      WIDTH 0.850
+      ANGLE 45
+    END
+    STYLE
+      COLOR 35 129 235
+      SYMBOL "qml_schraffur"
+      SIZE 5.669
+      WIDTH 0.850
+      ANGLE 135
+    END
+  END
+  CLASS
+    NAME "davon Überschwemmungsgefährdetes Gebiet"
+    EXPRESSION ([zweckbestimmung]=1100)
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "zweckbestimmung"
+      "qml_sizeunits" "FALSE"
+    END
+    STYLE
+      COLOR 35 129 235
+      SYMBOL "qml_schraffur"
+      SIZE 5.669
+      WIDTH 0.850
+      ANGLE 45
+    END
+    STYLE
+      COLOR 35 129 235
+      SYMBOL "qml_schraffur"
+      SIZE 5.669
+      WIDTH 0.850
+      ANGLE 135
+    END
+  END
+  CLASS
+    NAME "davon Versickerungsfläche"
+    EXPRESSION ([zweckbestimmung]=1200)
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "zweckbestimmung"
+      "qml_sizeunits" "FALSE"
+    END
+    STYLE
+      COLOR 35 129 235
+      SYMBOL "qml_schraffur"
+      SIZE 5.669
+      WIDTH 0.850
+      ANGLE 45
+    END
+    STYLE
+      COLOR 35 129 235
+      SYMBOL "qml_schraffur"
+      SIZE 5.669
+      WIDTH 0.850
+      ANGLE 135
+    END
+  END
+  CLASS
+    NAME "davon Entwässerungsgraben"
+    EXPRESSION ([zweckbestimmung]=1300)
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "zweckbestimmung"
+      "qml_sizeunits" "FALSE"
+    END
+    STYLE
+      COLOR 35 129 235
+      SYMBOL "qml_schraffur"
+      SIZE 5.669
+      WIDTH 0.850
+      ANGLE 45
+    END
+    STYLE
+      COLOR 35 129 235
+      SYMBOL "qml_schraffur"
+      SIZE 5.669
+      WIDTH 0.850
+      ANGLE 135
+    END
+  END
+  CLASS
+    NAME "davon Deich"
+    EXPRESSION ([zweckbestimmung]=1400)
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "zweckbestimmung"
+      "qml_sizeunits" "FALSE"
+    END
+    STYLE
+      COLOR 35 129 235
+      SYMBOL "qml_schraffur"
+      SIZE 5.669
+      WIDTH 0.850
+      ANGLE 45
+    END
+    STYLE
+      COLOR 35 129 235
+      SYMBOL "qml_schraffur"
+      SIZE 5.669
+      WIDTH 0.850
+      ANGLE 135
+    END
+  END
+  CLASS
+    NAME "davon Regen-Rückhaltebecken"
+    EXPRESSION ([zweckbestimmung]=1500)
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "zweckbestimmung"
+      "qml_sizeunits" "FALSE"
+    END
+    STYLE
+      COLOR 35 129 235
+      SYMBOL "qml_schraffur"
+      SIZE 5.669
+      WIDTH 0.850
+      ANGLE 45
+    END
+    STYLE
+      COLOR 35 129 235
+      SYMBOL "qml_schraffur"
+      SIZE 5.669
+      WIDTH 0.850
+      ANGLE 135
+    END
+  END
+  CLASS
+    NAME "davon sonst.Wasserwirtschaftsfläche"
+    EXPRESSION ([zweckbestimmung]=9999)
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "zweckbestimmung"
+      "qml_sizeunits" "FALSE"
+    END
+    STYLE
+      COLOR 35 129 235
+      SYMBOL "qml_schraffur"
+      SIZE 5.669
+      WIDTH 0.850
+      ANGLE 45
+    END
+    STYLE
+      COLOR 35 129 235
+      SYMBOL "qml_schraffur"
+      SIZE 5.669
+      WIDTH 0.850
+      ANGLE 135
+    END
+  END
+  CLASS
+    NAME "alle"
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" ""
+      "qml_sizeunits" "FALSE"
+    END
+    STYLE
+      COLOR 35 129 235
+      SYMBOL "qml_schraffur"
+      SIZE 5.669
+      WIDTH 0.850
+      ANGLE 45
+    END
+    STYLE
+      COLOR 35 129 235
+      SYMBOL "qml_schraffur"
+      SIZE 5.669
+      WIDTH 0.850
+      ANGLE 135
     END
   END
