@@ -5,8 +5,8 @@
 # Stil "mapfile" ueblich; die Lizenz des Vorlagenwerks pflegt das Repo.
 
   CLASS
-    NAME "Ziel"
-    EXPRESSION (([zieleErfordernisseMassnahmen] = 1000))
+    NAME "Maßnahme"
+    EXPRESSION (([zieleErfordernisseMassnahmen] = 3000))
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "zieleErfordernisseMassnahmen"
@@ -31,8 +31,8 @@
     END
   END
   CLASS
-    NAME "Maßnahme"
-    EXPRESSION (([zieleErfordernisseMassnahmen] = 3000))
+    NAME "Ziel"
+    EXPRESSION (([zieleErfordernisseMassnahmen] = 1000))
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "zieleErfordernisseMassnahmen"
@@ -44,8 +44,8 @@
     END
   END
   CLASS
-    NAME "Ziel"
-    EXPRESSION (([zieleErfordernisseMassnahmen] = 1000))
+    NAME "Maßnahme"
+    EXPRESSION (([zieleErfordernisseMassnahmen] = 3000))
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "zieleErfordernisseMassnahmen"
@@ -56,7 +56,7 @@
       SYMBOL "qml_schraffur"
       SIZE 14.173
       WIDTH 0.283
-      ANGLE 45
+      ANGLE -45
     END
   END
   CLASS
@@ -76,8 +76,8 @@
     END
   END
   CLASS
-    NAME "Maßnahme"
-    EXPRESSION (([zieleErfordernisseMassnahmen] = 3000))
+    NAME "Ziel"
+    EXPRESSION (([zieleErfordernisseMassnahmen] = 1000))
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "zieleErfordernisseMassnahmen"
@@ -88,6 +88,6 @@
       SYMBOL "qml_schraffur"
       SIZE 14.173
       WIDTH 0.283
-      ANGLE -45
+      ANGLE 45
     END
   END

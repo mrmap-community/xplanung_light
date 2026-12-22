@@ -19,134 +19,8 @@
     END
   END
   CLASS
-    NAME "davon Naturgewalten"
-    EXPRESSION (([zweckbestimmung] = 1000))
-    METADATA
-      "qml_geometrie" "S"
-      "qml_felder" "zweckbestimmung"
-      "qml_sizeunits" "METERS"
-    END
-    STYLE
-      OUTLINECOLOR 0 0 0
-      WIDTH 0.300
-    END
-    STYLE
-      SYMBOL "xplan_triangle"
-      COLOR 0 0 0
-      OUTLINECOLOR 35 35 35
-      SIZE 1.500
-      GAP 2.000
-      ANGLE AUTO
-    END
-  END
-  CLASS
-    NAME "davon Abbaufläche"
-    EXPRESSION (([zweckbestimmung] = 2000))
-    METADATA
-      "qml_geometrie" "S"
-      "qml_felder" "zweckbestimmung"
-      "qml_sizeunits" "METERS"
-    END
-    STYLE
-      OUTLINECOLOR 0 0 0
-      WIDTH 0.300
-    END
-    STYLE
-      SYMBOL "xplan_triangle"
-      COLOR 0 0 0
-      OUTLINECOLOR 35 35 35
-      SIZE 1.500
-      GAP 2.000
-      ANGLE AUTO
-    END
-  END
-  CLASS
-    NAME "davon äußere Einwirkungen"
-    EXPRESSION (([zweckbestimmung] = 3000))
-    METADATA
-      "qml_geometrie" "S"
-      "qml_felder" "zweckbestimmung"
-      "qml_sizeunits" "METERS"
-    END
-    STYLE
-      OUTLINECOLOR 0 0 0
-      WIDTH 0.300
-    END
-    STYLE
-      SYMBOL "xplan_triangle"
-      COLOR 0 0 0
-      OUTLINECOLOR 35 35 35
-      SIZE 1.500
-      GAP 2.000
-      ANGLE AUTO
-    END
-  END
-  CLASS
-    NAME "davon Schadstoffbelasteter Boden"
-    EXPRESSION (([zweckbestimmung] = 4000))
-    METADATA
-      "qml_geometrie" "S"
-      "qml_felder" "zweckbestimmung"
-      "qml_sizeunits" "METERS"
-    END
-    STYLE
-      OUTLINECOLOR 0 0 0
-      WIDTH 0.300
-    END
-    STYLE
-      SYMBOL "xplan_triangle"
-      COLOR 0 0 0
-      OUTLINECOLOR 35 35 35
-      SIZE 1.500
-      GAP 2.000
-      ANGLE AUTO
-    END
-  END
-  CLASS
-    NAME "davon Lärmbelastung"
-    EXPRESSION (([zweckbestimmung] = 5000))
-    METADATA
-      "qml_geometrie" "S"
-      "qml_felder" "zweckbestimmung"
-      "qml_sizeunits" "METERS"
-    END
-    STYLE
-      OUTLINECOLOR 0 0 0
-      WIDTH 0.300
-    END
-    STYLE
-      SYMBOL "xplan_triangle"
-      COLOR 0 0 0
-      OUTLINECOLOR 35 35 35
-      SIZE 1.500
-      GAP 2.000
-      ANGLE AUTO
-    END
-  END
-  CLASS
-    NAME "davon Bergbau"
-    EXPRESSION (([zweckbestimmung] = 6000))
-    METADATA
-      "qml_geometrie" "S"
-      "qml_felder" "zweckbestimmung"
-      "qml_sizeunits" "METERS"
-    END
-    STYLE
-      OUTLINECOLOR 0 0 0
-      WIDTH 0.300
-    END
-    STYLE
-      SYMBOL "xplan_triangle"
-      COLOR 0 0 0
-      OUTLINECOLOR 35 35 35
-      SIZE 1.500
-      GAP 2.000
-      ANGLE AUTO
-    END
-  END
-  CLASS
-    NAME "davon Bodenordnung"
-    EXPRESSION (([zweckbestimmung] = 7000))
+    NAME "donvon andere gesetzliche Vorschriften"
+    EXPRESSION (([zweckbestimmung] = 9999))
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "zweckbestimmung"
@@ -187,8 +61,134 @@
     END
   END
   CLASS
-    NAME "donvon andere gesetzliche Vorschriften"
-    EXPRESSION (([zweckbestimmung] = 9999))
+    NAME "davon Bodenordnung"
+    EXPRESSION (([zweckbestimmung] = 7000))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "zweckbestimmung"
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      OUTLINECOLOR 0 0 0
+      WIDTH 0.300
+    END
+    STYLE
+      SYMBOL "xplan_triangle"
+      COLOR 0 0 0
+      OUTLINECOLOR 35 35 35
+      SIZE 1.500
+      GAP 2.000
+      ANGLE AUTO
+    END
+  END
+  CLASS
+    NAME "davon Bergbau"
+    EXPRESSION (([zweckbestimmung] = 6000))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "zweckbestimmung"
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      OUTLINECOLOR 0 0 0
+      WIDTH 0.300
+    END
+    STYLE
+      SYMBOL "xplan_triangle"
+      COLOR 0 0 0
+      OUTLINECOLOR 35 35 35
+      SIZE 1.500
+      GAP 2.000
+      ANGLE AUTO
+    END
+  END
+  CLASS
+    NAME "davon Lärmbelastung"
+    EXPRESSION (([zweckbestimmung] = 5000))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "zweckbestimmung"
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      OUTLINECOLOR 0 0 0
+      WIDTH 0.300
+    END
+    STYLE
+      SYMBOL "xplan_triangle"
+      COLOR 0 0 0
+      OUTLINECOLOR 35 35 35
+      SIZE 1.500
+      GAP 2.000
+      ANGLE AUTO
+    END
+  END
+  CLASS
+    NAME "davon Schadstoffbelasteter Boden"
+    EXPRESSION (([zweckbestimmung] = 4000))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "zweckbestimmung"
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      OUTLINECOLOR 0 0 0
+      WIDTH 0.300
+    END
+    STYLE
+      SYMBOL "xplan_triangle"
+      COLOR 0 0 0
+      OUTLINECOLOR 35 35 35
+      SIZE 1.500
+      GAP 2.000
+      ANGLE AUTO
+    END
+  END
+  CLASS
+    NAME "davon äußere Einwirkungen"
+    EXPRESSION (([zweckbestimmung] = 3000))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "zweckbestimmung"
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      OUTLINECOLOR 0 0 0
+      WIDTH 0.300
+    END
+    STYLE
+      SYMBOL "xplan_triangle"
+      COLOR 0 0 0
+      OUTLINECOLOR 35 35 35
+      SIZE 1.500
+      GAP 2.000
+      ANGLE AUTO
+    END
+  END
+  CLASS
+    NAME "davon Abbaufläche"
+    EXPRESSION (([zweckbestimmung] = 2000))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "zweckbestimmung"
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      OUTLINECOLOR 0 0 0
+      WIDTH 0.300
+    END
+    STYLE
+      SYMBOL "xplan_triangle"
+      COLOR 0 0 0
+      OUTLINECOLOR 35 35 35
+      SIZE 1.500
+      GAP 2.000
+      ANGLE AUTO
+    END
+  END
+  CLASS
+    NAME "davon Naturgewalten"
+    EXPRESSION (([zweckbestimmung] = 1000))
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "zweckbestimmung"

@@ -47,31 +47,31 @@
     END
   END
   CLASS
-    NAME "Sportplatz"
-    EXPRESSION (([zweckbestimmung]=1400) or ([allgemein]=1400))
+    NAME "sonstiges (9999)"
+    EXPRESSION (([zweckbestimmung]=9999) or ([allgemein]=9999))
     METADATA
       "qml_geometrie" "P"
       "qml_felder" "allgemein,zweckbestimmung"
       "qml_sizeunits" "METERS"
     END
     STYLE
-      SYMBOL "svg_qml_a0a78fbca0"
+      SYMBOL "xplan_circle"
       COLOR 128 228 27
-      OUTLINECOLOR 0 0 0
-      SIZE 25.000
+      OUTLINECOLOR 255 255 255
+      SIZE 12.000
     END
   END
   CLASS
-    NAME "Reitplatz"
-    EXPRESSION (([zweckbestimmung]=14000) or ([allgemein]=14000))
+    NAME "Spielplatz"
+    EXPRESSION (([zweckbestimmung]=1600) or ([allgemein]=1600))
     METADATA
       "qml_geometrie" "P"
       "qml_felder" "allgemein,zweckbestimmung"
       "qml_sizeunits" "METERS"
     END
     STYLE
-      SYMBOL "svg_qml_d5996d6155"
-      COLOR 133 182 111
+      SYMBOL "svg_qml_9b531c4125"
+      COLOR 196 60 57
       OUTLINECOLOR 35 35 35
       SIZE 25.000
     END
@@ -92,32 +92,32 @@
     END
   END
   CLASS
-    NAME "Spielplatz"
-    EXPRESSION (([zweckbestimmung]=1600) or ([allgemein]=1600))
+    NAME "Reitplatz"
+    EXPRESSION (([zweckbestimmung]=14000) or ([allgemein]=14000))
     METADATA
       "qml_geometrie" "P"
       "qml_felder" "allgemein,zweckbestimmung"
       "qml_sizeunits" "METERS"
     END
     STYLE
-      SYMBOL "svg_qml_9b531c4125"
-      COLOR 196 60 57
+      SYMBOL "svg_qml_d5996d6155"
+      COLOR 133 182 111
       OUTLINECOLOR 35 35 35
       SIZE 25.000
     END
   END
   CLASS
-    NAME "sonstiges (9999)"
-    EXPRESSION (([zweckbestimmung]=9999) or ([allgemein]=9999))
+    NAME "Sportplatz"
+    EXPRESSION (([zweckbestimmung]=1400) or ([allgemein]=1400))
     METADATA
       "qml_geometrie" "P"
       "qml_felder" "allgemein,zweckbestimmung"
       "qml_sizeunits" "METERS"
     END
     STYLE
-      SYMBOL "xplan_circle"
+      SYMBOL "svg_qml_a0a78fbca0"
       COLOR 128 228 27
-      OUTLINECOLOR 255 255 255
-      SIZE 12.000
+      OUTLINECOLOR 0 0 0
+      SIZE 25.000
     END
   END

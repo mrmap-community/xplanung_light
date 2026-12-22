@@ -5,8 +5,21 @@
 # Stil "mapfile" ueblich; die Lizenz des Vorlagenwerks pflegt das Repo.
 
   CLASS
-    NAME "Bereich ohne Einfahrt"
-    EXPRESSION ([typ]=1000)
+    NAME "typ nicht definiert"
+    EXPRESSION ('[typ]' eq '')
+    METADATA
+      "qml_geometrie" "L"
+      "qml_felder" "typ"
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      COLOR 255 0 0
+      WIDTH 0.500
+    END
+  END
+  CLASS
+    NAME "Bereich ohne Ein- und Ausfahrt"
+    EXPRESSION ([typ]=3000)
     METADATA
       "qml_geometrie" "L"
       "qml_felder" "typ"
@@ -31,8 +44,8 @@
     END
   END
   CLASS
-    NAME "Bereich ohne Ein- und Ausfahrt"
-    EXPRESSION ([typ]=3000)
+    NAME "Bereich ohne Einfahrt"
+    EXPRESSION ([typ]=1000)
     METADATA
       "qml_geometrie" "L"
       "qml_felder" "typ"
@@ -40,19 +53,6 @@
     END
     STYLE
       COLOR 190 178 84
-      WIDTH 0.500
-    END
-  END
-  CLASS
-    NAME "typ nicht definiert"
-    EXPRESSION ('[typ]' eq '')
-    METADATA
-      "qml_geometrie" "L"
-      "qml_felder" "typ"
-      "qml_sizeunits" "METERS"
-    END
-    STYLE
-      COLOR 255 0 0
       WIDTH 0.500
     END
   END

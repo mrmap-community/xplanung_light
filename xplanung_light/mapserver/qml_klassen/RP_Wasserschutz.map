@@ -6,198 +6,22 @@
 # Stil "mapfile" ueblich; die Lizenz des Vorlagenwerks pflegt das Repo.
 
   CLASS
-    NAME "Vorranggebiet"
-    EXPRESSION ([gebietsTyp]=1000)
+    NAME "gebietsTyp nicht definiert"
+    EXPRESSION ('[gebietsTyp]' eq '')
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "gebietsTyp"
       "qml_sizeunits" "INCHES"
     END
     STYLE
-      SYMBOL "xplan_circle"
-      COLOR 24 127 233
-      OUTLINECOLOR 24 127 233
-      SIZE 0.024
-    END
-    STYLE
-      OUTLINECOLOR 24 127 233
-      WIDTH 0.014
+      COLOR 255 0 0
+      OUTLINECOLOR 255 0 0
+      WIDTH 0.010
     END
   END
   CLASS
-    NAME "Vorrangstandort"
-    EXPRESSION ([gebietsTyp]=1001)
-    METADATA
-      "qml_geometrie" "S"
-      "qml_felder" "gebietsTyp"
-      "qml_sizeunits" "INCHES"
-    END
-    STYLE
-      SYMBOL "xplan_circle"
-      COLOR 24 127 233
-      OUTLINECOLOR 24 127 233
-      SIZE 0.024
-    END
-    STYLE
-      OUTLINECOLOR 24 127 233
-      WIDTH 0.014
-    END
-  END
-  CLASS
-    NAME "Vorbehaltsgebiet"
-    EXPRESSION ([gebietsTyp]=1100)
-    METADATA
-      "qml_geometrie" "S"
-      "qml_felder" "gebietsTyp"
-      "qml_sizeunits" "INCHES"
-    END
-    STYLE
-      SYMBOL "xplan_circle"
-      COLOR 24 127 233
-      OUTLINECOLOR 24 127 233
-      SIZE 0.024
-    END
-    STYLE
-      OUTLINECOLOR 24 127 233
-      WIDTH 0.014
-    END
-  END
-  CLASS
-    NAME "Vorbehaltsstandort"
-    EXPRESSION ([gebietsTyp]=1101)
-    METADATA
-      "qml_geometrie" "S"
-      "qml_felder" "gebietsTyp"
-      "qml_sizeunits" "INCHES"
-    END
-    STYLE
-      SYMBOL "xplan_circle"
-      COLOR 24 127 233
-      OUTLINECOLOR 24 127 233
-      SIZE 0.024
-    END
-    STYLE
-      OUTLINECOLOR 24 127 233
-      WIDTH 0.014
-    END
-  END
-  CLASS
-    NAME "Eignungsgebiet"
-    EXPRESSION ([gebietsTyp]=1200)
-    METADATA
-      "qml_geometrie" "S"
-      "qml_felder" "gebietsTyp"
-      "qml_sizeunits" "INCHES"
-    END
-    STYLE
-      SYMBOL "xplan_circle"
-      COLOR 24 127 233
-      OUTLINECOLOR 24 127 233
-      SIZE 0.024
-    END
-    STYLE
-      OUTLINECOLOR 24 127 233
-      WIDTH 0.014
-    END
-  END
-  CLASS
-    NAME "Vorrang und Eignungsgebiet"
-    EXPRESSION ([gebietsTyp]=1300)
-    METADATA
-      "qml_geometrie" "S"
-      "qml_felder" "gebietsTyp"
-      "qml_sizeunits" "INCHES"
-    END
-    STYLE
-      SYMBOL "xplan_circle"
-      COLOR 24 127 233
-      OUTLINECOLOR 24 127 233
-      SIZE 0.024
-    END
-    STYLE
-      OUTLINECOLOR 24 127 233
-      WIDTH 0.014
-    END
-  END
-  CLASS
-    NAME "Ausschlussgebiet"
-    EXPRESSION ([gebietsTyp]=1400)
-    METADATA
-      "qml_geometrie" "S"
-      "qml_felder" "gebietsTyp"
-      "qml_sizeunits" "INCHES"
-    END
-    STYLE
-      SYMBOL "xplan_circle"
-      COLOR 24 127 233
-      OUTLINECOLOR 24 127 233
-      SIZE 0.024
-    END
-    STYLE
-      OUTLINECOLOR 24 127 233
-      WIDTH 0.014
-    END
-  END
-  CLASS
-    NAME "Vorsorgegebiet"
-    EXPRESSION ([gebietsTyp]=1500)
-    METADATA
-      "qml_geometrie" "S"
-      "qml_felder" "gebietsTyp"
-      "qml_sizeunits" "INCHES"
-    END
-    STYLE
-      SYMBOL "xplan_circle"
-      COLOR 24 127 233
-      OUTLINECOLOR 24 127 233
-      SIZE 0.024
-    END
-    STYLE
-      OUTLINECOLOR 24 127 233
-      WIDTH 0.014
-    END
-  END
-  CLASS
-    NAME "Vorsorgestandort"
-    EXPRESSION ([gebietsTyp]=1501)
-    METADATA
-      "qml_geometrie" "S"
-      "qml_felder" "gebietsTyp"
-      "qml_sizeunits" "INCHES"
-    END
-    STYLE
-      SYMBOL "xplan_circle"
-      COLOR 24 127 233
-      OUTLINECOLOR 24 127 233
-      SIZE 0.024
-    END
-    STYLE
-      OUTLINECOLOR 24 127 233
-      WIDTH 0.014
-    END
-  END
-  CLASS
-    NAME "Vorzugsraum"
-    EXPRESSION ([gebietsTyp]=1600)
-    METADATA
-      "qml_geometrie" "S"
-      "qml_felder" "gebietsTyp"
-      "qml_sizeunits" "INCHES"
-    END
-    STYLE
-      SYMBOL "xplan_circle"
-      COLOR 24 127 233
-      OUTLINECOLOR 24 127 233
-      SIZE 0.024
-    END
-    STYLE
-      OUTLINECOLOR 24 127 233
-      WIDTH 0.014
-    END
-  END
-  CLASS
-    NAME "Potenzialgebiet"
-    EXPRESSION ([gebietsTyp]=1700)
+    NAME "sonst. Gebiet"
+    EXPRESSION ([gebietsTyp]=9999)
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "gebietsTyp"
@@ -234,8 +58,8 @@
     END
   END
   CLASS
-    NAME "sonst. Gebiet"
-    EXPRESSION ([gebietsTyp]=9999)
+    NAME "Potenzialgebiet"
+    EXPRESSION ([gebietsTyp]=1700)
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "gebietsTyp"
@@ -253,17 +77,193 @@
     END
   END
   CLASS
-    NAME "gebietsTyp nicht definiert"
-    EXPRESSION ('[gebietsTyp]' eq '')
+    NAME "Vorzugsraum"
+    EXPRESSION ([gebietsTyp]=1600)
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "gebietsTyp"
       "qml_sizeunits" "INCHES"
     END
     STYLE
-      COLOR 255 0 0
-      OUTLINECOLOR 255 0 0
-      WIDTH 0.010
+      SYMBOL "xplan_circle"
+      COLOR 24 127 233
+      OUTLINECOLOR 24 127 233
+      SIZE 0.024
+    END
+    STYLE
+      OUTLINECOLOR 24 127 233
+      WIDTH 0.014
+    END
+  END
+  CLASS
+    NAME "Vorsorgestandort"
+    EXPRESSION ([gebietsTyp]=1501)
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "gebietsTyp"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      SYMBOL "xplan_circle"
+      COLOR 24 127 233
+      OUTLINECOLOR 24 127 233
+      SIZE 0.024
+    END
+    STYLE
+      OUTLINECOLOR 24 127 233
+      WIDTH 0.014
+    END
+  END
+  CLASS
+    NAME "Vorsorgegebiet"
+    EXPRESSION ([gebietsTyp]=1500)
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "gebietsTyp"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      SYMBOL "xplan_circle"
+      COLOR 24 127 233
+      OUTLINECOLOR 24 127 233
+      SIZE 0.024
+    END
+    STYLE
+      OUTLINECOLOR 24 127 233
+      WIDTH 0.014
+    END
+  END
+  CLASS
+    NAME "Ausschlussgebiet"
+    EXPRESSION ([gebietsTyp]=1400)
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "gebietsTyp"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      SYMBOL "xplan_circle"
+      COLOR 24 127 233
+      OUTLINECOLOR 24 127 233
+      SIZE 0.024
+    END
+    STYLE
+      OUTLINECOLOR 24 127 233
+      WIDTH 0.014
+    END
+  END
+  CLASS
+    NAME "Vorrang und Eignungsgebiet"
+    EXPRESSION ([gebietsTyp]=1300)
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "gebietsTyp"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      SYMBOL "xplan_circle"
+      COLOR 24 127 233
+      OUTLINECOLOR 24 127 233
+      SIZE 0.024
+    END
+    STYLE
+      OUTLINECOLOR 24 127 233
+      WIDTH 0.014
+    END
+  END
+  CLASS
+    NAME "Eignungsgebiet"
+    EXPRESSION ([gebietsTyp]=1200)
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "gebietsTyp"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      SYMBOL "xplan_circle"
+      COLOR 24 127 233
+      OUTLINECOLOR 24 127 233
+      SIZE 0.024
+    END
+    STYLE
+      OUTLINECOLOR 24 127 233
+      WIDTH 0.014
+    END
+  END
+  CLASS
+    NAME "Vorbehaltsstandort"
+    EXPRESSION ([gebietsTyp]=1101)
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "gebietsTyp"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      SYMBOL "xplan_circle"
+      COLOR 24 127 233
+      OUTLINECOLOR 24 127 233
+      SIZE 0.024
+    END
+    STYLE
+      OUTLINECOLOR 24 127 233
+      WIDTH 0.014
+    END
+  END
+  CLASS
+    NAME "Vorbehaltsgebiet"
+    EXPRESSION ([gebietsTyp]=1100)
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "gebietsTyp"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      SYMBOL "xplan_circle"
+      COLOR 24 127 233
+      OUTLINECOLOR 24 127 233
+      SIZE 0.024
+    END
+    STYLE
+      OUTLINECOLOR 24 127 233
+      WIDTH 0.014
+    END
+  END
+  CLASS
+    NAME "Vorrangstandort"
+    EXPRESSION ([gebietsTyp]=1001)
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "gebietsTyp"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      SYMBOL "xplan_circle"
+      COLOR 24 127 233
+      OUTLINECOLOR 24 127 233
+      SIZE 0.024
+    END
+    STYLE
+      OUTLINECOLOR 24 127 233
+      WIDTH 0.014
+    END
+  END
+  CLASS
+    NAME "Vorranggebiet"
+    EXPRESSION ([gebietsTyp]=1000)
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "gebietsTyp"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      SYMBOL "xplan_circle"
+      COLOR 24 127 233
+      OUTLINECOLOR 24 127 233
+      SIZE 0.024
+    END
+    STYLE
+      OUTLINECOLOR 24 127 233
+      WIDTH 0.014
     END
   END
   CLASS

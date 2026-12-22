@@ -5,204 +5,8 @@
 # Stil "mapfile" ueblich; die Lizenz des Vorlagenwerks pflegt das Repo.
 
   CLASS
-    NAME "Gemeinschaftliche Stellplätze"
-    EXPRESSION (([zweckbestimmung]=1000) or ([allgemein]=1000))
-    METADATA
-      "qml_geometrie" "S"
-      "qml_felder" "allgemein,zweckbestimmung"
-      "qml_sizeunits" "METERS"
-    END
-    STYLE
-      OUTLINECOLOR 253 52 31
-      WIDTH 0.400
-      PATTERN 2.500 2.500 END
-    END
-  END
-  CLASS
-    NAME "Gemeinschaftsgaragen"
-    EXPRESSION (([zweckbestimmung]=2000) or ([allgemein]=2000))
-    METADATA
-      "qml_geometrie" "S"
-      "qml_felder" "allgemein,zweckbestimmung"
-      "qml_sizeunits" "METERS"
-    END
-    STYLE
-      OUTLINECOLOR 253 52 31
-      WIDTH 0.400
-      PATTERN 2.500 2.500 END
-    END
-  END
-  CLASS
-    NAME "Spielplatz"
-    EXPRESSION (([zweckbestimmung]=3000) or ([allgemein]=3000))
-    METADATA
-      "qml_geometrie" "S"
-      "qml_felder" "allgemein,zweckbestimmung"
-      "qml_sizeunits" "METERS"
-    END
-    STYLE
-      OUTLINECOLOR 253 52 31
-      WIDTH 0.400
-      PATTERN 2.500 2.500 END
-    END
-  END
-  CLASS
-    NAME "Carport"
-    EXPRESSION (([zweckbestimmung]=3100) or ([allgemein]=3100))
-    METADATA
-      "qml_geometrie" "S"
-      "qml_felder" "allgemein,zweckbestimmung"
-      "qml_sizeunits" "METERS"
-    END
-    STYLE
-      OUTLINECOLOR 253 52 31
-      WIDTH 0.400
-      PATTERN 2.500 2.500 END
-    END
-  END
-  CLASS
-    NAME "Gemeinschaftstiefgarage"
-    EXPRESSION (([zweckbestimmung]=3200) or ([allgemein]=3200))
-    METADATA
-      "qml_geometrie" "S"
-      "qml_felder" "allgemein,zweckbestimmung"
-      "qml_sizeunits" "METERS"
-    END
-    STYLE
-      OUTLINECOLOR 253 52 31
-      WIDTH 0.400
-      PATTERN 2.500 2.500 END
-    END
-  END
-  CLASS
-    NAME "Nebengebäude"
-    EXPRESSION (([zweckbestimmung]=3300) or ([allgemein]=3300))
-    METADATA
-      "qml_geometrie" "S"
-      "qml_felder" "allgemein,zweckbestimmung"
-      "qml_sizeunits" "METERS"
-    END
-    STYLE
-      OUTLINECOLOR 253 52 31
-      WIDTH 0.400
-      PATTERN 2.500 2.500 END
-    END
-  END
-  CLASS
-    NAME "AbfallSammelanlagen"
-    EXPRESSION (([zweckbestimmung]=3400) or ([allgemein]=3400))
-    METADATA
-      "qml_geometrie" "S"
-      "qml_felder" "allgemein,zweckbestimmung"
-      "qml_sizeunits" "METERS"
-    END
-    STYLE
-      OUTLINECOLOR 253 52 31
-      WIDTH 0.400
-      PATTERN 2.500 2.500 END
-    END
-  END
-  CLASS
-    NAME "Energie-Verteilungsanlagen"
-    EXPRESSION (([zweckbestimmung]=3500) or ([allgemein]=3500))
-    METADATA
-      "qml_geometrie" "S"
-      "qml_felder" "allgemein,zweckbestimmung"
-      "qml_sizeunits" "METERS"
-    END
-    STYLE
-      OUTLINECOLOR 253 52 31
-      WIDTH 0.400
-      PATTERN 2.500 2.500 END
-    END
-  END
-  CLASS
-    NAME "Abfall-Wertstoffbehaelter"
-    EXPRESSION (([zweckbestimmung]=3600) or ([allgemein]=3600))
-    METADATA
-      "qml_geometrie" "S"
-      "qml_felder" "allgemein,zweckbestimmung"
-      "qml_sizeunits" "METERS"
-    END
-    STYLE
-      OUTLINECOLOR 253 52 31
-      WIDTH 0.400
-      PATTERN 2.500 2.500 END
-    END
-  END
-  CLASS
-    NAME "Freizeiteinrichtungen"
-    EXPRESSION (([zweckbestimmung]=3700) or ([allgemein]=3700))
-    METADATA
-      "qml_geometrie" "S"
-      "qml_felder" "allgemein,zweckbestimmung"
-      "qml_sizeunits" "METERS"
-    END
-    STYLE
-      OUTLINECOLOR 253 52 31
-      WIDTH 0.400
-      PATTERN 2.500 2.500 END
-    END
-  END
-  CLASS
-    NAME "Lärmschutzanlagen"
-    EXPRESSION (([zweckbestimmung]=3800) or ([allgemein]=3800))
-    METADATA
-      "qml_geometrie" "S"
-      "qml_felder" "allgemein,zweckbestimmung"
-      "qml_sizeunits" "METERS"
-    END
-    STYLE
-      OUTLINECOLOR 253 52 31
-      WIDTH 0.400
-      PATTERN 2.500 2.500 END
-    END
-  END
-  CLASS
-    NAME "Anlage Abwasser/Regenwasser"
-    EXPRESSION (([zweckbestimmung]=3900) or ([allgemein]=3900))
-    METADATA
-      "qml_geometrie" "S"
-      "qml_felder" "allgemein,zweckbestimmung"
-      "qml_sizeunits" "METERS"
-    END
-    STYLE
-      OUTLINECOLOR 253 52 31
-      WIDTH 0.400
-      PATTERN 2.500 2.500 END
-    END
-  END
-  CLASS
-    NAME "Ausgleichsmassnahmen"
-    EXPRESSION (([zweckbestimmung]=4000) or ([allgemein]=4000))
-    METADATA
-      "qml_geometrie" "S"
-      "qml_felder" "allgemein,zweckbestimmung"
-      "qml_sizeunits" "METERS"
-    END
-    STYLE
-      OUTLINECOLOR 253 52 31
-      WIDTH 0.400
-      PATTERN 2.500 2.500 END
-    END
-  END
-  CLASS
-    NAME "Fahrradstellplätze"
-    EXPRESSION (([zweckbestimmung]=4100) or ([allgemein]=4100))
-    METADATA
-      "qml_geometrie" "S"
-      "qml_felder" "allgemein,zweckbestimmung"
-      "qml_sizeunits" "METERS"
-    END
-    STYLE
-      OUTLINECOLOR 253 52 31
-      WIDTH 0.400
-      PATTERN 2.500 2.500 END
-    END
-  END
-  CLASS
-    NAME "Gemeinschaftsdachgärten"
-    EXPRESSION (([zweckbestimmung]=4200) or ([allgemein]=4200))
+    NAME "Sonstige Zweckbestimmung"
+    EXPRESSION (([zweckbestimmung]=9999) or ([allgemein]=9999))
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "allgemein,zweckbestimmung"
@@ -229,8 +33,204 @@
     END
   END
   CLASS
-    NAME "Sonstige Zweckbestimmung"
-    EXPRESSION (([zweckbestimmung]=9999) or ([allgemein]=9999))
+    NAME "Gemeinschaftsdachgärten"
+    EXPRESSION (([zweckbestimmung]=4200) or ([allgemein]=4200))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "allgemein,zweckbestimmung"
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      OUTLINECOLOR 253 52 31
+      WIDTH 0.400
+      PATTERN 2.500 2.500 END
+    END
+  END
+  CLASS
+    NAME "Fahrradstellplätze"
+    EXPRESSION (([zweckbestimmung]=4100) or ([allgemein]=4100))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "allgemein,zweckbestimmung"
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      OUTLINECOLOR 253 52 31
+      WIDTH 0.400
+      PATTERN 2.500 2.500 END
+    END
+  END
+  CLASS
+    NAME "Ausgleichsmassnahmen"
+    EXPRESSION (([zweckbestimmung]=4000) or ([allgemein]=4000))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "allgemein,zweckbestimmung"
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      OUTLINECOLOR 253 52 31
+      WIDTH 0.400
+      PATTERN 2.500 2.500 END
+    END
+  END
+  CLASS
+    NAME "Anlage Abwasser/Regenwasser"
+    EXPRESSION (([zweckbestimmung]=3900) or ([allgemein]=3900))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "allgemein,zweckbestimmung"
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      OUTLINECOLOR 253 52 31
+      WIDTH 0.400
+      PATTERN 2.500 2.500 END
+    END
+  END
+  CLASS
+    NAME "Lärmschutzanlagen"
+    EXPRESSION (([zweckbestimmung]=3800) or ([allgemein]=3800))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "allgemein,zweckbestimmung"
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      OUTLINECOLOR 253 52 31
+      WIDTH 0.400
+      PATTERN 2.500 2.500 END
+    END
+  END
+  CLASS
+    NAME "Freizeiteinrichtungen"
+    EXPRESSION (([zweckbestimmung]=3700) or ([allgemein]=3700))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "allgemein,zweckbestimmung"
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      OUTLINECOLOR 253 52 31
+      WIDTH 0.400
+      PATTERN 2.500 2.500 END
+    END
+  END
+  CLASS
+    NAME "Abfall-Wertstoffbehaelter"
+    EXPRESSION (([zweckbestimmung]=3600) or ([allgemein]=3600))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "allgemein,zweckbestimmung"
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      OUTLINECOLOR 253 52 31
+      WIDTH 0.400
+      PATTERN 2.500 2.500 END
+    END
+  END
+  CLASS
+    NAME "Energie-Verteilungsanlagen"
+    EXPRESSION (([zweckbestimmung]=3500) or ([allgemein]=3500))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "allgemein,zweckbestimmung"
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      OUTLINECOLOR 253 52 31
+      WIDTH 0.400
+      PATTERN 2.500 2.500 END
+    END
+  END
+  CLASS
+    NAME "AbfallSammelanlagen"
+    EXPRESSION (([zweckbestimmung]=3400) or ([allgemein]=3400))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "allgemein,zweckbestimmung"
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      OUTLINECOLOR 253 52 31
+      WIDTH 0.400
+      PATTERN 2.500 2.500 END
+    END
+  END
+  CLASS
+    NAME "Nebengebäude"
+    EXPRESSION (([zweckbestimmung]=3300) or ([allgemein]=3300))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "allgemein,zweckbestimmung"
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      OUTLINECOLOR 253 52 31
+      WIDTH 0.400
+      PATTERN 2.500 2.500 END
+    END
+  END
+  CLASS
+    NAME "Gemeinschaftstiefgarage"
+    EXPRESSION (([zweckbestimmung]=3200) or ([allgemein]=3200))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "allgemein,zweckbestimmung"
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      OUTLINECOLOR 253 52 31
+      WIDTH 0.400
+      PATTERN 2.500 2.500 END
+    END
+  END
+  CLASS
+    NAME "Carport"
+    EXPRESSION (([zweckbestimmung]=3100) or ([allgemein]=3100))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "allgemein,zweckbestimmung"
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      OUTLINECOLOR 253 52 31
+      WIDTH 0.400
+      PATTERN 2.500 2.500 END
+    END
+  END
+  CLASS
+    NAME "Spielplatz"
+    EXPRESSION (([zweckbestimmung]=3000) or ([allgemein]=3000))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "allgemein,zweckbestimmung"
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      OUTLINECOLOR 253 52 31
+      WIDTH 0.400
+      PATTERN 2.500 2.500 END
+    END
+  END
+  CLASS
+    NAME "Gemeinschaftsgaragen"
+    EXPRESSION (([zweckbestimmung]=2000) or ([allgemein]=2000))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "allgemein,zweckbestimmung"
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      OUTLINECOLOR 253 52 31
+      WIDTH 0.400
+      PATTERN 2.500 2.500 END
+    END
+  END
+  CLASS
+    NAME "Gemeinschaftliche Stellplätze"
+    EXPRESSION (([zweckbestimmung]=1000) or ([allgemein]=1000))
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "allgemein,zweckbestimmung"

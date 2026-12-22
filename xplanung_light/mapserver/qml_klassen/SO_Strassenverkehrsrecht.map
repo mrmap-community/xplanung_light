@@ -6,48 +6,22 @@
 # Stil "mapfile" ueblich; die Lizenz des Vorlagenwerks pflegt das Repo.
 
   CLASS
-    NAME "davon Bundesautobahn"
-    EXPRESSION ([artDerFestlegung]=1000)
+    NAME "artDerFestlegung nicht definiert"
+    EXPRESSION ('[artDerFestlegung]' eq '')
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "artDerFestlegung"
       "qml_sizeunits" "INCHES"
     END
     STYLE
-      COLOR 255 217 47
-      OUTLINECOLOR 0 0 0
+      COLOR 255 0 0
+      OUTLINECOLOR 255 0 0
       WIDTH 0.010
-    END
-    STYLE
-      SYMBOL "xplan_hexagon"
-      COLOR 255 217 47
-      OUTLINECOLOR 255 255 255
-      SIZE 0.079
     END
   END
   CLASS
-    NAME "davon Bundesstraße"
-    EXPRESSION ([artDerFestlegung]=1100)
-    METADATA
-      "qml_geometrie" "S"
-      "qml_felder" "artDerFestlegung"
-      "qml_sizeunits" "INCHES"
-    END
-    STYLE
-      COLOR 255 217 47
-      OUTLINECOLOR 0 0 0
-      WIDTH 0.010
-    END
-    STYLE
-      SYMBOL "xplan_hexagon"
-      COLOR 255 217 47
-      OUTLINECOLOR 255 255 255
-      SIZE 0.079
-    END
-  END
-  CLASS
-    NAME "Landes- oder Staatsstraße"
-    EXPRESSION ([artDerFestlegung]=1200)
+    NAME "sonst. öff. Straße"
+    EXPRESSION ([artDerFestlegung]=9999)
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "artDerFestlegung"
@@ -86,8 +60,8 @@
     END
   END
   CLASS
-    NAME "sonst. öff. Straße"
-    EXPRESSION ([artDerFestlegung]=9999)
+    NAME "Landes- oder Staatsstraße"
+    EXPRESSION ([artDerFestlegung]=1200)
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "artDerFestlegung"
@@ -106,17 +80,43 @@
     END
   END
   CLASS
-    NAME "artDerFestlegung nicht definiert"
-    EXPRESSION ('[artDerFestlegung]' eq '')
+    NAME "davon Bundesstraße"
+    EXPRESSION ([artDerFestlegung]=1100)
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "artDerFestlegung"
       "qml_sizeunits" "INCHES"
     END
     STYLE
-      COLOR 255 0 0
-      OUTLINECOLOR 255 0 0
+      COLOR 255 217 47
+      OUTLINECOLOR 0 0 0
       WIDTH 0.010
+    END
+    STYLE
+      SYMBOL "xplan_hexagon"
+      COLOR 255 217 47
+      OUTLINECOLOR 255 255 255
+      SIZE 0.079
+    END
+  END
+  CLASS
+    NAME "davon Bundesautobahn"
+    EXPRESSION ([artDerFestlegung]=1000)
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "artDerFestlegung"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      COLOR 255 217 47
+      OUTLINECOLOR 0 0 0
+      WIDTH 0.010
+    END
+    STYLE
+      SYMBOL "xplan_hexagon"
+      COLOR 255 217 47
+      OUTLINECOLOR 255 255 255
+      SIZE 0.079
     END
   END
   CLASS

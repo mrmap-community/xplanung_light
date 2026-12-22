@@ -6,42 +6,22 @@
 # Stil "mapfile" ueblich; die Lizenz des Vorlagenwerks pflegt das Repo.
 
   CLASS
-    NAME "Schädliche Bodenveränderung"
-    EXPRESSION ([artDerFestlegung]= 1000)
+    NAME "artDerFestlegung nicht definiert"
+    EXPRESSION ('[artDerFestlegung]' eq '')
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "artDerFestlegung"
       "qml_sizeunits" "INCHES"
     END
     STYLE
-      OUTLINECOLOR 209 61 61
-      WIDTH 0.024
-      PATTERN 0.197 0.079 END
-    END
-    STYLE
-      OUTLINECOLOR 35 35 35
+      COLOR 255 0 0
+      OUTLINECOLOR 255 0 0
+      WIDTH 0.010
     END
   END
   CLASS
-    NAME "Altlast"
-    EXPRESSION ([artDerFestlegung]= 2000)
-    METADATA
-      "qml_geometrie" "S"
-      "qml_felder" "artDerFestlegung"
-      "qml_sizeunits" "INCHES"
-    END
-    STYLE
-      OUTLINECOLOR 209 61 61
-      WIDTH 0.024
-      PATTERN 0.197 0.079 END
-    END
-    STYLE
-      OUTLINECOLOR 35 35 35
-    END
-  END
-  CLASS
-    NAME "Altablagerung"
-    EXPRESSION ([artDerFestlegung]=20000)
+    NAME "Altstandort einer Altablagerung"
+    EXPRESSION ([artDerFestlegung]=20002)
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "artDerFestlegung"
@@ -74,8 +54,8 @@
     END
   END
   CLASS
-    NAME "Altstandort einer Altablagerung"
-    EXPRESSION ([artDerFestlegung]=20002)
+    NAME "Altablagerung"
+    EXPRESSION ([artDerFestlegung]=20000)
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "artDerFestlegung"
@@ -91,17 +71,37 @@
     END
   END
   CLASS
-    NAME "artDerFestlegung nicht definiert"
-    EXPRESSION ('[artDerFestlegung]' eq '')
+    NAME "Altlast"
+    EXPRESSION ([artDerFestlegung]= 2000)
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "artDerFestlegung"
       "qml_sizeunits" "INCHES"
     END
     STYLE
-      COLOR 255 0 0
-      OUTLINECOLOR 255 0 0
-      WIDTH 0.010
+      OUTLINECOLOR 209 61 61
+      WIDTH 0.024
+      PATTERN 0.197 0.079 END
+    END
+    STYLE
+      OUTLINECOLOR 35 35 35
+    END
+  END
+  CLASS
+    NAME "Schädliche Bodenveränderung"
+    EXPRESSION ([artDerFestlegung]= 1000)
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "artDerFestlegung"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      OUTLINECOLOR 209 61 61
+      WIDTH 0.024
+      PATTERN 0.197 0.079 END
+    END
+    STYLE
+      OUTLINECOLOR 35 35 35
     END
   END
   CLASS

@@ -5,8 +5,8 @@
 # Stil "mapfile" ueblich; die Lizenz des Vorlagenwerks pflegt das Repo.
 
   CLASS
-    NAME "Aufschüttung"
-    EXPRESSION ([typ]  = 1000 or ('[typ]' eq 'Aufschuettung'))
+    NAME "Stützmauer"
+    EXPRESSION ([typ]  = 3000 or ('[typ]' eq 'Stuetzmauer'))
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "typ"
@@ -55,8 +55,8 @@
     END
   END
   CLASS
-    NAME "Stützmauer"
-    EXPRESSION ([typ]  = 3000 or ('[typ]' eq 'Stuetzmauer'))
+    NAME "Aufschüttung"
+    EXPRESSION ([typ]  = 1000 or ('[typ]' eq 'Aufschuettung'))
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "typ"
@@ -80,8 +80,8 @@
     END
   END
   CLASS
-    NAME "Aufschüttung"
-    EXPRESSION ([typ]  = 1000 or ('[typ]' eq 'Aufschuettung'))
+    NAME "Stützmauer"
+    EXPRESSION ([typ]  = 3000 or ('[typ]' eq 'Stuetzmauer'))
     METADATA
       "qml_geometrie" "L"
       "qml_felder" "typ"
@@ -130,8 +130,8 @@
     END
   END
   CLASS
-    NAME "Stützmauer"
-    EXPRESSION ([typ]  = 3000 or ('[typ]' eq 'Stuetzmauer'))
+    NAME "Aufschüttung"
+    EXPRESSION ([typ]  = 1000 or ('[typ]' eq 'Aufschuettung'))
     METADATA
       "qml_geometrie" "L"
       "qml_felder" "typ"

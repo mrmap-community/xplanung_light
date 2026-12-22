@@ -18,47 +18,47 @@
     END
   END
   CLASS
-    NAME "Einrichtung Kinder"
-    EXPRESSION (([zweckbestimmung]=1600) or ([allgemein]=1600))
+    NAME "Zweckbestimmung nicht definiert"
+    EXPRESSION (('[zweckbestimmung]' eq '') and ('[allgemein]' eq ''))
     METADATA
       "qml_geometrie" "P"
       "qml_felder" "allgemein,zweckbestimmung"
       "qml_sizeunits" "METERS"
     END
     STYLE
-      SYMBOL "svg_qml_3a70ce0fd6"
-      COLOR 152 125 183
+      SYMBOL "xplan_circle"
+      COLOR 255 0 0
+      OUTLINECOLOR 128 17 25
+      SIZE 20.000
+    END
+  END
+  CLASS
+    NAME "Post"
+    EXPRESSION (([zweckbestimmung]=26000) or ([allgemein]=26000))
+    METADATA
+      "qml_geometrie" "P"
+      "qml_felder" "allgemein,zweckbestimmung"
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      SYMBOL "svg_qml_eefb23a772"
+      COLOR 213 180 60
       OUTLINECOLOR 35 35 35
       SIZE 25.000
     END
   END
   CLASS
-    NAME "Einrichtung für Senioren"
-    EXPRESSION (([zweckbestimmung]=16003) or ([allgemein]=16003))
+    NAME "Feuerwehr"
+    EXPRESSION (([zweckbestimmung]=24000) or ([allgemein]=24000))
     METADATA
       "qml_geometrie" "P"
       "qml_felder" "allgemein,zweckbestimmung"
       "qml_sizeunits" "METERS"
     END
     STYLE
-      SYMBOL "svg_qml_7328b0aa45"
-      COLOR 145 82 45
-      OUTLINECOLOR 35 35 35
-      SIZE 38.092
-    END
-  END
-  CLASS
-    NAME "Krankenhaus"
-    EXPRESSION (([zweckbestimmung]=18000) or ([allgemein]=18000))
-    METADATA
-      "qml_geometrie" "P"
-      "qml_felder" "allgemein,zweckbestimmung"
-      "qml_sizeunits" "METERS"
-    END
-    STYLE
-      SYMBOL "svg_qml_55d6a1e047"
+      SYMBOL "svg_qml_ff778c2323"
       COLOR 255 0 0
-      OUTLINECOLOR 255 0 0
+      OUTLINECOLOR 35 35 35
       SIZE 25.000
     END
   END
@@ -78,47 +78,47 @@
     END
   END
   CLASS
-    NAME "Feuerwehr"
-    EXPRESSION (([zweckbestimmung]=24000) or ([allgemein]=24000))
+    NAME "Krankenhaus"
+    EXPRESSION (([zweckbestimmung]=18000) or ([allgemein]=18000))
     METADATA
       "qml_geometrie" "P"
       "qml_felder" "allgemein,zweckbestimmung"
       "qml_sizeunits" "METERS"
     END
     STYLE
-      SYMBOL "svg_qml_ff778c2323"
+      SYMBOL "svg_qml_55d6a1e047"
       COLOR 255 0 0
-      OUTLINECOLOR 35 35 35
+      OUTLINECOLOR 255 0 0
       SIZE 25.000
     END
   END
   CLASS
-    NAME "Post"
-    EXPRESSION (([zweckbestimmung]=26000) or ([allgemein]=26000))
+    NAME "Einrichtung für Senioren"
+    EXPRESSION (([zweckbestimmung]=16003) or ([allgemein]=16003))
     METADATA
       "qml_geometrie" "P"
       "qml_felder" "allgemein,zweckbestimmung"
       "qml_sizeunits" "METERS"
     END
     STYLE
-      SYMBOL "svg_qml_eefb23a772"
-      COLOR 213 180 60
+      SYMBOL "svg_qml_7328b0aa45"
+      COLOR 145 82 45
       OUTLINECOLOR 35 35 35
-      SIZE 25.000
+      SIZE 38.092
     END
   END
   CLASS
-    NAME "Zweckbestimmung nicht definiert"
-    EXPRESSION (('[zweckbestimmung]' eq '') and ('[allgemein]' eq ''))
+    NAME "Einrichtung Kinder"
+    EXPRESSION (([zweckbestimmung]=1600) or ([allgemein]=1600))
     METADATA
       "qml_geometrie" "P"
       "qml_felder" "allgemein,zweckbestimmung"
       "qml_sizeunits" "METERS"
     END
     STYLE
-      SYMBOL "xplan_circle"
-      COLOR 255 0 0
-      OUTLINECOLOR 128 17 25
-      SIZE 20.000
+      SYMBOL "svg_qml_3a70ce0fd6"
+      COLOR 152 125 183
+      OUTLINECOLOR 35 35 35
+      SIZE 25.000
     END
   END
