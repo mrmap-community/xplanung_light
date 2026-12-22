@@ -103,3 +103,19 @@
       WIDTH 0.010
     END
   END
+  CLASS
+    NAME "alles"
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" ""
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      OUTLINECOLOR 77 175 74
+      WIDTH 0.012
+    END
+    STYLE
+      OUTLINECOLOR 77 175 74
+      WIDTH 0.018
+    END
+  END

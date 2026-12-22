@@ -20,6 +20,22 @@
     END
   END
   CLASS
+    NAME "alles"
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" ""
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      OUTLINECOLOR 237 170 15
+      WIDTH 0.012
+    END
+    STYLE
+      OUTLINECOLOR 237 170 15
+      WIDTH 0.018
+    END
+  END
+  CLASS
     NAME "artDerFestlegung nicht definiert"
     EXPRESSION ('[artDerFestlegung]' eq '')
     METADATA
@@ -29,6 +45,18 @@
     END
     STYLE
       COLOR 255 0 0
+      WIDTH 2.000
+    END
+  END
+  CLASS
+    NAME "alle"
+    METADATA
+      "qml_geometrie" "L"
+      "qml_felder" ""
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      COLOR 237 170 15
       WIDTH 2.000
     END
   END

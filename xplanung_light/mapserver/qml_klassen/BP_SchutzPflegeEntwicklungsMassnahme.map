@@ -81,6 +81,17 @@
     END
   END
   CLASS
+    NAME "alles"
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" ""
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      COLOR 51 180 44
+    END
+  END
+  CLASS
     NAME "Ziel nicht definiert"
     EXPRESSION ('[ziel]' eq '')
     METADATA
@@ -199,6 +210,30 @@
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "ziel"
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      OUTLINECOLOR 77 174 56
+      WIDTH 1.700
+    END
+    STYLE
+      OUTLINECOLOR 0 0 0
+      WIDTH 0.300
+    END
+    STYLE
+      SYMBOL "svg_qml_7c263f2c87"
+      COLOR 255 0 0
+      OUTLINECOLOR 35 35 35
+      SIZE 1.400
+      GAP 4.000
+      ANGLE AUTO
+    END
+  END
+  CLASS
+    NAME "alles"
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" ""
       "qml_sizeunits" "METERS"
     END
     STYLE

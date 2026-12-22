@@ -165,3 +165,23 @@
       WIDTH 0.010
     END
   END
+  CLASS
+    NAME "alle"
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" ""
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      OUTLINECOLOR 35 129 235
+      WIDTH 0.012
+    END
+    STYLE
+      OUTLINECOLOR 35 129 235
+      WIDTH 0.012
+    END
+    STYLE
+      OUTLINECOLOR 35 115 235
+      WIDTH 0.018
+    END
+  END

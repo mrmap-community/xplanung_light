@@ -240,6 +240,22 @@
     END
   END
   CLASS
+    NAME "alle"
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" ""
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      OUTLINECOLOR 0 0 0
+      WIDTH 0.012
+    END
+    STYLE
+      OUTLINECOLOR 0 0 0
+      WIDTH 0.018
+    END
+  END
+  CLASS
     NAME "Regel"
     METADATA
       "qml_geometrie" "P"
