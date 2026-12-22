@@ -84,6 +84,18 @@
     END
   END
   CLASS
+    NAME "alles"
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" ""
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      OUTLINECOLOR 77 175 74
+      WIDTH 0.018
+    END
+  END
+  CLASS
     NAME "davon SchutzPflege"
     EXPRESSION ([ziel]=1000)
     METADATA
@@ -153,6 +165,21 @@
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "ziel"
+      "qml_sizeunits" "FALSE"
+    END
+    STYLE
+      COLOR 77 175 74
+      SYMBOL "qml_schraffur"
+      SIZE 8.504
+      WIDTH 0.850
+      ANGLE 45
+    END
+  END
+  CLASS
+    NAME "alles"
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" ""
       "qml_sizeunits" "FALSE"
     END
     STYLE

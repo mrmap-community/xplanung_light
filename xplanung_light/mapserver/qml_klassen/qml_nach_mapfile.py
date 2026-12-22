@@ -755,23 +755,29 @@ def grunddarstellung(geometrie):
 def klassen_texte(geometrie, regeln, symbole, svg_sammlung):
     """{einheit: [CLASS-Texte]} fuer eine Objektart, plus Bericht.
 
-    Eine Regel ohne Ausdruck wird nur uebernommen, wenn sie die einzige ist:
-    eine CLASS ohne Ausdruck trifft alles und wuerde die Differenzierung der
-    uebrigen Regeln unsichtbar machen.
+    Eine Regel ohne Filter wird zuletzt eingestellt: MapServer zeichnet pro
+    Feature nur die ERSTE passende CLASS (gemessen MapServer 8.4, Sonde
+    sonde_stapel.py: CLASSen [alle, privat] lassen das Feature mit
+    nutzungsform=1000 gelb — die reglose CLASS greift zuerst; vertauscht
+    blue). Damit entspricht die erste passende CLASS der obersten
+    zeichnenden QGIS-Regel: die reglose Regel liegt als letzte unten und
+    faengt die Features, die keine der spezifischen Regeln treffen —
+    dasselbe Bild wie in QGIS, wo sie als unterste zuerst gezeichnet und
+    von den spezifischen Regeln uebermalt wird. Frueher wurde sie
+    verworfen; damit fehlte z. B. bei BP_StrassenVerkehrsFlaeche die gelbe
+    "alle"-Flaeche fuer alle Strassen ohne nutzungsform=1000.
 
     Sind am Ende alle Regeln entfallen (unparbarer Ausdruck, kein zeichenbares
     Symbol), bleibt die Grunddarstellung — die Objektart fehlt dann nicht ganz,
     zeichnet aber in einer bewusst eigenmaechtigen Darstellung."""
     bericht = collections.Counter()
     nach_einheit = {"MM": [], "KARTE": [], "PIXEL": []}
+    fangstoesse = {"MM": [], "KARTE": [], "PIXEL": []}
     for filter_roh, symbolname, label in regeln:
         ausdruck, felder = (ausdruck_uebersetzen(filter_roh)
                             if (filter_roh or "").strip() else (None, ()))
         if (filter_roh or "").strip() and ausdruck is None:
             bericht["Ausdruck nicht uebernehmbar"] += 1
-            continue
-        if ausdruck is None and len(regeln) > 1:
-            bericht["Regel ohne Ausdruck (zeichnet alles)"] += 1
             continue
         stile = symbol_uebersetzen(symbole.get(symbolname), geometrie,
                                    svg_sammlung, bericht)
@@ -793,8 +799,17 @@ def klassen_texte(geometrie, regeln, symbole, svg_sammlung):
             kopf += '      "qml_sizeunits" "%s"\n' % (
                 {"MM": "INCHES", "KARTE": "METERS", "PIXEL": "FALSE"}[einheit])
             kopf += '    END\n'
-            nach_einheit[einheit].append(kopf + "\n".join(eigene) + "\n  END")
-        bericht["uebernommen"] += 1
+            ziel = (nach_einheit if ausdruck else fangstoesse)[einheit]
+            ziel.append(kopf + "\n".join(eigene) + "\n  END")
+        if ausdruck is None:
+            bericht["uebernommen (Regel ohne Filter, letzte Klasse)"] += 1
+        else:
+            bericht["uebernommen"] += 1
+    for einheit in nach_einheit:
+        # Die fanglose CLASS zuletzt: als erste wuerde sie alles treffen und
+        # die spezifischen Regeln verdecken (derselbe Waechter wie in der
+        # Suite: test_jede_klasse_traegt_geometrie_und_maszeinheit).
+        nach_einheit[einheit].extend(fangstoesse[einheit])
     if not any(nach_einheit.values()):
         # Der Vermerkblock ist kein Schmuck: ohne qml_geometrie gilt die Klasse
         # bei der Vorauswahl fuer JEDE Geometrie (meta.get(..., "A")) und landet

@@ -19,6 +19,19 @@
     END
   END
   CLASS
+    NAME "alle"
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" ""
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      COLOR 190 178 151
+      OUTLINECOLOR 35 35 35
+      WIDTH 0.010
+    END
+  END
+  CLASS
     NAME "davon Typ nicht definiert"
     EXPRESSION ('[typ]' eq '')
     METADATA
@@ -28,6 +41,18 @@
     END
     STYLE
       COLOR 255 0 0
+      WIDTH 1000.000
+    END
+  END
+  CLASS
+    NAME "alle"
+    METADATA
+      "qml_geometrie" "L"
+      "qml_felder" ""
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      COLOR 183 183 183
       WIDTH 1000.000
     END
   END

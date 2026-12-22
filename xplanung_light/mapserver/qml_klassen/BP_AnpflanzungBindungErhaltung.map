@@ -83,6 +83,21 @@
     END
   END
   CLASS
+    NAME "alles"
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" ""
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      COLOR 77 174 56
+    END
+    STYLE
+      OUTLINECOLOR 77 174 56
+      WIDTH 0.016
+    END
+  END
+  CLASS
     NAME "Bindung Erhaltung"
     EXPRESSION (('[massnahme]' eq '1000') and '[gegenstand]' ne '')
     METADATA
@@ -191,6 +206,22 @@
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "massnahme"
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      SYMBOL "xplan_circle"
+      COLOR 255 255 255
+      OUTLINECOLOR 77 174 56
+      SIZE 0.400
+      GAP 2.500
+      ANGLE AUTO
+    END
+  END
+  CLASS
+    NAME "alles"
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" ""
       "qml_sizeunits" "METERS"
     END
     STYLE

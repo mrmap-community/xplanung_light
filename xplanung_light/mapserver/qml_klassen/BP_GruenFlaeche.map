@@ -106,3 +106,16 @@
       WIDTH 0.500
     END
   END
+  CLASS
+    NAME "alle "
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" ""
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      COLOR 127 198 67
+      OUTLINECOLOR 0 0 0
+      WIDTH 0.500
+    END
+  END

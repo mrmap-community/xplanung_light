@@ -20,6 +20,19 @@
     END
   END
   CLASS
+    NAME "alle"
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" ""
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      COLOR 255 255 26
+      OUTLINECOLOR 35 35 35
+      WIDTH 0.300
+    END
+  END
+  CLASS
     NAME "unterirdisch (Ebene <0)"
     EXPRESSION ([ebene] < 0)
     METADATA
@@ -112,6 +125,26 @@
     STYLE
       SYMBOL "xplan_circle"
       COLOR 255 0 0
+      OUTLINECOLOR 35 35 35
+      SIZE 20.000
+    END
+  END
+  CLASS
+    NAME "alle"
+    METADATA
+      "qml_geometrie" "P"
+      "qml_felder" ""
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      SYMBOL "xplan_circle"
+      COLOR 255 255 255
+      OUTLINECOLOR 255 255 255
+      SIZE 2.300
+    END
+    STYLE
+      SYMBOL "xplan_circle"
+      COLOR 255 255 26
       OUTLINECOLOR 35 35 35
       SIZE 20.000
     END

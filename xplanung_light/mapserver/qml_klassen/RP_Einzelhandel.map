@@ -188,6 +188,18 @@
     END
   END
   CLASS
+    NAME "alle"
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" ""
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      OUTLINECOLOR 0 0 0
+      WIDTH 0.018
+    END
+  END
+  CLASS
     NAME "Regel"
     METADATA
       "qml_geometrie" "P"
@@ -405,6 +417,21 @@
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "gebietsTyp"
+      "qml_sizeunits" "FALSE"
+    END
+    STYLE
+      COLOR 0 0 0
+      SYMBOL "qml_schraffur"
+      SIZE 5.669
+      WIDTH 0.850
+      ANGLE 135
+    END
+  END
+  CLASS
+    NAME "alle"
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" ""
       "qml_sizeunits" "FALSE"
     END
     STYLE

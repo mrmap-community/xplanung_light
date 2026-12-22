@@ -25,3 +25,23 @@
       WIDTH 0.260
     END
   END
+  CLASS
+    NAME "alle"
+    METADATA
+      "qml_geometrie" "L"
+      "qml_felder" ""
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      SYMBOL "xplan_octagon"
+      COLOR 126 126 126
+      OUTLINECOLOR 35 35 35
+      SIZE 1.000
+      GAP 3.000
+      ANGLE AUTO
+    END
+    STYLE
+      COLOR 126 126 126
+      WIDTH 0.260
+    END
+  END

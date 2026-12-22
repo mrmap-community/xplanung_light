@@ -90,6 +90,19 @@
     END
   END
   CLASS
+    NAME "alle"
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" ""
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      COLOR 117 199 255
+      OUTLINECOLOR 117 199 255
+      WIDTH 0.010
+    END
+  END
+  CLASS
     NAME "zweckbestimmung nicht definiert"
     EXPRESSION ('[zweckbestimmung]' eq '')
     METADATA
@@ -160,6 +173,18 @@
     METADATA
       "qml_geometrie" "L"
       "qml_felder" "zweckbestimmung"
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      COLOR 117 199 255
+      WIDTH 8.000
+    END
+  END
+  CLASS
+    NAME "alle"
+    METADATA
+      "qml_geometrie" "L"
+      "qml_felder" ""
       "qml_sizeunits" "METERS"
     END
     STYLE

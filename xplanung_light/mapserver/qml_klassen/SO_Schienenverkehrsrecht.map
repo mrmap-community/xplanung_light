@@ -302,6 +302,26 @@
     END
   END
   CLASS
+    NAME "alle"
+    METADATA
+      "qml_geometrie" "P"
+      "qml_felder" ""
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      SYMBOL "xplan_circle"
+      COLOR 255 255 255
+      OUTLINECOLOR 35 35 35
+      SIZE 25.000
+    END
+    STYLE
+      SYMBOL "svg_qml_f31b762c0e"
+      COLOR 164 113 88
+      OUTLINECOLOR 35 35 35
+      SIZE 16.000
+    END
+  END
+  CLASS
     NAME "davon unterirdisch"
     EXPRESSION (([ebene] <0))
     METADATA

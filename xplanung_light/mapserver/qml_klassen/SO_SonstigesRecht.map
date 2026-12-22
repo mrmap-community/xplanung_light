@@ -20,6 +20,18 @@
     END
   END
   CLASS
+    NAME "alles"
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" ""
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      OUTLINECOLOR 237 170 15
+      WIDTH 0.018
+    END
+  END
+  CLASS
     NAME "davon Richtfunk"
     EXPRESSION (([artDerFestlegung] =1200))
     METADATA
@@ -48,6 +60,18 @@
     END
   END
   CLASS
+    NAME "alle"
+    METADATA
+      "qml_geometrie" "L"
+      "qml_felder" ""
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      COLOR 237 170 15
+      WIDTH 2.000
+    END
+  END
+  CLASS
     NAME "davon Richtfunk"
     EXPRESSION (([artDerFestlegung] =1200))
     METADATA
@@ -60,5 +84,34 @@
       COLOR 237 170 15
       OUTLINECOLOR 35 35 35
       SIZE 80.000
+    END
+  END
+  CLASS
+    NAME "alle"
+    METADATA
+      "qml_geometrie" "P"
+      "qml_felder" ""
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      SYMBOL "xplan_circle"
+      COLOR 237 170 15
+      OUTLINECOLOR 237 170 15
+      SIZE 20.000
+    END
+  END
+  CLASS
+    NAME "alles"
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" ""
+      "qml_sizeunits" "FALSE"
+    END
+    STYLE
+      COLOR 237 170 15
+      SYMBOL "qml_schraffur"
+      SIZE 5.669
+      WIDTH 0.850
+      ANGLE 135
     END
   END

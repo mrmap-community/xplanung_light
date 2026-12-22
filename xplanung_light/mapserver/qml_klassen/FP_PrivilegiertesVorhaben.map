@@ -39,6 +39,18 @@
     END
   END
   CLASS
+    NAME "alle"
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" ""
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      OUTLINECOLOR 255 0 112
+      WIDTH 10.000
+    END
+  END
+  CLASS
     NAME "Regel"
     METADATA
       "qml_geometrie" "L"
