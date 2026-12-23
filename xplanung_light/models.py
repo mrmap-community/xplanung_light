@@ -530,7 +530,8 @@ Achtung neu: https://xleitstelle.de/releases/objektartenkatalog_6_1
 
 """
 Wir brauchen eine Funktion, die uns Metadaten aus den XPlan-GML Dateien extrahiert - hierüber können wir filtern,
-ob die Pläne vollvektoriell sind oder nicht.
+ob die Pläne vollvektoriell sind oder nicht. In Zukunft bietet sich auch ein Boolean zur Unterscheidung 
+teil-/ vollvektoriell an.
 """
 
 

@@ -99,6 +99,13 @@ Neue Aussage (S. 21)::
 
 (`Beschlussempfehlung und Bericht des 24. Ausschusses (09.12.2026)`_) 
 
++++++++++++++++++++
+Weitere Information
++++++++++++++++++++
+
+* `BauGB Upgrade`_
+
+.. _BauGB Upgrade: https://www.bundestag.de/dokumente/textarchiv/2026/kw50-de-staedtebau-1238510
 
 .. _BauGB Entwurf Bundesregierung Mai 2026: https://dserver.bundestag.de/btd/21/065/2106588.pdf
 
