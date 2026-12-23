@@ -1837,6 +1837,131 @@ def _klasse_zulaessig_qml(text, quell_pfad, ebenenname):
             + text[treffer.end():])
 
 
+# Die Zeichnungreihenfolge der Objektarten, wie der xplan-reader sie in
+# QGIS aufbaut: `xplan_reader.py` fuegt die Ebenen in dieser Listenreihenfolge
+# ein (Kommentar dort: "ganz oben hier der unterste in QGIS angezeigte Layer")
+# — MapServer malt LAYER-Blocks in derselben Reihenfolge (spaetere oben),
+# also ist dies die Reihenfolge der LAYER-Blöcke im erzeugten Mapfile.
+# uebernommen aus xplan-reader (kreis-viersen/xplan-reader, GPL v3); Liste
+# nachgefuehrt dem Objektartenkatalog 5.3 (xleitstelle.de). Zwei Korrekturen
+# beim Uebernehmen: die plugin-eigenen Doppel-Ebenen "BP_BaugebietsTeilFlaeche-
+# Geometrie"/"-Beschriftung" sind laut xplan_reader.py Zeile 381-386 dieselbe
+# Objektart (ihre Position gilt fuer BP_BaugebietsTeilFlaeche), und das
+# Tippfehler-Duplikat "RP_ Windenergienutzung" (mit Leerzeichen) ist
+# RP_Windenergienutzung. Objektarten ohne Eintrag — etwa ganz neue — bleiben
+# stabil am Ende, in GML-Reihenfolge.
+QML_EBENEN_REIHENFOLGE = (
+    "SO_Plan", "SO_Bereich", "RP_Plan",
+    "RP_Bereich", "RP_Forstwirtschaft", "RP_Landwirtschaft",
+    "RP_WohnenSiedlung", "RP_ZentralerOrt", "RP_Gewaesser",
+    "RP_Freiraum", "RP_IndustrieGewerbe", "RP_Luftverkehr",
+    "RP_Schienenverkehr", "RP_Siedlung", "RP_Wasserverkehr",
+    "RP_Entsorgung", "RP_Erholung", "RP_NaturLandschaft",
+    "RP_Achse", "RP_Bodenschutz", "RP_Einzelhandel",
+    "RP_Energieversorgung", "RP_Entwicklungsschwerpunkte", "RP_FreizeitErholung",
+    "RP_Funktionszuweisung", "RP_GemeindeFunktionSiedlungsentwicklung", "RP_GenerischesObjekt",
+    "RP_GruenzugGruenzaesur", "RP_Hochwasserschutz", "RP_Klimaschutz",
+    "RP_Kommunikation", "RP_Kulturlandschaft", "RP_Laermschutzbereich",
+    "RP_Planungsraum", "RP_RadwegWanderweg", "RP_Raumkategorie",
+    "RP_Rohstoffsicherung", "RP_SonstigeInfrastruktur", "RP_SonstigeSiedlungsstruktur",
+    "RP_SonstigerFreiraumschutz", "RP_SonstigerSiedlungsbereich", "RP_SonstVerkehr",
+    "RP_SozialeInfrastruktur", "RP_Sportanlage", "RP_Strassenverkehr",
+    "RP_Verkehr", "RP_VorbHochwasserschutz", "RP_Wasserwirtschaft",
+    "RP_Windenergie", "RP_Windenergienutzung", "RP_Sperrgebiet",
+    "RP_Geometrieobjekt", "RP_Legendenobjekt", "RP_Objekt",
+    "RP_Rohstoff", "RP_LaermschutzBauschutz", "RP_Wasserschutz",
+    "RP_ErneuerbareEnergie", "RP_NaturschutzrechtlichesSchutzgebiet", "RP_Grenze",
+    "FP_Plan", "FP_Bereich", "FP_Flaechenschlussobjekt",
+    "FP_FlaecheOhneDarstellung", "FP_WaldFlaeche", "FP_LandwirtschaftsFlaeche",
+    "FP_Landwirtschaft", "FP_Gruen", "FP_Strassenverkehr",
+    "FP_BebauungsFlaeche", "FP_Gewaesser", "FP_VerEntsorgung",
+    "FP_Gemeinbedarf", "FP_SpielSportanlage", "BP_Plan",
+    "BP_PlanArt", "BP_Bereich", "BP_GewaesserFlaeche",
+    "BP_WaldFlaeche", "BP_Landwirtschaft", "BP_LandwirtschaftsFlaeche",
+    "BP_StrassenVerkehrsFlaeche", "SO_Strassenverkehr", "BP_GruenFlaeche",
+    "BP_BaugebietsTeilFlaeche", "BP_GemeinbedarfsFlaeche", "BP_KleintierhaltungFlaeche",
+    "BP_SpielSportanlagenFlaeche", "BP_VerEntsorgung", "BP_VerkehrsflaecheBesondererZweckbestimmung",
+    "BP_AbgrabungsFlaeche", "BP_SchutzPflegeEntwicklungsFlaeche", "BP_AufschuettungsFlaeche",
+    "BP_AbstandsFlaeche", "BP_AusgleichsFlaeche", "BP_BodenschaetzeFlaeche",
+    "BP_GenerischesObjekt", "BP_BesondererNutzungszweckFlaeche", "BP_ErhaltungsBereichFlaeche",
+    "BP_FoerderungsFlaeche", "BP_GebaeudeFlaeche", "BP_GemeinschaftsanlagenFlaeche",
+    "FP_KeineZentrAbwasserBeseitigungFlaeche", "FP_Kennzeichnung", "FP_Bodenschaetze",
+    "FP_AnpassungKlimawandel", "FP_GenerischesObjekt", "FP_AusgleichsFlaeche",
+    "FP_VorbehalteFlaeche", "BP_WasserwirtschaftsFlaeche", "BP_NebenanlagenFlaeche",
+    "BP_PersGruppenBestimmteFlaeche", "BP_Strassenkoerper", "BP_TechnischeMassnahmenFlaeche",
+    "BP_UeberbaubareGrundstuecksFlaeche", "BP_NichtUeberbaubareGrundstuecksflaeche", "BP_NebenanlagenAusschlussFlaeche",
+    "BP_AbstandsMass", "BP_FreiFlaeche", "FP_DarstellungNachLandesrecht",
+    "FP_Flaechenobjekt", "FP_Geometrieobjekt", "FP_Linienobjekt",
+    "FP_Objekt", "FP_Punktobjekt", "FP_Ueberlagerungsobjekt",
+    "FP_TextlicheDarstellungsFlaeche", "FP_TextAbschnittFlaeche", "FP_ZentralerVersorgungsbereich",
+    "BP_AnpflanzungBindungErhaltung", "BP_AusgleichsMassnahme", "BP_BereichOhneEinAusfahrtLinie",
+    "BP_EinfahrtPunkt", "BP_EingriffsBereich", "BP_FestsetzungNachLandesrecht",
+    "BP_FirstRichtungsLinie", "BP_GemeinschaftsanlagenZuordnung", "BP_HoehenMass",
+    "BP_Immissionsschutz", "BP_RegelungVergnuegungsstaetten", "BP_SchutzPflegeEntwicklungsMassnahme",
+    "BP_SpezielleBauweise", "BP_UnverbindlicheVormerkung", "BP_Veraenderungssperre",
+    "BP_Wegerecht", "BP_AbweichungVonBaugrenze", "BP_AbweichungVonUeberbaubererGrundstuecksFlaeche",
+    "BP_AbweichungVonUeberbaubarerGrundstuecksFlaeche", "BP_RichtungssektorGrenze", "BP_ZusatzkontingentLaerm",
+    "BP_ZusatzkontingentLaermFlaeche", "BP_Sichtflaeche", "BP_Symbole",
+    "BP_Beschriftung", "BP_RekultivierungsFlaeche", "BP_TextlicheFestsetzungsFlaeche",
+    "BP_TextAbschnittFlaeche", "BP_ZentralerVersorgungsbereich", "LP_Plan",
+    "LP_Bereich", "LP_AllgGruenflaeche", "LP_Biotopverbundflaeche",
+    "LP_TextlicheFestsetzungsFlaeche", "LP_ZuBegruenendeGrundstueckflaeche", "XP_Bereich",
+    "BP_Dachgestaltung", "BP_EmissionskontingentLaerm", "BP_EmissionskontingentLaermGebiet",
+    "BP_Flaechenobjekt", "BP_Flaechenschlussobjekt", "BP_FlaecheOhneFestsetzung",
+    "BP_Geometrieobjekt", "BP_Linienobjekt", "BP_Objekt",
+    "BP_Punktobjekt", "BP_Richtungssektor", "BP_Ueberlagerungsobjekt",
+    "LP_Abgrenzung", "LP_AnpflanzungBindungErhaltung", "LP_Ausgleich",
+    "LP_Bodenschutzrecht", "LP_ErholungFreizeit", "LP_Flaechenobjekt",
+    "LP_Forstrecht", "LP_GenerischesObjekt", "LP_Geometrieobjekt",
+    "LP_Landschaftsbild", "LP_Linienobjekt", "LP_NutzungsAusschluss",
+    "LP_NutzungserfordernisRegelung", "LP_Objekt", "LP_PlanerischeVertiefung",
+    "LP_Punktobjekt", "LP_SchutzobjektInternatRecht", "LP_SchutzobjektLandesrecht",
+    "LP_SchutzPflegeEntwicklung", "LP_SonstigesRecht", "LP_WasserrechtGemeingebrEinschraenkungNaturschutz",
+    "LP_WasserrechtSchutzgebiet", "LP_WasserrechtSonstige", "LP_WasserrechtWirtschaftAbflussHochwSchutz",
+    "LP_Zwischennutzung", "LP_ReferenzLPObjekt", "LP_VorschlagIntegrationBauleitplanung",
+    "LP_VorschlagIntegrationRaumordnung", "LP_SchutzBestimmterTeileVonNaturUndLandschaft", "LP_BiotopverbundBiotopvernetzung",
+    "LP_Eingriffsregelung", "LP_ZieleErfordernisseMassnahmen", "LP_TextAbschnittObjekt",
+    "SO_Schienenverkehrsrecht", "SO_Gewaesser", "BP_KennzeichnungsFlaeche",
+    "SO_Wasserrecht", "SO_Forstrecht", "SO_Bodenschutzrecht",
+    "SO_Denkmalschutzrecht", "SO_Baubeschraenkung", "SO_Wasserwirtschaft",
+    "SO_Sichtflaeche", "SO_TextAbschnittFlaeche", "SO_Gelaendemorphologie",
+    "SO_SchutzgebietWasserrecht", "SO_Luftverkehrsrecht", "SO_SchutzgebietSonstigesRecht",
+    "FP_Aufschuettung", "FP_Wasserwirtschaft", "FP_NutzungsbeschraenkungsFlaeche",
+    "FP_Nutzungsbeschraenkung", "FP_Abgrabung", "FP_SchutzPflegeEntwicklung",
+    "FP_UnverbindlicheVormerkung", "FP_PrivilegiertesVorhaben", "SO_Strassenverkehrsrecht",
+    "SO_Bauverbotszone", "SO_Grenze", "SO_Flaechenobjekt",
+    "SO_Gebiet", "SO_Geometrieobjekt", "SO_Linienobjekt",
+    "SO_Objekt", "SO_Punktobjekt", "SO_SchutzgebietNaturschutzrecht",
+    "SO_SonstigesRecht", "XP_AbstraktesPraesentationsobjekt", "XP_BegruendungAbschnitt",
+    "XP_DatumAttribut", "XP_DoubleAttribut", "XP_ExterneReferenz",
+    "XP_FPO", "XP_Gemeinde", "XP_GenerAttribut",
+    "XP_Hoehenangabe", "XP_IntegerAttribut", "XP_LPO",
+    "XP_LTO", "XP_Nutzungsschablone", "XP_Objekt",
+    "XP_Plan", "XP_Plangeber", "XP_Flaechengeometrie",
+    "XP_Praesentationsobjekt", "XP_SPEMassnahmenDaten", "XP_SpezExterneReferenz",
+    "XP_StringAttribut", "XP_TPO", "XP_URLAttribut",
+    "XP_VerbundenerPlan", "XP_VerfahrensMerkmal", "XP_WirksamkeitBedingung",
+    "BP_StrassenbegrenzungsLinie", "BP_NutzungsartenGrenze", "BP_EinfahrtsbereichLinie",
+    "BP_BauGrenze", "BP_BauLinie", "BP_GebaeudeStellung",
+    "XP_Liniengeometrie", "XP_Punktgeometrie", "XP_PPO",
+    "XP_PTO", "XP_RasterplanBasis", "XP_Rasterdarstellung",
+    "XP_TextAbschnitt", "SO_TextAbschnitt", "RP_TextAbschnitt",
+    "LP_TextAbschnitt", "FP_TextAbschnitt", "BP_TextAbschnitt",
+)
+
+
+def _qml_ebenen_sortiert(ebenen):
+    """Ebenen (Name, Typ, SRID) in Reader-Reihenfolge, Unbekannte am Ende.
+
+    Stabile Sortierung: gleiche Schluessel (zwei Unbekannte) behalten ihre
+    bisherige Reihenfolge.
+    """
+    position = {name: i for i, name in enumerate(QML_EBENEN_REIHENFOLGE)}
+    return sorted(ebenen,
+                  key=lambda ebene: position.get(ebene[0],
+                                                len(QML_EBENEN_REIHENFOLGE)))
+
+
 def _mapfile_stil_qml(plan, ows_uri, kontext):
     """Zeichenvorschrift aus den QGIS-QML des xplan-reader (Stil "qml").
 
@@ -1854,7 +1979,11 @@ def _mapfile_stil_qml(plan, ows_uri, kontext):
        Werten endlos, mit ausdruecklichem ``FALSE`` bleibt die Zeichnung
        leer; Sonden /tmp/opencode/klassenfang/sonde_kalib*.py).
     2) Objektarten ohne QML-Vorlage fallen nicht weg, sondern zeichnen in der
-       Grunddarstellung (Datei ``_grund.map`` des Konverters)."""
+       Grunddarstellung (Datei ``_grund.map`` des Konverters).
+    3) MapServer malt Ebenen in Dokumentreihenfolge (spaetere oben), QGIS von
+       unten nach oben — die Reihenfolge der LAYER-Blöcke richtet sich daher
+       nach der Layerliste des xplan-reader (``QML_EBENEN_REIHENFOLGE``),
+       nicht nach der GML-Reihenfolge."""
     import copy
 
     import mappyfile
@@ -1864,7 +1993,7 @@ def _mapfile_stil_qml(plan, ows_uri, kontext):
     stil_text = _fragment("style_unsichtbar_vollvektoriell.map")
     grund_klassen = _klassen_datei(QML_GRUND_DATEI, QML_KLASSEN_DIR, "qml")
     layer_texte = []
-    for ebenenname, typ, srid in ebenen:
+    for ebenenname, typ, srid in _qml_ebenen_sortiert(ebenen):
         felder = {f.lower() for f in felder_pro_ebene.get(ebenenname, ())}
         klassen = _klassen_datei(ebenenname, QML_KLASSEN_DIR, "qml")
         if not klassen:
