@@ -313,7 +313,7 @@ XPLANUNG_LIGHT_CONFIG = {
     #                verschachtelte Symbolizer nicht verloren gehen
     # Ein nicht eingetragener Stil ist auf der Route 404, auch wenn er hier
     # genannt wird; umgesetzt sind die Schluessel von STIL_ERZEUGER.
-    'plan_ows_styles': ['qml', 'mapfile', 'sld', 'qmlsld'],
+    'plan_ows_styles': ['sld', 'mapfile'],
     # libpq-Dienst (pg_service.conf) für die MapServer-Ebenen. MapServer
     # verbindet sich für jede Ebene selbst zur Bank: ohne diese Angabe werden
     # Rechner, Bank, Benutzer, Passwort und Port aus settings.DATABASES in den
