@@ -2185,6 +2185,38 @@ class QmlKlassenTests(SimpleTestCase):
             "%d von %d Planzeichen erreichen ihre Bilddatei nicht (erste drei: "
             "%s)" % (len(kaputt), len(alle), kaputt[:3]))
 
+    def test_ebenen_sortierung_kennt_unbekannte_am_ende(self):
+        """Was wird geprüft: Die Sortierfunktion der Reader-Reihenfolge an
+        freien Ebenenlisten. Warum: Ein Plan kann Objektarten fuehren, die
+        (a) im Katalog des readers noch gar nicht vorkommen — ganz neue oder
+        korrigierte Namen — und (b) mehrere Ebenen einer Objektart ohne
+        Vorlage. Faellt dafuer die Schluesselwahl falsch aus (etwa IndexError
+        oder Dict-Reihenfolge), sortiert der Dienst planlos oder stirbt.
+        Erwartung: bekannte Ebenen folgen der Array-Reihenfolge (BP_Plan vor
+        BP_Bereich, StrassenVerkehrsFlaeche vor SO_SonstigesRecht),
+        unbekannte stehen stabil am Ende in gegebener Reihenfolge, und ein
+        doppelte Name veraendert nichts an der Nachbarschaft."""
+        from xplanung_light.helper.vollvektoriell import (
+            QML_EBENEN_REIHENFOLGE, _qml_ebenen_sortiert)
+        self.assertEqual(len(QML_EBENEN_REIHENFOLGE),
+                         len(set(QML_EBENEN_REIHENFOLGE)),
+                         "die Reihenfolge-Liste fuehrt einen Namen doppelt")
+        self.assertLess(QML_EBENEN_REIHENFOLGE.index("BP_Plan"),
+                        QML_EBENEN_REIHENFOLGE.index("BP_Bereich"))
+        self.assertLess(QML_EBENEN_REIHENFOLGE.index("BP_StrassenVerkehrsFlaeche"),
+                        QML_EBENEN_REIHENFOLGE.index("SO_SonstigesRecht"))
+
+        def ebene(name):
+            return (name, "POLYGON", 25832)
+        ungeordnet = [ebene("SO_SonstigesRecht"), ebene("BP_NeuOhneVorlage"),
+                      ebene("BP_Bereich"), ebene("BP_Plan"),
+                      ebene("BP_Selten"), ebene("BP_StrassenVerkehrsFlaeche")]
+        self.assertEqual([e[0] for e in _qml_ebenen_sortiert(ungeordnet)],
+                         ["BP_Plan", "BP_Bereich", "BP_StrassenVerkehrsFlaeche",
+                          "SO_SonstigesRecht", "BP_NeuOhneVorlage",
+                          "BP_Selten"],
+                         "Unbekannte muessen stabil am Ende bleiben")
+
 
 class QmlAusdruckTests(SimpleTestCase):
     """Der Ausdrucksumbau des Konverters (`ausdruck_uebersetzen`).
@@ -2524,6 +2556,43 @@ class QmlZeichenTests(TestCase):
                         namen.index("BP_BaugebietsTeilFlaeche_p"),
                         "die Schraffur muss über der Füllung liegen, also "
                         "als letzte Ebene der Tabelle gezeichnet werden")
+
+    def test_ebenen_reihenfolge_folgt_dem_xplan_reader(self):
+        """Was wird geprüft: Die Reihenfolge der LAYER-Blöcke im erzeugten
+        Mapfile des qml-Stils am Beispielplan Alt-Hamborn. Warum: MapServer
+        zeichnet Ebenen in Dokumentreihenfolge (spätere oben) — genau wie
+        QGIS seine Layer-Liste von unten nach oben malt. Der xplan-reader
+        (xplan_reader.py, Liste der addXplanLayer-Aufrufe, Quelle:
+        xleitstelle.de objektartenkatalog 5.3) definiert diese Reihenfolge
+        verbindlich: „ganz oben hier der unterste in QGIS angezeigte Layer".
+        Der Konverter übernahm bisher die GML-Reihenfolge — gemessen an Plan 3
+        landete BP_StrassenVerkehrsFlaeche damit als letzte (oberste) Ebene,
+        obwohl sie im Reader an 82. von 288 Stelle (ganz unten) liegt und die
+        Rechtsbehelfs-Ebenen (SO_*, Position 212-245) über ihr zeichnet.
+        Erwartung: die angebotenen Ebenen erscheinen in Reader-Reihenfolge —
+        hier konkret: StrassenVerkehrsFlaeche vor SO_SonstigesRecht und vor
+        BP_VerEntsorgung, BaugebietsTeilFlaeche vor
+        SO_SchutzgebietSonstigesRecht; Maszeinheit-Ableger (_m) bleiben
+        unmittelbar hinter ihrer Grundebene."""
+        plan = plan_mit_gml()
+        mapfile = self._mapfile(plan)
+        self.assertIsNotNone(mapfile)
+        namen = [name for name, _daten, _einheit in self._ebenen(mapfile)]
+        pos = namen.index
+        self.assertLess(pos("BP_StrassenVerkehrsFlaeche"),
+                        pos("SO_SonstigesRecht"),
+                        "im Reader liegt die Strassenverkehrsflaeche "
+                        "unterhalb aller SO-Ebenen — MapServer malt sie "
+                        "bisher als oberste")
+        self.assertLess(pos("BP_StrassenVerkehrsFlaeche"),
+                        pos("BP_VerEntsorgung"))
+        self.assertLess(pos("BP_BaugebietsTeilFlaeche"),
+                        pos("SO_SchutzgebietSonstigesRecht"))
+        grund = "BP_VerkehrsflaecheBesondererZweckbestimmung"
+        selbst = pos(grund)
+        self.assertEqual(namen[selbst + 1], grund + "_m",
+                         "der Kartenmasse-Ableger muss unmittelbar hinter "
+                         "seiner Grundebene gezeichnet werden")
 
 
 class QmlErzeugerTests(SimpleTestCase):
