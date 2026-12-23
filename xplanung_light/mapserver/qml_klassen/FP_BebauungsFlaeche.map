@@ -5,78 +5,176 @@
 # Stil "mapfile" ueblich; die Lizenz des Vorlagenwerks pflegt das Repo.
 
   CLASS
-    NAME "Kleinsiedlungsgebiet"
-    EXPRESSION (('[besondereArtDerBaulNutzung]' eq '1000'))
+    NAME "Fehler"
+    EXPRESSION ('[allgArtDerBaulNutzung]' eq '' and '[besondereArtDerBaulNutzung]' eq '' and '[sonderNutzung]' eq '')
     METADATA
       "qml_geometrie" "S"
-      "qml_felder" "besondereArtDerBaulNutzung"
+      "qml_felder" "allgArtDerBaulNutzung,besondereArtDerBaulNutzung,sonderNutzung"
       "qml_sizeunits" "INCHES"
     END
     STYLE
-      COLOR 255 138 103
+      COLOR 255 0 0
+      OUTLINECOLOR 255 0 0
+      WIDTH 0.010
+    END
+  END
+  CLASS
+    NAME "Fehler"
+    EXPRESSION (('[sonderNutzung]' ne ''))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "sonderNutzung"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      COLOR 228 92 0
       OUTLINECOLOR 35 35 35
       WIDTH 0.010
     END
   END
   CLASS
-    NAME "Reines Wohngebiet"
-    EXPRESSION (('[besondereArtDerBaulNutzung]' eq '1100'))
+    NAME "Fehler"
+    EXPRESSION (('[allgArtDerBaulNutzung]' eq '9999'))
     METADATA
       "qml_geometrie" "S"
-      "qml_felder" "besondereArtDerBaulNutzung"
+      "qml_felder" "allgArtDerBaulNutzung"
       "qml_sizeunits" "INCHES"
     END
     STYLE
-      COLOR 255 138 103
+      COLOR 228 92 0
       OUTLINECOLOR 35 35 35
       WIDTH 0.010
     END
   END
   CLASS
-    NAME "Allgemeines Wohngebiet"
-    EXPRESSION (('[besondereArtDerBaulNutzung]' eq '1200'))
-    METADATA
-      "qml_geometrie" "S"
-      "qml_felder" "besondereArtDerBaulNutzung"
-      "qml_sizeunits" "INCHES"
-    END
-    STYLE
-      COLOR 255 138 103
-      OUTLINECOLOR 35 35 35
-      WIDTH 0.010
-    END
-  END
-  CLASS
-    NAME "Besonderes Wohngebiet"
-    EXPRESSION (('[besondereArtDerBaulNutzung]' eq '1300'))
-    METADATA
-      "qml_geometrie" "S"
-      "qml_felder" "besondereArtDerBaulNutzung"
-      "qml_sizeunits" "INCHES"
-    END
-    STYLE
-      COLOR 255 138 103
-      OUTLINECOLOR 35 35 35
-      WIDTH 0.010
-    END
-  END
-  CLASS
-    NAME "Wohnbaufläche allg."
-    EXPRESSION (('[allgArtDerBaulNutzung]' eq '1000') and '[besondereartderbaulnutzung]' eq '')
+    NAME "Sonderbaufläche allg."
+    EXPRESSION (('[allgArtDerBaulNutzung]' eq '4000') and '[besondereartderbaulnutzung]' eq '')
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "allgArtDerBaulNutzung,besondereartderbaulnutzung"
       "qml_sizeunits" "INCHES"
     END
     STYLE
-      COLOR 255 138 103
+      COLOR 228 92 0
       OUTLINECOLOR 35 35 35
       WIDTH 0.010
     END
   END
   CLASS
-    NAME "Dorfgebiet"
-    EXPRESSION (('[besondereArtDerBaulNutzung]' eq '1400'))
+    NAME "Sondergebiet sonstige"
+    EXPRESSION (('[besondereartderbaulnutzung]' eq '2100'))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "besondereartderbaulnutzung"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      COLOR 228 92 0
+      OUTLINECOLOR 35 35 35
+      WIDTH 0.010
+    END
+  END
+  CLASS
+    NAME "Sondergebiet Erholung"
+    EXPRESSION (('[besondereartderbaulnutzung]' eq '2000'))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "besondereartderbaulnutzung"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      COLOR 228 92 0
+      OUTLINECOLOR 35 35 35
+      WIDTH 0.010
+    END
+  END
+  CLASS
+    NAME "Gewerbliche Baufläche allg."
+    EXPRESSION (('[allgArtDerBaulNutzung]' eq '3000') and '[besondereartderbaulnutzung]' eq '')
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "allgArtDerBaulNutzung,besondereartderbaulnutzung"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      COLOR 192 192 192
+      OUTLINECOLOR 35 35 35
+      WIDTH 0.010
+    END
+  END
+  CLASS
+    NAME "Industriegebiet"
+    EXPRESSION (('[besondereartderbaulnutzung]' eq '1800'))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "besondereartderbaulnutzung"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      COLOR 192 192 192
+      OUTLINECOLOR 35 35 35
+      WIDTH 0.010
+    END
+  END
+  CLASS
+    NAME "Gewerbegebiet"
+    EXPRESSION (('[besondereartderbaulnutzung]' eq '1700'))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "besondereartderbaulnutzung"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      COLOR 192 192 192
+      OUTLINECOLOR 35 35 35
+      WIDTH 0.010
+    END
+  END
+  CLASS
+    NAME "gemischte Baufläche allg."
+    EXPRESSION (('[allgArtDerBaulNutzung]' eq '2000') and '[besondereartderbaulnutzung]' eq '')
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "allgArtDerBaulNutzung,besondereartderbaulnutzung"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      COLOR 168 112 0
+      OUTLINECOLOR 35 35 35
+      WIDTH 0.010
+    END
+  END
+  CLASS
+    NAME "Kerngebiet"
+    EXPRESSION (('[besondereartderbaulnutzung]' eq '1600'))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "besondereartderbaulnutzung"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      COLOR 168 112 0
+      OUTLINECOLOR 35 35 35
+      WIDTH 0.010
+    END
+  END
+  CLASS
+    NAME "urbanes Gebiet"
+    EXPRESSION (('[besondereartderbaulnutzung]' eq '1550'))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "besondereartderbaulnutzung"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      COLOR 168 112 0
+      OUTLINECOLOR 35 35 35
+      WIDTH 0.010
+    END
+  END
+  CLASS
+    NAME "dörfliches Wohngebiet"
+    EXPRESSION (('[besondereArtDerBaulNutzung]' eq '1450'))
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "besondereArtDerBaulNutzung"
@@ -103,8 +201,8 @@
     END
   END
   CLASS
-    NAME "dörfliches Wohngebiet"
-    EXPRESSION (('[besondereArtDerBaulNutzung]' eq '1450'))
+    NAME "Dorfgebiet"
+    EXPRESSION (('[besondereArtDerBaulNutzung]' eq '1400'))
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "besondereArtDerBaulNutzung"
@@ -117,170 +215,72 @@
     END
   END
   CLASS
-    NAME "urbanes Gebiet"
-    EXPRESSION (('[besondereartderbaulnutzung]' eq '1550'))
-    METADATA
-      "qml_geometrie" "S"
-      "qml_felder" "besondereartderbaulnutzung"
-      "qml_sizeunits" "INCHES"
-    END
-    STYLE
-      COLOR 168 112 0
-      OUTLINECOLOR 35 35 35
-      WIDTH 0.010
-    END
-  END
-  CLASS
-    NAME "Kerngebiet"
-    EXPRESSION (('[besondereartderbaulnutzung]' eq '1600'))
-    METADATA
-      "qml_geometrie" "S"
-      "qml_felder" "besondereartderbaulnutzung"
-      "qml_sizeunits" "INCHES"
-    END
-    STYLE
-      COLOR 168 112 0
-      OUTLINECOLOR 35 35 35
-      WIDTH 0.010
-    END
-  END
-  CLASS
-    NAME "gemischte Baufläche allg."
-    EXPRESSION (('[allgArtDerBaulNutzung]' eq '2000') and '[besondereartderbaulnutzung]' eq '')
+    NAME "Wohnbaufläche allg."
+    EXPRESSION (('[allgArtDerBaulNutzung]' eq '1000') and '[besondereartderbaulnutzung]' eq '')
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "allgArtDerBaulNutzung,besondereartderbaulnutzung"
       "qml_sizeunits" "INCHES"
     END
     STYLE
-      COLOR 168 112 0
+      COLOR 255 138 103
       OUTLINECOLOR 35 35 35
       WIDTH 0.010
     END
   END
   CLASS
-    NAME "Gewerbegebiet"
-    EXPRESSION (('[besondereartderbaulnutzung]' eq '1700'))
+    NAME "Besonderes Wohngebiet"
+    EXPRESSION (('[besondereArtDerBaulNutzung]' eq '1300'))
     METADATA
       "qml_geometrie" "S"
-      "qml_felder" "besondereartderbaulnutzung"
+      "qml_felder" "besondereArtDerBaulNutzung"
       "qml_sizeunits" "INCHES"
     END
     STYLE
-      COLOR 192 192 192
+      COLOR 255 138 103
       OUTLINECOLOR 35 35 35
       WIDTH 0.010
     END
   END
   CLASS
-    NAME "Industriegebiet"
-    EXPRESSION (('[besondereartderbaulnutzung]' eq '1800'))
+    NAME "Allgemeines Wohngebiet"
+    EXPRESSION (('[besondereArtDerBaulNutzung]' eq '1200'))
     METADATA
       "qml_geometrie" "S"
-      "qml_felder" "besondereartderbaulnutzung"
+      "qml_felder" "besondereArtDerBaulNutzung"
       "qml_sizeunits" "INCHES"
     END
     STYLE
-      COLOR 192 192 192
+      COLOR 255 138 103
       OUTLINECOLOR 35 35 35
       WIDTH 0.010
     END
   END
   CLASS
-    NAME "Gewerbliche Baufläche allg."
-    EXPRESSION (('[allgArtDerBaulNutzung]' eq '3000') and '[besondereartderbaulnutzung]' eq '')
+    NAME "Reines Wohngebiet"
+    EXPRESSION (('[besondereArtDerBaulNutzung]' eq '1100'))
     METADATA
       "qml_geometrie" "S"
-      "qml_felder" "allgArtDerBaulNutzung,besondereartderbaulnutzung"
+      "qml_felder" "besondereArtDerBaulNutzung"
       "qml_sizeunits" "INCHES"
     END
     STYLE
-      COLOR 192 192 192
+      COLOR 255 138 103
       OUTLINECOLOR 35 35 35
       WIDTH 0.010
     END
   END
   CLASS
-    NAME "Sondergebiet Erholung"
-    EXPRESSION (('[besondereartderbaulnutzung]' eq '2000'))
+    NAME "Kleinsiedlungsgebiet"
+    EXPRESSION (('[besondereArtDerBaulNutzung]' eq '1000'))
     METADATA
       "qml_geometrie" "S"
-      "qml_felder" "besondereartderbaulnutzung"
+      "qml_felder" "besondereArtDerBaulNutzung"
       "qml_sizeunits" "INCHES"
     END
     STYLE
-      COLOR 228 92 0
+      COLOR 255 138 103
       OUTLINECOLOR 35 35 35
-      WIDTH 0.010
-    END
-  END
-  CLASS
-    NAME "Sondergebiet sonstige"
-    EXPRESSION (('[besondereartderbaulnutzung]' eq '2100'))
-    METADATA
-      "qml_geometrie" "S"
-      "qml_felder" "besondereartderbaulnutzung"
-      "qml_sizeunits" "INCHES"
-    END
-    STYLE
-      COLOR 228 92 0
-      OUTLINECOLOR 35 35 35
-      WIDTH 0.010
-    END
-  END
-  CLASS
-    NAME "Sonderbaufläche allg."
-    EXPRESSION (('[allgArtDerBaulNutzung]' eq '4000') and '[besondereartderbaulnutzung]' eq '')
-    METADATA
-      "qml_geometrie" "S"
-      "qml_felder" "allgArtDerBaulNutzung,besondereartderbaulnutzung"
-      "qml_sizeunits" "INCHES"
-    END
-    STYLE
-      COLOR 228 92 0
-      OUTLINECOLOR 35 35 35
-      WIDTH 0.010
-    END
-  END
-  CLASS
-    NAME "Fehler"
-    EXPRESSION (('[allgArtDerBaulNutzung]' eq '9999'))
-    METADATA
-      "qml_geometrie" "S"
-      "qml_felder" "allgArtDerBaulNutzung"
-      "qml_sizeunits" "INCHES"
-    END
-    STYLE
-      COLOR 228 92 0
-      OUTLINECOLOR 35 35 35
-      WIDTH 0.010
-    END
-  END
-  CLASS
-    NAME "Fehler"
-    EXPRESSION (('[sonderNutzung]' ne ''))
-    METADATA
-      "qml_geometrie" "S"
-      "qml_felder" "sonderNutzung"
-      "qml_sizeunits" "INCHES"
-    END
-    STYLE
-      COLOR 228 92 0
-      OUTLINECOLOR 35 35 35
-      WIDTH 0.010
-    END
-  END
-  CLASS
-    NAME "Fehler"
-    EXPRESSION ('[allgArtDerBaulNutzung]' eq '' and '[besondereArtDerBaulNutzung]' eq '' and '[sonderNutzung]' eq '')
-    METADATA
-      "qml_geometrie" "S"
-      "qml_felder" "allgArtDerBaulNutzung,besondereArtDerBaulNutzung,sonderNutzung"
-      "qml_sizeunits" "INCHES"
-    END
-    STYLE
-      COLOR 255 0 0
-      OUTLINECOLOR 255 0 0
       WIDTH 0.010
     END
   END

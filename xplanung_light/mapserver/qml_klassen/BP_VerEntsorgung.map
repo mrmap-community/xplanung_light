@@ -20,8 +20,8 @@
     END
   END
   CLASS
-    NAME "davon unterirdisch (Ebene <0)"
-    EXPRESSION ([ebene] < 0)
+    NAME "davon überirdisch (Ebene >1)"
+    EXPRESSION ([ebene] > 0)
     METADATA
       "qml_geometrie" "L"
       "qml_felder" "ebene"
@@ -44,8 +44,8 @@
     END
   END
   CLASS
-    NAME "davon überirdisch (Ebene >1)"
-    EXPRESSION ([ebene] > 0)
+    NAME "davon unterirdisch (Ebene <0)"
+    EXPRESSION ([ebene] < 0)
     METADATA
       "qml_geometrie" "L"
       "qml_felder" "ebene"
@@ -56,66 +56,27 @@
     END
   END
   CLASS
-    NAME "davon unterirdisch (Ebene <0)"
-    EXPRESSION ([ebene] < 0)
+    NAME "alles"
     METADATA
       "qml_geometrie" "L"
-      "qml_felder" "ebene"
-      "qml_sizeunits" "METERS"
+      "qml_felder" ""
+      "qml_sizeunits" "INCHES"
     END
     STYLE
-      COLOR 255 255 26
-      WIDTH 0.500
-    END
-    STYLE
-      SYMBOL "xplan_square"
-      COLOR 0 0 0
-      OUTLINECOLOR 35 35 35
-      SIZE 1.000
-      GAP 8.000
-      ANGLE AUTO
+      COLOR 35 35 35
     END
   END
   CLASS
-    NAME "davon Erdoberfläche (Ebene=0)"
-    EXPRESSION ([ebene] = 0)
+    NAME "alle"
     METADATA
-      "qml_geometrie" "L"
-      "qml_felder" "ebene"
+      "qml_geometrie" "S"
+      "qml_felder" ""
       "qml_sizeunits" "METERS"
     END
     STYLE
       COLOR 255 255 26
-      WIDTH 0.500
-    END
-    STYLE
-      SYMBOL "xplan_square"
-      COLOR 0 0 0
       OUTLINECOLOR 35 35 35
-      SIZE 1.000
-      GAP 8.000
-      ANGLE AUTO
-    END
-  END
-  CLASS
-    NAME "davon überirdisch (Ebene >1)"
-    EXPRESSION ([ebene] > 0)
-    METADATA
-      "qml_geometrie" "L"
-      "qml_felder" "ebene"
-      "qml_sizeunits" "METERS"
-    END
-    STYLE
-      COLOR 255 255 26
-      WIDTH 0.500
-    END
-    STYLE
-      SYMBOL "xplan_square"
-      COLOR 0 0 0
-      OUTLINECOLOR 35 35 35
-      SIZE 1.000
-      GAP 8.000
-      ANGLE AUTO
+      WIDTH 0.300
     END
   END
   CLASS
@@ -129,6 +90,89 @@
     STYLE
       COLOR 255 0 0
       WIDTH 0.500
+    END
+  END
+  CLASS
+    NAME "davon überirdisch (Ebene >1)"
+    EXPRESSION ([ebene] > 0)
+    METADATA
+      "qml_geometrie" "L"
+      "qml_felder" "ebene"
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      COLOR 255 255 26
+      WIDTH 0.500
+    END
+    STYLE
+      SYMBOL "xplan_square"
+      COLOR 0 0 0
+      OUTLINECOLOR 35 35 35
+      SIZE 1.000
+      GAP 8.000
+      ANGLE AUTO
+    END
+  END
+  CLASS
+    NAME "davon Erdoberfläche (Ebene=0)"
+    EXPRESSION ([ebene] = 0)
+    METADATA
+      "qml_geometrie" "L"
+      "qml_felder" "ebene"
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      COLOR 255 255 26
+      WIDTH 0.500
+    END
+    STYLE
+      SYMBOL "xplan_square"
+      COLOR 0 0 0
+      OUTLINECOLOR 35 35 35
+      SIZE 1.000
+      GAP 8.000
+      ANGLE AUTO
+    END
+  END
+  CLASS
+    NAME "davon unterirdisch (Ebene <0)"
+    EXPRESSION ([ebene] < 0)
+    METADATA
+      "qml_geometrie" "L"
+      "qml_felder" "ebene"
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      COLOR 255 255 26
+      WIDTH 0.500
+    END
+    STYLE
+      SYMBOL "xplan_square"
+      COLOR 0 0 0
+      OUTLINECOLOR 35 35 35
+      SIZE 1.000
+      GAP 8.000
+      ANGLE AUTO
+    END
+  END
+  CLASS
+    NAME "alles"
+    METADATA
+      "qml_geometrie" "L"
+      "qml_felder" ""
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      COLOR 255 255 26
+      WIDTH 0.500
+    END
+    STYLE
+      SYMBOL "xplan_square"
+      COLOR 0 0 0
+      OUTLINECOLOR 35 35 35
+      SIZE 1.000
+      GAP 8.000
+      ANGLE AUTO
     END
   END
   CLASS
@@ -148,6 +192,26 @@
     STYLE
       SYMBOL "xplan_circle"
       COLOR 255 0 0
+      OUTLINECOLOR 35 35 35
+      SIZE 2.000
+    END
+  END
+  CLASS
+    NAME "alle"
+    METADATA
+      "qml_geometrie" "P"
+      "qml_felder" ""
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      SYMBOL "xplan_circle"
+      COLOR 255 255 255
+      OUTLINECOLOR 255 255 255
+      SIZE 2.300
+    END
+    STYLE
+      SYMBOL "xplan_circle"
+      COLOR 255 255 26
       OUTLINECOLOR 35 35 35
       SIZE 2.000
     END

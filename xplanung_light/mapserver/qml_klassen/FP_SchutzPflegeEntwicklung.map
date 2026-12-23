@@ -20,34 +20,8 @@
     END
   END
   CLASS
-    NAME "davon Schutz und Pflege"
-    EXPRESSION ([ziel]=1000)
-    METADATA
-      "qml_geometrie" "S"
-      "qml_felder" "ziel"
-      "qml_sizeunits" "METERS"
-    END
-    STYLE
-      OUTLINECOLOR 0 128 0
-      WIDTH 10.000
-    END
-  END
-  CLASS
-    NAME "davon Entwicklung"
-    EXPRESSION ([ziel]=2000)
-    METADATA
-      "qml_geometrie" "S"
-      "qml_felder" "ziel"
-      "qml_sizeunits" "METERS"
-    END
-    STYLE
-      OUTLINECOLOR 0 128 0
-      WIDTH 10.000
-    END
-  END
-  CLASS
-    NAME "davon Neu-Anlage"
-    EXPRESSION ([ziel]=3000)
+    NAME "davon sonst. Ziel"
+    EXPRESSION ([ziel]=9999)
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "ziel"
@@ -72,11 +46,49 @@
     END
   END
   CLASS
-    NAME "davon sonst. Ziel"
-    EXPRESSION ([ziel]=9999)
+    NAME "davon Neu-Anlage"
+    EXPRESSION ([ziel]=3000)
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "ziel"
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      OUTLINECOLOR 0 128 0
+      WIDTH 10.000
+    END
+  END
+  CLASS
+    NAME "davon Entwicklung"
+    EXPRESSION ([ziel]=2000)
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "ziel"
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      OUTLINECOLOR 0 128 0
+      WIDTH 10.000
+    END
+  END
+  CLASS
+    NAME "davon Schutz und Pflege"
+    EXPRESSION ([ziel]=1000)
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "ziel"
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      OUTLINECOLOR 0 128 0
+      WIDTH 10.000
+    END
+  END
+  CLASS
+    NAME "alle"
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" ""
       "qml_sizeunits" "METERS"
     END
     STYLE
@@ -96,6 +108,20 @@
       SYMBOL "xplan_circle"
       COLOR 255 0 0
       OUTLINECOLOR 255 0 0
+      SIZE 12.000
+    END
+  END
+  CLASS
+    NAME "alle"
+    METADATA
+      "qml_geometrie" "P"
+      "qml_felder" ""
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      SYMBOL "xplan_circle"
+      COLOR 0 128 0
+      OUTLINECOLOR 35 35 35
       SIZE 12.000
     END
   END

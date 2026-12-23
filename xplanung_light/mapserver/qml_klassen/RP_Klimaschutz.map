@@ -13,11 +13,23 @@
       "qml_sizeunits" "INCHES"
     END
     STYLE
-      OUTLINECOLOR 255 153 77
-      WIDTH 0.012
-    END
-    STYLE
       OUTLINECOLOR 202 202 202
       WIDTH 0.018
+    END
+  END
+  CLASS
+    NAME "Vorbehaltsgebiet für besondere Klimafunktionen"
+    EXPRESSION (('[gliederung2]' eq 'Vorbehaltsgebiet für besondere Klimafunktionen'))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "gliederung2"
+      "qml_sizeunits" "FALSE"
+    END
+    STYLE
+      COLOR 255 153 77
+      SYMBOL "qml_schraffur"
+      SIZE 5.669
+      WIDTH 0.850
+      ANGLE 45
     END
   END

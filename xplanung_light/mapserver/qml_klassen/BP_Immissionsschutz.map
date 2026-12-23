@@ -19,11 +19,11 @@
     END
   END
   CLASS
-    NAME "davon Lärmpegelbereich "
-    EXPRESSION (('[laermpegelbereich]' ne ''))
+    NAME "davon bes. Anlagen/Vorkehrungen"
+    EXPRESSION (([typ]=2000))
     METADATA
       "qml_geometrie" "S"
-      "qml_felder" "laermpegelbereich"
+      "qml_felder" "typ"
       "qml_sizeunits" "METERS"
     END
     STYLE
@@ -41,11 +41,11 @@
     END
   END
   CLASS
-    NAME "davon technVorkehrung allg. Lärmschutzvorkehrung"
-    EXPRESSION (([technVorkehrung]=1000))
+    NAME "davon Schutzfläche"
+    EXPRESSION (([typ]=1000))
     METADATA
       "qml_geometrie" "S"
-      "qml_felder" "technVorkehrung"
+      "qml_felder" "typ"
       "qml_sizeunits" "METERS"
     END
     STYLE
@@ -63,8 +63,8 @@
     END
   END
   CLASS
-    NAME "davon technVorkehrung Fassaden mit Schallschutzmaßnahmen"
-    EXPRESSION (([technVorkehrung]=10000))
+    NAME "davon technVorkehrung sonst."
+    EXPRESSION (([technVorkehrung]=9999))
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "technVorkehrung"
@@ -107,8 +107,8 @@
     END
   END
   CLASS
-    NAME "davon technVorkehrung sonst."
-    EXPRESSION (([technVorkehrung]=9999))
+    NAME "davon technVorkehrung Fassaden mit Schallschutzmaßnahmen"
+    EXPRESSION (([technVorkehrung]=10000))
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "technVorkehrung"
@@ -129,11 +129,11 @@
     END
   END
   CLASS
-    NAME "davon Schutzfläche"
-    EXPRESSION (([typ]=1000))
+    NAME "davon technVorkehrung allg. Lärmschutzvorkehrung"
+    EXPRESSION (([technVorkehrung]=1000))
     METADATA
       "qml_geometrie" "S"
-      "qml_felder" "typ"
+      "qml_felder" "technVorkehrung"
       "qml_sizeunits" "METERS"
     END
     STYLE
@@ -151,11 +151,11 @@
     END
   END
   CLASS
-    NAME "davon bes. Anlagen/Vorkehrungen"
-    EXPRESSION (([typ]=2000))
+    NAME "davon Lärmpegelbereich "
+    EXPRESSION (('[laermpegelbereich]' ne ''))
     METADATA
       "qml_geometrie" "S"
-      "qml_felder" "typ"
+      "qml_felder" "laermpegelbereich"
       "qml_sizeunits" "METERS"
     END
     STYLE
@@ -170,6 +170,40 @@
       COLOR 0 0 0
       OUTLINECOLOR 6 0 0
       WIDTH 0.300
+    END
+  END
+  CLASS
+    NAME "alle"
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" ""
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      SYMBOL "svg_qml_ea1c2a7edf"
+      COLOR 0 0 0
+      OUTLINECOLOR 255 255 255
+      SIZE 10.000
+      GAP 10.000
+      ANGLE AUTO
+    END
+    STYLE
+      COLOR 0 0 0
+      OUTLINECOLOR 6 0 0
+      WIDTH 0.300
+    END
+  END
+  CLASS
+    NAME "davon technVorkehrung nicht definiert"
+    EXPRESSION (('[technVorkehrung]' eq ''))
+    METADATA
+      "qml_geometrie" "L"
+      "qml_felder" "technVorkehrung"
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      COLOR 255 0 0
+      WIDTH 0.400
     END
   END
   CLASS
@@ -186,15 +220,22 @@
     END
   END
   CLASS
-    NAME "davon technVorkehrung nicht definiert"
-    EXPRESSION (('[technVorkehrung]' eq ''))
+    NAME "alle"
     METADATA
       "qml_geometrie" "L"
-      "qml_felder" "technVorkehrung"
+      "qml_felder" ""
       "qml_sizeunits" "METERS"
     END
     STYLE
+      COLOR 145 82 45
+      WIDTH 0.300
+    END
+    STYLE
+      SYMBOL "svg_qml_ea1c2a7edf"
       COLOR 255 0 0
-      WIDTH 0.400
+      OUTLINECOLOR 0 0 0
+      SIZE 4.000
+      GAP 10.000
+      ANGLE AUTO
     END
   END

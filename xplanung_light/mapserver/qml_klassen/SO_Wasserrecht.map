@@ -20,7 +20,19 @@
     END
   END
   CLASS
-    NAME "Grunddarstellung"
+    NAME "alle"
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" ""
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      COLOR 0 123 206
+      OUTLINECOLOR 35 35 35
+    END
+  END
+  CLASS
+    NAME "alle"
     METADATA
       "qml_geometrie" "P"
       "qml_felder" ""
@@ -28,8 +40,25 @@
     END
     STYLE
       SYMBOL "xplan_circle"
-      COLOR 90 90 90
-      SIZE 0.150
+      COLOR 0 123 206
+      OUTLINECOLOR 255 255 255
+      SIZE 0.787
+    END
+  END
+  CLASS
+    NAME "alle"
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" ""
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      OUTLINECOLOR 0 123 206
+      WIDTH 2.400
+    END
+    STYLE
+      OUTLINECOLOR 0 123 206
+      WIDTH 0.500
     END
   END
   CLASS
@@ -43,5 +72,21 @@
     STYLE
       COLOR 255 0 0
       WIDTH 3.000
+    END
+  END
+  CLASS
+    NAME "alle"
+    METADATA
+      "qml_geometrie" "L"
+      "qml_felder" ""
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      COLOR 0 123 206
+      WIDTH 2.400
+    END
+    STYLE
+      COLOR 35 35 35
+      WIDTH 0.260
     END
   END

@@ -7,51 +7,17 @@
 # Stil "mapfile" ueblich; die Lizenz des Vorlagenwerks pflegt das Repo.
 
   CLASS
-    NAME "davon Bindung Erhaltung"
-    EXPRESSION (('[massnahme]' eq '1000'))
+    NAME "davon Gegenstand nicht definiert"
+    EXPRESSION ('[gegenstand]' eq '')
     METADATA
       "qml_geometrie" "S"
-      "qml_felder" "massnahme"
+      "qml_felder" "gegenstand"
       "qml_sizeunits" "INCHES"
     END
     STYLE
-      COLOR 77 174 56
-    END
-    STYLE
-      OUTLINECOLOR 77 174 56
-      WIDTH 0.016
-    END
-  END
-  CLASS
-    NAME "davon Anpflanzung"
-    EXPRESSION (('[massnahme]' eq '2000'))
-    METADATA
-      "qml_geometrie" "S"
-      "qml_felder" "massnahme"
-      "qml_sizeunits" "INCHES"
-    END
-    STYLE
-      COLOR 77 174 56
-    END
-    STYLE
-      OUTLINECOLOR 77 174 56
-      WIDTH 0.016
-    END
-  END
-  CLASS
-    NAME "davon Anpflanzung Bindung Erhaltung"
-    EXPRESSION (('[massnahme]' eq '3000'))
-    METADATA
-      "qml_geometrie" "S"
-      "qml_felder" "massnahme"
-      "qml_sizeunits" "INCHES"
-    END
-    STYLE
-      COLOR 77 174 56
-    END
-    STYLE
-      OUTLINECOLOR 77 174 56
-      WIDTH 0.016
+      COLOR 255 0 0
+      OUTLINECOLOR 255 0 0
+      WIDTH 0.010
     END
   END
   CLASS
@@ -69,29 +35,78 @@
     END
   END
   CLASS
-    NAME "davon Gegenstand nicht definiert"
-    EXPRESSION ('[gegenstand]' eq '')
+    NAME "davon Anpflanzung Bindung Erhaltung"
+    EXPRESSION (('[massnahme]' eq '3000'))
     METADATA
       "qml_geometrie" "S"
-      "qml_felder" "gegenstand"
+      "qml_felder" "massnahme"
       "qml_sizeunits" "INCHES"
     END
     STYLE
-      COLOR 255 0 0
-      OUTLINECOLOR 255 0 0
-      WIDTH 0.010
+      COLOR 77 174 56
+    END
+    STYLE
+      OUTLINECOLOR 77 174 56
+      WIDTH 0.016
     END
   END
   CLASS
-    NAME "Bindung Erhaltung"
-    EXPRESSION (('[massnahme]' eq '1000') and '[gegenstand]' ne '')
+    NAME "davon Anpflanzung"
+    EXPRESSION (('[massnahme]' eq '2000'))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "massnahme"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      COLOR 77 174 56
+    END
+    STYLE
+      OUTLINECOLOR 77 174 56
+      WIDTH 0.016
+    END
+  END
+  CLASS
+    NAME "davon Bindung Erhaltung"
+    EXPRESSION (('[massnahme]' eq '1000'))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "massnahme"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      COLOR 77 174 56
+    END
+    STYLE
+      OUTLINECOLOR 77 174 56
+      WIDTH 0.016
+    END
+  END
+  CLASS
+    NAME "alles"
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" ""
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      COLOR 77 174 56
+    END
+    STYLE
+      OUTLINECOLOR 77 174 56
+      WIDTH 0.016
+    END
+  END
+  CLASS
+    NAME "Anpflanzung Bindung Erhaltung"
+    EXPRESSION (('[massnahme]' eq '3000') and '[gegenstand]' ne '')
     METADATA
       "qml_geometrie" "L"
       "qml_felder" "gegenstand,massnahme"
       "qml_sizeunits" "INCHES"
     END
     STYLE
-      COLOR 255 255 255
+      COLOR 35 35 35
       WIDTH 0.039
     END
   END
@@ -109,31 +124,16 @@
     END
   END
   CLASS
-    NAME "Anpflanzung Bindung Erhaltung"
-    EXPRESSION (('[massnahme]' eq '3000') and '[gegenstand]' ne '')
+    NAME "Bindung Erhaltung"
+    EXPRESSION (('[massnahme]' eq '1000') and '[gegenstand]' ne '')
     METADATA
       "qml_geometrie" "L"
       "qml_felder" "gegenstand,massnahme"
       "qml_sizeunits" "INCHES"
     END
     STYLE
-      COLOR 35 35 35
+      COLOR 255 255 255
       WIDTH 0.039
-    END
-  END
-  CLASS
-    NAME "Maßnahme nicht definiert"
-    EXPRESSION ('[massnahme]' eq '')
-    METADATA
-      "qml_geometrie" "P"
-      "qml_felder" "massnahme"
-      "qml_sizeunits" "INCHES"
-    END
-    STYLE
-      SYMBOL "xplan_circle"
-      COLOR 255 0 0
-      OUTLINECOLOR 255 0 0
-      SIZE 0.157
     END
   END
   CLASS
@@ -152,8 +152,23 @@
     END
   END
   CLASS
-    NAME "davon Bindung Erhaltung"
-    EXPRESSION (('[massnahme]' eq '1000'))
+    NAME "Maßnahme nicht definiert"
+    EXPRESSION ('[massnahme]' eq '')
+    METADATA
+      "qml_geometrie" "P"
+      "qml_felder" "massnahme"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      SYMBOL "xplan_circle"
+      COLOR 255 0 0
+      OUTLINECOLOR 255 0 0
+      SIZE 0.157
+    END
+  END
+  CLASS
+    NAME "davon Anpflanzung Bindung Erhaltung"
+    EXPRESSION (('[massnahme]' eq '3000'))
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "massnahme"
@@ -186,8 +201,8 @@
     END
   END
   CLASS
-    NAME "davon Anpflanzung Bindung Erhaltung"
-    EXPRESSION (('[massnahme]' eq '3000'))
+    NAME "davon Bindung Erhaltung"
+    EXPRESSION (('[massnahme]' eq '1000'))
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "massnahme"
@@ -200,6 +215,74 @@
       SIZE 0.400
       GAP 2.500
       ANGLE AUTO
+    END
+  END
+  CLASS
+    NAME "alles"
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" ""
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      SYMBOL "xplan_circle"
+      COLOR 255 255 255
+      OUTLINECOLOR 77 174 56
+      SIZE 0.400
+      GAP 2.500
+      ANGLE AUTO
+    END
+  END
+  CLASS
+    NAME "Gegenstand nicht definiert"
+    EXPRESSION ('[gegenstand]' eq '')
+    METADATA
+      "qml_geometrie" "L"
+      "qml_felder" "gegenstand"
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      COLOR 255 0 0
+      WIDTH 2.000
+    END
+  END
+  CLASS
+    NAME "Maßnahme nicht definiert"
+    EXPRESSION ('[massnahme]' eq '')
+    METADATA
+      "qml_geometrie" "L"
+      "qml_felder" "massnahme"
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      COLOR 255 0 0
+      WIDTH 2.000
+    END
+  END
+  CLASS
+    NAME "Anpflanzung Bindung Erhaltung"
+    EXPRESSION (('[massnahme]' eq '3000') and '[gegenstand]' ne '')
+    METADATA
+      "qml_geometrie" "L"
+      "qml_felder" "gegenstand,massnahme"
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      COLOR 77 174 56
+      WIDTH 1.000
+    END
+  END
+  CLASS
+    NAME "Anpflanzung"
+    EXPRESSION (('[massnahme]' eq '2000') and '[gegenstand]' ne '')
+    METADATA
+      "qml_geometrie" "L"
+      "qml_felder" "gegenstand,massnahme"
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      COLOR 77 174 56
+      WIDTH 1.000
     END
   END
   CLASS
@@ -217,60 +300,8 @@
     END
   END
   CLASS
-    NAME "Anpflanzung"
-    EXPRESSION (('[massnahme]' eq '2000') and '[gegenstand]' ne '')
-    METADATA
-      "qml_geometrie" "L"
-      "qml_felder" "gegenstand,massnahme"
-      "qml_sizeunits" "METERS"
-    END
-    STYLE
-      COLOR 77 174 56
-      WIDTH 1.000
-    END
-  END
-  CLASS
-    NAME "Anpflanzung Bindung Erhaltung"
-    EXPRESSION (('[massnahme]' eq '3000') and '[gegenstand]' ne '')
-    METADATA
-      "qml_geometrie" "L"
-      "qml_felder" "gegenstand,massnahme"
-      "qml_sizeunits" "METERS"
-    END
-    STYLE
-      COLOR 77 174 56
-      WIDTH 1.000
-    END
-  END
-  CLASS
-    NAME "Maßnahme nicht definiert"
-    EXPRESSION ('[massnahme]' eq '')
-    METADATA
-      "qml_geometrie" "L"
-      "qml_felder" "massnahme"
-      "qml_sizeunits" "METERS"
-    END
-    STYLE
-      COLOR 255 0 0
-      WIDTH 2.000
-    END
-  END
-  CLASS
-    NAME "Gegenstand nicht definiert"
-    EXPRESSION ('[gegenstand]' eq '')
-    METADATA
-      "qml_geometrie" "L"
-      "qml_felder" "gegenstand"
-      "qml_sizeunits" "METERS"
-    END
-    STYLE
-      COLOR 255 0 0
-      WIDTH 2.000
-    END
-  END
-  CLASS
-    NAME "BindungErhaltung"
-    EXPRESSION ([massnahme]=1000)
+    NAME "AnpflanzungBindungErhaltung"
+    EXPRESSION ([massnahme]=3000)
     METADATA
       "qml_geometrie" "P"
       "qml_felder" "massnahme"
@@ -284,8 +315,8 @@
     END
     STYLE
       SYMBOL "xplan_circle"
-      COLOR 0 0 0
-      OUTLINECOLOR 35 35 35
+      COLOR 255 255 255
+      OUTLINECOLOR 0 0 0
       SIZE 0.800
     END
   END
@@ -311,8 +342,8 @@
     END
   END
   CLASS
-    NAME "AnpflanzungBindungErhaltung"
-    EXPRESSION ([massnahme]=3000)
+    NAME "BindungErhaltung"
+    EXPRESSION ([massnahme]=1000)
     METADATA
       "qml_geometrie" "P"
       "qml_felder" "massnahme"
@@ -326,8 +357,8 @@
     END
     STYLE
       SYMBOL "xplan_circle"
-      COLOR 255 255 255
-      OUTLINECOLOR 0 0 0
+      COLOR 0 0 0
+      OUTLINECOLOR 35 35 35
       SIZE 0.800
     END
   END

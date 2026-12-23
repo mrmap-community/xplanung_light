@@ -7,201 +7,6 @@
 # Stil "mapfile" ueblich; die Lizenz des Vorlagenwerks pflegt das Repo.
 
   CLASS
-    NAME "davon Naturschutzgebiet"
-    EXPRESSION ([artDerFestlegung]=1000)
-    METADATA
-      "qml_geometrie" "S"
-      "qml_felder" "artDerFestlegung"
-      "qml_sizeunits" "INCHES"
-    END
-    STYLE
-      SYMBOL "xplan_circle"
-      COLOR 0 133 7
-      OUTLINECOLOR 0 133 7
-      SIZE 0.039
-    END
-  END
-  CLASS
-    NAME "davon Nationalpark"
-    EXPRESSION ([artDerFestlegung]=1100)
-    METADATA
-      "qml_geometrie" "S"
-      "qml_felder" "artDerFestlegung"
-      "qml_sizeunits" "INCHES"
-    END
-    STYLE
-      SYMBOL "xplan_circle"
-      COLOR 0 133 7
-      OUTLINECOLOR 0 133 7
-      SIZE 0.039
-    END
-  END
-  CLASS
-    NAME "davon Biosphärenreservat "
-    EXPRESSION ([artDerFestlegung]=1200)
-    METADATA
-      "qml_geometrie" "S"
-      "qml_felder" "artDerFestlegung"
-      "qml_sizeunits" "INCHES"
-    END
-    STYLE
-      SYMBOL "xplan_circle"
-      COLOR 0 133 7
-      OUTLINECOLOR 0 133 7
-      SIZE 0.039
-    END
-  END
-  CLASS
-    NAME "davon Landschaftsschutzgebiet "
-    EXPRESSION ([artDerFestlegung]=1300)
-    METADATA
-      "qml_geometrie" "S"
-      "qml_felder" "artDerFestlegung"
-      "qml_sizeunits" "INCHES"
-    END
-    STYLE
-      SYMBOL "xplan_circle"
-      COLOR 0 133 7
-      OUTLINECOLOR 0 133 7
-      SIZE 0.039
-    END
-  END
-  CLASS
-    NAME "davon Naturpark"
-    EXPRESSION ([artDerFestlegung]=1400)
-    METADATA
-      "qml_geometrie" "S"
-      "qml_felder" "artDerFestlegung"
-      "qml_sizeunits" "INCHES"
-    END
-    STYLE
-      SYMBOL "xplan_circle"
-      COLOR 0 133 7
-      OUTLINECOLOR 0 133 7
-      SIZE 0.039
-    END
-  END
-  CLASS
-    NAME "davon Naturdenkmal"
-    EXPRESSION ([artDerFestlegung]=1500)
-    METADATA
-      "qml_geometrie" "S"
-      "qml_felder" "artDerFestlegung"
-      "qml_sizeunits" "INCHES"
-    END
-    STYLE
-      SYMBOL "xplan_circle"
-      COLOR 0 133 7
-      OUTLINECOLOR 0 133 7
-      SIZE 0.039
-    END
-  END
-  CLASS
-    NAME "davon geschützte Landschaftsbestandteile"
-    EXPRESSION ([artDerFestlegung]=1600)
-    METADATA
-      "qml_geometrie" "S"
-      "qml_felder" "artDerFestlegung"
-      "qml_sizeunits" "INCHES"
-    END
-    STYLE
-      SYMBOL "xplan_circle"
-      COLOR 0 133 7
-      OUTLINECOLOR 0 133 7
-      SIZE 0.039
-    END
-  END
-  CLASS
-    NAME "davon gesetzlich geschützte Biotope"
-    EXPRESSION ([artDerFestlegung]=1700)
-    METADATA
-      "qml_geometrie" "S"
-      "qml_felder" "artDerFestlegung"
-      "qml_sizeunits" "INCHES"
-    END
-    STYLE
-      SYMBOL "xplan_circle"
-      COLOR 0 133 7
-      OUTLINECOLOR 0 133 7
-      SIZE 0.039
-    END
-  END
-  CLASS
-    NAME "davon Natura2000/FFH/VSG"
-    EXPRESSION ([artDerFestlegung]=1800)
-    METADATA
-      "qml_geometrie" "S"
-      "qml_felder" "artDerFestlegung"
-      "qml_sizeunits" "INCHES"
-    END
-    STYLE
-      SYMBOL "xplan_circle"
-      COLOR 0 133 7
-      OUTLINECOLOR 0 133 7
-      SIZE 0.039
-    END
-  END
-  CLASS
-    NAME "davon Gebiete gemeinschaftlicher Bedeutung"
-    EXPRESSION ([artDerFestlegung]=18000)
-    METADATA
-      "qml_geometrie" "S"
-      "qml_felder" "artDerFestlegung"
-      "qml_sizeunits" "INCHES"
-    END
-    STYLE
-      SYMBOL "xplan_circle"
-      COLOR 0 133 7
-      OUTLINECOLOR 0 133 7
-      SIZE 0.039
-    END
-  END
-  CLASS
-    NAME "davon europäische Vogelschutzgebiete"
-    EXPRESSION ([artDerFestlegung]=18001)
-    METADATA
-      "qml_geometrie" "S"
-      "qml_felder" "artDerFestlegung"
-      "qml_sizeunits" "INCHES"
-    END
-    STYLE
-      SYMBOL "xplan_circle"
-      COLOR 0 133 7
-      OUTLINECOLOR 0 133 7
-      SIZE 0.039
-    END
-  END
-  CLASS
-    NAME "davon nationale Naturmonumente"
-    EXPRESSION ([artDerFestlegung]=2000)
-    METADATA
-      "qml_geometrie" "S"
-      "qml_felder" "artDerFestlegung"
-      "qml_sizeunits" "INCHES"
-    END
-    STYLE
-      SYMBOL "xplan_circle"
-      COLOR 0 133 7
-      OUTLINECOLOR 0 133 7
-      SIZE 0.039
-    END
-  END
-  CLASS
-    NAME "davon sonst. Naturschutzgebiete"
-    EXPRESSION ([artDerFestlegung]=9999)
-    METADATA
-      "qml_geometrie" "S"
-      "qml_felder" "artDerFestlegung"
-      "qml_sizeunits" "INCHES"
-    END
-    STYLE
-      SYMBOL "xplan_circle"
-      COLOR 0 133 7
-      OUTLINECOLOR 0 133 7
-      SIZE 0.039
-    END
-  END
-  CLASS
     NAME "artDerFestlegung nicht definiert"
     EXPRESSION ('[artDerFestlegung]' eq '')
     METADATA
@@ -216,120 +21,48 @@
     END
   END
   CLASS
-    NAME "davon Naturschutzgebiet"
-    EXPRESSION ([artDerFestlegung]=1000)
+    NAME "davon sonst. Naturschutzgebiete"
+    EXPRESSION ([artDerFestlegung]=9999)
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "artDerFestlegung"
-      "qml_sizeunits" "METERS"
+      "qml_sizeunits" "INCHES"
     END
     STYLE
+      SYMBOL "xplan_circle"
+      COLOR 0 133 7
       OUTLINECOLOR 0 133 7
-      WIDTH 10.000
+      SIZE 0.039
     END
   END
   CLASS
-    NAME "davon Nationalpark"
-    EXPRESSION ([artDerFestlegung]=1100)
+    NAME "davon nationale Naturmonumente"
+    EXPRESSION ([artDerFestlegung]=2000)
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "artDerFestlegung"
-      "qml_sizeunits" "METERS"
+      "qml_sizeunits" "INCHES"
     END
     STYLE
+      SYMBOL "xplan_circle"
+      COLOR 0 133 7
       OUTLINECOLOR 0 133 7
-      WIDTH 10.000
+      SIZE 0.039
     END
   END
   CLASS
-    NAME "davon Biosphärenreservat "
-    EXPRESSION ([artDerFestlegung]=1200)
+    NAME "davon europäische Vogelschutzgebiete"
+    EXPRESSION ([artDerFestlegung]=18001)
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "artDerFestlegung"
-      "qml_sizeunits" "METERS"
+      "qml_sizeunits" "INCHES"
     END
     STYLE
+      SYMBOL "xplan_circle"
+      COLOR 0 133 7
       OUTLINECOLOR 0 133 7
-      WIDTH 10.000
-    END
-  END
-  CLASS
-    NAME "davon Landschaftsschutzgebiet "
-    EXPRESSION ([artDerFestlegung]=1300)
-    METADATA
-      "qml_geometrie" "S"
-      "qml_felder" "artDerFestlegung"
-      "qml_sizeunits" "METERS"
-    END
-    STYLE
-      OUTLINECOLOR 0 133 7
-      WIDTH 10.000
-    END
-  END
-  CLASS
-    NAME "davon Naturpark"
-    EXPRESSION ([artDerFestlegung]=1400)
-    METADATA
-      "qml_geometrie" "S"
-      "qml_felder" "artDerFestlegung"
-      "qml_sizeunits" "METERS"
-    END
-    STYLE
-      OUTLINECOLOR 0 133 7
-      WIDTH 10.000
-    END
-  END
-  CLASS
-    NAME "davon Naturdenkmal"
-    EXPRESSION ([artDerFestlegung]=1500)
-    METADATA
-      "qml_geometrie" "S"
-      "qml_felder" "artDerFestlegung"
-      "qml_sizeunits" "METERS"
-    END
-    STYLE
-      OUTLINECOLOR 0 133 7
-      WIDTH 10.000
-    END
-  END
-  CLASS
-    NAME "davon geschützte Landschaftsbestandteile"
-    EXPRESSION ([artDerFestlegung]=1600)
-    METADATA
-      "qml_geometrie" "S"
-      "qml_felder" "artDerFestlegung"
-      "qml_sizeunits" "METERS"
-    END
-    STYLE
-      OUTLINECOLOR 0 133 7
-      WIDTH 10.000
-    END
-  END
-  CLASS
-    NAME "davon gesetzlich geschützte Biotope"
-    EXPRESSION ([artDerFestlegung]=1700)
-    METADATA
-      "qml_geometrie" "S"
-      "qml_felder" "artDerFestlegung"
-      "qml_sizeunits" "METERS"
-    END
-    STYLE
-      OUTLINECOLOR 0 133 7
-      WIDTH 10.000
-    END
-  END
-  CLASS
-    NAME "davon Natura2000/FFH/VSG"
-    EXPRESSION ([artDerFestlegung]=1800)
-    METADATA
-      "qml_geometrie" "S"
-      "qml_felder" "artDerFestlegung"
-      "qml_sizeunits" "METERS"
-    END
-    STYLE
-      OUTLINECOLOR 0 133 7
-      WIDTH 10.000
+      SIZE 0.039
     END
   END
   CLASS
@@ -338,16 +71,167 @@
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "artDerFestlegung"
-      "qml_sizeunits" "METERS"
+      "qml_sizeunits" "INCHES"
     END
     STYLE
+      SYMBOL "xplan_circle"
+      COLOR 0 133 7
       OUTLINECOLOR 0 133 7
-      WIDTH 10.000
+      SIZE 0.039
     END
   END
   CLASS
-    NAME "davon europäische Vogelschutzgebiete"
-    EXPRESSION ([artDerFestlegung]=18001)
+    NAME "davon Natura2000/FFH/VSG"
+    EXPRESSION ([artDerFestlegung]=1800)
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "artDerFestlegung"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      SYMBOL "xplan_circle"
+      COLOR 0 133 7
+      OUTLINECOLOR 0 133 7
+      SIZE 0.039
+    END
+  END
+  CLASS
+    NAME "davon gesetzlich geschützte Biotope"
+    EXPRESSION ([artDerFestlegung]=1700)
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "artDerFestlegung"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      SYMBOL "xplan_circle"
+      COLOR 0 133 7
+      OUTLINECOLOR 0 133 7
+      SIZE 0.039
+    END
+  END
+  CLASS
+    NAME "davon geschützte Landschaftsbestandteile"
+    EXPRESSION ([artDerFestlegung]=1600)
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "artDerFestlegung"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      SYMBOL "xplan_circle"
+      COLOR 0 133 7
+      OUTLINECOLOR 0 133 7
+      SIZE 0.039
+    END
+  END
+  CLASS
+    NAME "davon Naturdenkmal"
+    EXPRESSION ([artDerFestlegung]=1500)
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "artDerFestlegung"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      SYMBOL "xplan_circle"
+      COLOR 0 133 7
+      OUTLINECOLOR 0 133 7
+      SIZE 0.039
+    END
+  END
+  CLASS
+    NAME "davon Naturpark"
+    EXPRESSION ([artDerFestlegung]=1400)
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "artDerFestlegung"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      SYMBOL "xplan_circle"
+      COLOR 0 133 7
+      OUTLINECOLOR 0 133 7
+      SIZE 0.039
+    END
+  END
+  CLASS
+    NAME "davon Landschaftsschutzgebiet "
+    EXPRESSION ([artDerFestlegung]=1300)
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "artDerFestlegung"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      SYMBOL "xplan_circle"
+      COLOR 0 133 7
+      OUTLINECOLOR 0 133 7
+      SIZE 0.039
+    END
+  END
+  CLASS
+    NAME "davon Biosphärenreservat "
+    EXPRESSION ([artDerFestlegung]=1200)
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "artDerFestlegung"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      SYMBOL "xplan_circle"
+      COLOR 0 133 7
+      OUTLINECOLOR 0 133 7
+      SIZE 0.039
+    END
+  END
+  CLASS
+    NAME "davon Nationalpark"
+    EXPRESSION ([artDerFestlegung]=1100)
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "artDerFestlegung"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      SYMBOL "xplan_circle"
+      COLOR 0 133 7
+      OUTLINECOLOR 0 133 7
+      SIZE 0.039
+    END
+  END
+  CLASS
+    NAME "davon Naturschutzgebiet"
+    EXPRESSION ([artDerFestlegung]=1000)
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "artDerFestlegung"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      SYMBOL "xplan_circle"
+      COLOR 0 133 7
+      OUTLINECOLOR 0 133 7
+      SIZE 0.039
+    END
+  END
+  CLASS
+    NAME "alle"
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" ""
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      SYMBOL "xplan_circle"
+      COLOR 0 133 7
+      OUTLINECOLOR 0 133 7
+      SIZE 0.039
+    END
+  END
+  CLASS
+    NAME "davon sonst. Naturschutzgebiete"
+    EXPRESSION ([artDerFestlegung]=9999)
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "artDerFestlegung"
@@ -372,11 +256,153 @@
     END
   END
   CLASS
-    NAME "davon sonst. Naturschutzgebiete"
-    EXPRESSION ([artDerFestlegung]=9999)
+    NAME "davon europäische Vogelschutzgebiete"
+    EXPRESSION ([artDerFestlegung]=18001)
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "artDerFestlegung"
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      OUTLINECOLOR 0 133 7
+      WIDTH 10.000
+    END
+  END
+  CLASS
+    NAME "davon Gebiete gemeinschaftlicher Bedeutung"
+    EXPRESSION ([artDerFestlegung]=18000)
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "artDerFestlegung"
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      OUTLINECOLOR 0 133 7
+      WIDTH 10.000
+    END
+  END
+  CLASS
+    NAME "davon Natura2000/FFH/VSG"
+    EXPRESSION ([artDerFestlegung]=1800)
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "artDerFestlegung"
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      OUTLINECOLOR 0 133 7
+      WIDTH 10.000
+    END
+  END
+  CLASS
+    NAME "davon gesetzlich geschützte Biotope"
+    EXPRESSION ([artDerFestlegung]=1700)
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "artDerFestlegung"
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      OUTLINECOLOR 0 133 7
+      WIDTH 10.000
+    END
+  END
+  CLASS
+    NAME "davon geschützte Landschaftsbestandteile"
+    EXPRESSION ([artDerFestlegung]=1600)
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "artDerFestlegung"
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      OUTLINECOLOR 0 133 7
+      WIDTH 10.000
+    END
+  END
+  CLASS
+    NAME "davon Naturdenkmal"
+    EXPRESSION ([artDerFestlegung]=1500)
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "artDerFestlegung"
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      OUTLINECOLOR 0 133 7
+      WIDTH 10.000
+    END
+  END
+  CLASS
+    NAME "davon Naturpark"
+    EXPRESSION ([artDerFestlegung]=1400)
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "artDerFestlegung"
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      OUTLINECOLOR 0 133 7
+      WIDTH 10.000
+    END
+  END
+  CLASS
+    NAME "davon Landschaftsschutzgebiet "
+    EXPRESSION ([artDerFestlegung]=1300)
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "artDerFestlegung"
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      OUTLINECOLOR 0 133 7
+      WIDTH 10.000
+    END
+  END
+  CLASS
+    NAME "davon Biosphärenreservat "
+    EXPRESSION ([artDerFestlegung]=1200)
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "artDerFestlegung"
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      OUTLINECOLOR 0 133 7
+      WIDTH 10.000
+    END
+  END
+  CLASS
+    NAME "davon Nationalpark"
+    EXPRESSION ([artDerFestlegung]=1100)
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "artDerFestlegung"
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      OUTLINECOLOR 0 133 7
+      WIDTH 10.000
+    END
+  END
+  CLASS
+    NAME "davon Naturschutzgebiet"
+    EXPRESSION ([artDerFestlegung]=1000)
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "artDerFestlegung"
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      OUTLINECOLOR 0 133 7
+      WIDTH 10.000
+    END
+  END
+  CLASS
+    NAME "alle"
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" ""
       "qml_sizeunits" "METERS"
     END
     STYLE
@@ -398,48 +424,30 @@
     END
   END
   CLASS
-    NAME "Naturschutzgebiet"
-    EXPRESSION ([artDerFestlegung]=1000)
+    NAME "alle"
     METADATA
-      "qml_geometrie" "P"
-      "qml_felder" "artDerFestlegung"
+      "qml_geometrie" "L"
+      "qml_felder" ""
       "qml_sizeunits" "METERS"
     END
     STYLE
-      SYMBOL "svg_qml_d57f8424b5"
       COLOR 0 133 7
-      OUTLINECOLOR 35 35 35
-      SIZE 28.000
+      WIDTH 2.000
     END
   END
   CLASS
-    NAME "Landschaftsschutzgebiet"
-    EXPRESSION ([artDerFestlegung]=1300)
+    NAME "artDerFestlegung nicht definiert"
+    EXPRESSION (('[artDerFestlegung]' eq ''))
     METADATA
       "qml_geometrie" "P"
       "qml_felder" "artDerFestlegung"
       "qml_sizeunits" "METERS"
     END
     STYLE
-      SYMBOL "svg_qml_62f5aaf412"
-      COLOR 255 255 255
-      OUTLINECOLOR 35 35 35
-      SIZE 28.000
-    END
-  END
-  CLASS
-    NAME "Naturdenkmal"
-    EXPRESSION ([artDerFestlegung]=1500)
-    METADATA
-      "qml_geometrie" "P"
-      "qml_felder" "artDerFestlegung"
-      "qml_sizeunits" "METERS"
-    END
-    STYLE
-      SYMBOL "svg_qml_961bdf243d"
-      COLOR 0 133 7
-      OUTLINECOLOR 35 35 35
-      SIZE 25.000
+      SYMBOL "xplan_circle"
+      COLOR 255 0 0
+      OUTLINECOLOR 0 0 0
+      SIZE 20.000
     END
   END
   CLASS
@@ -458,17 +466,47 @@
     END
   END
   CLASS
-    NAME "artDerFestlegung nicht definiert"
-    EXPRESSION (('[artDerFestlegung]' eq ''))
+    NAME "Naturdenkmal"
+    EXPRESSION ([artDerFestlegung]=1500)
     METADATA
       "qml_geometrie" "P"
       "qml_felder" "artDerFestlegung"
       "qml_sizeunits" "METERS"
     END
     STYLE
-      SYMBOL "xplan_circle"
-      COLOR 255 0 0
-      OUTLINECOLOR 0 0 0
-      SIZE 20.000
+      SYMBOL "svg_qml_961bdf243d"
+      COLOR 0 133 7
+      OUTLINECOLOR 35 35 35
+      SIZE 25.000
+    END
+  END
+  CLASS
+    NAME "Landschaftsschutzgebiet"
+    EXPRESSION ([artDerFestlegung]=1300)
+    METADATA
+      "qml_geometrie" "P"
+      "qml_felder" "artDerFestlegung"
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      SYMBOL "svg_qml_62f5aaf412"
+      COLOR 255 255 255
+      OUTLINECOLOR 35 35 35
+      SIZE 28.000
+    END
+  END
+  CLASS
+    NAME "Naturschutzgebiet"
+    EXPRESSION ([artDerFestlegung]=1000)
+    METADATA
+      "qml_geometrie" "P"
+      "qml_felder" "artDerFestlegung"
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      SYMBOL "svg_qml_d57f8424b5"
+      COLOR 0 133 7
+      OUTLINECOLOR 35 35 35
+      SIZE 28.000
     END
   END

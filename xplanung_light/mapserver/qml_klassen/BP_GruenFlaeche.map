@@ -5,70 +5,16 @@
 # Stil "mapfile" ueblich; die Lizenz des Vorlagenwerks pflegt das Repo.
 
   CLASS
-    NAME "davon privat"
-    EXPRESSION (([nutzungsform] =1000))
+    NAME "davon Zweckbestimmung nicht definiert"
+    EXPRESSION (('[allgemein]' eq '') and ('[allgemein]' eq ''))
     METADATA
       "qml_geometrie" "S"
-      "qml_felder" "nutzungsform"
+      "qml_felder" "allgemein"
       "qml_sizeunits" "METERS"
     END
     STYLE
-      COLOR 127 198 67
-      OUTLINECOLOR 0 0 0
-      WIDTH 0.500
-    END
-  END
-  CLASS
-    NAME "davon Parkanlage"
-    EXPRESSION (([zweckbestimmung]=1000) or ([allgemein]=1000))
-    METADATA
-      "qml_geometrie" "S"
-      "qml_felder" "allgemein,zweckbestimmung"
-      "qml_sizeunits" "METERS"
-    END
-    STYLE
-      COLOR 127 198 67
-      OUTLINECOLOR 0 0 0
-      WIDTH 0.500
-    END
-    STYLE
-      SYMBOL "svg_qml_fd2d2994b1"
       COLOR 255 0 0
-      OUTLINECOLOR 35 35 35
-      SIZE 8.000
-    END
-  END
-  CLASS
-    NAME "davon Spielplatz"
-    EXPRESSION (([zweckbestimmung]=1600) or ([allgemein]=1600))
-    METADATA
-      "qml_geometrie" "S"
-      "qml_felder" "allgemein,zweckbestimmung"
-      "qml_sizeunits" "METERS"
-    END
-    STYLE
-      COLOR 127 198 67
-      OUTLINECOLOR 0 0 0
-      WIDTH 0.500
-    END
-    STYLE
-      SYMBOL "svg_qml_9b531c4125"
-      COLOR 255 0 0
-      OUTLINECOLOR 35 35 35
-      SIZE 6.000
-    END
-  END
-  CLASS
-    NAME "davon Strassenbegleitgrün"
-    EXPRESSION (([zweckbestimmung]=24000) or ([allgemein]=24000))
-    METADATA
-      "qml_geometrie" "S"
-      "qml_felder" "allgemein,zweckbestimmung"
-      "qml_sizeunits" "METERS"
-    END
-    STYLE
-      COLOR 127 198 67
-      OUTLINECOLOR 0 0 0
+      OUTLINECOLOR 255 0 0
       WIDTH 0.500
     END
   END
@@ -93,16 +39,83 @@
     END
   END
   CLASS
-    NAME "davon Zweckbestimmung nicht definiert"
-    EXPRESSION (('[allgemein]' eq '') and ('[allgemein]' eq ''))
+    NAME "davon Strassenbegleitgrün"
+    EXPRESSION (([zweckbestimmung]=24000) or ([allgemein]=24000))
     METADATA
       "qml_geometrie" "S"
-      "qml_felder" "allgemein"
+      "qml_felder" "allgemein,zweckbestimmung"
       "qml_sizeunits" "METERS"
     END
     STYLE
+      COLOR 127 198 67
+      OUTLINECOLOR 0 0 0
+      WIDTH 0.500
+    END
+  END
+  CLASS
+    NAME "davon Spielplatz"
+    EXPRESSION (([zweckbestimmung]=1600) or ([allgemein]=1600))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "allgemein,zweckbestimmung"
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      COLOR 127 198 67
+      OUTLINECOLOR 0 0 0
+      WIDTH 0.500
+    END
+    STYLE
+      SYMBOL "svg_qml_9b531c4125"
       COLOR 255 0 0
-      OUTLINECOLOR 255 0 0
+      OUTLINECOLOR 35 35 35
+      SIZE 6.000
+    END
+  END
+  CLASS
+    NAME "davon Parkanlage"
+    EXPRESSION (([zweckbestimmung]=1000) or ([allgemein]=1000))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "allgemein,zweckbestimmung"
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      COLOR 127 198 67
+      OUTLINECOLOR 0 0 0
+      WIDTH 0.500
+    END
+    STYLE
+      SYMBOL "svg_qml_fd2d2994b1"
+      COLOR 255 0 0
+      OUTLINECOLOR 35 35 35
+      SIZE 8.000
+    END
+  END
+  CLASS
+    NAME "davon privat"
+    EXPRESSION (([nutzungsform] =1000))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "nutzungsform"
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      COLOR 127 198 67
+      OUTLINECOLOR 0 0 0
+      WIDTH 0.500
+    END
+  END
+  CLASS
+    NAME "alle "
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" ""
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      COLOR 127 198 67
+      OUTLINECOLOR 0 0 0
       WIDTH 0.500
     END
   END

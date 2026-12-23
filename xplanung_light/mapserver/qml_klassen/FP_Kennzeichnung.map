@@ -40,134 +40,8 @@
     END
   END
   CLASS
-    NAME "Naturgewalten"
-    EXPRESSION (([zweckbestimmung] = 1000))
-    METADATA
-      "qml_geometrie" "S"
-      "qml_felder" "zweckbestimmung"
-      "qml_sizeunits" "METERS"
-    END
-    STYLE
-      OUTLINECOLOR 0 0 0
-      WIDTH 5.000
-    END
-    STYLE
-      SYMBOL "xplan_triangle"
-      COLOR 0 0 0
-      OUTLINECOLOR 35 35 35
-      SIZE 14.000
-      GAP 30.000
-      ANGLE AUTO
-    END
-  END
-  CLASS
-    NAME "Abbaufläche"
-    EXPRESSION (([zweckbestimmung] = 2000))
-    METADATA
-      "qml_geometrie" "S"
-      "qml_felder" "zweckbestimmung"
-      "qml_sizeunits" "METERS"
-    END
-    STYLE
-      OUTLINECOLOR 0 0 0
-      WIDTH 5.000
-    END
-    STYLE
-      SYMBOL "xplan_triangle"
-      COLOR 0 0 0
-      OUTLINECOLOR 35 35 35
-      SIZE 14.000
-      GAP 30.000
-      ANGLE AUTO
-    END
-  END
-  CLASS
-    NAME "Äussere Einwirkungen"
-    EXPRESSION (([zweckbestimmung] = 3000))
-    METADATA
-      "qml_geometrie" "S"
-      "qml_felder" "zweckbestimmung"
-      "qml_sizeunits" "METERS"
-    END
-    STYLE
-      OUTLINECOLOR 0 0 0
-      WIDTH 5.000
-    END
-    STYLE
-      SYMBOL "xplan_triangle"
-      COLOR 0 0 0
-      OUTLINECOLOR 35 35 35
-      SIZE 14.000
-      GAP 30.000
-      ANGLE AUTO
-    END
-  END
-  CLASS
-    NAME "SchadstoffBelastBoden"
-    EXPRESSION (([zweckbestimmung] = 4000))
-    METADATA
-      "qml_geometrie" "S"
-      "qml_felder" "zweckbestimmung"
-      "qml_sizeunits" "METERS"
-    END
-    STYLE
-      OUTLINECOLOR 0 0 0
-      WIDTH 5.000
-    END
-    STYLE
-      SYMBOL "xplan_triangle"
-      COLOR 0 0 0
-      OUTLINECOLOR 35 35 35
-      SIZE 14.000
-      GAP 30.000
-      ANGLE AUTO
-    END
-  END
-  CLASS
-    NAME "Lärmbelastung"
-    EXPRESSION (([zweckbestimmung] = 5000))
-    METADATA
-      "qml_geometrie" "S"
-      "qml_felder" "zweckbestimmung"
-      "qml_sizeunits" "METERS"
-    END
-    STYLE
-      OUTLINECOLOR 0 0 0
-      WIDTH 5.000
-    END
-    STYLE
-      SYMBOL "xplan_triangle"
-      COLOR 0 0 0
-      OUTLINECOLOR 35 35 35
-      SIZE 14.000
-      GAP 30.000
-      ANGLE AUTO
-    END
-  END
-  CLASS
-    NAME "Bergbau"
-    EXPRESSION (([zweckbestimmung] = 6000))
-    METADATA
-      "qml_geometrie" "S"
-      "qml_felder" "zweckbestimmung"
-      "qml_sizeunits" "METERS"
-    END
-    STYLE
-      OUTLINECOLOR 0 0 0
-      WIDTH 5.000
-    END
-    STYLE
-      SYMBOL "xplan_triangle"
-      COLOR 0 0 0
-      OUTLINECOLOR 35 35 35
-      SIZE 14.000
-      GAP 30.000
-      ANGLE AUTO
-    END
-  END
-  CLASS
-    NAME "Bodenordnung"
-    EXPRESSION (([zweckbestimmung] = 7000))
+    NAME "andere gesetzliche Vorschriften"
+    EXPRESSION (([zweckbestimmung] = 9999))
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "zweckbestimmung"
@@ -208,8 +82,8 @@
     END
   END
   CLASS
-    NAME "andere gesetzliche Vorschriften"
-    EXPRESSION (([zweckbestimmung] = 9999))
+    NAME "Bodenordnung"
+    EXPRESSION (([zweckbestimmung] = 7000))
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "zweckbestimmung"
@@ -229,18 +103,129 @@
     END
   END
   CLASS
-    NAME "Zweckbestimmung definiert"
-    EXPRESSION ('[zweckbestimmung]' ne '')
+    NAME "Bergbau"
+    EXPRESSION (([zweckbestimmung] = 6000))
     METADATA
-      "qml_geometrie" "P"
+      "qml_geometrie" "S"
       "qml_felder" "zweckbestimmung"
       "qml_sizeunits" "METERS"
     END
     STYLE
+      OUTLINECOLOR 0 0 0
+      WIDTH 5.000
+    END
+    STYLE
       SYMBOL "xplan_triangle"
       COLOR 0 0 0
-      OUTLINECOLOR 255 255 255
-      SIZE 23.000
+      OUTLINECOLOR 35 35 35
+      SIZE 14.000
+      GAP 30.000
+      ANGLE AUTO
+    END
+  END
+  CLASS
+    NAME "Lärmbelastung"
+    EXPRESSION (([zweckbestimmung] = 5000))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "zweckbestimmung"
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      OUTLINECOLOR 0 0 0
+      WIDTH 5.000
+    END
+    STYLE
+      SYMBOL "xplan_triangle"
+      COLOR 0 0 0
+      OUTLINECOLOR 35 35 35
+      SIZE 14.000
+      GAP 30.000
+      ANGLE AUTO
+    END
+  END
+  CLASS
+    NAME "SchadstoffBelastBoden"
+    EXPRESSION (([zweckbestimmung] = 4000))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "zweckbestimmung"
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      OUTLINECOLOR 0 0 0
+      WIDTH 5.000
+    END
+    STYLE
+      SYMBOL "xplan_triangle"
+      COLOR 0 0 0
+      OUTLINECOLOR 35 35 35
+      SIZE 14.000
+      GAP 30.000
+      ANGLE AUTO
+    END
+  END
+  CLASS
+    NAME "Äussere Einwirkungen"
+    EXPRESSION (([zweckbestimmung] = 3000))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "zweckbestimmung"
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      OUTLINECOLOR 0 0 0
+      WIDTH 5.000
+    END
+    STYLE
+      SYMBOL "xplan_triangle"
+      COLOR 0 0 0
+      OUTLINECOLOR 35 35 35
+      SIZE 14.000
+      GAP 30.000
+      ANGLE AUTO
+    END
+  END
+  CLASS
+    NAME "Abbaufläche"
+    EXPRESSION (([zweckbestimmung] = 2000))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "zweckbestimmung"
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      OUTLINECOLOR 0 0 0
+      WIDTH 5.000
+    END
+    STYLE
+      SYMBOL "xplan_triangle"
+      COLOR 0 0 0
+      OUTLINECOLOR 35 35 35
+      SIZE 14.000
+      GAP 30.000
+      ANGLE AUTO
+    END
+  END
+  CLASS
+    NAME "Naturgewalten"
+    EXPRESSION (([zweckbestimmung] = 1000))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "zweckbestimmung"
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      OUTLINECOLOR 0 0 0
+      WIDTH 5.000
+    END
+    STYLE
+      SYMBOL "xplan_triangle"
+      COLOR 0 0 0
+      OUTLINECOLOR 35 35 35
+      SIZE 14.000
+      GAP 30.000
+      ANGLE AUTO
     END
   END
   CLASS
@@ -256,5 +241,20 @@
       COLOR 255 0 0
       OUTLINECOLOR 255 0 0
       SIZE 10.000
+    END
+  END
+  CLASS
+    NAME "Zweckbestimmung definiert"
+    EXPRESSION ('[zweckbestimmung]' ne '')
+    METADATA
+      "qml_geometrie" "P"
+      "qml_felder" "zweckbestimmung"
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      SYMBOL "xplan_triangle"
+      COLOR 0 0 0
+      OUTLINECOLOR 255 255 255
+      SIZE 23.000
     END
   END

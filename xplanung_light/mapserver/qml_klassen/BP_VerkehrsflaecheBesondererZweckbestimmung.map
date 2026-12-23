@@ -7,27 +7,34 @@
 # Stil "mapfile" ueblich; die Lizenz des Vorlagenwerks pflegt das Repo.
 
   CLASS
-    NAME "davon Fläche für das Parken von Fahrzeugen"
-    EXPRESSION (([zweckbestimmung]=1000))
+    NAME "davon Zweckbestimmung nicht definiert"
+    EXPRESSION (('[zweckbestimmung]' eq ''))
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "zweckbestimmung"
       "qml_sizeunits" "INCHES"
     END
     STYLE
-      OUTLINECOLOR 255 217 47
+      OUTLINECOLOR 255 0 0
       WIDTH 0.157
-    END
-    STYLE
-      SYMBOL "svg_qml_c248521465"
-      COLOR 255 0 0
-      OUTLINECOLOR 35 35 35
-      SIZE 0.157
     END
   END
   CLASS
-    NAME "davon Fußgängerbereich/reiner Fußweg"
-    EXPRESSION (([zweckbestimmung]=1100) or ([zweckbestimmung]=1500))
+    NAME "davon Verkehrsgrün"
+    EXPRESSION (([zweckbestimmung]=2400))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "zweckbestimmung"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      OUTLINECOLOR 51 160 44
+      WIDTH 0.157
+    END
+  END
+  CLASS
+    NAME "davon Rad- und Fußweg"
+    EXPRESSION (([zweckbestimmung]=1300))
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "zweckbestimmung"
@@ -38,7 +45,7 @@
       WIDTH 0.157
     END
     STYLE
-      SYMBOL "svg_qml_091b8125ca"
+      SYMBOL "svg_qml_3d185753c5"
       COLOR 255 0 0
       OUTLINECOLOR 35 35 35
       SIZE 0.157
@@ -64,8 +71,8 @@
     END
   END
   CLASS
-    NAME "davon Rad- und Fußweg"
-    EXPRESSION (([zweckbestimmung]=1300))
+    NAME "davon Fußgängerbereich/reiner Fußweg"
+    EXPRESSION (([zweckbestimmung]=1100) or ([zweckbestimmung]=1500))
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "zweckbestimmung"
@@ -76,35 +83,40 @@
       WIDTH 0.157
     END
     STYLE
-      SYMBOL "svg_qml_3d185753c5"
+      SYMBOL "svg_qml_091b8125ca"
       COLOR 255 0 0
       OUTLINECOLOR 35 35 35
       SIZE 0.157
     END
   END
   CLASS
-    NAME "davon Verkehrsgrün"
-    EXPRESSION (([zweckbestimmung]=2400))
+    NAME "davon Fläche für das Parken von Fahrzeugen"
+    EXPRESSION (([zweckbestimmung]=1000))
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "zweckbestimmung"
       "qml_sizeunits" "INCHES"
     END
     STYLE
-      OUTLINECOLOR 51 160 44
+      OUTLINECOLOR 255 217 47
       WIDTH 0.157
+    END
+    STYLE
+      SYMBOL "svg_qml_c248521465"
+      COLOR 255 0 0
+      OUTLINECOLOR 35 35 35
+      SIZE 0.157
     END
   END
   CLASS
-    NAME "davon Zweckbestimmung nicht definiert"
-    EXPRESSION (('[zweckbestimmung]' eq ''))
+    NAME "alles"
     METADATA
       "qml_geometrie" "S"
-      "qml_felder" "zweckbestimmung"
+      "qml_felder" ""
       "qml_sizeunits" "INCHES"
     END
     STYLE
-      OUTLINECOLOR 255 0 0
+      OUTLINECOLOR 255 217 47
       WIDTH 0.157
     END
   END
@@ -123,8 +135,21 @@
     END
   END
   CLASS
-    NAME "davon Fläche für das Parken von Fahrzeugen"
-    EXPRESSION (([zweckbestimmung]=1000))
+    NAME "davon Zweckbestimmung nicht definiert"
+    EXPRESSION (('[zweckbestimmung]' eq ''))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "zweckbestimmung"
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      OUTLINECOLOR 255 0 0
+      WIDTH 0.200
+    END
+  END
+  CLASS
+    NAME "davon Verkehrsgrün"
+    EXPRESSION (([zweckbestimmung]=2400))
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "zweckbestimmung"
@@ -136,8 +161,8 @@
     END
   END
   CLASS
-    NAME "davon Fußgängerbereich/reiner Fußweg"
-    EXPRESSION (([zweckbestimmung]=1100) or ([zweckbestimmung]=1500))
+    NAME "davon Rad- und Fußweg"
+    EXPRESSION (([zweckbestimmung]=1300))
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "zweckbestimmung"
@@ -162,8 +187,8 @@
     END
   END
   CLASS
-    NAME "davon Rad- und Fußweg"
-    EXPRESSION (([zweckbestimmung]=1300))
+    NAME "davon Fußgängerbereich/reiner Fußweg"
+    EXPRESSION (([zweckbestimmung]=1100) or ([zweckbestimmung]=1500))
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "zweckbestimmung"
@@ -175,8 +200,8 @@
     END
   END
   CLASS
-    NAME "davon Verkehrsgrün"
-    EXPRESSION (([zweckbestimmung]=2400))
+    NAME "davon Fläche für das Parken von Fahrzeugen"
+    EXPRESSION (([zweckbestimmung]=1000))
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "zweckbestimmung"
@@ -188,15 +213,14 @@
     END
   END
   CLASS
-    NAME "davon Zweckbestimmung nicht definiert"
-    EXPRESSION (('[zweckbestimmung]' eq ''))
+    NAME "alles"
     METADATA
       "qml_geometrie" "S"
-      "qml_felder" "zweckbestimmung"
+      "qml_felder" ""
       "qml_sizeunits" "METERS"
     END
     STYLE
-      OUTLINECOLOR 255 0 0
+      OUTLINECOLOR 0 0 0
       WIDTH 0.200
     END
   END

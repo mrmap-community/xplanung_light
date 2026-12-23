@@ -74,6 +74,17 @@ SYMBOLSET
     END
   END
   SYMBOL
+    NAME "qml_schraffur"
+    TYPE HATCH
+    POINTS
+      0 0
+      1 0
+      1 1
+      0 1
+      0 0
+    END
+  END
+  SYMBOL
     NAME "svg_qml_091b8125ca"
     TYPE SVG
     IMAGE "symbole/qml_091b8125ca.svg"
@@ -112,6 +123,11 @@ SYMBOLSET
     NAME "svg_qml_4265f782ba"
     TYPE SVG
     IMAGE "symbole/qml_4265f782ba.svg"
+  END
+  SYMBOL
+    NAME "svg_qml_43e099263d"
+    TYPE SVG
+    IMAGE "symbole/qml_43e099263d.svg"
   END
   SYMBOL
     NAME "svg_qml_4eb242e16c"
@@ -257,6 +273,11 @@ SYMBOLSET
     NAME "svg_qml_f04760d516"
     TYPE SVG
     IMAGE "symbole/qml_f04760d516.svg"
+  END
+  SYMBOL
+    NAME "svg_qml_f31b762c0e"
+    TYPE SVG
+    IMAGE "symbole/qml_f31b762c0e.svg"
   END
   SYMBOL
     NAME "svg_qml_f8f87a3411"

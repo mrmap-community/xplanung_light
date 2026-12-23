@@ -5,92 +5,22 @@
 # Stil "mapfile" ueblich; die Lizenz des Vorlagenwerks pflegt das Repo.
 
   CLASS
-    NAME "davon Landwirtschaft allg."
-    EXPRESSION ([zweckbestimmung]  = 1000 or [allgemein]= 1000)
+    NAME "davon Zweckbestimmung nicht definiert"
+    EXPRESSION ('[zweckbestimmung]' eq '' and '[allgemein]' eq '')
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "allgemein,zweckbestimmung"
       "qml_sizeunits" "INCHES"
     END
     STYLE
-      COLOR 204 233 104
-      OUTLINECOLOR 35 35 35
+      COLOR 255 0 0
+      OUTLINECOLOR 128 14 16
       WIDTH 0.010
     END
   END
   CLASS
-    NAME "davo Ackerbau"
-    EXPRESSION ([zweckbestimmung]  = 1100 or [allgemein]= 1100)
-    METADATA
-      "qml_geometrie" "S"
-      "qml_felder" "allgemein,zweckbestimmung"
-      "qml_sizeunits" "INCHES"
-    END
-    STYLE
-      COLOR 204 233 104
-      OUTLINECOLOR 35 35 35
-      WIDTH 0.010
-    END
-  END
-  CLASS
-    NAME "davon Wiesen Weidewirtschaft"
-    EXPRESSION ([zweckbestimmung]  = 1200 or [allgemein]= 1200)
-    METADATA
-      "qml_geometrie" "S"
-      "qml_felder" "allgemein,zweckbestimmung"
-      "qml_sizeunits" "INCHES"
-    END
-    STYLE
-      COLOR 204 233 104
-      OUTLINECOLOR 35 35 35
-      WIDTH 0.010
-    END
-  END
-  CLASS
-    NAME "davon Gartenbauliche Erzeugung"
-    EXPRESSION ([zweckbestimmung]  = 1300 or [allgemein]= 1300)
-    METADATA
-      "qml_geometrie" "S"
-      "qml_felder" "allgemein,zweckbestimmung"
-      "qml_sizeunits" "INCHES"
-    END
-    STYLE
-      COLOR 204 233 104
-      OUTLINECOLOR 35 35 35
-      WIDTH 0.010
-    END
-  END
-  CLASS
-    NAME "davon Obstbau"
-    EXPRESSION ([zweckbestimmung]  = 1400 or [allgemein]= 1400)
-    METADATA
-      "qml_geometrie" "S"
-      "qml_felder" "allgemein,zweckbestimmung"
-      "qml_sizeunits" "INCHES"
-    END
-    STYLE
-      COLOR 204 233 104
-      OUTLINECOLOR 35 35 35
-      WIDTH 0.010
-    END
-  END
-  CLASS
-    NAME "davon Weinbau"
-    EXPRESSION ([zweckbestimmung]  = 1500 or [allgemein]= 1500)
-    METADATA
-      "qml_geometrie" "S"
-      "qml_felder" "allgemein,zweckbestimmung"
-      "qml_sizeunits" "INCHES"
-    END
-    STYLE
-      COLOR 204 233 104
-      OUTLINECOLOR 35 35 35
-      WIDTH 0.010
-    END
-  END
-  CLASS
-    NAME "davon Imkerei"
-    EXPRESSION ([zweckbestimmung]  = 1600 or [allgemein]= 1600)
+    NAME "davon sonstiges"
+    EXPRESSION ([zweckbestimmung]  = 9999 or [allgemein]= 9999)
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "allgemein,zweckbestimmung"
@@ -117,8 +47,8 @@
     END
   END
   CLASS
-    NAME "davon sonstiges"
-    EXPRESSION ([zweckbestimmung]  = 9999 or [allgemein]= 9999)
+    NAME "davon Imkerei"
+    EXPRESSION ([zweckbestimmung]  = 1600 or [allgemein]= 1600)
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "allgemein,zweckbestimmung"
@@ -131,16 +61,99 @@
     END
   END
   CLASS
-    NAME "davon Zweckbestimmung nicht definiert"
-    EXPRESSION ('[zweckbestimmung]' eq '' and '[allgemein]' eq '')
+    NAME "davon Weinbau"
+    EXPRESSION ([zweckbestimmung]  = 1500 or [allgemein]= 1500)
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "allgemein,zweckbestimmung"
       "qml_sizeunits" "INCHES"
     END
     STYLE
-      COLOR 255 0 0
-      OUTLINECOLOR 128 14 16
+      COLOR 204 233 104
+      OUTLINECOLOR 35 35 35
+      WIDTH 0.010
+    END
+  END
+  CLASS
+    NAME "davon Obstbau"
+    EXPRESSION ([zweckbestimmung]  = 1400 or [allgemein]= 1400)
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "allgemein,zweckbestimmung"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      COLOR 204 233 104
+      OUTLINECOLOR 35 35 35
+      WIDTH 0.010
+    END
+  END
+  CLASS
+    NAME "davon Gartenbauliche Erzeugung"
+    EXPRESSION ([zweckbestimmung]  = 1300 or [allgemein]= 1300)
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "allgemein,zweckbestimmung"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      COLOR 204 233 104
+      OUTLINECOLOR 35 35 35
+      WIDTH 0.010
+    END
+  END
+  CLASS
+    NAME "davon Wiesen Weidewirtschaft"
+    EXPRESSION ([zweckbestimmung]  = 1200 or [allgemein]= 1200)
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "allgemein,zweckbestimmung"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      COLOR 204 233 104
+      OUTLINECOLOR 35 35 35
+      WIDTH 0.010
+    END
+  END
+  CLASS
+    NAME "davo Ackerbau"
+    EXPRESSION ([zweckbestimmung]  = 1100 or [allgemein]= 1100)
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "allgemein,zweckbestimmung"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      COLOR 204 233 104
+      OUTLINECOLOR 35 35 35
+      WIDTH 0.010
+    END
+  END
+  CLASS
+    NAME "davon Landwirtschaft allg."
+    EXPRESSION ([zweckbestimmung]  = 1000 or [allgemein]= 1000)
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "allgemein,zweckbestimmung"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      COLOR 204 233 104
+      OUTLINECOLOR 35 35 35
+      WIDTH 0.010
+    END
+  END
+  CLASS
+    NAME "alles"
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" ""
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      COLOR 195 222 99
+      OUTLINECOLOR 35 35 35
       WIDTH 0.010
     END
   END
@@ -155,6 +168,26 @@
     STYLE
       SYMBOL "xplan_circle"
       COLOR 255 0 0
+      OUTLINECOLOR 35 35 35
+      SIZE 12.000
+    END
+  END
+  CLASS
+    NAME "alle"
+    METADATA
+      "qml_geometrie" "P"
+      "qml_felder" ""
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      SYMBOL "xplan_circle"
+      COLOR 255 255 255
+      OUTLINECOLOR 255 255 255
+      SIZE 13.000
+    END
+    STYLE
+      SYMBOL "xplan_circle"
+      COLOR 145 82 45
       OUTLINECOLOR 35 35 35
       SIZE 12.000
     END

@@ -7,66 +7,6 @@
 # Stil "mapfile" ueblich; die Lizenz des Vorlagenwerks pflegt das Repo.
 
   CLASS
-    NAME "davon SchutzPflege"
-    EXPRESSION ([ziel] = 1000)
-    METADATA
-      "qml_geometrie" "S"
-      "qml_felder" "ziel"
-      "qml_sizeunits" "INCHES"
-    END
-    STYLE
-      COLOR 51 180 44
-    END
-  END
-  CLASS
-    NAME "davon Entwicklung"
-    EXPRESSION ([ziel] = 2000)
-    METADATA
-      "qml_geometrie" "S"
-      "qml_felder" "ziel"
-      "qml_sizeunits" "INCHES"
-    END
-    STYLE
-      COLOR 51 180 44
-    END
-  END
-  CLASS
-    NAME "davon Anlage"
-    EXPRESSION ([ziel] = 3000)
-    METADATA
-      "qml_geometrie" "S"
-      "qml_felder" "ziel"
-      "qml_sizeunits" "INCHES"
-    END
-    STYLE
-      COLOR 51 180 44
-    END
-  END
-  CLASS
-    NAME "davon SchutzPflegeEntwicklung"
-    EXPRESSION ([ziel] = 4000)
-    METADATA
-      "qml_geometrie" "S"
-      "qml_felder" "ziel"
-      "qml_sizeunits" "INCHES"
-    END
-    STYLE
-      COLOR 51 180 44
-    END
-  END
-  CLASS
-    NAME "davon sonst."
-    EXPRESSION ([ziel] = 9999)
-    METADATA
-      "qml_geometrie" "S"
-      "qml_felder" "ziel"
-      "qml_sizeunits" "INCHES"
-    END
-    STYLE
-      COLOR 51 180 44
-    END
-  END
-  CLASS
     NAME "Ziel nicht definiert"
     EXPRESSION ('[ziel]' eq '')
     METADATA
@@ -81,6 +21,77 @@
     END
   END
   CLASS
+    NAME "davon sonst."
+    EXPRESSION ([ziel] = 9999)
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "ziel"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      COLOR 51 180 44
+    END
+  END
+  CLASS
+    NAME "davon SchutzPflegeEntwicklung"
+    EXPRESSION ([ziel] = 4000)
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "ziel"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      COLOR 51 180 44
+    END
+  END
+  CLASS
+    NAME "davon Anlage"
+    EXPRESSION ([ziel] = 3000)
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "ziel"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      COLOR 51 180 44
+    END
+  END
+  CLASS
+    NAME "davon Entwicklung"
+    EXPRESSION ([ziel] = 2000)
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "ziel"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      COLOR 51 180 44
+    END
+  END
+  CLASS
+    NAME "davon SchutzPflege"
+    EXPRESSION ([ziel] = 1000)
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "ziel"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      COLOR 51 180 44
+    END
+  END
+  CLASS
+    NAME "alles"
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" ""
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      COLOR 51 180 44
+    END
+  END
+  CLASS
     NAME "Ziel nicht definiert"
     EXPRESSION ('[ziel]' eq '')
     METADATA
@@ -94,58 +105,8 @@
     END
   END
   CLASS
-    NAME "davon SchutzPflege"
-    EXPRESSION ([ziel] = 1000)
-    METADATA
-      "qml_geometrie" "S"
-      "qml_felder" "ziel"
-      "qml_sizeunits" "METERS"
-    END
-    STYLE
-      OUTLINECOLOR 77 174 56
-      WIDTH 1.700
-    END
-    STYLE
-      OUTLINECOLOR 0 0 0
-      WIDTH 0.300
-    END
-    STYLE
-      SYMBOL "svg_qml_7c263f2c87"
-      COLOR 255 0 0
-      OUTLINECOLOR 35 35 35
-      SIZE 1.400
-      GAP 4.000
-      ANGLE AUTO
-    END
-  END
-  CLASS
-    NAME "davon Entwicklung"
-    EXPRESSION ([ziel] = 2000)
-    METADATA
-      "qml_geometrie" "S"
-      "qml_felder" "ziel"
-      "qml_sizeunits" "METERS"
-    END
-    STYLE
-      OUTLINECOLOR 77 174 56
-      WIDTH 1.700
-    END
-    STYLE
-      OUTLINECOLOR 0 0 0
-      WIDTH 0.300
-    END
-    STYLE
-      SYMBOL "svg_qml_7c263f2c87"
-      COLOR 255 0 0
-      OUTLINECOLOR 35 35 35
-      SIZE 1.400
-      GAP 4.000
-      ANGLE AUTO
-    END
-  END
-  CLASS
-    NAME "davon Anlage"
-    EXPRESSION ([ziel] = 3000)
+    NAME "davon sonst."
+    EXPRESSION ([ziel] = 9999)
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "ziel"
@@ -194,8 +155,8 @@
     END
   END
   CLASS
-    NAME "davon sonst."
-    EXPRESSION ([ziel] = 9999)
+    NAME "davon Anlage"
+    EXPRESSION ([ziel] = 3000)
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "ziel"
@@ -219,58 +180,82 @@
     END
   END
   CLASS
-    NAME "Schutz und Pflege"
-    EXPRESSION ([ziel]= 1000)
+    NAME "davon Entwicklung"
+    EXPRESSION ([ziel] = 2000)
     METADATA
-      "qml_geometrie" "L"
+      "qml_geometrie" "S"
       "qml_felder" "ziel"
       "qml_sizeunits" "METERS"
     END
     STYLE
-      COLOR 77 174 56
-      WIDTH 2.000
+      OUTLINECOLOR 77 174 56
+      WIDTH 1.700
     END
     STYLE
-      COLOR 35 35 35
+      OUTLINECOLOR 0 0 0
       WIDTH 0.300
     END
     STYLE
       SYMBOL "svg_qml_7c263f2c87"
       COLOR 255 0 0
       OUTLINECOLOR 35 35 35
-      SIZE 1.700
-      GAP 5.000
+      SIZE 1.400
+      GAP 4.000
       ANGLE AUTO
     END
   END
   CLASS
-    NAME "Entwicklung"
-    EXPRESSION ([ziel]= 2000)
+    NAME "davon SchutzPflege"
+    EXPRESSION ([ziel] = 1000)
     METADATA
-      "qml_geometrie" "L"
+      "qml_geometrie" "S"
       "qml_felder" "ziel"
       "qml_sizeunits" "METERS"
     END
     STYLE
-      COLOR 77 174 56
-      WIDTH 2.000
+      OUTLINECOLOR 77 174 56
+      WIDTH 1.700
     END
     STYLE
-      COLOR 35 35 35
+      OUTLINECOLOR 0 0 0
       WIDTH 0.300
     END
     STYLE
       SYMBOL "svg_qml_7c263f2c87"
       COLOR 255 0 0
       OUTLINECOLOR 35 35 35
-      SIZE 1.700
-      GAP 5.000
+      SIZE 1.400
+      GAP 4.000
       ANGLE AUTO
     END
   END
   CLASS
-    NAME "Neu-Anlage"
-    EXPRESSION ([ziel]= 3000)
+    NAME "alles"
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" ""
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      OUTLINECOLOR 77 174 56
+      WIDTH 1.700
+    END
+    STYLE
+      OUTLINECOLOR 0 0 0
+      WIDTH 0.300
+    END
+    STYLE
+      SYMBOL "svg_qml_7c263f2c87"
+      COLOR 255 0 0
+      OUTLINECOLOR 35 35 35
+      SIZE 1.400
+      GAP 4.000
+      ANGLE AUTO
+    END
+  END
+  CLASS
+    NAME "Sonstiges Ziel"
+    EXPRESSION ([ziel]= 9999)
     METADATA
       "qml_geometrie" "L"
       "qml_felder" "ziel"
@@ -319,8 +304,58 @@
     END
   END
   CLASS
-    NAME "Sonstiges Ziel"
-    EXPRESSION ([ziel]= 9999)
+    NAME "Neu-Anlage"
+    EXPRESSION ([ziel]= 3000)
+    METADATA
+      "qml_geometrie" "L"
+      "qml_felder" "ziel"
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      COLOR 77 174 56
+      WIDTH 2.000
+    END
+    STYLE
+      COLOR 35 35 35
+      WIDTH 0.300
+    END
+    STYLE
+      SYMBOL "svg_qml_7c263f2c87"
+      COLOR 255 0 0
+      OUTLINECOLOR 35 35 35
+      SIZE 1.700
+      GAP 5.000
+      ANGLE AUTO
+    END
+  END
+  CLASS
+    NAME "Entwicklung"
+    EXPRESSION ([ziel]= 2000)
+    METADATA
+      "qml_geometrie" "L"
+      "qml_felder" "ziel"
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      COLOR 77 174 56
+      WIDTH 2.000
+    END
+    STYLE
+      COLOR 35 35 35
+      WIDTH 0.300
+    END
+    STYLE
+      SYMBOL "svg_qml_7c263f2c87"
+      COLOR 255 0 0
+      OUTLINECOLOR 35 35 35
+      SIZE 1.700
+      GAP 5.000
+      ANGLE AUTO
+    END
+  END
+  CLASS
+    NAME "Schutz und Pflege"
+    EXPRESSION ([ziel]= 1000)
     METADATA
       "qml_geometrie" "L"
       "qml_felder" "ziel"

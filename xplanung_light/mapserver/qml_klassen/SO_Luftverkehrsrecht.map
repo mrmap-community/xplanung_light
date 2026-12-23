@@ -6,16 +6,26 @@
 # Stil "mapfile" ueblich; die Lizenz des Vorlagenwerks pflegt das Repo.
 
   CLASS
-    NAME "Lärmschutzbereich nach LuftVG"
-    EXPRESSION ([artDerFestlegung] =6000)
+    NAME "artDerFestlegung nicht definiert"
+    EXPRESSION ('[artDerFestlegung]' eq '')
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "artDerFestlegung"
       "qml_sizeunits" "INCHES"
     END
     STYLE
-      OUTLINECOLOR 204 204 204
-      WIDTH 0.012
+      COLOR 255 0 0
+      OUTLINECOLOR 255 0 0
+      WIDTH 0.010
+    END
+  END
+  CLASS
+    NAME "sonst. Klassifi.  Luftverkehrsrecht"
+    EXPRESSION ([artDerFestlegung] =9999)
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "artDerFestlegung"
+      "qml_sizeunits" "INCHES"
     END
     STYLE
       OUTLINECOLOR 204 204 204
@@ -37,7 +47,21 @@
     END
     STYLE
       OUTLINECOLOR 204 204 204
-      WIDTH 0.012
+      WIDTH 0.018
+    END
+    STYLE
+      COLOR 204 204 204
+      OUTLINECOLOR 204 204 204
+      WIDTH 0.010
+    END
+  END
+  CLASS
+    NAME "Lärmschutzbereich nach LuftVG"
+    EXPRESSION ([artDerFestlegung] =6000)
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "artDerFestlegung"
+      "qml_sizeunits" "INCHES"
     END
     STYLE
       OUTLINECOLOR 204 204 204
@@ -50,124 +74,8 @@
     END
   END
   CLASS
-    NAME "sonst. Klassifi.  Luftverkehrsrecht"
-    EXPRESSION ([artDerFestlegung] =9999)
-    METADATA
-      "qml_geometrie" "S"
-      "qml_felder" "artDerFestlegung"
-      "qml_sizeunits" "INCHES"
-    END
-    STYLE
-      OUTLINECOLOR 204 204 204
-      WIDTH 0.012
-    END
-    STYLE
-      OUTLINECOLOR 204 204 204
-      WIDTH 0.018
-    END
-    STYLE
-      COLOR 204 204 204
-      OUTLINECOLOR 204 204 204
-      WIDTH 0.010
-    END
-  END
-  CLASS
-    NAME "artDerFestlegung nicht definiert"
-    EXPRESSION ('[artDerFestlegung]' eq '')
-    METADATA
-      "qml_geometrie" "S"
-      "qml_felder" "artDerFestlegung"
-      "qml_sizeunits" "INCHES"
-    END
-    STYLE
-      COLOR 255 0 0
-      OUTLINECOLOR 255 0 0
-      WIDTH 0.010
-    END
-  END
-  CLASS
-    NAME "Flughafen"
-    EXPRESSION ([artDerFestlegung] =1000)
-    METADATA
-      "qml_geometrie" "S"
-      "qml_felder" "artDerFestlegung"
-      "qml_sizeunits" "METERS"
-    END
-    STYLE
-      COLOR 171 171 170
-      OUTLINECOLOR 171 171 170
-      WIDTH 4.000
-    END
-    STYLE
-      SYMBOL "svg_qml_4265f782ba"
-      COLOR 255 0 0
-      OUTLINECOLOR 35 35 35
-      SIZE 200.000
-    END
-  END
-  CLASS
-    NAME "Landeplatz"
-    EXPRESSION ([artDerFestlegung] =2000)
-    METADATA
-      "qml_geometrie" "S"
-      "qml_felder" "artDerFestlegung"
-      "qml_sizeunits" "METERS"
-    END
-    STYLE
-      COLOR 171 171 170
-      OUTLINECOLOR 171 171 170
-      WIDTH 4.000
-    END
-    STYLE
-      SYMBOL "svg_qml_4265f782ba"
-      COLOR 255 0 0
-      OUTLINECOLOR 35 35 35
-      SIZE 200.000
-    END
-  END
-  CLASS
-    NAME "Segelfluggelände"
-    EXPRESSION ([artDerFestlegung] =3000)
-    METADATA
-      "qml_geometrie" "S"
-      "qml_felder" "artDerFestlegung"
-      "qml_sizeunits" "METERS"
-    END
-    STYLE
-      COLOR 171 171 170
-      OUTLINECOLOR 171 171 170
-      WIDTH 4.000
-    END
-    STYLE
-      SYMBOL "svg_qml_4265f782ba"
-      COLOR 255 0 0
-      OUTLINECOLOR 35 35 35
-      SIZE 200.000
-    END
-  END
-  CLASS
-    NAME "Hubschrauber Landeplatz"
-    EXPRESSION ([artDerFestlegung] =4000)
-    METADATA
-      "qml_geometrie" "S"
-      "qml_felder" "artDerFestlegung"
-      "qml_sizeunits" "METERS"
-    END
-    STYLE
-      COLOR 171 171 170
-      OUTLINECOLOR 171 171 170
-      WIDTH 4.000
-    END
-    STYLE
-      SYMBOL "svg_qml_4265f782ba"
-      COLOR 255 0 0
-      OUTLINECOLOR 35 35 35
-      SIZE 200.000
-    END
-  END
-  CLASS
-    NAME "Ballonstartplatz"
-    EXPRESSION ([artDerFestlegung] =5000)
+    NAME "Startplatz für Gleitsegler"
+    EXPRESSION ([artDerFestlegung] =5400)
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "artDerFestlegung"
@@ -206,8 +114,88 @@
     END
   END
   CLASS
-    NAME "Startplatz für Gleitsegler"
-    EXPRESSION ([artDerFestlegung] =5400)
+    NAME "Ballonstartplatz"
+    EXPRESSION ([artDerFestlegung] =5000)
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "artDerFestlegung"
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      COLOR 171 171 170
+      OUTLINECOLOR 171 171 170
+      WIDTH 4.000
+    END
+    STYLE
+      SYMBOL "svg_qml_4265f782ba"
+      COLOR 255 0 0
+      OUTLINECOLOR 35 35 35
+      SIZE 200.000
+    END
+  END
+  CLASS
+    NAME "Hubschrauber Landeplatz"
+    EXPRESSION ([artDerFestlegung] =4000)
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "artDerFestlegung"
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      COLOR 171 171 170
+      OUTLINECOLOR 171 171 170
+      WIDTH 4.000
+    END
+    STYLE
+      SYMBOL "svg_qml_4265f782ba"
+      COLOR 255 0 0
+      OUTLINECOLOR 35 35 35
+      SIZE 200.000
+    END
+  END
+  CLASS
+    NAME "Segelfluggelände"
+    EXPRESSION ([artDerFestlegung] =3000)
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "artDerFestlegung"
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      COLOR 171 171 170
+      OUTLINECOLOR 171 171 170
+      WIDTH 4.000
+    END
+    STYLE
+      SYMBOL "svg_qml_4265f782ba"
+      COLOR 255 0 0
+      OUTLINECOLOR 35 35 35
+      SIZE 200.000
+    END
+  END
+  CLASS
+    NAME "Landeplatz"
+    EXPRESSION ([artDerFestlegung] =2000)
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "artDerFestlegung"
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      COLOR 171 171 170
+      OUTLINECOLOR 171 171 170
+      WIDTH 4.000
+    END
+    STYLE
+      SYMBOL "svg_qml_4265f782ba"
+      COLOR 255 0 0
+      OUTLINECOLOR 35 35 35
+      SIZE 200.000
+    END
+  END
+  CLASS
+    NAME "Flughafen"
+    EXPRESSION ([artDerFestlegung] =1000)
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "artDerFestlegung"
@@ -239,6 +227,22 @@
     END
   END
   CLASS
+    NAME "alle"
+    METADATA
+      "qml_geometrie" "L"
+      "qml_felder" ""
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      COLOR 194 7 13
+      WIDTH 10.000
+    END
+    STYLE
+      COLOR 155 155 155
+      WIDTH 5.000
+    END
+  END
+  CLASS
     NAME "artDerFestlegung nicht definiert"
     EXPRESSION (('[artDerFestlegung]' eq ''))
     METADATA
@@ -257,5 +261,73 @@
       COLOR 164 113 88
       OUTLINECOLOR 35 35 35
       SIZE 23.000
+    END
+  END
+  CLASS
+    NAME "alle"
+    METADATA
+      "qml_geometrie" "P"
+      "qml_felder" ""
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      SYMBOL "xplan_circle"
+      COLOR 255 255 255
+      OUTLINECOLOR 35 35 35
+      SIZE 25.000
+    END
+    STYLE
+      SYMBOL "svg_qml_62fe233ca5"
+      COLOR 164 113 88
+      OUTLINECOLOR 35 35 35
+      SIZE 23.000
+    END
+  END
+  CLASS
+    NAME "sonst. Klassifi.  Luftverkehrsrecht"
+    EXPRESSION ([artDerFestlegung] =9999)
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "artDerFestlegung"
+      "qml_sizeunits" "FALSE"
+    END
+    STYLE
+      COLOR 204 204 204
+      SYMBOL "qml_schraffur"
+      SIZE 5.669
+      WIDTH 0.850
+      ANGLE 45
+    END
+  END
+  CLASS
+    NAME "Höhenbeschränkung nach §12 LuftVG"
+    EXPRESSION ([artDerFestlegung] =7000)
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "artDerFestlegung"
+      "qml_sizeunits" "FALSE"
+    END
+    STYLE
+      COLOR 204 204 204
+      SYMBOL "qml_schraffur"
+      SIZE 5.669
+      WIDTH 0.850
+      ANGLE 45
+    END
+  END
+  CLASS
+    NAME "Lärmschutzbereich nach LuftVG"
+    EXPRESSION ([artDerFestlegung] =6000)
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "artDerFestlegung"
+      "qml_sizeunits" "FALSE"
+    END
+    STYLE
+      COLOR 204 204 204
+      SYMBOL "qml_schraffur"
+      SIZE 5.669
+      WIDTH 0.850
+      ANGLE 45
     END
   END

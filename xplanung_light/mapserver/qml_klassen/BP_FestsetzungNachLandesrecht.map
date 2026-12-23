@@ -5,15 +5,14 @@
 # Stil "mapfile" ueblich; die Lizenz des Vorlagenwerks pflegt das Repo.
 
   CLASS
-    NAME "Grunddarstellung"
+    NAME "alle"
     METADATA
       "qml_geometrie" "S"
       "qml_felder" ""
       "qml_sizeunits" "INCHES"
     END
     STYLE
-      COLOR 229 229 229
-      OUTLINECOLOR 90 90 90
-      WIDTH 0.300
+      OUTLINECOLOR 132 132 132
+      WIDTH 0.038
     END
   END

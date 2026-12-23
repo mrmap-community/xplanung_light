@@ -6,8 +6,22 @@
 # Stil "mapfile" ueblich; die Lizenz des Vorlagenwerks pflegt das Repo.
 
   CLASS
-    NAME "davon allgemeines, bestehendes Gewässer"
-    EXPRESSION ([artDerFestlegung]=1000 or [allgemein]=1000)
+    NAME "artDerFestlegung/allgemein nicht definiert"
+    EXPRESSION ('[artDerFestlegung]' eq '' and '[allgemein]' eq '')
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "allgemein,artDerFestlegung"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      COLOR 255 0 0
+      OUTLINECOLOR 128 14 16
+      WIDTH 0.010
+    END
+  END
+  CLASS
+    NAME "davon sonst. bestehendes Gewässer"
+    EXPRESSION ([artDerFestlegung]=9999 or [allgemein]=9999)
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "allgemein,artDerFestlegung"
@@ -20,92 +34,8 @@
     END
   END
   CLASS
-    NAME "davon allg. Fließgewässer"
-    EXPRESSION ([allgemein] =2000)
-    METADATA
-      "qml_geometrie" "S"
-      "qml_felder" "allgemein"
-      "qml_sizeunits" "INCHES"
-    END
-    STYLE
-      COLOR 117 199 255
-      OUTLINECOLOR 35 35 35
-      WIDTH 0.010
-    END
-  END
-  CLASS
-    NAME "davon bestehendes Gewässer 1. Ordnung"
-    EXPRESSION ([artDerFestlegung]=10000 or [allgemein]=20000)
-    METADATA
-      "qml_geometrie" "S"
-      "qml_felder" "allgemein,artDerFestlegung"
-      "qml_sizeunits" "INCHES"
-    END
-    STYLE
-      COLOR 117 199 255
-      OUTLINECOLOR 35 35 35
-      WIDTH 0.010
-    END
-  END
-  CLASS
-    NAME "davon Bestehendes Gewässer 2. Ordnung"
-    EXPRESSION ([artDerFestlegung]=10001 or [allgemein]=20001)
-    METADATA
-      "qml_geometrie" "S"
-      "qml_felder" "allgemein,artDerFestlegung"
-      "qml_sizeunits" "INCHES"
-    END
-    STYLE
-      COLOR 117 199 255
-      OUTLINECOLOR 35 35 35
-      WIDTH 0.010
-    END
-  END
-  CLASS
-    NAME "davon bestehendes Gewässer 3. Ordnung"
-    EXPRESSION ([artDerFestlegung]=10002 or [allgemein]=20002)
-    METADATA
-      "qml_geometrie" "S"
-      "qml_felder" "allgemein,artDerFestlegung"
-      "qml_sizeunits" "INCHES"
-    END
-    STYLE
-      COLOR 117 199 255
-      OUTLINECOLOR 35 35 35
-      WIDTH 0.010
-    END
-  END
-  CLASS
-    NAME "davon stehendes Gewässer"
-    EXPRESSION ([artDerFestlegung]=10003 or [allgemein]=3000)
-    METADATA
-      "qml_geometrie" "S"
-      "qml_felder" "allgemein,artDerFestlegung"
-      "qml_sizeunits" "INCHES"
-    END
-    STYLE
-      COLOR 117 199 255
-      OUTLINECOLOR 35 35 35
-      WIDTH 0.010
-    END
-  END
-  CLASS
-    NAME "davon Hafen"
-    EXPRESSION ([artDerFestlegung]=2000 or [allgemein]=4000)
-    METADATA
-      "qml_geometrie" "S"
-      "qml_felder" "allgemein,artDerFestlegung"
-      "qml_sizeunits" "INCHES"
-    END
-    STYLE
-      COLOR 117 199 255
-      OUTLINECOLOR 35 35 35
-      WIDTH 0.010
-    END
-  END
-  CLASS
-    NAME "davon Sportboothafen"
-    EXPRESSION ([allgemein] =40000)
+    NAME "davon Kanal"
+    EXPRESSION ([allgemein] =6000)
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "allgemein"
@@ -132,8 +62,8 @@
     END
   END
   CLASS
-    NAME "davon Kanal"
-    EXPRESSION ([allgemein] =6000)
+    NAME "davon Sportboothafen"
+    EXPRESSION ([allgemein] =40000)
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "allgemein"
@@ -146,8 +76,8 @@
     END
   END
   CLASS
-    NAME "davon sonst. bestehendes Gewässer"
-    EXPRESSION ([artDerFestlegung]=9999 or [allgemein]=9999)
+    NAME "davon Hafen"
+    EXPRESSION ([artDerFestlegung]=2000 or [allgemein]=4000)
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "allgemein,artDerFestlegung"
@@ -160,63 +90,147 @@
     END
   END
   CLASS
-    NAME "artDerFestlegung/allgemein nicht definiert"
-    EXPRESSION ('[artDerFestlegung]' eq '' and '[allgemein]' eq '')
+    NAME "davon stehendes Gewässer"
+    EXPRESSION ([artDerFestlegung]=10003 or [allgemein]=3000)
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "allgemein,artDerFestlegung"
       "qml_sizeunits" "INCHES"
     END
     STYLE
-      COLOR 255 0 0
-      OUTLINECOLOR 128 14 16
+      COLOR 117 199 255
+      OUTLINECOLOR 35 35 35
       WIDTH 0.010
     END
   END
   CLASS
-    NAME "Grunddarstellung"
+    NAME "davon bestehendes Gewässer 3. Ordnung"
+    EXPRESSION ([artDerFestlegung]=10002 or [allgemein]=20002)
     METADATA
-      "qml_geometrie" "P"
+      "qml_geometrie" "S"
+      "qml_felder" "allgemein,artDerFestlegung"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      COLOR 117 199 255
+      OUTLINECOLOR 35 35 35
+      WIDTH 0.010
+    END
+  END
+  CLASS
+    NAME "davon Bestehendes Gewässer 2. Ordnung"
+    EXPRESSION ([artDerFestlegung]=10001 or [allgemein]=20001)
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "allgemein,artDerFestlegung"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      COLOR 117 199 255
+      OUTLINECOLOR 35 35 35
+      WIDTH 0.010
+    END
+  END
+  CLASS
+    NAME "davon bestehendes Gewässer 1. Ordnung"
+    EXPRESSION ([artDerFestlegung]=10000 or [allgemein]=20000)
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "allgemein,artDerFestlegung"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      COLOR 117 199 255
+      OUTLINECOLOR 35 35 35
+      WIDTH 0.010
+    END
+  END
+  CLASS
+    NAME "davon allg. Fließgewässer"
+    EXPRESSION ([allgemein] =2000)
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "allgemein"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      COLOR 117 199 255
+      OUTLINECOLOR 35 35 35
+      WIDTH 0.010
+    END
+  END
+  CLASS
+    NAME "davon allgemeines, bestehendes Gewässer"
+    EXPRESSION ([artDerFestlegung]=1000 or [allgemein]=1000)
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "allgemein,artDerFestlegung"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      COLOR 117 199 255
+      OUTLINECOLOR 35 35 35
+      WIDTH 0.010
+    END
+  END
+  CLASS
+    NAME "alle"
+    METADATA
+      "qml_geometrie" "S"
       "qml_felder" ""
       "qml_sizeunits" "INCHES"
     END
     STYLE
+      COLOR 117 199 255
+      OUTLINECOLOR 35 35 35
+      WIDTH 0.010
+    END
+  END
+  CLASS
+    NAME "Zweckbestimmung definiert"
+    EXPRESSION (('[zweckbestimmung]' ne '' or '[allgemein]' ne ''))
+    METADATA
+      "qml_geometrie" "L"
+      "qml_felder" "allgemein,zweckbestimmung"
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      COLOR 117 199 255
+      WIDTH 2.000
+    END
+    STYLE
+      COLOR 0 0 0
+      WIDTH 0.500
+    END
+  END
+  CLASS
+    NAME "Zweckbestimmung definiert"
+    EXPRESSION (('[zweckbestimmung]' ne '' or '[allgemein]' ne ''))
+    METADATA
+      "qml_geometrie" "L"
+      "qml_felder" "allgemein,zweckbestimmung"
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      COLOR 117 199 255
+      WIDTH 2.000
+    END
+    STYLE
+      COLOR 0 0 0
+      WIDTH 0.500
+    END
+  END
+  CLASS
+    NAME "alle"
+    METADATA
+      "qml_geometrie" "P"
+      "qml_felder" ""
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
       SYMBOL "xplan_circle"
-      COLOR 90 90 90
-      SIZE 0.150
-    END
-  END
-  CLASS
-    NAME "Zweckbestimmung definiert"
-    EXPRESSION (('[zweckbestimmung]' ne '' or '[allgemein]' ne ''))
-    METADATA
-      "qml_geometrie" "L"
-      "qml_felder" "allgemein,zweckbestimmung"
-      "qml_sizeunits" "METERS"
-    END
-    STYLE
       COLOR 117 199 255
-      WIDTH 2.000
-    END
-    STYLE
-      COLOR 0 0 0
-      WIDTH 0.500
-    END
-  END
-  CLASS
-    NAME "Zweckbestimmung definiert"
-    EXPRESSION (('[zweckbestimmung]' ne '' or '[allgemein]' ne ''))
-    METADATA
-      "qml_geometrie" "L"
-      "qml_felder" "allgemein,zweckbestimmung"
-      "qml_sizeunits" "METERS"
-    END
-    STYLE
-      COLOR 117 199 255
-      WIDTH 2.000
-    END
-    STYLE
-      COLOR 0 0 0
-      WIDTH 0.500
+      OUTLINECOLOR 255 255 255
+      SIZE 20.000
     END
   END

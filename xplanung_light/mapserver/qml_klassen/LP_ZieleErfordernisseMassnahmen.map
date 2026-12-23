@@ -5,16 +5,12 @@
 # Stil "mapfile" ueblich; die Lizenz des Vorlagenwerks pflegt das Repo.
 
   CLASS
-    NAME "Ziel"
-    EXPRESSION (([zieleErfordernisseMassnahmen] = 1000))
+    NAME "Maßnahme"
+    EXPRESSION (([zieleErfordernisseMassnahmen] = 3000))
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "zieleErfordernisseMassnahmen"
       "qml_sizeunits" "INCHES"
-    END
-    STYLE
-      OUTLINECOLOR 255 0 0
-      WIDTH 0.004
     END
     STYLE
       OUTLINECOLOR 228 26 28
@@ -30,8 +26,17 @@
       "qml_sizeunits" "INCHES"
     END
     STYLE
-      OUTLINECOLOR 255 0 0
-      WIDTH 0.004
+      OUTLINECOLOR 228 26 28
+      WIDTH 0.014
+    END
+  END
+  CLASS
+    NAME "Ziel"
+    EXPRESSION (([zieleErfordernisseMassnahmen] = 1000))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "zieleErfordernisseMassnahmen"
+      "qml_sizeunits" "INCHES"
     END
     STYLE
       OUTLINECOLOR 228 26 28
@@ -44,14 +49,45 @@
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "zieleErfordernisseMassnahmen"
-      "qml_sizeunits" "INCHES"
+      "qml_sizeunits" "FALSE"
     END
     STYLE
-      OUTLINECOLOR 255 0 0
-      WIDTH 0.004
+      COLOR 255 0 0
+      SYMBOL "qml_schraffur"
+      SIZE 14.173
+      WIDTH 0.283
+      ANGLE -45
+    END
+  END
+  CLASS
+    NAME "Erfordernis"
+    EXPRESSION (([zieleErfordernisseMassnahmen] = 2000))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "zieleErfordernisseMassnahmen"
+      "qml_sizeunits" "FALSE"
     END
     STYLE
-      OUTLINECOLOR 228 26 28
-      WIDTH 0.014
+      COLOR 255 0 0
+      SYMBOL "qml_schraffur"
+      SIZE 14.173
+      WIDTH 0.283
+      ANGLE 90
+    END
+  END
+  CLASS
+    NAME "Ziel"
+    EXPRESSION (([zieleErfordernisseMassnahmen] = 1000))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "zieleErfordernisseMassnahmen"
+      "qml_sizeunits" "FALSE"
+    END
+    STYLE
+      COLOR 255 0 0
+      SYMBOL "qml_schraffur"
+      SIZE 14.173
+      WIDTH 0.283
+      ANGLE 45
     END
   END
