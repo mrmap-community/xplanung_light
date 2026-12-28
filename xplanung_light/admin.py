@@ -57,14 +57,24 @@ class LoginSperreAdmin(admin.ModelAdmin):
     ist. Ausnahmefaelle (auch Administratoren werden gesperrt) fangen
     ausserdem die zeitliche Grenze und das Kommando
     `login_sperre_zuruecksetzen` ab."""
-    list_display = ("user", "fehlversuche", "letzte_fehlung",
+    list_display = ("user", "email", "fehlversuche", "letzte_fehlung",
                     "gesperrt_seit", "ist_gesperrt")
     list_filter = ("gesperrt_seit",)
-    search_fields = ("user__username",)
+    search_fields = ("user__username", "user__email")
     ordering = ("-letzte_fehlung",)
     readonly_fields = ("user", "fehlversuche", "letzte_fehlung",
                        "gesperrt_seit")
     actions = ["aufheben"]
+    # Leere Liste blendet bei Django den Aktions-Auswahlkasten aus — ohne
+    # Hinweis hielte man das Fehlen der Ruecksetzung fuer einen Fehler
+    # (im Testsystem so aufgetreten).
+    change_list_template = "admin/xplanung_light/loginsperre/change_list.html"
+
+    @admin.display(description="E-Mail", ordering="user__email")
+    def email(self, obj):
+        """Die E-Mail fuehrt der Nutzer, nicht die Sperre — bestellbar und
+        durchsuchbar ueber den Nutzer."""
+        return obj.user.email
 
     @admin.display(boolean=True, description="gesperrt")
     def ist_gesperrt(self, obj):

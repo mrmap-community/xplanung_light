@@ -1,0 +1,20 @@
+{% extends "admin/change_list.html" %}
+{% comment %}
+Leere Anmeldesperren-Liste: Django blendet bei leerem Ergebnis den
+Aktions-Auswahlkasten aus — wer dann die Ruecksetzung sucht, findet sie
+nicht (im Testsystem so aufgetreten). Dieser Hinweis erklaert die Leere
+und nennt den Ausweg ueber die Shell.
+{% endcomment %}
+
+{% block content %}
+{% if cl.result_count == 0 %}
+  <p class="help">
+    Keine Anmeldesperren vorhanden — derzeit ist kein Konto gesperrt.
+    Der Aktions-Auswahlkasten zum Aufheben
+    erscheint erst, wenn mindestens eine Sperre in dieser Liste steht;
+    ohne Admin-Zugang hilft ausserdem
+    <code>python manage.py login_sperre_zuruecksetzen &lt;nutzername&gt;</code>.
+  </p>
+{% endif %}
+{{ block.super }}
+{% endblock %}

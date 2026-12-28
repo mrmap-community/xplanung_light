@@ -55,8 +55,18 @@ class AnmeldeSperreTests(TestCase):
 
     def setUp(self):
         self.user = User.objects.create_user(username="sperruser",
-                                             password=PASSWORT)
+                                             password=PASSWORT,
+                                             email="sperruser@example.org")
+        self.verwalter = User.objects.create_superuser(
+            username="verwalter", password=PASSWORT,
+            email="verwalter@example.org")
         self.url = reverse("login")
+
+    def _admin_client(self):
+        from django.test import Client
+        client = Client()
+        client.force_login(self.verwalter)
+        return client
 
     def _anmelden(self, username="sperruser", passwort=FALSCH):
         return self.client.post(self.url, {"username": username,
@@ -219,3 +229,43 @@ class AnmeldeSperreTests(TestCase):
         self.assertIsNone(sperre.gesperrt_seit)
         with self.assertRaises(CommandError):
             call_command("login_sperre_zuruecksetzen", "gibtsnicht")
+
+    def test_admin_liste_zeigt_email_und_sucht_danach(self):
+        """Was wird geprüft: Die E-Mail-Spalte der Anmeldesperren-Liste und
+        die Suche danach. Warum: Meldungen („komme nicht mehr rein“)
+        erreichen die Verwaltung mit E-Mail-Adressen, nicht mit
+        Nutzernamen — ohne Spalte und Suche ware der Umweg ueber die
+        Nutzerliste noetig. Erwartung: die Adresse steht in der Liste,
+        und der Suchlauf q= trifft genau das eine Konto."""
+        LoginSperre.buche_fehlschlag(self.user)
+        anderer = User.objects.create_user(username="anderer",
+                                           password=PASSWORT,
+                                           email="anderer@example.org")
+        LoginSperre.buche_fehlschlag(anderer)
+        client = self._admin_client()
+        url = reverse("admin:xplanung_light_loginsperre_changelist")
+        self.assertContains(client.get(url), "sperruser@example.org")
+        gefiltert = client.get(url, {"q": "sperruser@example.org"})
+        self.assertContains(gefiltert, "sperruser")
+        self.assertNotContains(gefiltert, ">anderer<",
+                               status_code=200,
+                               msg_prefix="die Suche darf das andere Konto "
+                                          "nicht zeigen")
+
+    def test_leere_liste_weist_auf_aktion_und_kommando_hin(self):
+        """Was wird geprüft: Der Hinweistext der leeren Anmeldesperren-
+        Liste. Warum: Bei leerem Ergebnis blendet Django den Aktions-
+        Auswahlkasten aus — ohne Hinweis haelt man die fehlende
+        Ruecksetzung fuer einen Fehler (im Testsystem so aufgetreten).
+        Erwartung: bei null Sperren erklaert der Hinweis die Leere und
+        nennt das Kommando; sobald eine Sperre existiert, verschwindet
+        der Hinweis wieder."""
+        client = self._admin_client()
+        url = reverse("admin:xplanung_light_loginsperre_changelist")
+        antwort = client.get(url)
+        self.assertEqual(antwort.status_code, 200)
+        self.assertContains(antwort, "Keine Anmeldesperren vorhanden")
+        self.assertContains(antwort, "login_sperre_zuruecksetzen")
+        LoginSperre.buche_fehlschlag(self.user)
+        self.assertNotContains(client.get(url),
+                               "Keine Anmeldesperren vorhanden")
