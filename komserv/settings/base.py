@@ -291,6 +291,15 @@ XPLANUNG_LIGHT_CONFIG = {
     },
     'version': '0.0.1',
     'metadata_keywords': ['bebauungsplan', 'kommunal', ],
+    # Zahl fehlgeschlagener Anmeldeversuche, ab der ein Konto gesperrt wird
+    # (Modell LoginSperre; Auslese mit Default, damit Bestandskonfigurationen
+    # ohne diese Schluessel laufen). Administratoren sind nicht ausgenommen.
+    'max_fehlversuche': 4,
+    # Minuten, die eine Anmeldesperre waehrt; danach faellt sie von selbst ab
+    # und der Zaehler beginnt wieder bei null. None = Sperre gilt bis zum
+    # Zuruecksetzen durch die Verwaltung (Admin-Aktion oder Kommando
+    # login_sperre_zuruecksetzen).
+    'sperre_dauer_minuten': 60,
     'mapfile_cache_duration_seconds': 20,
     "mapfile_force_online_resource_https": False,
     # Zeichenvorschriften, die der vollvektorielle Plan-OWS unter

@@ -21,7 +21,7 @@ from django.utils import timezone
 from django import forms
 from django.contrib.auth.forms import UserCreationForm, AuthenticationForm
 from django.contrib.auth.models import User
-from xplanung_light.models import BPlan, BPlanSpezExterneReferenz, BPlanBeteiligung, AdministrativeOrganization, Uvp, FPlanUvp
+from xplanung_light.models import BPlan, BPlanSpezExterneReferenz, BPlanBeteiligung, AdministrativeOrganization, Uvp, FPlanUvp, LoginSperre
 from xplanung_light.models import FPlan, FPlanSpezExterneReferenz, FPlanBeteiligung, FPlanBeteiligungBeitrag, FPlanBeteiligungBeitragAnhang
 from xplanung_light.helper.plan_kennung import nummer_konflikte, konflikt_meldung
 from xplanung_light.models import ContactOrganization, ToebUnit, AdminOrgaUser, RequestForRole
@@ -494,17 +494,42 @@ class AktivierungsAuthenticationForm(AuthenticationForm):
     Login-Formular. Das Standardverhalten meldet bei einem inaktiven Konto nur "Benutzername oder
     Passwort falsch". Wenn Nutzername und Passwort stimmen, das Konto aber noch nicht über die
     Aktivierungsmail bestätigt wurde, sagen wir das ausdrücklich.
+
+    Dazu kommt die Anmeldesperre (Modell ``LoginSperre``): jeder wirkliche
+    Passwort-Fehler erhöht den Zähler des Kontos, ab der in
+    ``XPLANUNG_LIGHT_CONFIG['max_fehlversuche']`` gesetzten Grenze (Default
+    4) ist das Konto für ``sperre_dauer_minuten`` Minuten (Default 60)
+    gesperrt. Ein erfolgreiches Login setzt den Zähler zurück. Zwei
+    Feinheiten, beide gegen die Leckage- und die Umgehungsseite:
+    Auf ein gesperrtes Konto wird die Anmeldung gar nicht erst versucht —
+    sonst verriete die Unterscheidung „richtiges Passwort, aber gesperrt“
+    gegen über „falsch“, dass das Passwort stimmt —, und unbekannte
+    Nutzernamen zählen nicht, damit die Sperrtabelle nicht vollgeschrieben
+    werden kann. DerLookup ist case-insensitiv wie der des
+    Aktivierungsfalls; sonst wäre „Hans“ ein Umweg um die Sperre von „hans“.
     """
 
     def clean(self):
+        username = self.cleaned_data.get("username")
+        password = self.cleaned_data.get("password")
+        user = User.objects.filter(
+            **{f"{User.USERNAME_FIELD}__iexact": username}).first() if username else None
+        sperre = getattr(user, "login_sperre", None) if user is not None else None
+        if sperre is not None and sperre.ist_gesperrt:
+            raise forms.ValidationError(
+                "Ihr Konto wurde nach %d fehlgeschlagenen Anmeldeversuchen "
+                "gesperrt. Bitte versuchen Sie es später erneut oder wenden "
+                "Sie sich an die Verwaltung." % LoginSperre.grenzwert(),
+                code="gesperrt",
+            )
         try:
-            return super().clean()
+            daten = super().clean()
         except forms.ValidationError:
-            username = self.cleaned_data.get("username")
-            password = self.cleaned_data.get("password")
+            if user is not None and password and not user.check_password(password):
+                # Nur echte Fehlversuche zaehlen — der Fall unten (richtiges
+                # Passwort, aber Konto nicht aktiviert) ist keiner.
+                LoginSperre.buche_fehlschlag(user)
             if username and password:
-                user = User.objects.filter(
-                    **{f"{User.USERNAME_FIELD}__iexact": username}).first()
                 if user is not None and not user.is_active and user.check_password(password):
                     raise forms.ValidationError(
                         "Ihr Konto ist noch nicht aktiviert. Bitte bestätigen Sie Ihre "
@@ -513,6 +538,12 @@ class AktivierungsAuthenticationForm(AuthenticationForm):
                         code="inactive",
                     )
             raise
+        if user is not None:
+            # Vergessene Tippfehler von gestern duerfen nicht zu einer
+            # Sperre von morgen aufsummiert werden.
+            LoginSperre.objects.filter(user=user).update(
+                fehlversuche=0, gesperrt_seit=None)
+        return daten
 
 
 class UsernamePasswordResetForm(PasswordResetForm):
