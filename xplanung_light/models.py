@@ -1,6 +1,7 @@
 from django.db import models
 import datetime
 from django.utils import timezone
+from django.conf import settings
 from django.contrib.auth.models import User
 import uuid
 import os
@@ -171,6 +172,82 @@ class UserProfile(models.Model):
     user = models.OneToOneField(User, on_delete=models.CASCADE)
     phone = models.CharField(max_length=256, blank=True,
                              null=True, verbose_name='Telefonnummer')
+
+
+class LoginSperre(models.Model):
+    """Zaehlt fehlgeschlagene Anmeldeversuche; ab der Grenze ist das Konto gesperrt.
+
+    Die Sperre liegt auf einem eigenen Modell und nicht auf `is_active`:
+    dieses Feld steuert schon den Aktivierungs-Flow (bestaetigte E-Mail),
+    und ein Gesperrter wuerde sonst die Meldung „Bitte E-Mail
+    bestaetigen“ ziehen, obwohl sein Passwort richtig war. Die Grenze
+    kommt aus `XPLANUNG_LIGHT_CONFIG['max_fehlversuche']` (Default 4),
+    die Dauer der Sperre aus `['sperre_dauer_minuten']` (Default 60;
+    None laesst sie bis zum Zuruecksetzen bestehen). Ausgelesen wird beides
+    mit Default, damit Bestandskonfigurationen ohne die Schluessel laufen.
+
+    Administratoren sind nicht ausgenommen — gerade ihre Konten sind das
+    beliebteste Ziel; der Ausweg ist die zeitliche Grenze selbst, dazu
+    die Admin-Aktion und das Kommando `login_sperre_zuruecksetzen`.
+
+    Das Zuruecksetzen fuehrt ueber Felder und nicht ueber Loeschen der
+    Zeile: die letzte Fehlzeit bleibt so fuer die Verwaltung lesbar."""
+    user = models.OneToOneField(User, on_delete=models.CASCADE,
+                                related_name="login_sperre")
+    fehlversuche = models.PositiveIntegerField(
+        default=0, verbose_name='Fehlversuche')
+    letzte_fehlung = models.DateTimeField(
+        null=True, blank=True, verbose_name='Letzte fehlgeschlagene Anmeldung')
+    gesperrt_seit = models.DateTimeField(
+        null=True, blank=True, verbose_name='Gesperrt seit')
+
+    class Meta:
+        verbose_name = 'Anmeldesperre'
+        verbose_name_plural = 'Anmeldesperren'
+
+    def __str__(self):
+        if self.ist_gesperrt:
+            return "%s gesperrt seit %s" % (self.user, self.gesperrt_seit)
+        return "%s: %d Fehlversuch(e)" % (self.user, self.fehlversuche)
+
+    @staticmethod
+    def grenzwert():
+        """Zahl der Fehlversuche, ab der gesperrt wird."""
+        return settings.XPLANUNG_LIGHT_CONFIG.get('max_fehlversuche', 4)
+
+    @staticmethod
+    def dauer():
+        """Zeitraum der Sperre als timedelta, None = bis zum Zuruecksetzen."""
+        minuten = settings.XPLANUNG_LIGHT_CONFIG.get('sperre_dauer_minuten', 60)
+        return datetime.timedelta(minutes=minuten) if minuten is not None else None
+
+    @property
+    def ist_gesperrt(self):
+        if self.gesperrt_seit is None:
+            return False
+        dauer = self.dauer()
+        if dauer is not None and timezone.now() - self.gesperrt_seit >= dauer:
+            return False
+        return True
+
+    @classmethod
+    def buche_fehlschlag(cls, user):
+        """Erhoeht den Zaehler und sperrt ab der Grenze.
+
+        Eine abgelaufene Sperre wird dabei nicht mitgeschleppt: der
+        Zaehler beginnt von vorn, sonst wuerde ein einzelner alter
+        Fehlversuch die naechste Sperre um einen Versuch verfruehen."""
+        sperre, _ = cls.objects.get_or_create(user=user)
+        if sperre.gesperrt_seit is not None and not sperre.ist_gesperrt:
+            sperre.fehlversuche = 0
+            sperre.gesperrt_seit = None
+        sperre.fehlversuche += 1
+        sperre.letzte_fehlung = timezone.now()
+        if sperre.fehlversuche >= cls.grenzwert():
+            sperre.gesperrt_seit = timezone.now()
+        sperre.save(update_fields=["fehlversuche", "letzte_fehlung",
+                                   "gesperrt_seit"])
+        return sperre
 
 # administrative organizations - Klasse
 # class AdministrativeOrganization(GenericMetadata, OrganizationBase):
