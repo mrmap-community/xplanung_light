@@ -20,6 +20,7 @@ import re
 import shutil
 import sqlite3
 import subprocess
+import tempfile
 from xml.etree import ElementTree as ET
 
 from django.conf import settings
@@ -571,9 +572,22 @@ def gpkg_fuer_datei(gml_pfad):
                     os.remove(os.path.join(verzeichnis, alt))
                 except OSError:
                     pass
-        # In eine temporaere Datei und umziehen: zwei Worker, die denselben
-        # Anhang gleichzeitig umwandeln, schreiben sich nicht ins Gelege.
-        temporar = "%s.tmp%d" % (ziel, os.getpid())
+        # In eine temporaere Datei mit eindeutiger Endung und umziehen: zwei
+        # Worker, die denselben Anhang gleichzeitig umwandeln, schreiben sich
+        # nicht ins Gelege. Der Name muss je Bau eindeutig sein — die blasse
+        # Prozesskennung teilten sich alle Threads eines Prozesses
+        # (runserver malt mit ThreadingWSGIServer, Gunicorn-Worker sind zwar
+        # eigene Prozesse, der Dienstfall ist aber gedeckt): zwei gleich-
+        # zeitige ogr2ogr-Laeufe schoben einander die Datei unter dem Leib
+        # weg und beide Anfragen zeichneten 100x langsamer direkt aus dem
+        # GML (gemessen 29.12., Sonde sonde_zwischenablage.py: beide Threads
+        # liefern None). mkstemp leiht nur den Namen — ogr2ogr will die Datei
+        # selbst anlegen.
+        fd, temporar = tempfile.mkstemp(dir=verzeichnis,
+                                        prefix=dateiname + ".",
+                                        suffix=".tmp")
+        os.close(fd)
+        os.remove(temporar)
         try:
             subprocess.run(
                 [ogr2ogr, "-f", "GPKG", temporar, quelle],
