@@ -54,8 +54,8 @@
     STYLE
       COLOR 255 0 0
       SYMBOL "qml_schraffur"
-      SIZE 14.173
-      WIDTH 0.283
+      SIZE 18.898
+      WIDTH 0.378
       ANGLE -45
     END
   END
@@ -70,8 +70,8 @@
     STYLE
       COLOR 255 0 0
       SYMBOL "qml_schraffur"
-      SIZE 14.173
-      WIDTH 0.283
+      SIZE 18.898
+      WIDTH 0.378
       ANGLE 90
     END
   END
@@ -86,8 +86,8 @@
     STYLE
       COLOR 255 0 0
       SYMBOL "qml_schraffur"
-      SIZE 14.173
-      WIDTH 0.283
+      SIZE 18.898
+      WIDTH 0.378
       ANGLE 45
     END
   END

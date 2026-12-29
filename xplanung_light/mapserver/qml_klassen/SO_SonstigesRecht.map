@@ -110,8 +110,8 @@
     STYLE
       COLOR 237 170 15
       SYMBOL "qml_schraffur"
-      SIZE 5.669
-      WIDTH 0.850
+      SIZE 7.559
+      WIDTH 1.134
       ANGLE 135
     END
   END
