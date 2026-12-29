@@ -80,14 +80,14 @@
       "qml_sizeunits" "FALSE"
     END
     STYLE
-      COLOR 35 115 235
+      COLOR "#2373EBB3"
       SYMBOL "qml_schraffur"
       SIZE 5.669
       WIDTH 0.850
       ANGLE 45
     END
     STYLE
-      COLOR 35 115 235
+      COLOR "#2373EBB3"
       SYMBOL "qml_schraffur"
       SIZE 5.669
       WIDTH 0.850

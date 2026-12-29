@@ -12,7 +12,7 @@
       "qml_sizeunits" "INCHES"
     END
     STYLE
-      COLOR 114 155 111
+      COLOR "#729B6F5B"
       OUTLINECOLOR 35 35 35
       WIDTH 0.010
     END

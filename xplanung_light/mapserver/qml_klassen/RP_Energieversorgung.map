@@ -28,7 +28,7 @@
       "qml_sizeunits" "INCHES"
     END
     STYLE
-      COLOR 255 225 94
+      COLOR "#FFE15E80"
       OUTLINECOLOR 0 0 0
       WIDTH 0.018
     END
@@ -42,7 +42,7 @@
       "qml_sizeunits" "INCHES"
     END
     STYLE
-      COLOR 255 225 94
+      COLOR "#FFE15E80"
       OUTLINECOLOR 0 0 0
       WIDTH 0.018
     END
@@ -56,7 +56,7 @@
       "qml_sizeunits" "INCHES"
     END
     STYLE
-      COLOR 255 225 94
+      COLOR "#FFE15E80"
       OUTLINECOLOR 0 0 0
       WIDTH 0.018
     END
@@ -70,7 +70,7 @@
       "qml_sizeunits" "INCHES"
     END
     STYLE
-      COLOR 255 225 94
+      COLOR "#FFE15E80"
       OUTLINECOLOR 0 0 0
       WIDTH 0.018
     END
@@ -84,7 +84,7 @@
       "qml_sizeunits" "INCHES"
     END
     STYLE
-      COLOR 255 225 94
+      COLOR "#FFE15E80"
       OUTLINECOLOR 0 0 0
       WIDTH 0.018
     END
@@ -98,7 +98,7 @@
       "qml_sizeunits" "INCHES"
     END
     STYLE
-      COLOR 255 225 94
+      COLOR "#FFE15E80"
       OUTLINECOLOR 0 0 0
       WIDTH 0.018
     END
@@ -112,7 +112,7 @@
       "qml_sizeunits" "INCHES"
     END
     STYLE
-      COLOR 255 225 94
+      COLOR "#FFE15E80"
       OUTLINECOLOR 0 0 0
       WIDTH 0.018
     END
@@ -126,7 +126,7 @@
       "qml_sizeunits" "INCHES"
     END
     STYLE
-      COLOR 255 225 94
+      COLOR "#FFE15E80"
       OUTLINECOLOR 0 0 0
       WIDTH 0.018
     END
@@ -140,7 +140,7 @@
       "qml_sizeunits" "INCHES"
     END
     STYLE
-      COLOR 255 225 94
+      COLOR "#FFE15E80"
       OUTLINECOLOR 0 0 0
       WIDTH 0.018
     END
@@ -154,7 +154,7 @@
       "qml_sizeunits" "INCHES"
     END
     STYLE
-      COLOR 255 225 94
+      COLOR "#FFE15E80"
       OUTLINECOLOR 0 0 0
       WIDTH 0.018
     END
@@ -168,7 +168,7 @@
       "qml_sizeunits" "INCHES"
     END
     STYLE
-      COLOR 255 225 94
+      COLOR "#FFE15E80"
       OUTLINECOLOR 0 0 0
       WIDTH 0.018
     END
@@ -182,7 +182,7 @@
       "qml_sizeunits" "INCHES"
     END
     STYLE
-      COLOR 255 225 94
+      COLOR "#FFE15E80"
       OUTLINECOLOR 0 0 0
       WIDTH 0.018
     END
@@ -196,7 +196,7 @@
       "qml_sizeunits" "INCHES"
     END
     STYLE
-      COLOR 255 225 94
+      COLOR "#FFE15E80"
       OUTLINECOLOR 0 0 0
       WIDTH 0.018
     END

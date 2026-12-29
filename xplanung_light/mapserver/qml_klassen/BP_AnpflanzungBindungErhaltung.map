@@ -43,7 +43,7 @@
       "qml_sizeunits" "INCHES"
     END
     STYLE
-      COLOR 77 174 56
+      COLOR "#4DAE38A5"
     END
     STYLE
       OUTLINECOLOR 77 174 56
@@ -59,7 +59,7 @@
       "qml_sizeunits" "INCHES"
     END
     STYLE
-      COLOR 77 174 56
+      COLOR "#4DAE38A5"
     END
     STYLE
       OUTLINECOLOR 77 174 56
@@ -75,7 +75,7 @@
       "qml_sizeunits" "INCHES"
     END
     STYLE
-      COLOR 77 174 56
+      COLOR "#4DAE38A5"
     END
     STYLE
       OUTLINECOLOR 77 174 56
@@ -90,7 +90,7 @@
       "qml_sizeunits" "INCHES"
     END
     STYLE
-      COLOR 77 174 56
+      COLOR "#4DAE38A5"
     END
     STYLE
       OUTLINECOLOR 77 174 56
@@ -309,7 +309,7 @@
     END
     STYLE
       SYMBOL "xplan_circle"
-      COLOR 77 174 56
+      COLOR "#4DAE3880"
       OUTLINECOLOR 35 35 35
       SIZE 5.000
     END
@@ -330,7 +330,7 @@
     END
     STYLE
       SYMBOL "xplan_circle"
-      COLOR 77 174 56
+      COLOR "#4DAE3880"
       OUTLINECOLOR 255 255 255
       SIZE 5.000
     END
@@ -351,7 +351,7 @@
     END
     STYLE
       SYMBOL "xplan_circle"
-      COLOR 77 174 56
+      COLOR "#4DAE3880"
       OUTLINECOLOR 35 35 35
       SIZE 5.000
     END

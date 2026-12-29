@@ -39,6 +39,15 @@ deckend weiß). Ein Schwarz-Rückfall ohne ``COLOR`` tritt **nicht** ein — den
 gibt es nur bei ausdrücklichem ``COLOR 0 0 0``. ``OPACITY 0`` wäre der falsche
 Weg: es trifft den ganzen STYLE und lässt auch den Rand verschwinden.
 
+Halbtransparente Füllungen (10 von 149 Flächen-Vorlagen, z. B. SO_Wasserrecht
+``0,123,206,153``) erreichen MapServer als Hexform ``COLOR "#007BCE99"``: die
+vierte Ganzzahl (``COLOR 0 123 206 153``) lehnt der Parser ab (gemessen
+``loadStyle(): Unknown identifier ... near (153)``), die Hexform mischt dagegen
+über den Untergrund (gemessen ``"#0000FF80"`` über Gelb → (126,126,127);
+HATCH-Linien ebenso → (253,126,0)). Bei ``OUTLINECOLOR`` **ignoriert** der
+Renderer den Alphakanal (gemessen deckend (255,0,0) über Gelb) — Ränder
+bleiben deshalb dreiteilig.
+
 Was übersetzt wird — und was nicht
 ----------------------------------
 Grundregel: ein Ausdruck, den MapServer 8.4 nicht parst, entlässt die **ganze**
@@ -422,7 +431,11 @@ def _option(ebene, name):
 
 
 def _qgis_farbe(wert):
-    """'0,0,0,255,rgb:0,0,0,1' -> (0,0,0); None bei voller Transparenz."""
+    """'0,0,0,255,rgb:0,0,0,1' -> (0,0,0); None bei voller Transparenz.
+
+    Eine halbtransparente Farbe (0 < Alpha < 255) kommt als Vierergruppe
+    ``(r, g, b, a)`` zurueck — ``_farbe_text`` macht daraus die einzige Form,
+    die MapServer 8.4 dafuer annimmt (gemessen, siehe Modul-Kopf)."""
     if not wert:
         return None
     teile = wert.split(",")
@@ -432,7 +445,25 @@ def _qgis_farbe(wert):
         deckkraft = int(float(teile[3])) if len(teile) > 3 else 255
     except (ValueError, IndexError):
         return None
-    return None if deckkraft == 0 else (rot, gruen, blau)
+    if deckkraft == 0:
+        return None
+    if deckkraft < 255:
+        return (rot, gruen, blau, deckkraft)
+    return (rot, gruen, blau)
+
+
+def _farbe_text(farbe):
+    """Die COLOR-Zeile einer (moeglichst halbtransparenten) Farbe.
+
+    MapServer 8.4 lehnt die vierte Ganzzahl bei ``COLOR`` als Parserfehler ab
+    (gemessen: ``loadStyle(): Unknown identifier ... near (128)``); die
+    Hexform mit Alpha-AEndung dagegen mischt die Farbe ueber den Untergrund
+    (gemessen: ``COLOR "#0000FF80"`` ueber Gelb ergibt (126,126,127) statt
+    deckend Blau — dasselbe gilt fuer HATCH-Symbole, gemessen (253,126,0)
+    statt deckend Rot). Deckende Farben bleiben bei der vertrauten Dreiergruppe."""
+    if len(farbe) == 4:
+        return '"#%02X%02X%02X%02X"' % farbe
+    return " ".join(str(x) for x in farbe)
 
 
 def _durchsichtig(ebene, name):
@@ -604,7 +635,7 @@ def symbol_uebersetzen(symbol, geometrie, svg_sammlung, bericht):
                             and unter.get("class") == "SimpleLine"):
                         breite = _zahl(unter, "line_width", 0.26) or 0.26
                         break
-                zeilen = ["      COLOR %s" % " ".join(str(x) for x in farbe),
+                zeilen = ["      COLOR %s" % _farbe_text(farbe),
                           '      SYMBOL "%s"' % SCHRAFFUR_SYMBOL,
                           "      SIZE %.3f" % (abstand * PIXEL_AUF_MM),
                           "      WIDTH %.3f" % (breite * PIXEL_AUF_MM),
@@ -639,9 +670,14 @@ def symbol_uebersetzen(symbol, geometrie, svg_sammlung, bericht):
                 continue
             zeilen = []
             if fuelle is not None:
-                zeilen.append("      COLOR %s" % " ".join(str(x) for x in fuelle))
+                zeilen.append("      COLOR %s" % _farbe_text(fuelle))
             if rand:
-                zeilen.append("      OUTLINECOLOR %s" % " ".join(str(x) for x in rand))
+                # Die Randfarbe ertraegt keinen Alphakanal: gemessen ignoriert
+                # der Renderer die Hex-Alpha-Form bei OUTLINECOLOR und malt
+                # deckend (Rand ueber Gelb: (255,0,0) statt gemischt) — die
+                # drei Komponenten sind ehrlicher als ein wirkungsloses a.
+                zeilen.append("      OUTLINECOLOR %s"
+                              % " ".join(str(x) for x in rand[:3]))
                 breite = _zahl(ebene, "outline_width", 0)
                 if breite:
                     zeilen.append("      WIDTH %s" % _groesse(breite, einheit))
@@ -670,9 +706,10 @@ def symbol_uebersetzen(symbol, geometrie, svg_sammlung, bericht):
                 # COLOR 255 255 255 1326 px deckend uebermalt und damit alles
                 # Darunterliegende loescht. Kein Schwarz-Rueckfall: den gibt es
                 # nur bei ausdruecklichem COLOR 0 0 0 (1711 px schwarz).
-                zeilen.append("      OUTLINECOLOR %s" % " ".join(str(x) for x in farbe))
+                zeilen.append("      OUTLINECOLOR %s"
+                              % " ".join(str(x) for x in farbe[:3]))
             else:
-                zeilen.append("      COLOR %s" % " ".join(str(x) for x in farbe))
+                zeilen.append("      COLOR %s" % _farbe_text(farbe))
             if breite:
                 zeilen.append("      WIDTH %s" % _groesse(breite, einheit))
             muster = _option(ebene, "customdash") if stil != "solid" else None
@@ -709,10 +746,11 @@ def symbol_uebersetzen(symbol, geometrie, svg_sammlung, bericht):
             farbe = _qgis_farbe(_option(ebene, "color")) or notfall_farbe
             zeilen = ["      SYMBOL \"%s\"" % symbol_name]
             if farbe:
-                zeilen.append("      COLOR %s" % " ".join(str(x) for x in farbe))
+                zeilen.append("      COLOR %s" % _farbe_text(farbe))
             rand = _qgis_farbe(_option(ebene, "outline_color"))
             if rand:
-                zeilen.append("      OUTLINECOLOR %s" % " ".join(str(x) for x in rand))
+                zeilen.append("      OUTLINECOLOR %s"
+                              % " ".join(str(x) for x in rand[:3]))
             groesse = _zahl(ebene, "size", 0)
             if groesse:
                 zeilen.append("      SIZE %s" % _groesse(groesse, einheit))
