@@ -2999,6 +2999,58 @@ class QmlErzeugerTests(SimpleTestCase):
                         "SYMBOLSET fehlt im Ausgabeverzeichnis — sie liegt "
                         "wieder hart im Verzeichnis des Konverters")
 
+    def test_halbtransparente_fuellung_kommt_als_hex_alpha(self):
+        """Was wird geprüft: Eine SimpleFill mit halbtransparenter Füllung
+        (0,123,206,153 — die Farbe von SO_Wasserrecht, 10 von 149
+        Flächen-Vorlagen des Katalogs tragen Alpha). Warum: der Konverter
+        warf den Alphakanal weg und malte deckend — im Wuppertaler FPlan
+        liegen damit 283 Wasserrecht-Flächen als undurchsichtiges Blau über
+        allem, was QGIS durchscheinen lässt. MapServer 8.4 lehnt die vierte
+        Ganzzahl bei COLOR als Parserfehler ab (gemessen: loadStyle():
+        Unknown identifier ... near (153)); die Hexform mit Alpha-Endung
+        mischt dagegen über den Untergrund (gemessen "#0000FF80" über Gelb
+        → (126,126,127), HATCH-Linien ebenso → (253,126,0)).
+        Erwartung: COLOR "#007BCE99" in der CLASS, kein dreiteiliges
+        COLOR 0 123 206."""
+        text = self.erzeuge("BP_SondenFlaeche_Flaeche.qml", "fill", [
+            self.ebene("SimpleFill", **{"color": "0,123,206,153",
+                                        "outline_color": "35,35,35,255",
+                                        "outline_style": "solid",
+                                        "outline_width": "0.26"})])
+        self.assertIn('COLOR "#007BCE99"', text)
+        self.assertNotIn("COLOR 0 123 206\n", text,
+                         "die deckende Dreiergruppe darf nicht stehen — sie "
+                         "verdeckt, was die Vorlage durchscheinen lässt")
+
+    def test_halbtransparenter_rand_bleibt_dreiteilig(self):
+        """Was wird geprüft: Eine SimpleFill mit halbtransparentem Rand
+        (outline_color 35,35,35,128). Warum: gemessen ignoriert der Renderer
+        bei OUTLINECOLOR den Alphakanal und malt deckend (Rand über Gelb:
+        (255,0,0) statt gemischt) — ein Alpha in der Datei wäre eine
+        Wirkung, die der Dienst nicht zeigt. Erwartung: OUTLINECOLOR mit
+        drei Komponenten, kein Hex-Wert, kein viertes Zahlchen."""
+        text = self.erzeuge("BP_SondenFlaeche_Flaeche.qml", "fill", [
+            self.ebene("SimpleFill", **{"color": "255,255,255,255",
+                                        "outline_color": "35,35,35,128",
+                                        "outline_style": "solid",
+                                        "outline_width": "0.26"})])
+        self.assertIn("OUTLINECOLOR 35 35 35\n", text)
+        self.assertNotIn("OUTLINECOLOR \"#", text)
+        self.assertNotIn("OUTLINECOLOR 35 35 35 128", text)
+
+    def test_halbtransparente_linie_erhalt_hex_alpha(self):
+        """Was wird geprüft: eine SimpleLine-Liniengeometrie mit Alpha in
+        line_color (SO_Schienenverkehrsrecht führt 199,199,199,102). Warum:
+        Linien teilen sich denselben COLOR-Ausgabepunkt wie Flächen; die
+        Messung zur Hexform gilt auch hier. Erwartung: COLOR "#C7C7C766",
+        kein deckendes COLOR 199 199 199."""
+        text = self.erzeuge("BP_SondenFlaeche_Linie.qml", "line", [
+            self.ebene("SimpleLine", **{"line_color": "199,199,199,102",
+                                        "line_width": "0.26",
+                                        "line_style": "solid"})])
+        self.assertIn('COLOR "#C7C7C766"', text)
+        self.assertNotIn("COLOR 199 199 199\n", text)
+
 
 class QmlsldStilTests(TestCase):
     """Der Plan-OWS im vierten Stil: /bplan/<pk>/ows/qmlsld/.

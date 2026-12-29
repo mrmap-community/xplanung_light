@@ -13,7 +13,7 @@
     END
     STYLE
       SYMBOL "xplan_square"
-      COLOR 216 216 216
+      COLOR "#D8D8D867"
       OUTLINECOLOR 35 35 35
       SIZE 0.787
     END

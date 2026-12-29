@@ -12,11 +12,11 @@
       "qml_sizeunits" "METERS"
     END
     STYLE
-      COLOR 77 174 56
+      COLOR "#4DAE38CC"
       WIDTH 0.500
     END
     STYLE
-      COLOR 77 174 56
+      COLOR "#4DAE38CC"
       WIDTH 0.250
     END
   END

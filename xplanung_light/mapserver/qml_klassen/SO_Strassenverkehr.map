@@ -899,7 +899,7 @@
     END
     STYLE
       SYMBOL "xplan_circle"
-      COLOR 255 217 47
+      COLOR "#FFD92F83"
       OUTLINECOLOR 255 255 255
       SIZE 20.000
     END

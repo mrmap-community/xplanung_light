@@ -12,7 +12,7 @@
       "qml_sizeunits" "INCHES"
     END
     STYLE
-      COLOR 0 0 0
+      COLOR "#0000004D"
       WIDTH 0.020
     END
   END

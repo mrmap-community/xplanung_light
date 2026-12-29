@@ -12,7 +12,7 @@
       "qml_sizeunits" "METERS"
     END
     STYLE
-      COLOR 190 178 151
+      COLOR "#BEB29745"
       OUTLINECOLOR 190 178 151
       WIDTH 4.000
     END
