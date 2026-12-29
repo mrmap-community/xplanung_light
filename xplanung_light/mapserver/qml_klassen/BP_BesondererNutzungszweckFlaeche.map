@@ -6,22 +6,53 @@
 
   CLASS
     NAME "alle"
+    EXPRESSION ('[flaechenschluss]' eq 'true')
     METADATA
       "qml_geometrie" "S"
-      "qml_felder" ""
+      "qml_felder" "flaechenschluss"
       "qml_sizeunits" "INCHES"
     END
     STYLE
+      OUTLINECOLOR 35 35 35
+      WIDTH 0.010
+    END
+    STYLE
       COLOR 97 97 97
+    END
+  END
+  CLASS
+    NAME "alle"
+    EXPRESSION NOT (('[flaechenschluss]' eq 'true'))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "flaechenschluss"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
       OUTLINECOLOR 35 35 35
       WIDTH 0.010
     END
   END
   CLASS
     NAME "alle"
+    EXPRESSION ('[flaechenschluss]' eq 'true')
     METADATA
       "qml_geometrie" "S"
-      "qml_felder" ""
+      "qml_felder" "flaechenschluss"
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      OUTLINECOLOR 97 97 97
+      WIDTH 0.300
+      PATTERN 5.000 2.000 END
+    END
+  END
+  CLASS
+    NAME "alle"
+    EXPRESSION NOT (('[flaechenschluss]' eq 'true'))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "flaechenschluss"
       "qml_sizeunits" "METERS"
     END
     STYLE

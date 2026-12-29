@@ -36,10 +36,39 @@
   END
   CLASS
     NAME "davon Anpflanzung Bindung Erhaltung"
-    EXPRESSION (('[massnahme]' eq '3000'))
+    EXPRESSION ((('[massnahme]' eq '3000'))) AND ('[flaechenschluss]' eq 'true')
     METADATA
       "qml_geometrie" "S"
-      "qml_felder" "massnahme"
+      "qml_felder" "massnahme,flaechenschluss"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      COLOR "#4DAE38A5"
+    END
+    STYLE
+      OUTLINECOLOR 77 174 56
+      WIDTH 0.016
+    END
+  END
+  CLASS
+    NAME "davon Anpflanzung Bindung Erhaltung"
+    EXPRESSION ((('[massnahme]' eq '3000'))) AND NOT (('[flaechenschluss]' eq 'true'))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "massnahme,flaechenschluss"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      OUTLINECOLOR 77 174 56
+      WIDTH 0.016
+    END
+  END
+  CLASS
+    NAME "davon Anpflanzung"
+    EXPRESSION ((('[massnahme]' eq '2000'))) AND ('[flaechenschluss]' eq 'true')
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "massnahme,flaechenschluss"
       "qml_sizeunits" "INCHES"
     END
     STYLE
@@ -52,10 +81,23 @@
   END
   CLASS
     NAME "davon Anpflanzung"
-    EXPRESSION (('[massnahme]' eq '2000'))
+    EXPRESSION ((('[massnahme]' eq '2000'))) AND NOT (('[flaechenschluss]' eq 'true'))
     METADATA
       "qml_geometrie" "S"
-      "qml_felder" "massnahme"
+      "qml_felder" "massnahme,flaechenschluss"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      OUTLINECOLOR 77 174 56
+      WIDTH 0.016
+    END
+  END
+  CLASS
+    NAME "davon Bindung Erhaltung"
+    EXPRESSION ((('[massnahme]' eq '1000'))) AND ('[flaechenschluss]' eq 'true')
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "massnahme,flaechenschluss"
       "qml_sizeunits" "INCHES"
     END
     STYLE
@@ -68,10 +110,23 @@
   END
   CLASS
     NAME "davon Bindung Erhaltung"
-    EXPRESSION (('[massnahme]' eq '1000'))
+    EXPRESSION ((('[massnahme]' eq '1000'))) AND NOT (('[flaechenschluss]' eq 'true'))
     METADATA
       "qml_geometrie" "S"
-      "qml_felder" "massnahme"
+      "qml_felder" "massnahme,flaechenschluss"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      OUTLINECOLOR 77 174 56
+      WIDTH 0.016
+    END
+  END
+  CLASS
+    NAME "alles"
+    EXPRESSION ('[flaechenschluss]' eq 'true')
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "flaechenschluss"
       "qml_sizeunits" "INCHES"
     END
     STYLE
@@ -84,13 +139,11 @@
   END
   CLASS
     NAME "alles"
+    EXPRESSION NOT (('[flaechenschluss]' eq 'true'))
     METADATA
       "qml_geometrie" "S"
-      "qml_felder" ""
+      "qml_felder" "flaechenschluss"
       "qml_sizeunits" "INCHES"
-    END
-    STYLE
-      COLOR "#4DAE38A5"
     END
     STYLE
       OUTLINECOLOR 77 174 56
@@ -168,10 +221,27 @@
   END
   CLASS
     NAME "davon Anpflanzung Bindung Erhaltung"
-    EXPRESSION (('[massnahme]' eq '3000'))
+    EXPRESSION ((('[massnahme]' eq '3000'))) AND ('[flaechenschluss]' eq 'true')
     METADATA
       "qml_geometrie" "S"
-      "qml_felder" "massnahme"
+      "qml_felder" "massnahme,flaechenschluss"
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      SYMBOL "xplan_circle"
+      COLOR 255 255 255
+      OUTLINECOLOR 77 174 56
+      SIZE 0.400
+      GAP 2.500
+      ANGLE AUTO
+    END
+  END
+  CLASS
+    NAME "davon Anpflanzung Bindung Erhaltung"
+    EXPRESSION ((('[massnahme]' eq '3000'))) AND NOT (('[flaechenschluss]' eq 'true'))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "massnahme,flaechenschluss"
       "qml_sizeunits" "METERS"
     END
     STYLE
@@ -185,10 +255,27 @@
   END
   CLASS
     NAME "davon Anpflanzung"
-    EXPRESSION (('[massnahme]' eq '2000'))
+    EXPRESSION ((('[massnahme]' eq '2000'))) AND ('[flaechenschluss]' eq 'true')
     METADATA
       "qml_geometrie" "S"
-      "qml_felder" "massnahme"
+      "qml_felder" "massnahme,flaechenschluss"
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      SYMBOL "xplan_circle"
+      COLOR 255 255 255
+      OUTLINECOLOR 77 174 56
+      SIZE 0.400
+      GAP 2.500
+      ANGLE AUTO
+    END
+  END
+  CLASS
+    NAME "davon Anpflanzung"
+    EXPRESSION ((('[massnahme]' eq '2000'))) AND NOT (('[flaechenschluss]' eq 'true'))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "massnahme,flaechenschluss"
       "qml_sizeunits" "METERS"
     END
     STYLE
@@ -202,10 +289,27 @@
   END
   CLASS
     NAME "davon Bindung Erhaltung"
-    EXPRESSION (('[massnahme]' eq '1000'))
+    EXPRESSION ((('[massnahme]' eq '1000'))) AND ('[flaechenschluss]' eq 'true')
     METADATA
       "qml_geometrie" "S"
-      "qml_felder" "massnahme"
+      "qml_felder" "massnahme,flaechenschluss"
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      SYMBOL "xplan_circle"
+      COLOR 255 255 255
+      OUTLINECOLOR 77 174 56
+      SIZE 0.400
+      GAP 2.500
+      ANGLE AUTO
+    END
+  END
+  CLASS
+    NAME "davon Bindung Erhaltung"
+    EXPRESSION ((('[massnahme]' eq '1000'))) AND NOT (('[flaechenschluss]' eq 'true'))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "massnahme,flaechenschluss"
       "qml_sizeunits" "METERS"
     END
     STYLE
@@ -219,9 +323,27 @@
   END
   CLASS
     NAME "alles"
+    EXPRESSION ('[flaechenschluss]' eq 'true')
     METADATA
       "qml_geometrie" "S"
-      "qml_felder" ""
+      "qml_felder" "flaechenschluss"
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      SYMBOL "xplan_circle"
+      COLOR 255 255 255
+      OUTLINECOLOR 77 174 56
+      SIZE 0.400
+      GAP 2.500
+      ANGLE AUTO
+    END
+  END
+  CLASS
+    NAME "alles"
+    EXPRESSION NOT (('[flaechenschluss]' eq 'true'))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "flaechenschluss"
       "qml_sizeunits" "METERS"
     END
     STYLE

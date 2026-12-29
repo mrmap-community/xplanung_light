@@ -21,15 +21,31 @@
   END
   CLASS
     NAME "alle"
+    EXPRESSION ('[flaechenschluss]' eq 'false')
     METADATA
       "qml_geometrie" "S"
-      "qml_felder" ""
+      "qml_felder" "flaechenschluss"
       "qml_sizeunits" "METERS"
     END
     STYLE
-      COLOR 255 255 26
       OUTLINECOLOR 35 35 35
       WIDTH 0.300
+    END
+  END
+  CLASS
+    NAME "alle"
+    EXPRESSION NOT (('[flaechenschluss]' eq 'false'))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "flaechenschluss"
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      OUTLINECOLOR 35 35 35
+      WIDTH 0.300
+    END
+    STYLE
+      COLOR 255 255 26
     END
   END
   CLASS
@@ -147,5 +163,28 @@
       COLOR 255 255 26
       OUTLINECOLOR 35 35 35
       SIZE 20.000
+    END
+  END
+  CLASS
+    NAME "alle"
+    EXPRESSION ('[flaechenschluss]' eq 'false')
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "flaechenschluss"
+      "qml_sizeunits" "FALSE"
+    END
+    STYLE
+      COLOR 255 255 26
+      SYMBOL "qml_schraffur"
+      SIZE 8.000
+      WIDTH 1.000
+      ANGLE 0
+    END
+    STYLE
+      COLOR 255 255 26
+      SYMBOL "qml_schraffur"
+      SIZE 8.000
+      WIDTH 1.000
+      ANGLE 90
     END
   END

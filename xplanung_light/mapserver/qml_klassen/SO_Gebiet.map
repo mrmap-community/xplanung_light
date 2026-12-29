@@ -26,7 +26,6 @@
       "qml_sizeunits" "INCHES"
     END
     STYLE
-      COLOR 224 51 91
       OUTLINECOLOR 35 35 35
       WIDTH 0.010
     END

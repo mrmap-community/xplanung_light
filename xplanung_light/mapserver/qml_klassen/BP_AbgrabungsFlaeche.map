@@ -6,9 +6,34 @@
 
   CLASS
     NAME "Regel"
+    EXPRESSION ('[flaechenschluss]' eq 'true')
     METADATA
       "qml_geometrie" "S"
-      "qml_felder" ""
+      "qml_felder" "flaechenschluss"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      OUTLINECOLOR 35 35 35
+      WIDTH 0.010
+    END
+    STYLE
+      COLOR 190 183 183
+    END
+    STYLE
+      SYMBOL "xplan_triangle"
+      COLOR 0 0 0
+      OUTLINECOLOR 255 255 255
+      SIZE 0.110
+      GAP 0.118
+      ANGLE AUTO
+    END
+  END
+  CLASS
+    NAME "Regel"
+    EXPRESSION NOT (('[flaechenschluss]' eq 'true'))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "flaechenschluss"
       "qml_sizeunits" "INCHES"
     END
     STYLE

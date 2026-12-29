@@ -20,10 +20,26 @@
   END
   CLASS
     NAME "davon sonst.Wasserwirtschaftsfläche"
-    EXPRESSION ([artDerFestlegung]=9999)
+    EXPRESSION (([artDerFestlegung]=9999)) AND ('[flaechenschluss]' eq 'true')
     METADATA
       "qml_geometrie" "S"
-      "qml_felder" "artDerFestlegung"
+      "qml_felder" "artDerFestlegung,flaechenschluss"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      OUTLINECOLOR 35 115 235
+      WIDTH 0.018
+    END
+    STYLE
+      COLOR "#2381EB99"
+    END
+  END
+  CLASS
+    NAME "davon sonst.Wasserwirtschaftsfläche"
+    EXPRESSION (([artDerFestlegung]=9999)) AND NOT (('[flaechenschluss]' eq 'true'))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "artDerFestlegung,flaechenschluss"
       "qml_sizeunits" "INCHES"
     END
     STYLE
@@ -33,10 +49,26 @@
   END
   CLASS
     NAME "davon Regen-Rückhaltebecken"
-    EXPRESSION ([artDerFestlegung]=1500)
+    EXPRESSION (([artDerFestlegung]=1500)) AND ('[flaechenschluss]' eq 'true')
     METADATA
       "qml_geometrie" "S"
-      "qml_felder" "artDerFestlegung"
+      "qml_felder" "artDerFestlegung,flaechenschluss"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      OUTLINECOLOR 35 115 235
+      WIDTH 0.018
+    END
+    STYLE
+      COLOR "#2381EB99"
+    END
+  END
+  CLASS
+    NAME "davon Regen-Rückhaltebecken"
+    EXPRESSION (([artDerFestlegung]=1500)) AND NOT (('[flaechenschluss]' eq 'true'))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "artDerFestlegung,flaechenschluss"
       "qml_sizeunits" "INCHES"
     END
     STYLE
@@ -46,10 +78,26 @@
   END
   CLASS
     NAME "davon Deich"
-    EXPRESSION ([artDerFestlegung]=1400)
+    EXPRESSION (([artDerFestlegung]=1400)) AND ('[flaechenschluss]' eq 'true')
     METADATA
       "qml_geometrie" "S"
-      "qml_felder" "artDerFestlegung"
+      "qml_felder" "artDerFestlegung,flaechenschluss"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      OUTLINECOLOR 35 115 235
+      WIDTH 0.018
+    END
+    STYLE
+      COLOR "#2381EB99"
+    END
+  END
+  CLASS
+    NAME "davon Deich"
+    EXPRESSION (([artDerFestlegung]=1400)) AND NOT (('[flaechenschluss]' eq 'true'))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "artDerFestlegung,flaechenschluss"
       "qml_sizeunits" "INCHES"
     END
     STYLE
@@ -59,10 +107,26 @@
   END
   CLASS
     NAME "davon Entwässerungsgraben"
-    EXPRESSION ([artDerFestlegung]=1300)
+    EXPRESSION (([artDerFestlegung]=1300)) AND ('[flaechenschluss]' eq 'true')
     METADATA
       "qml_geometrie" "S"
-      "qml_felder" "artDerFestlegung"
+      "qml_felder" "artDerFestlegung,flaechenschluss"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      OUTLINECOLOR 35 115 235
+      WIDTH 0.018
+    END
+    STYLE
+      COLOR "#2381EB99"
+    END
+  END
+  CLASS
+    NAME "davon Entwässerungsgraben"
+    EXPRESSION (([artDerFestlegung]=1300)) AND NOT (('[flaechenschluss]' eq 'true'))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "artDerFestlegung,flaechenschluss"
       "qml_sizeunits" "INCHES"
     END
     STYLE
@@ -72,10 +136,26 @@
   END
   CLASS
     NAME "davon Versickerungsfläche"
-    EXPRESSION ([artDerFestlegung]=1200)
+    EXPRESSION (([artDerFestlegung]=1200)) AND ('[flaechenschluss]' eq 'true')
     METADATA
       "qml_geometrie" "S"
-      "qml_felder" "artDerFestlegung"
+      "qml_felder" "artDerFestlegung,flaechenschluss"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      OUTLINECOLOR 35 115 235
+      WIDTH 0.018
+    END
+    STYLE
+      COLOR "#2381EB99"
+    END
+  END
+  CLASS
+    NAME "davon Versickerungsfläche"
+    EXPRESSION (([artDerFestlegung]=1200)) AND NOT (('[flaechenschluss]' eq 'true'))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "artDerFestlegung,flaechenschluss"
       "qml_sizeunits" "INCHES"
     END
     STYLE
@@ -85,10 +165,26 @@
   END
   CLASS
     NAME "davon Überschwemmungsgefährdetes Gebiet"
-    EXPRESSION ([artDerFestlegung]=1100)
+    EXPRESSION (([artDerFestlegung]=1100)) AND ('[flaechenschluss]' eq 'true')
     METADATA
       "qml_geometrie" "S"
-      "qml_felder" "artDerFestlegung"
+      "qml_felder" "artDerFestlegung,flaechenschluss"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      OUTLINECOLOR 35 115 235
+      WIDTH 0.018
+    END
+    STYLE
+      COLOR "#2381EB99"
+    END
+  END
+  CLASS
+    NAME "davon Überschwemmungsgefährdetes Gebiet"
+    EXPRESSION (([artDerFestlegung]=1100)) AND NOT (('[flaechenschluss]' eq 'true'))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "artDerFestlegung,flaechenschluss"
       "qml_sizeunits" "INCHES"
     END
     STYLE
@@ -98,10 +194,26 @@
   END
   CLASS
     NAME "davon Hochwasser-Rückhaltebecken"
-    EXPRESSION ([artDerFestlegung]=1000)
+    EXPRESSION (([artDerFestlegung]=1000)) AND ('[flaechenschluss]' eq 'true')
     METADATA
       "qml_geometrie" "S"
-      "qml_felder" "artDerFestlegung"
+      "qml_felder" "artDerFestlegung,flaechenschluss"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      OUTLINECOLOR 35 115 235
+      WIDTH 0.018
+    END
+    STYLE
+      COLOR "#2381EB99"
+    END
+  END
+  CLASS
+    NAME "davon Hochwasser-Rückhaltebecken"
+    EXPRESSION (([artDerFestlegung]=1000)) AND NOT (('[flaechenschluss]' eq 'true'))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "artDerFestlegung,flaechenschluss"
       "qml_sizeunits" "INCHES"
     END
     STYLE
@@ -111,9 +223,26 @@
   END
   CLASS
     NAME "alle"
+    EXPRESSION ('[flaechenschluss]' eq 'true')
     METADATA
       "qml_geometrie" "S"
-      "qml_felder" ""
+      "qml_felder" "flaechenschluss"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
+      OUTLINECOLOR 35 115 235
+      WIDTH 0.018
+    END
+    STYLE
+      COLOR "#2381EB99"
+    END
+  END
+  CLASS
+    NAME "alle"
+    EXPRESSION NOT (('[flaechenschluss]' eq 'true'))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "flaechenschluss"
       "qml_sizeunits" "INCHES"
     END
     STYLE
@@ -123,10 +252,33 @@
   END
   CLASS
     NAME "davon sonst.Wasserwirtschaftsfläche"
-    EXPRESSION ([artDerFestlegung]=9999)
+    EXPRESSION (([artDerFestlegung]=9999)) AND ('[flaechenschluss]' eq 'true')
     METADATA
       "qml_geometrie" "S"
-      "qml_felder" "artDerFestlegung"
+      "qml_felder" "artDerFestlegung,flaechenschluss"
+      "qml_sizeunits" "FALSE"
+    END
+    STYLE
+      COLOR "#2381EB99"
+      SYMBOL "qml_schraffur"
+      SIZE 5.669
+      WIDTH 0.850
+      ANGLE 45
+    END
+    STYLE
+      COLOR "#2381EB99"
+      SYMBOL "qml_schraffur"
+      SIZE 5.669
+      WIDTH 0.850
+      ANGLE 135
+    END
+  END
+  CLASS
+    NAME "davon sonst.Wasserwirtschaftsfläche"
+    EXPRESSION (([artDerFestlegung]=9999)) AND NOT (('[flaechenschluss]' eq 'true'))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "artDerFestlegung,flaechenschluss"
       "qml_sizeunits" "FALSE"
     END
     STYLE
@@ -146,10 +298,33 @@
   END
   CLASS
     NAME "davon Regen-Rückhaltebecken"
-    EXPRESSION ([artDerFestlegung]=1500)
+    EXPRESSION (([artDerFestlegung]=1500)) AND ('[flaechenschluss]' eq 'true')
     METADATA
       "qml_geometrie" "S"
-      "qml_felder" "artDerFestlegung"
+      "qml_felder" "artDerFestlegung,flaechenschluss"
+      "qml_sizeunits" "FALSE"
+    END
+    STYLE
+      COLOR "#2381EB99"
+      SYMBOL "qml_schraffur"
+      SIZE 5.669
+      WIDTH 0.850
+      ANGLE 45
+    END
+    STYLE
+      COLOR "#2381EB99"
+      SYMBOL "qml_schraffur"
+      SIZE 5.669
+      WIDTH 0.850
+      ANGLE 135
+    END
+  END
+  CLASS
+    NAME "davon Regen-Rückhaltebecken"
+    EXPRESSION (([artDerFestlegung]=1500)) AND NOT (('[flaechenschluss]' eq 'true'))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "artDerFestlegung,flaechenschluss"
       "qml_sizeunits" "FALSE"
     END
     STYLE
@@ -169,10 +344,33 @@
   END
   CLASS
     NAME "davon Deich"
-    EXPRESSION ([artDerFestlegung]=1400)
+    EXPRESSION (([artDerFestlegung]=1400)) AND ('[flaechenschluss]' eq 'true')
     METADATA
       "qml_geometrie" "S"
-      "qml_felder" "artDerFestlegung"
+      "qml_felder" "artDerFestlegung,flaechenschluss"
+      "qml_sizeunits" "FALSE"
+    END
+    STYLE
+      COLOR "#2381EB99"
+      SYMBOL "qml_schraffur"
+      SIZE 5.669
+      WIDTH 0.850
+      ANGLE 45
+    END
+    STYLE
+      COLOR "#2381EB99"
+      SYMBOL "qml_schraffur"
+      SIZE 5.669
+      WIDTH 0.850
+      ANGLE 135
+    END
+  END
+  CLASS
+    NAME "davon Deich"
+    EXPRESSION (([artDerFestlegung]=1400)) AND NOT (('[flaechenschluss]' eq 'true'))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "artDerFestlegung,flaechenschluss"
       "qml_sizeunits" "FALSE"
     END
     STYLE
@@ -192,10 +390,33 @@
   END
   CLASS
     NAME "davon Entwässerungsgraben"
-    EXPRESSION ([artDerFestlegung]=1300)
+    EXPRESSION (([artDerFestlegung]=1300)) AND ('[flaechenschluss]' eq 'true')
     METADATA
       "qml_geometrie" "S"
-      "qml_felder" "artDerFestlegung"
+      "qml_felder" "artDerFestlegung,flaechenschluss"
+      "qml_sizeunits" "FALSE"
+    END
+    STYLE
+      COLOR "#2381EB99"
+      SYMBOL "qml_schraffur"
+      SIZE 5.669
+      WIDTH 0.850
+      ANGLE 45
+    END
+    STYLE
+      COLOR "#2381EB99"
+      SYMBOL "qml_schraffur"
+      SIZE 5.669
+      WIDTH 0.850
+      ANGLE 135
+    END
+  END
+  CLASS
+    NAME "davon Entwässerungsgraben"
+    EXPRESSION (([artDerFestlegung]=1300)) AND NOT (('[flaechenschluss]' eq 'true'))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "artDerFestlegung,flaechenschluss"
       "qml_sizeunits" "FALSE"
     END
     STYLE
@@ -215,10 +436,33 @@
   END
   CLASS
     NAME "davon Versickerungsfläche"
-    EXPRESSION ([artDerFestlegung]=1200)
+    EXPRESSION (([artDerFestlegung]=1200)) AND ('[flaechenschluss]' eq 'true')
     METADATA
       "qml_geometrie" "S"
-      "qml_felder" "artDerFestlegung"
+      "qml_felder" "artDerFestlegung,flaechenschluss"
+      "qml_sizeunits" "FALSE"
+    END
+    STYLE
+      COLOR "#2381EB99"
+      SYMBOL "qml_schraffur"
+      SIZE 5.669
+      WIDTH 0.850
+      ANGLE 45
+    END
+    STYLE
+      COLOR "#2381EB99"
+      SYMBOL "qml_schraffur"
+      SIZE 5.669
+      WIDTH 0.850
+      ANGLE 135
+    END
+  END
+  CLASS
+    NAME "davon Versickerungsfläche"
+    EXPRESSION (([artDerFestlegung]=1200)) AND NOT (('[flaechenschluss]' eq 'true'))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "artDerFestlegung,flaechenschluss"
       "qml_sizeunits" "FALSE"
     END
     STYLE
@@ -238,10 +482,33 @@
   END
   CLASS
     NAME "davon Überschwemmungsgefährdetes Gebiet"
-    EXPRESSION ([artDerFestlegung]=1100)
+    EXPRESSION (([artDerFestlegung]=1100)) AND ('[flaechenschluss]' eq 'true')
     METADATA
       "qml_geometrie" "S"
-      "qml_felder" "artDerFestlegung"
+      "qml_felder" "artDerFestlegung,flaechenschluss"
+      "qml_sizeunits" "FALSE"
+    END
+    STYLE
+      COLOR "#2381EB99"
+      SYMBOL "qml_schraffur"
+      SIZE 5.669
+      WIDTH 0.850
+      ANGLE 45
+    END
+    STYLE
+      COLOR "#2381EB99"
+      SYMBOL "qml_schraffur"
+      SIZE 5.669
+      WIDTH 0.850
+      ANGLE 135
+    END
+  END
+  CLASS
+    NAME "davon Überschwemmungsgefährdetes Gebiet"
+    EXPRESSION (([artDerFestlegung]=1100)) AND NOT (('[flaechenschluss]' eq 'true'))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "artDerFestlegung,flaechenschluss"
       "qml_sizeunits" "FALSE"
     END
     STYLE
@@ -261,10 +528,33 @@
   END
   CLASS
     NAME "davon Hochwasser-Rückhaltebecken"
-    EXPRESSION ([artDerFestlegung]=1000)
+    EXPRESSION (([artDerFestlegung]=1000)) AND ('[flaechenschluss]' eq 'true')
     METADATA
       "qml_geometrie" "S"
-      "qml_felder" "artDerFestlegung"
+      "qml_felder" "artDerFestlegung,flaechenschluss"
+      "qml_sizeunits" "FALSE"
+    END
+    STYLE
+      COLOR "#2381EB99"
+      SYMBOL "qml_schraffur"
+      SIZE 5.669
+      WIDTH 0.850
+      ANGLE 45
+    END
+    STYLE
+      COLOR "#2381EB99"
+      SYMBOL "qml_schraffur"
+      SIZE 5.669
+      WIDTH 0.850
+      ANGLE 135
+    END
+  END
+  CLASS
+    NAME "davon Hochwasser-Rückhaltebecken"
+    EXPRESSION (([artDerFestlegung]=1000)) AND NOT (('[flaechenschluss]' eq 'true'))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "artDerFestlegung,flaechenschluss"
       "qml_sizeunits" "FALSE"
     END
     STYLE
@@ -284,9 +574,33 @@
   END
   CLASS
     NAME "alle"
+    EXPRESSION ('[flaechenschluss]' eq 'true')
     METADATA
       "qml_geometrie" "S"
-      "qml_felder" ""
+      "qml_felder" "flaechenschluss"
+      "qml_sizeunits" "FALSE"
+    END
+    STYLE
+      COLOR "#2381EB99"
+      SYMBOL "qml_schraffur"
+      SIZE 5.669
+      WIDTH 0.850
+      ANGLE 45
+    END
+    STYLE
+      COLOR "#2381EB99"
+      SYMBOL "qml_schraffur"
+      SIZE 5.669
+      WIDTH 0.850
+      ANGLE 135
+    END
+  END
+  CLASS
+    NAME "alle"
+    EXPRESSION NOT (('[flaechenschluss]' eq 'true'))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "flaechenschluss"
       "qml_sizeunits" "FALSE"
     END
     STYLE

@@ -585,12 +585,136 @@ def _schraffur_baubar(container, notfall):
     return _schraffur_farbe(container, notfall) is not None
 
 
+# QGIS-SimpleFill-Muster als MapServer-HATCH (ANGLE, SIZE in Ausgabepixeln).
+# Gemessen an von QGIS gerenderten Mustervierecken (Sonde baue_muster.py,
+# Auswertung auswerte_muster.py): f_diagonal malt "\-Scharen, b_diagonal
+# "/-Scharen, cross beide im rechten Winkel, je 1 px stark im 8-px-Raster;
+# dense3/dense4 sind Dither-Raster mit 2 px Schritt (62 % bzw. 50 % Deckung),
+# die MapServer-HATCH bei SIZE 2 zur Deckflaeche verschmelzen (gemessen) —
+# naherungsweise die feinste linienhafte Stufe: SIZE 3 (76 %) bzw. SIZE 4
+# (55 %) bei WIDTH 1. Der Abstand bleibt bei doppelter Kartengroesse gleich
+# (gemessen), ist also Ausgabemasse: die STYLEs gehoeren in die PIXEL-Gruppe.
+# MapServer dreht HATCH-ANGLE gegen den Uhrzeigersinn von horizontal (gemessen
+# sonde_muster.py: 0 horizontal, 45 "/", 90 vertikal, 135 "\").
+MUSTER_HATCH = {
+    "f_diagonal": ((135, 8),),
+    "b_diagonal": ((45, 8),),
+    "cross": ((0, 8), (90, 8)),
+    "dense3": ((135, 3),),
+    "dense4": ((45, 4),),
+    "horizontal": ((0, 8),),
+    "vertical": ((90, 8),),
+}
+
+# data-defined fillStyle: case when "feld" is|= 'wert' then 'stil' [...] else
+# 'stil' end. Gemessen (QGIS, Sonde baue_daten.py an Originalvorlagen): die
+# Vergleichsformen `is 'true'`, `is true` und `= 'true'` treffen ausschliesslich
+# die Zeichenkette 'true' — das Attribut 'True' aus dem GML trifft keinen davon,
+# der else-Zweig malt. Nackte Booleans (`=true`, `=false`) treffen NIE (gemessen
+# an 'True'/'False'/NULL/'true'); solche WHENs sind tot und entfallen. MapServer
+# `eq` ist ebenfalls case-sensitiv (gemessen sonde_muster.py: ('[f]' eq 'true')
+# laesst f='True' verfehlen) — die Uebersetzung ('[feld]' eq 'wert') verhaelt
+# sich wie QGIS' `is`; das zitierte Feld ist Pflicht, unzitiertes [f] eq 'wert'
+# ist an TEXT-Spalten ein yyparse-Fehler (Vermerk bei _ausdruck_typgerecht).
+# Andere Operatoren als eq kennt der Ausdrucksaufbau nicht.
+CASE_WHEN = re.compile(
+    r'when\s+"([^"]+)"\s*(?:is|=)\s*(?:\'([^\']*)\'|(true|false))\s+then\s+'
+    r"\'([^\']+)\'", re.I)
+CASE_ELSE = re.compile(r"\belse\s+'([^']+)'\s*end\b", re.I)
+
+
+def _datengetriebene_fuelle(ebene):
+    """([(bedingung, feld, stilname)], sonst_stilname) aus dem data-defined
+    fillStyle einer SimpleFill-Ebene, sonst None.
+
+    Lebende WHENs sind die mit verglichenem Zeichenkettenwert; tote (nackte
+    Booleans, gemessen: treffen nie) entfallen. None — und damit Rueckfall auf
+    den statischen style — auch bei inaktivem Ausdruck, bei fehlendem else
+    oder bei WHEN-Formen, die nicht als Feldvergleich lesbar sind (z. B.
+    try("ebene") < 0 bei FP_Gewaesser; dort entscheidet der else-Wert, weil
+    try() an der Zeichenkette scheitert — gemessen immer solid)."""
+    for option in ebene.iter("Option"):
+        if option.get("name") != "fillStyle":
+            continue
+        aktiv, ausdruck = False, None
+        for unter in option.iter("Option"):
+            if unter.get("name") == "active":
+                aktiv = (unter.get("value") or "").strip().lower() == "true"
+            elif unter.get("name") == "expression":
+                ausdruck = unter.get("value")
+        if not aktiv or not ausdruck:
+            return None
+        text = " ".join(ausdruck.split())
+        if not text.lower().lstrip().startswith("case"):
+            return None
+        funde = CASE_WHEN.findall(text)
+        if not funde:
+            if re.search(r"\bwhen\b", text, re.I):
+                return None          # WHEN unlesbar: nichts behaupten
+        # zitiertes Feld im Vergleich: an TEXT-Spalten ist [f] eq 'wert' ein
+        # yyparse-Fehler, nur ('[f]' eq 'wert') trifft (gemessen, Vermerk bei
+        # _ausdruck_typgerecht — derselben Form folgt TEXT_VERGLEICH)
+        zweige = [("('[%s]' eq '%s')" % (feld, wert), feld, stil.lower())
+                  for feld, wert, nackig, stil in funde if not nackig]
+        sonst = CASE_ELSE.search(text)
+        if sonst is None:
+            return None
+        return zweige, sonst.group(1).lower()
+    return None
+
+
+def _fuell_stile(stilname, fuelle, rand_zeilen, einheit, bericht):
+    """[(einheit, STYLE-Text)] einer SimpleFill-Fuellung nach Stilnamen.
+
+    'no' (QGIS' kein Brush) laesst nur den Rand uebrig, Musterstile werden zu
+    HATCH-STYLEs in der PIXEL-Gruppe, alles andere — solid und unbekannte
+    Muster — zur Vollflaeche. Randzeilen koennen mitgegeben werden (statischer
+    Stil: eine STYLE-Zeile wie bisher) oder leer bleiben (Zweigaufteilung:
+    der Rand wandert als gemeinsame STYLE an alle CLASSen)."""
+    ergebnis = []
+    if stilname == "no":
+        if rand_zeilen:
+            ergebnis.append((einheit, "    STYLE\n%s\n    END"
+                             % "\n".join(rand_zeilen)))
+        return ergebnis
+    if stilname in MUSTER_HATCH:
+        if fuelle is None:
+            return ergebnis
+        for winkel, groesse in MUSTER_HATCH[stilname]:
+            zeilen = ["      COLOR %s" % _farbe_text(fuelle),
+                      '      SYMBOL "%s"' % SCHRAFFUR_SYMBOL,
+                      "      SIZE %.3f" % groesse,
+                      "      WIDTH 1.000",
+                      "      ANGLE %.4g" % winkel]
+            ergebnis.append(("PIXEL", "    STYLE\n%s\n    END"
+                             % "\n".join(zeilen)))
+        if rand_zeilen:
+            ergebnis.append((einheit, "    STYLE\n%s\n    END"
+                             % "\n".join(rand_zeilen)))
+        bericht["Muster uebersetzt: %s" % stilname] += 1
+        return ergebnis
+    zeilen = []
+    if fuelle is not None:
+        zeilen.append("      COLOR %s" % _farbe_text(fuelle))
+    zeilen.extend(rand_zeilen)
+    if zeilen:
+        ergebnis.append((einheit, "    STYLE\n%s\n    END" % "\n".join(zeilen)))
+    return ergebnis
+
+
 def symbol_uebersetzen(symbol, geometrie, svg_sammlung, bericht):
-    """[(einheit, STYLE-Text)] eines QGIS-Symbols; leer, wenn nichts zeichenbar.
+    """([(einheit, STYLE-Text, zweig)], aufteilung) eines QGIS-Symbols.
 
     Die Einheit wandert mit, weil MapServer SIZEUNITS je STYLE nicht kennt und
-    die Regeln einer Objektart spaeter nach Einheiten getrennt werden."""
+    die Regeln einer Objektart spaeter nach Einheiten getrennt werden.
+
+    Der dritte Tuplewert ist die Zweignummer eines data-defined fillStyle:
+    0 fuer alle CLASSen gemeinsam, 1..n fuer den n-ten WHEN-Zweig, -1 fuer
+    den else-Zweig; ohne datengetriebene Fuellung durchgaengig 0. Die
+    Aufteilung ist dann die Liste (bedingung, feld, stilname) der WHENs oder
+    None — klassen_texte baut daraus die CLASSen mit EXPRESSION."""
     stile = []
+    aufteilung = None
     schraffurt = set()
     if symbol is not None:
         # Zaehlbar festhalten, was verloren geht: eine Schraffur, die still
@@ -641,7 +765,7 @@ def symbol_uebersetzen(symbol, geometrie, svg_sammlung, bericht):
                           "      WIDTH %.3f" % (breite * PIXEL_AUF_MM),
                           "      ANGLE %.4g" % _zahl(container, "angle", 0)]
                 stile.append(("PIXEL",
-                              "    STYLE\n%s\n    END" % "\n".join(zeilen)))
+                              "    STYLE\n%s\n    END" % "\n".join(zeilen), 0))
                 bericht["Schraffur uebernommen"] += 1
                 continue
         # Die Einheit der Groesse kommt aus der Ebene selbst; der Abstand einer
@@ -649,39 +773,67 @@ def symbol_uebersetzen(symbol, geometrie, svg_sammlung, bericht):
         # separat umgerechnet.
         einheit = _einheit(ebene, klasse)
         if klasse == "SimpleFill" and geometrie == "POLYGON":
+            # Die Randfarbe ertraegt keinen Alphakanal: gemessen ignoriert
+            # der Renderer die Hex-Alpha-Form bei OUTLINECOLOR und malt
+            # deckend (Rand ueber Gelb: (255,0,0) statt gemischt) — die
+            # drei Komponenten sind ehrlicher als ein wirkungsloses a.
+            rand = _qgis_farbe(_option(ebene, "outline_color"))
+            rand_zeilen = []
+            if rand:
+                rand_zeilen.append("      OUTLINECOLOR %s"
+                                   % " ".join(str(x) for x in rand[:3]))
+                breite = _zahl(ebene, "outline_width", 0)
+                if breite:
+                    rand_zeilen.append("      WIDTH %s"
+                                       % _groesse(breite, einheit))
             # Alpha 0 ist eine Aussage der Vorlage ("diese Flaeche bleibt
             # ungefuellt"), eine fehlende Option ist keine — die erbt die Farbe
             # des Containers. Beides gleichzubehandeln, machte aus der einen
             # durchsichtigen Flaeche des Bestands (FP_PrivilegiertesVorhaben,
             # Fuellung 255,0,112,0) eine deckend weisse.
             if _durchsichtig(ebene, "color"):
-                fuelle = None
-            elif (_option(ebene, "style") or "solid").strip().lower() == "no":
-                # QGIS' "kein Brush": die Flaeche bleibt unbemaelt, nur der
-                # Rand wird gemalt (gemessen 135 SimpleFill-Ebenen im Katalog,
-                # u. a. BP_Bereich — bisher als deckendes Grau 125,139,143
-                # gezeichnet). dichtN/diagonal-Muster (9 Ebenen) bleiben
-                # dokumentierte Vollflaechen, MapServer kennt die Muster nicht.
-                fuelle = None
-            else:
-                fuelle = _qgis_farbe(_option(ebene, "color")) or notfall_farbe
-            rand = _qgis_farbe(_option(ebene, "outline_color"))
-            if fuelle is None and rand is None:
+                if rand_zeilen:
+                    stile.append((einheit, "    STYLE\n%s\n    END"
+                                  % "\n".join(rand_zeilen), 0))
                 continue
-            zeilen = []
-            if fuelle is not None:
-                zeilen.append("      COLOR %s" % _farbe_text(fuelle))
-            if rand:
-                # Die Randfarbe ertraegt keinen Alphakanal: gemessen ignoriert
-                # der Renderer die Hex-Alpha-Form bei OUTLINECOLOR und malt
-                # deckend (Rand ueber Gelb: (255,0,0) statt gemischt) — die
-                # drei Komponenten sind ehrlicher als ein wirkungsloses a.
-                zeilen.append("      OUTLINECOLOR %s"
-                              % " ".join(str(x) for x in rand[:3]))
-                breite = _zahl(ebene, "outline_width", 0)
-                if breite:
-                    zeilen.append("      WIDTH %s" % _groesse(breite, einheit))
-            stile.append((einheit, "    STYLE\n%s\n    END" % "\n".join(zeilen)))
+            zweig = _datengetriebene_fuelle(ebene)
+            if zweig is not None and zweig[0]:
+                # data-defined fillStyle: die Regel wird gesplittet — je
+                # lebendem WHEN eine CLASS mit EXPRESSION, der else-Zweig als
+                # reglose Fangklasse (klassen_texte). Der Rand ist allen
+                # Zweigen gemeinsam: QGIS malt die Kontur auch beim Brush 'no'
+                # (gemessen: BP_GenerischesObjekt zeigt bei 'no' nur den Rand).
+                if aufteilung is None:
+                    aufteilung = zweig[0]
+                    bericht["datengetriebene Fuellung gesplittet"] += 1
+                else:
+                    bericht["zweite datengetriebene Fuellung im Symbol"] += 1
+                fuelle = (_qgis_farbe(_option(ebene, "color"))
+                          or notfall_farbe)
+                if rand_zeilen:
+                    stile.append((einheit, "    STYLE\n%s\n    END"
+                                  % "\n".join(rand_zeilen), 0))
+                for nr, (bedingung, feld, stil) in enumerate(zweig[0],
+                                                             start=1):
+                    for e, text in _fuell_stile(stil, fuelle, [], einheit,
+                                                bericht):
+                        stile.append((e, text, nr))
+                for e, text in _fuell_stile(zweig[1], fuelle, [], einheit,
+                                            bericht):
+                    stile.append((e, text, -1))
+                continue
+            if zweig is not None:
+                # kein lebender WHEN (z. B. nur die nackten, gemessen nie
+                # treffenden Booleans bei FP_KeineZentr...): der else-Zweig
+                # entscheidet allein — dort 'no', die Flaeche bleibt randlos
+                # unbemaelt statt bisher voll ausgemalt.
+                stilname = zweig[1]
+            else:
+                stilname = (_option(ebene, "style") or "solid").strip().lower()
+            fuelle = None if stilname == "no" else (
+                _qgis_farbe(_option(ebene, "color")) or notfall_farbe)
+            stile.extend((e, text, 0) for e, text in _fuell_stile(
+                stilname, fuelle, rand_zeilen, einheit, bericht))
         elif klasse == "SimpleLine":
             # Die QML fuehrt die Linienfarbe als `line_color` (gemessen 735-mal,
             # ein `color`-Option gibt es bei SimpleLine nicht) und das Muster als
@@ -728,7 +880,7 @@ def symbol_uebersetzen(symbol, geometrie, svg_sammlung, bericht):
                                       % " ".join(_groesse(w, einheit) for w in werte))
                 except ValueError:
                     pass
-            stile.append((einheit, "    STYLE\n%s\n    END" % "\n".join(zeilen)))
+            stile.append((einheit, "    STYLE\n%s\n    END" % "\n".join(zeilen), 0))
         elif klasse in ("SimpleMarker", "SvgMarker"):
             kennung = None
             if klasse == "SvgMarker":
@@ -764,10 +916,10 @@ def symbol_uebersetzen(symbol, geometrie, svg_sammlung, bericht):
                                   % _groesse(abstand, _einheit(container, "MarkerLine")))
                 if (_option(container, "rotate") or "0") not in ("0", "false"):
                     zeilen.append("      ANGLE AUTO")
-            stile.append((einheit, "    STYLE\n%s\n    END" % "\n".join(zeilen)))
+            stile.append((einheit, "    STYLE\n%s\n    END" % "\n".join(zeilen), 0))
         elif klasse in CONTAINER:
             bericht["Muster nicht nachbildbar: %s" % klasse] += 1
-    return stile
+    return stile, aufteilung
 
 
 def _groesse(wert, einheit):
@@ -831,28 +983,71 @@ def klassen_texte(geometrie, regeln, symbole, svg_sammlung):
         if (filter_roh or "").strip() and ausdruck is None:
             bericht["Ausdruck nicht uebernehmbar"] += 1
             continue
-        stile = symbol_uebersetzen(symbole.get(symbolname), geometrie,
-                                   svg_sammlung, bericht)
+        stile, aufteilung = symbol_uebersetzen(symbole.get(symbolname),
+                                               geometrie, svg_sammlung,
+                                               bericht)
         if not stile:
             bericht["Symbol nicht zeichenbar"] += 1
             continue
+        if aufteilung:
+            # data-defined fillStyle: je WHEN eine CLASS und eine else-Klasse,
+            # die die WHEN-Merkmale mit NOT ausschliesst. Die Negation ist
+            # kein Schmuck: der Helfer baut je Maszeinheit einen eigenen
+            # LAYER, und die Schraffur-Ebene (FALSE) zeichnet unabhaengig von
+            # der Fuellungs-Ebene ueber ihr — eine reglose else-Klasse
+            # malte das Muster auch ueber die halbdeckende solid-Fuellung
+            # der dann-Merkmale (gemessen sonde_klassenstapel_muster.py:
+            # pro FEATURE und EBENE traegt shape.classindex nur die erste
+            # passende CLASS, Ebenen stapeln sich aber unabhaengig).
+            # Die WHEN-Zweige schliessen einander aus (derselbe
+            # Feldvergleich, verschiedene Werte), ihre Reihenfolge ist
+            # gleichgueltig. Regeln ohne Filter wandern mit ihren
+            # Zweigklassen in den Faenger-Eimer — nach den spezifischen
+            # Regeln, was die QGIS-Grundregel unten nachbildet; die
+            # Ausdruecke halten die Zweige auseinander (dann vor else).
+            negation = " OR ".join(b for b, f, s in aufteilung)
+            klassen = []
+            for nr, (bedingung, feld, stil) in enumerate(aufteilung, start=1):
+                eigene_stile = [(e, t) for e, t, z in stile if z in (0, nr)]
+                if not eigene_stile:
+                    continue
+                # die bedingung ist bereits geklammert ('[f]' eq 'wert') —
+                # nicht erneut einklammern; der Helfer verlangt Klammern nur
+                # um den ganzen Ausdruck, und die stehen damit schon da
+                klassen.append((("(%s) AND %s" % (ausdruck, bedingung))
+                                if ausdruck else bedingung,
+                                tuple(felder) + (feld,), eigene_stile,
+                                ausdruck is None))
+            sonst_stile = [(e, t) for e, t, z in stile if z in (0, -1)]
+            if sonst_stile:
+                sonst_ausdruck = ("(%s) AND NOT (%s)" % (ausdruck, negation)
+                                  if ausdruck else "NOT (%s)" % negation)
+                klassen.append((sonst_ausdruck,
+                                tuple(felder) + tuple(f for b, f, s
+                                                      in aufteilung),
+                                sonst_stile, ausdruck is None))
+        else:
+            klassen = [(ausdruck, felder, [(e, t) for e, t, z in stile],
+                        ausdruck is None)]
         # Nach Einheiten trennen: SIZEUNITS gilt je Ebene, nicht je STYLE.
-        for einheit in ("MM", "KARTE", "PIXEL"):
-            eigene = [text for einheit_stil, text in stile if einheit_stil == einheit]
-            if not eigene:
-                continue
-            kopf = '  CLASS\n    NAME "%s"\n' % (
-                (label or "Regel").replace('"', "'")[:60])
-            if ausdruck:
-                kopf += '    EXPRESSION %s\n' % ausdruck
-            kopf += '    METADATA\n'
-            kopf += '      "qml_geometrie" "%s"\n' % GEOMETRIE_BUCHSTABE[geometrie]
-            kopf += '      "qml_felder" "%s"\n' % ",".join(felder)
-            kopf += '      "qml_sizeunits" "%s"\n' % (
-                {"MM": "INCHES", "KARTE": "METERS", "PIXEL": "FALSE"}[einheit])
-            kopf += '    END\n'
-            ziel = (nach_einheit if ausdruck else fangstoesse)[einheit]
-            ziel.append(kopf + "\n".join(eigene) + "\n  END")
+        for klassenausdruck, klassenfelder, eigene_stile, fang in klassen:
+            for einheit in ("MM", "KARTE", "PIXEL"):
+                eigene = [text for einheit_stil, text in eigene_stile
+                          if einheit_stil == einheit]
+                if not eigene:
+                    continue
+                kopf = '  CLASS\n    NAME "%s"\n' % (
+                    (label or "Regel").replace('"', "'")[:60])
+                if klassenausdruck:
+                    kopf += '    EXPRESSION %s\n' % klassenausdruck
+                kopf += '    METADATA\n'
+                kopf += '      "qml_geometrie" "%s"\n' % GEOMETRIE_BUCHSTABE[geometrie]
+                kopf += '      "qml_felder" "%s"\n' % ",".join(klassenfelder)
+                kopf += '      "qml_sizeunits" "%s"\n' % (
+                    {"MM": "INCHES", "KARTE": "METERS", "PIXEL": "FALSE"}[einheit])
+                kopf += '    END\n'
+                ziel = (fangstoesse if fang else nach_einheit)[einheit]
+                ziel.append(kopf + "\n".join(eigene) + "\n  END")
         if ausdruck is None:
             bericht["uebernommen (Regel ohne Filter, letzte Klasse)"] += 1
         else:

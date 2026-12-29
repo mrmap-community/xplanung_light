@@ -13,7 +13,6 @@
       "qml_sizeunits" "METERS"
     END
     STYLE
-      COLOR 255 166 184
       OUTLINECOLOR 255 166 184
     END
   END

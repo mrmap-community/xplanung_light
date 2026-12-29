@@ -22,10 +22,10 @@
   END
   CLASS
     NAME "davon sonst."
-    EXPRESSION ([ziel] = 9999)
+    EXPRESSION (([ziel] = 9999)) AND ('[flaechenschluss]' eq 'true')
     METADATA
       "qml_geometrie" "S"
-      "qml_felder" "ziel"
+      "qml_felder" "ziel,flaechenschluss"
       "qml_sizeunits" "INCHES"
     END
     STYLE
@@ -34,10 +34,10 @@
   END
   CLASS
     NAME "davon SchutzPflegeEntwicklung"
-    EXPRESSION ([ziel] = 4000)
+    EXPRESSION (([ziel] = 4000)) AND ('[flaechenschluss]' eq 'true')
     METADATA
       "qml_geometrie" "S"
-      "qml_felder" "ziel"
+      "qml_felder" "ziel,flaechenschluss"
       "qml_sizeunits" "INCHES"
     END
     STYLE
@@ -46,10 +46,10 @@
   END
   CLASS
     NAME "davon Anlage"
-    EXPRESSION ([ziel] = 3000)
+    EXPRESSION (([ziel] = 3000)) AND ('[flaechenschluss]' eq 'true')
     METADATA
       "qml_geometrie" "S"
-      "qml_felder" "ziel"
+      "qml_felder" "ziel,flaechenschluss"
       "qml_sizeunits" "INCHES"
     END
     STYLE
@@ -58,10 +58,10 @@
   END
   CLASS
     NAME "davon Entwicklung"
-    EXPRESSION ([ziel] = 2000)
+    EXPRESSION (([ziel] = 2000)) AND ('[flaechenschluss]' eq 'true')
     METADATA
       "qml_geometrie" "S"
-      "qml_felder" "ziel"
+      "qml_felder" "ziel,flaechenschluss"
       "qml_sizeunits" "INCHES"
     END
     STYLE
@@ -70,10 +70,10 @@
   END
   CLASS
     NAME "davon SchutzPflege"
-    EXPRESSION ([ziel] = 1000)
+    EXPRESSION (([ziel] = 1000)) AND ('[flaechenschluss]' eq 'true')
     METADATA
       "qml_geometrie" "S"
-      "qml_felder" "ziel"
+      "qml_felder" "ziel,flaechenschluss"
       "qml_sizeunits" "INCHES"
     END
     STYLE
@@ -82,9 +82,10 @@
   END
   CLASS
     NAME "alles"
+    EXPRESSION ('[flaechenschluss]' eq 'true')
     METADATA
       "qml_geometrie" "S"
-      "qml_felder" ""
+      "qml_felder" "flaechenschluss"
       "qml_sizeunits" "INCHES"
     END
     STYLE
@@ -106,10 +107,35 @@
   END
   CLASS
     NAME "davon sonst."
-    EXPRESSION ([ziel] = 9999)
+    EXPRESSION (([ziel] = 9999)) AND ('[flaechenschluss]' eq 'true')
     METADATA
       "qml_geometrie" "S"
-      "qml_felder" "ziel"
+      "qml_felder" "ziel,flaechenschluss"
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      OUTLINECOLOR 77 174 56
+      WIDTH 1.700
+    END
+    STYLE
+      OUTLINECOLOR 0 0 0
+      WIDTH 0.300
+    END
+    STYLE
+      SYMBOL "svg_qml_7c263f2c87"
+      COLOR 255 0 0
+      OUTLINECOLOR 35 35 35
+      SIZE 1.400
+      GAP 4.000
+      ANGLE AUTO
+    END
+  END
+  CLASS
+    NAME "davon sonst."
+    EXPRESSION (([ziel] = 9999)) AND NOT (('[flaechenschluss]' eq 'true'))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "ziel,flaechenschluss"
       "qml_sizeunits" "METERS"
     END
     STYLE
@@ -131,10 +157,35 @@
   END
   CLASS
     NAME "davon SchutzPflegeEntwicklung"
-    EXPRESSION ([ziel] = 4000)
+    EXPRESSION (([ziel] = 4000)) AND ('[flaechenschluss]' eq 'true')
     METADATA
       "qml_geometrie" "S"
-      "qml_felder" "ziel"
+      "qml_felder" "ziel,flaechenschluss"
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      OUTLINECOLOR 77 174 56
+      WIDTH 1.700
+    END
+    STYLE
+      OUTLINECOLOR 0 0 0
+      WIDTH 0.300
+    END
+    STYLE
+      SYMBOL "svg_qml_7c263f2c87"
+      COLOR 255 0 0
+      OUTLINECOLOR 35 35 35
+      SIZE 1.400
+      GAP 4.000
+      ANGLE AUTO
+    END
+  END
+  CLASS
+    NAME "davon SchutzPflegeEntwicklung"
+    EXPRESSION (([ziel] = 4000)) AND NOT (('[flaechenschluss]' eq 'true'))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "ziel,flaechenschluss"
       "qml_sizeunits" "METERS"
     END
     STYLE
@@ -156,10 +207,35 @@
   END
   CLASS
     NAME "davon Anlage"
-    EXPRESSION ([ziel] = 3000)
+    EXPRESSION (([ziel] = 3000)) AND ('[flaechenschluss]' eq 'true')
     METADATA
       "qml_geometrie" "S"
-      "qml_felder" "ziel"
+      "qml_felder" "ziel,flaechenschluss"
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      OUTLINECOLOR 77 174 56
+      WIDTH 1.700
+    END
+    STYLE
+      OUTLINECOLOR 0 0 0
+      WIDTH 0.300
+    END
+    STYLE
+      SYMBOL "svg_qml_7c263f2c87"
+      COLOR 255 0 0
+      OUTLINECOLOR 35 35 35
+      SIZE 1.400
+      GAP 4.000
+      ANGLE AUTO
+    END
+  END
+  CLASS
+    NAME "davon Anlage"
+    EXPRESSION (([ziel] = 3000)) AND NOT (('[flaechenschluss]' eq 'true'))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "ziel,flaechenschluss"
       "qml_sizeunits" "METERS"
     END
     STYLE
@@ -181,10 +257,35 @@
   END
   CLASS
     NAME "davon Entwicklung"
-    EXPRESSION ([ziel] = 2000)
+    EXPRESSION (([ziel] = 2000)) AND ('[flaechenschluss]' eq 'true')
     METADATA
       "qml_geometrie" "S"
-      "qml_felder" "ziel"
+      "qml_felder" "ziel,flaechenschluss"
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      OUTLINECOLOR 77 174 56
+      WIDTH 1.700
+    END
+    STYLE
+      OUTLINECOLOR 0 0 0
+      WIDTH 0.300
+    END
+    STYLE
+      SYMBOL "svg_qml_7c263f2c87"
+      COLOR 255 0 0
+      OUTLINECOLOR 35 35 35
+      SIZE 1.400
+      GAP 4.000
+      ANGLE AUTO
+    END
+  END
+  CLASS
+    NAME "davon Entwicklung"
+    EXPRESSION (([ziel] = 2000)) AND NOT (('[flaechenschluss]' eq 'true'))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "ziel,flaechenschluss"
       "qml_sizeunits" "METERS"
     END
     STYLE
@@ -206,10 +307,35 @@
   END
   CLASS
     NAME "davon SchutzPflege"
-    EXPRESSION ([ziel] = 1000)
+    EXPRESSION (([ziel] = 1000)) AND ('[flaechenschluss]' eq 'true')
     METADATA
       "qml_geometrie" "S"
-      "qml_felder" "ziel"
+      "qml_felder" "ziel,flaechenschluss"
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      OUTLINECOLOR 77 174 56
+      WIDTH 1.700
+    END
+    STYLE
+      OUTLINECOLOR 0 0 0
+      WIDTH 0.300
+    END
+    STYLE
+      SYMBOL "svg_qml_7c263f2c87"
+      COLOR 255 0 0
+      OUTLINECOLOR 35 35 35
+      SIZE 1.400
+      GAP 4.000
+      ANGLE AUTO
+    END
+  END
+  CLASS
+    NAME "davon SchutzPflege"
+    EXPRESSION (([ziel] = 1000)) AND NOT (('[flaechenschluss]' eq 'true'))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "ziel,flaechenschluss"
       "qml_sizeunits" "METERS"
     END
     STYLE
@@ -231,9 +357,35 @@
   END
   CLASS
     NAME "alles"
+    EXPRESSION ('[flaechenschluss]' eq 'true')
     METADATA
       "qml_geometrie" "S"
-      "qml_felder" ""
+      "qml_felder" "flaechenschluss"
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      OUTLINECOLOR 77 174 56
+      WIDTH 1.700
+    END
+    STYLE
+      OUTLINECOLOR 0 0 0
+      WIDTH 0.300
+    END
+    STYLE
+      SYMBOL "svg_qml_7c263f2c87"
+      COLOR 255 0 0
+      OUTLINECOLOR 35 35 35
+      SIZE 1.400
+      GAP 4.000
+      ANGLE AUTO
+    END
+  END
+  CLASS
+    NAME "alles"
+    EXPRESSION NOT (('[flaechenschluss]' eq 'true'))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "flaechenschluss"
       "qml_sizeunits" "METERS"
     END
     STYLE

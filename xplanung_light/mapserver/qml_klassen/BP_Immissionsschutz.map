@@ -13,7 +13,6 @@
       "qml_sizeunits" "INCHES"
     END
     STYLE
-      COLOR 255 0 0
       OUTLINECOLOR 255 0 0
       WIDTH 0.010
     END
@@ -237,5 +236,21 @@
       SIZE 4.000
       GAP 10.000
       ANGLE AUTO
+    END
+  END
+  CLASS
+    NAME "davon nicht definiert"
+    EXPRESSION ((('[laermpegelbereich]' eq '') and ('[technVorkehrung]' eq '') and ('[typ]' eq '')))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "laermpegelbereich,technVorkehrung,typ"
+      "qml_sizeunits" "FALSE"
+    END
+    STYLE
+      COLOR 255 0 0
+      SYMBOL "qml_schraffur"
+      SIZE 3.000
+      WIDTH 1.000
+      ANGLE 135
     END
   END

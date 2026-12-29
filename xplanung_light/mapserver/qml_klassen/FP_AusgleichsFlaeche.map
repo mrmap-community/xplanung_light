@@ -12,8 +12,29 @@
       "qml_sizeunits" "INCHES"
     END
     STYLE
-      COLOR 35 202 35
       OUTLINECOLOR 35 202 35
       WIDTH 0.010
+    END
+  END
+  CLASS
+    NAME "Regel"
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" ""
+      "qml_sizeunits" "FALSE"
+    END
+    STYLE
+      COLOR 35 202 35
+      SYMBOL "qml_schraffur"
+      SIZE 8.000
+      WIDTH 1.000
+      ANGLE 0
+    END
+    STYLE
+      COLOR 35 202 35
+      SYMBOL "qml_schraffur"
+      SIZE 8.000
+      WIDTH 1.000
+      ANGLE 90
     END
   END
