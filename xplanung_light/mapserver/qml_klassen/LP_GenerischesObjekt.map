@@ -6,13 +6,29 @@
 
   CLASS
     NAME "alle"
+    EXPRESSION ('[flaechenschluss]' eq 'true')
     METADATA
       "qml_geometrie" "S"
-      "qml_felder" ""
+      "qml_felder" "flaechenschluss"
       "qml_sizeunits" "INCHES"
     END
     STYLE
+      OUTLINECOLOR 255 166 184
+      WIDTH 0.472
+    END
+    STYLE
       COLOR 255 157 157
+    END
+  END
+  CLASS
+    NAME "alle"
+    EXPRESSION NOT (('[flaechenschluss]' eq 'true'))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "flaechenschluss"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
       OUTLINECOLOR 255 166 184
       WIDTH 0.472
     END

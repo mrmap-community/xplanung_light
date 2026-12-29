@@ -9,17 +9,6 @@
     METADATA
       "qml_geometrie" "S"
       "qml_felder" ""
-      "qml_sizeunits" "INCHES"
-    END
-    STYLE
-      COLOR "#000003AD"
-    END
-  END
-  CLASS
-    NAME "Regel"
-    METADATA
-      "qml_geometrie" "S"
-      "qml_felder" ""
       "qml_sizeunits" "METERS"
     END
     STYLE

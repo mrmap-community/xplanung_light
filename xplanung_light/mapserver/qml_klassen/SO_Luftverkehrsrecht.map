@@ -32,7 +32,6 @@
       WIDTH 0.018
     END
     STYLE
-      COLOR "#CCCCCC74"
       OUTLINECOLOR 204 204 204
       WIDTH 0.010
     END
@@ -50,7 +49,6 @@
       WIDTH 0.018
     END
     STYLE
-      COLOR "#CCCCCC74"
       OUTLINECOLOR 204 204 204
       WIDTH 0.010
     END
@@ -68,7 +66,6 @@
       WIDTH 0.018
     END
     STYLE
-      COLOR "#CCCCCC74"
       OUTLINECOLOR 204 204 204
       WIDTH 0.010
     END

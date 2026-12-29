@@ -21,13 +21,28 @@
   END
   CLASS
     NAME "alle"
+    EXPRESSION ('[flaechenschluss]' eq 'true')
     METADATA
       "qml_geometrie" "S"
-      "qml_felder" ""
+      "qml_felder" "flaechenschluss"
       "qml_sizeunits" "INCHES"
     END
     STYLE
+      OUTLINECOLOR 35 35 35
+    END
+    STYLE
       COLOR "#007BCE99"
+    END
+  END
+  CLASS
+    NAME "alle"
+    EXPRESSION NOT (('[flaechenschluss]' eq 'true'))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "flaechenschluss"
+      "qml_sizeunits" "INCHES"
+    END
+    STYLE
       OUTLINECOLOR 35 35 35
     END
   END
@@ -47,9 +62,27 @@
   END
   CLASS
     NAME "alle"
+    EXPRESSION ('[flaechenschluss]' eq 'true')
     METADATA
       "qml_geometrie" "S"
-      "qml_felder" ""
+      "qml_felder" "flaechenschluss"
+      "qml_sizeunits" "METERS"
+    END
+    STYLE
+      OUTLINECOLOR 0 123 206
+      WIDTH 2.400
+    END
+    STYLE
+      OUTLINECOLOR 0 123 206
+      WIDTH 0.500
+    END
+  END
+  CLASS
+    NAME "alle"
+    EXPRESSION NOT (('[flaechenschluss]' eq 'true'))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "flaechenschluss"
       "qml_sizeunits" "METERS"
     END
     STYLE
@@ -88,5 +121,21 @@
     STYLE
       COLOR 35 35 35
       WIDTH 0.260
+    END
+  END
+  CLASS
+    NAME "alle"
+    EXPRESSION NOT (('[flaechenschluss]' eq 'true'))
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "flaechenschluss"
+      "qml_sizeunits" "FALSE"
+    END
+    STYLE
+      COLOR "#007BCE99"
+      SYMBOL "qml_schraffur"
+      SIZE 8.000
+      WIDTH 1.000
+      ANGLE 135
     END
   END

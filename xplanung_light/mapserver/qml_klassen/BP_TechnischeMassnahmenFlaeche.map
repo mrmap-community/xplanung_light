@@ -27,7 +27,6 @@
       "qml_sizeunits" "METERS"
     END
     STYLE
-      COLOR 147 26 228
       OUTLINECOLOR 147 26 228
       WIDTH 0.200
     END
@@ -41,7 +40,6 @@
       "qml_sizeunits" "METERS"
     END
     STYLE
-      COLOR 147 26 228
       OUTLINECOLOR 147 26 228
       WIDTH 0.200
     END
@@ -55,7 +53,6 @@
       "qml_sizeunits" "METERS"
     END
     STYLE
-      COLOR 147 26 228
       OUTLINECOLOR 147 26 228
       WIDTH 0.200
     END
@@ -68,8 +65,70 @@
       "qml_sizeunits" "METERS"
     END
     STYLE
-      COLOR 147 26 228
       OUTLINECOLOR 147 26 228
       WIDTH 0.200
+    END
+  END
+  CLASS
+    NAME "davon Minderung Störfallfolgen"
+    EXPRESSION ([zweckbestimmung] = 3000)
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "zweckbestimmung"
+      "qml_sizeunits" "FALSE"
+    END
+    STYLE
+      COLOR 147 26 228
+      SYMBOL "qml_schraffur"
+      SIZE 4.000
+      WIDTH 1.000
+      ANGLE 45
+    END
+  END
+  CLASS
+    NAME "davon Nutzung erneurerbarer Energien"
+    EXPRESSION ([zweckbestimmung] = 2000)
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "zweckbestimmung"
+      "qml_sizeunits" "FALSE"
+    END
+    STYLE
+      COLOR 147 26 228
+      SYMBOL "qml_schraffur"
+      SIZE 4.000
+      WIDTH 1.000
+      ANGLE 45
+    END
+  END
+  CLASS
+    NAME "davon Luftreinhaltung"
+    EXPRESSION ([zweckbestimmung] = 1000)
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" "zweckbestimmung"
+      "qml_sizeunits" "FALSE"
+    END
+    STYLE
+      COLOR 147 26 228
+      SYMBOL "qml_schraffur"
+      SIZE 4.000
+      WIDTH 1.000
+      ANGLE 45
+    END
+  END
+  CLASS
+    NAME "alle"
+    METADATA
+      "qml_geometrie" "S"
+      "qml_felder" ""
+      "qml_sizeunits" "FALSE"
+    END
+    STYLE
+      COLOR 147 26 228
+      SYMBOL "qml_schraffur"
+      SIZE 4.000
+      WIDTH 1.000
+      ANGLE 45
     END
   END

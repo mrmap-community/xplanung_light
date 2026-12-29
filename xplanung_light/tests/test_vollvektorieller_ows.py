@@ -2786,21 +2786,30 @@ class QmlErzeugerTests(SimpleTestCase):
         Regeln — „alle" (gelb 255 217 47, ohne Filter) und „davon Private
         Nutzung" ([nutzungsform]=1000). Bis auf Weiteres wurde die reglose
         Regel verworfen, Strassen ohne 1000 blieben ohne Zeichensatz des
-        Vorlagenwerks. Erwartung: die „alle"-CLASS ist da und steht in
-        ihrer (Geometrie-, Einheiten-)-Gruppe zuletzt, hinter den
-        Privatregeln."""
+        Vorlagenwerks. Seit dem Splitt datengetriebener Fuellung ist die
+        „alle"-Regel doppelt: ihre Fuellung haengt an einem fillStyle-Ausdruck
+        (`is 'false' then 'dense3' else 'solid'`), also tragen ihre beiden
+        CLASSen Ausdruecke — die faengerartige ist die mit NOT. Erwartung:
+        eine davon ist da und steht in ihrer (Geometrie-, Einheiten-)-Gruppe
+        zuletzt, hinter den Privatregeln; reglose Klassen ebenso."""
         from xplanung_light.helper.vollvektoriell import _klassen_datei, QML_KLASSEN_DIR
         klassen = _klassen_datei("BP_StrassenVerkehrsFlaeche",
                                  QML_KLASSEN_DIR, "qml")
         texte = [text for meta, text in klassen]
-        self.assertTrue(any('NAME "alle"' in t and "EXPRESSION" not in t
+
+        def faengerartig(text):
+            return ("EXPRESSION" not in text
+                    or "EXPRESSION NOT" in text)
+        self.assertTrue(any('NAME "alle"' in t and faengerartig(t)
                             for t in texte),
-                        "die Fangklasse der QML fehlt in der CLASS-Datei")
-        # Innerhalb jeder (Geometrie-, Einheiten-)-Gruppe muss die reglose
+                        "die Fangerklasse der QML fehlt in der CLASS-Datei — "
+                        "reglos oder, seit dem Splitt datengetriebener "
+                        "Fuellung, mit NOT-Ausdruck")
+        # Innerhalb jeder (Geometrie-, Einheiten-)-Gruppe muss die faengerartige
         # Klasse zuletzt stehen: MapServer zeichnet nur die erste treffernde
         # CLASS (Sonde sonde_stapel.py), vorn traefe sie alles.
         for i, (meta, text) in enumerate(klassen):
-            if "EXPRESSION" in text:
+            if not faengerartig(text):
                 continue
             for spaeter_meta, spaeter_text in klassen[i + 1:]:
                 self.assertFalse(
@@ -3050,6 +3059,151 @@ class QmlErzeugerTests(SimpleTestCase):
                                         "line_style": "solid"})])
         self.assertIn('COLOR "#C7C7C766"', text)
         self.assertNotIn("COLOR 199 199 199\n", text)
+
+    @staticmethod
+    def fuell_ebene_mit_fillstyle(ausdruck, **optionen):
+        """SimpleFill-Ebene mit aktivem data-defined fillStyle, wie die
+        Originalvorlagen ihn fuehren (Option-Block plus
+        data_defined_properties)."""
+        optionen.setdefault("color", "102,176,226,154")
+        optionen.setdefault("outline_style", "no")
+        optionen.setdefault("outline_width", "0")
+        zeilen = ['        <layer class="SimpleFill" enabled="1">',
+                  '          <Option type="Map">']
+        for name, wert in optionen.items():
+            zeilen.append('            <Option name="%s" type="QString" '
+                          'value="%s"/>' % (name, wert))
+        zeilen += ['          </Option>',
+                   '          <data_defined_properties>',
+                   '            <Option type="Map">',
+                   '              <Option name="properties">',
+                   '                <Option type="Map" name="fillStyle">',
+                   '                  <Option type="bool" name="active" '
+                   'value="true"/>',
+                   '                  <Option type="QString" name="expression" '
+                   'value="%s"/>' % ausdruck,
+                   '                </Option>',
+                   '              </Option>',
+                   '            </Option>',
+                   '          </data_defined_properties>',
+                   '        </layer>']
+        return "\n".join(zeilen)
+
+    def test_diagonales_muster_wird_hatch(self):
+        """Was wird geprüft: eine SimpleFill-Ebene mit style=f_diagonal
+        (BP_NichtUeberbaubareGrundstuecksflaeche) — erzeugt ein HATCH statt
+        einer Vollfläche. Warum: MapServer kennt QGIS' Brush-Namen nicht;
+        bisher blieb die dokumentierte Vollfläche. Die Geometrie des Musters
+        ist an von QGIS gerenderten Vierecken gemessen (Sonde
+        /tmp/opencode/qmlsld/baue_muster.py mit auswerte_muster.py):
+        f_diagonal malt "\\-Scharen, 1 px stark im 8-px-Raster, und der
+        Abstand bleibt bei doppelter Kartengröße gleich — ist also
+        Ausgabemaß und gehört in die PIXEL-Gruppe; MapServer dreht
+        HATCH-ANGLE von horizontal gegen den Uhrzeigersinn (Sonde
+        sonde_muster.py: 135 ergibt "\\").
+        Erwartung: STYLE mit SYMBOL qml_schraffur, SIZE 8.000, WIDTH 1.000,
+        ANGLE 135 und der Flächenfarbe als COLOR, CLASS-Vermerk
+        qml_sizeunits FALSE; kein deckendes COLOR ohne SYMBOL."""
+        text = self.erzeuge("BP_SondenFlaeche_Flaeche.qml", "fill", [
+            self.ebene("SimpleFill", **{"color": "139,139,130,255",
+                                        "style": "f_diagonal",
+                                        "outline_style": "no",
+                                        "outline_width": "0"})])
+        self.assertIn('SYMBOL "qml_schraffur"', text)
+        self.assertIn("SIZE 8.000", text)
+        self.assertIn("WIDTH 1.000", text)
+        self.assertIn("ANGLE 135", text)
+        self.assertIn("COLOR 139 139 130", text)
+        self.assertIn('"qml_sizeunits" "FALSE"', text)
+        self.assertNotIn("Muster nicht nachbildbar", text)
+
+    def test_cross_muster_erzeugt_zwei_hatch_stile(self):
+        """Was wird geprüft: style=cross (FP_AusgleichsFlaeche) erzeugt zwei
+        HATCH-STYLEs — das Gitter aus gemessenen 8-px-Scharen braucht in
+        MapServer je Richtung einen STYLE, ein STYLE trägt nur ein HATCH.
+        Warum: ein einzelner STYLE mit zwei HATCH-Blöcken ist in MapServer
+        nicht darstellbar; wer nur eine Richtung malt, lässt die Hälfte des
+        Musters weg. Erwartung: ANGLE 0 und ANGLE 90, je SIZE 8.000."""
+        text = self.erzeuge("BP_SondenFlaeche_Flaeche.qml", "fill", [
+            self.ebene("SimpleFill", **{"color": "0,128,0,255",
+                                        "style": "cross",
+                                        "outline_style": "no",
+                                        "outline_width": "0"})])
+        self.assertIn("ANGLE 0", text)
+        self.assertIn("ANGLE 90", text)
+        self.assertEqual(text.count('SYMBOL "qml_schraffur"'), 2)
+        self.assertEqual(text.count("SIZE 8.000"), 2)
+
+    def test_datengesteuerte_fuellung_teilt_regel(self):
+        """Was wird geprüft: eine SimpleFill-Ebene mit data-defined fillStyle
+        `case when "flaechenschluss" is 'true' then 'solid' else 'f_diagonal'
+        end` (SO_Wasserrecht) wird in zwei CLASSen gesplittet. Warum: QGIS
+        entscheidet den Brush pro Merkmal, MapServer kennt keine
+        datengetriebene STYLE-Auswahl — ohne Splitt malt der Konverter für
+        alle Merkmale voll, obwohl das Attribut im Bestand durchweg 'False'
+        lautet und QGIS dort immer schraffiert (gemessen, Sonde
+        baue_daten.py: `is 'true'` trifft nur die Zeichenkette 'true';
+        MapServer `eq` ist ebenso case-sensitiv, gemessen sonde_muster.py).
+        Erwartung: eine CLASS mit EXPRESSION ('[flaechenschluss]' eq 'true')
+        und voller COLOR, danach eine CLASS mit EXPRESSION NOT (...) und dem
+        Muster-HATCH (ANGLE 135) — die Negation muss sein, denn der Helfer
+        zeichnet die Pixel-Ebene als eigenen Layer ueber der Fuellung, und
+        ohne Ausschluss schiene das Muster auch durch die solid-Merkmale
+        (gemessen sonde_klassenstapel_muster.py); das Feld steht im
+        qml_felder-Vermerk, damit der Kachelbauer es mitliefert."""
+        text = self.erzeuge("SO_SondenFlaeche_Flaeche.qml", "fill", [
+            self.fuell_ebene_mit_fillstyle(
+                "case when &quot;flaechenschluss&quot; is 'true' "
+                "then 'solid' else 'f_diagonal' end")])
+        self.assertIn("EXPRESSION ('[flaechenschluss]' eq 'true')", text)
+        self.assertIn("EXPRESSION NOT (('[flaechenschluss]' eq 'true'))", text)
+        self.assertIn('COLOR "#66B0E29A"', text)
+        self.assertIn("ANGLE 135", text)
+        self.assertIn('SYMBOL "qml_schraffur"', text)
+        self.assertIn('"qml_felder" "flaechenschluss"', text)
+        # der dann-Zweig vor dem Fänger: sonst traefe die reglose Klasse
+        # auch die 'true'-Merkmale und das Muster schiene durchs Halbdeckende
+        self.assertLess(text.index("EXPRESSION ('[flaechenschluss]'"),
+                        text.index("ANGLE 135"))
+
+    def test_nackter_boolean_zweig_entfaellt(self):
+        """Was wird geprüft: `case when "flaechenschluss"=true then 'dense4'
+        when "flaechenschluss"=false then 'no' else 'no' end`
+        (FP_KeineZentrAbwasserBeseitigungFlaeche) — die nackten Booleans
+        treffen nie (gemessen an 'True'/'False'/NULL/'true': kein einziger
+        then-Zweig greift), also bleibt allein der else-Stil 'no': keine
+        Fläche, nur der Rand. Warum: bisher malte der Konverter hier voll
+        dense4-artig; QGIS lässt die Fläche unbemalt.
+        Erwartung: eine CLASS ohne EXPRESSION, ohne COLOR und ohne
+        Muster-SIZE, aber mit OUTLINECOLOR des Randes."""
+        text = self.erzeuge("BP_SondenFlaeche_Flaeche.qml", "fill", [
+            self.fuell_ebene_mit_fillstyle(
+                "case when &quot;flaechenschluss&quot;=true then 'dense4' "
+                "when &quot;flaechenschluss&quot;=false then 'no' "
+                "else 'no' end",
+                **{"outline_color": "139,139,130,255",
+                   "outline_style": "solid", "outline_width": "0.26"})])
+        self.assertNotIn("EXPRESSION", text)
+        self.assertNotIn("\n      COLOR ", text)
+        self.assertNotIn("SIZE 4", text)
+        self.assertIn("OUTLINECOLOR 139 139 130", text)
+
+    def test_unlesbarer_when_faellt_auf_stil_zurueck(self):
+        """Was wird geprüft: ein fillStyle-Ausdruck, dessen WHEN kein
+        Feldvergleich ist — `case when try("ebene") <0 then 'dense3' else
+        'solid' end` (FP_Gewaesser) — bleibt beim statischen Stil der Ebene
+        statt geraten zu werden. Warum: für try() an der Zeichenkette misst
+        QGIS immer else (solid); wer den Ausdruck trotzdem zersplittert,
+        erfindet eine Bedingung, die MapServer anders deutet als QGIS.
+        Erwartung: volle COLOR des statischen style=solid, kein HATCH."""
+        text = self.erzeuge("FP_SondenFlaeche_Flaeche.qml", "fill", [
+            self.fuell_ebene_mit_fillstyle(
+                "case when try( &quot;ebene&quot; ) &lt;0 then 'dense3' "
+                "Else 'solid' END",
+                **{"style": "solid"})])
+        self.assertIn('COLOR "#66B0E29A"', text)
+        self.assertNotIn('SYMBOL "qml_schraffur"', text)
+        self.assertNotIn("EXPRESSION", text)
 
 
 class QmlsldStilTests(TestCase):
