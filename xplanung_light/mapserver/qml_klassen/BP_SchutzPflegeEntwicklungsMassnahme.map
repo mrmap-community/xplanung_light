@@ -22,7 +22,7 @@
   END
   CLASS
     NAME "davon sonst."
-    EXPRESSION (([ziel] = 9999)) AND ('[flaechenschluss]' eq 'true')
+    EXPRESSION (([ziel] = 9999) AND ('[flaechenschluss]' eq 'true'))
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "ziel,flaechenschluss"
@@ -34,7 +34,7 @@
   END
   CLASS
     NAME "davon SchutzPflegeEntwicklung"
-    EXPRESSION (([ziel] = 4000)) AND ('[flaechenschluss]' eq 'true')
+    EXPRESSION (([ziel] = 4000) AND ('[flaechenschluss]' eq 'true'))
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "ziel,flaechenschluss"
@@ -46,7 +46,7 @@
   END
   CLASS
     NAME "davon Anlage"
-    EXPRESSION (([ziel] = 3000)) AND ('[flaechenschluss]' eq 'true')
+    EXPRESSION (([ziel] = 3000) AND ('[flaechenschluss]' eq 'true'))
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "ziel,flaechenschluss"
@@ -58,7 +58,7 @@
   END
   CLASS
     NAME "davon Entwicklung"
-    EXPRESSION (([ziel] = 2000)) AND ('[flaechenschluss]' eq 'true')
+    EXPRESSION (([ziel] = 2000) AND ('[flaechenschluss]' eq 'true'))
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "ziel,flaechenschluss"
@@ -70,7 +70,7 @@
   END
   CLASS
     NAME "davon SchutzPflege"
-    EXPRESSION (([ziel] = 1000)) AND ('[flaechenschluss]' eq 'true')
+    EXPRESSION (([ziel] = 1000) AND ('[flaechenschluss]' eq 'true'))
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "ziel,flaechenschluss"
@@ -107,7 +107,7 @@
   END
   CLASS
     NAME "davon sonst."
-    EXPRESSION (([ziel] = 9999)) AND ('[flaechenschluss]' eq 'true')
+    EXPRESSION (([ziel] = 9999) AND ('[flaechenschluss]' eq 'true'))
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "ziel,flaechenschluss"
@@ -132,7 +132,7 @@
   END
   CLASS
     NAME "davon sonst."
-    EXPRESSION (([ziel] = 9999)) AND NOT (('[flaechenschluss]' eq 'true'))
+    EXPRESSION (([ziel] = 9999) AND NOT (('[flaechenschluss]' eq 'true')))
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "ziel,flaechenschluss"
@@ -157,7 +157,7 @@
   END
   CLASS
     NAME "davon SchutzPflegeEntwicklung"
-    EXPRESSION (([ziel] = 4000)) AND ('[flaechenschluss]' eq 'true')
+    EXPRESSION (([ziel] = 4000) AND ('[flaechenschluss]' eq 'true'))
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "ziel,flaechenschluss"
@@ -182,7 +182,7 @@
   END
   CLASS
     NAME "davon SchutzPflegeEntwicklung"
-    EXPRESSION (([ziel] = 4000)) AND NOT (('[flaechenschluss]' eq 'true'))
+    EXPRESSION (([ziel] = 4000) AND NOT (('[flaechenschluss]' eq 'true')))
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "ziel,flaechenschluss"
@@ -207,7 +207,7 @@
   END
   CLASS
     NAME "davon Anlage"
-    EXPRESSION (([ziel] = 3000)) AND ('[flaechenschluss]' eq 'true')
+    EXPRESSION (([ziel] = 3000) AND ('[flaechenschluss]' eq 'true'))
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "ziel,flaechenschluss"
@@ -232,7 +232,7 @@
   END
   CLASS
     NAME "davon Anlage"
-    EXPRESSION (([ziel] = 3000)) AND NOT (('[flaechenschluss]' eq 'true'))
+    EXPRESSION (([ziel] = 3000) AND NOT (('[flaechenschluss]' eq 'true')))
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "ziel,flaechenschluss"
@@ -257,7 +257,7 @@
   END
   CLASS
     NAME "davon Entwicklung"
-    EXPRESSION (([ziel] = 2000)) AND ('[flaechenschluss]' eq 'true')
+    EXPRESSION (([ziel] = 2000) AND ('[flaechenschluss]' eq 'true'))
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "ziel,flaechenschluss"
@@ -282,7 +282,7 @@
   END
   CLASS
     NAME "davon Entwicklung"
-    EXPRESSION (([ziel] = 2000)) AND NOT (('[flaechenschluss]' eq 'true'))
+    EXPRESSION (([ziel] = 2000) AND NOT (('[flaechenschluss]' eq 'true')))
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "ziel,flaechenschluss"
@@ -307,7 +307,7 @@
   END
   CLASS
     NAME "davon SchutzPflege"
-    EXPRESSION (([ziel] = 1000)) AND ('[flaechenschluss]' eq 'true')
+    EXPRESSION (([ziel] = 1000) AND ('[flaechenschluss]' eq 'true'))
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "ziel,flaechenschluss"
@@ -332,7 +332,7 @@
   END
   CLASS
     NAME "davon SchutzPflege"
-    EXPRESSION (([ziel] = 1000)) AND NOT (('[flaechenschluss]' eq 'true'))
+    EXPRESSION (([ziel] = 1000) AND NOT (('[flaechenschluss]' eq 'true')))
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "ziel,flaechenschluss"

@@ -20,7 +20,7 @@
   END
   CLASS
     NAME "davon sonst.Wasserwirtschaftsfläche"
-    EXPRESSION (([artDerFestlegung]=9999)) AND ('[flaechenschluss]' eq 'true')
+    EXPRESSION (([artDerFestlegung]=9999) AND ('[flaechenschluss]' eq 'true'))
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "artDerFestlegung,flaechenschluss"
@@ -36,7 +36,7 @@
   END
   CLASS
     NAME "davon sonst.Wasserwirtschaftsfläche"
-    EXPRESSION (([artDerFestlegung]=9999)) AND NOT (('[flaechenschluss]' eq 'true'))
+    EXPRESSION (([artDerFestlegung]=9999) AND NOT (('[flaechenschluss]' eq 'true')))
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "artDerFestlegung,flaechenschluss"
@@ -49,7 +49,7 @@
   END
   CLASS
     NAME "davon Regen-Rückhaltebecken"
-    EXPRESSION (([artDerFestlegung]=1500)) AND ('[flaechenschluss]' eq 'true')
+    EXPRESSION (([artDerFestlegung]=1500) AND ('[flaechenschluss]' eq 'true'))
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "artDerFestlegung,flaechenschluss"
@@ -65,7 +65,7 @@
   END
   CLASS
     NAME "davon Regen-Rückhaltebecken"
-    EXPRESSION (([artDerFestlegung]=1500)) AND NOT (('[flaechenschluss]' eq 'true'))
+    EXPRESSION (([artDerFestlegung]=1500) AND NOT (('[flaechenschluss]' eq 'true')))
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "artDerFestlegung,flaechenschluss"
@@ -78,7 +78,7 @@
   END
   CLASS
     NAME "davon Deich"
-    EXPRESSION (([artDerFestlegung]=1400)) AND ('[flaechenschluss]' eq 'true')
+    EXPRESSION (([artDerFestlegung]=1400) AND ('[flaechenschluss]' eq 'true'))
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "artDerFestlegung,flaechenschluss"
@@ -94,7 +94,7 @@
   END
   CLASS
     NAME "davon Deich"
-    EXPRESSION (([artDerFestlegung]=1400)) AND NOT (('[flaechenschluss]' eq 'true'))
+    EXPRESSION (([artDerFestlegung]=1400) AND NOT (('[flaechenschluss]' eq 'true')))
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "artDerFestlegung,flaechenschluss"
@@ -107,7 +107,7 @@
   END
   CLASS
     NAME "davon Entwässerungsgraben"
-    EXPRESSION (([artDerFestlegung]=1300)) AND ('[flaechenschluss]' eq 'true')
+    EXPRESSION (([artDerFestlegung]=1300) AND ('[flaechenschluss]' eq 'true'))
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "artDerFestlegung,flaechenschluss"
@@ -123,7 +123,7 @@
   END
   CLASS
     NAME "davon Entwässerungsgraben"
-    EXPRESSION (([artDerFestlegung]=1300)) AND NOT (('[flaechenschluss]' eq 'true'))
+    EXPRESSION (([artDerFestlegung]=1300) AND NOT (('[flaechenschluss]' eq 'true')))
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "artDerFestlegung,flaechenschluss"
@@ -136,7 +136,7 @@
   END
   CLASS
     NAME "davon Versickerungsfläche"
-    EXPRESSION (([artDerFestlegung]=1200)) AND ('[flaechenschluss]' eq 'true')
+    EXPRESSION (([artDerFestlegung]=1200) AND ('[flaechenschluss]' eq 'true'))
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "artDerFestlegung,flaechenschluss"
@@ -152,7 +152,7 @@
   END
   CLASS
     NAME "davon Versickerungsfläche"
-    EXPRESSION (([artDerFestlegung]=1200)) AND NOT (('[flaechenschluss]' eq 'true'))
+    EXPRESSION (([artDerFestlegung]=1200) AND NOT (('[flaechenschluss]' eq 'true')))
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "artDerFestlegung,flaechenschluss"
@@ -165,7 +165,7 @@
   END
   CLASS
     NAME "davon Überschwemmungsgefährdetes Gebiet"
-    EXPRESSION (([artDerFestlegung]=1100)) AND ('[flaechenschluss]' eq 'true')
+    EXPRESSION (([artDerFestlegung]=1100) AND ('[flaechenschluss]' eq 'true'))
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "artDerFestlegung,flaechenschluss"
@@ -181,7 +181,7 @@
   END
   CLASS
     NAME "davon Überschwemmungsgefährdetes Gebiet"
-    EXPRESSION (([artDerFestlegung]=1100)) AND NOT (('[flaechenschluss]' eq 'true'))
+    EXPRESSION (([artDerFestlegung]=1100) AND NOT (('[flaechenschluss]' eq 'true')))
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "artDerFestlegung,flaechenschluss"
@@ -194,7 +194,7 @@
   END
   CLASS
     NAME "davon Hochwasser-Rückhaltebecken"
-    EXPRESSION (([artDerFestlegung]=1000)) AND ('[flaechenschluss]' eq 'true')
+    EXPRESSION (([artDerFestlegung]=1000) AND ('[flaechenschluss]' eq 'true'))
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "artDerFestlegung,flaechenschluss"
@@ -210,7 +210,7 @@
   END
   CLASS
     NAME "davon Hochwasser-Rückhaltebecken"
-    EXPRESSION (([artDerFestlegung]=1000)) AND NOT (('[flaechenschluss]' eq 'true'))
+    EXPRESSION (([artDerFestlegung]=1000) AND NOT (('[flaechenschluss]' eq 'true')))
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "artDerFestlegung,flaechenschluss"
@@ -252,7 +252,7 @@
   END
   CLASS
     NAME "davon sonst.Wasserwirtschaftsfläche"
-    EXPRESSION (([artDerFestlegung]=9999)) AND ('[flaechenschluss]' eq 'true')
+    EXPRESSION (([artDerFestlegung]=9999) AND ('[flaechenschluss]' eq 'true'))
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "artDerFestlegung,flaechenschluss"
@@ -275,7 +275,7 @@
   END
   CLASS
     NAME "davon sonst.Wasserwirtschaftsfläche"
-    EXPRESSION (([artDerFestlegung]=9999)) AND NOT (('[flaechenschluss]' eq 'true'))
+    EXPRESSION (([artDerFestlegung]=9999) AND NOT (('[flaechenschluss]' eq 'true')))
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "artDerFestlegung,flaechenschluss"
@@ -298,7 +298,7 @@
   END
   CLASS
     NAME "davon Regen-Rückhaltebecken"
-    EXPRESSION (([artDerFestlegung]=1500)) AND ('[flaechenschluss]' eq 'true')
+    EXPRESSION (([artDerFestlegung]=1500) AND ('[flaechenschluss]' eq 'true'))
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "artDerFestlegung,flaechenschluss"
@@ -321,7 +321,7 @@
   END
   CLASS
     NAME "davon Regen-Rückhaltebecken"
-    EXPRESSION (([artDerFestlegung]=1500)) AND NOT (('[flaechenschluss]' eq 'true'))
+    EXPRESSION (([artDerFestlegung]=1500) AND NOT (('[flaechenschluss]' eq 'true')))
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "artDerFestlegung,flaechenschluss"
@@ -344,7 +344,7 @@
   END
   CLASS
     NAME "davon Deich"
-    EXPRESSION (([artDerFestlegung]=1400)) AND ('[flaechenschluss]' eq 'true')
+    EXPRESSION (([artDerFestlegung]=1400) AND ('[flaechenschluss]' eq 'true'))
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "artDerFestlegung,flaechenschluss"
@@ -367,7 +367,7 @@
   END
   CLASS
     NAME "davon Deich"
-    EXPRESSION (([artDerFestlegung]=1400)) AND NOT (('[flaechenschluss]' eq 'true'))
+    EXPRESSION (([artDerFestlegung]=1400) AND NOT (('[flaechenschluss]' eq 'true')))
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "artDerFestlegung,flaechenschluss"
@@ -390,7 +390,7 @@
   END
   CLASS
     NAME "davon Entwässerungsgraben"
-    EXPRESSION (([artDerFestlegung]=1300)) AND ('[flaechenschluss]' eq 'true')
+    EXPRESSION (([artDerFestlegung]=1300) AND ('[flaechenschluss]' eq 'true'))
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "artDerFestlegung,flaechenschluss"
@@ -413,7 +413,7 @@
   END
   CLASS
     NAME "davon Entwässerungsgraben"
-    EXPRESSION (([artDerFestlegung]=1300)) AND NOT (('[flaechenschluss]' eq 'true'))
+    EXPRESSION (([artDerFestlegung]=1300) AND NOT (('[flaechenschluss]' eq 'true')))
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "artDerFestlegung,flaechenschluss"
@@ -436,7 +436,7 @@
   END
   CLASS
     NAME "davon Versickerungsfläche"
-    EXPRESSION (([artDerFestlegung]=1200)) AND ('[flaechenschluss]' eq 'true')
+    EXPRESSION (([artDerFestlegung]=1200) AND ('[flaechenschluss]' eq 'true'))
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "artDerFestlegung,flaechenschluss"
@@ -459,7 +459,7 @@
   END
   CLASS
     NAME "davon Versickerungsfläche"
-    EXPRESSION (([artDerFestlegung]=1200)) AND NOT (('[flaechenschluss]' eq 'true'))
+    EXPRESSION (([artDerFestlegung]=1200) AND NOT (('[flaechenschluss]' eq 'true')))
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "artDerFestlegung,flaechenschluss"
@@ -482,7 +482,7 @@
   END
   CLASS
     NAME "davon Überschwemmungsgefährdetes Gebiet"
-    EXPRESSION (([artDerFestlegung]=1100)) AND ('[flaechenschluss]' eq 'true')
+    EXPRESSION (([artDerFestlegung]=1100) AND ('[flaechenschluss]' eq 'true'))
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "artDerFestlegung,flaechenschluss"
@@ -505,7 +505,7 @@
   END
   CLASS
     NAME "davon Überschwemmungsgefährdetes Gebiet"
-    EXPRESSION (([artDerFestlegung]=1100)) AND NOT (('[flaechenschluss]' eq 'true'))
+    EXPRESSION (([artDerFestlegung]=1100) AND NOT (('[flaechenschluss]' eq 'true')))
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "artDerFestlegung,flaechenschluss"
@@ -528,7 +528,7 @@
   END
   CLASS
     NAME "davon Hochwasser-Rückhaltebecken"
-    EXPRESSION (([artDerFestlegung]=1000)) AND ('[flaechenschluss]' eq 'true')
+    EXPRESSION (([artDerFestlegung]=1000) AND ('[flaechenschluss]' eq 'true'))
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "artDerFestlegung,flaechenschluss"
@@ -551,7 +551,7 @@
   END
   CLASS
     NAME "davon Hochwasser-Rückhaltebecken"
-    EXPRESSION (([artDerFestlegung]=1000)) AND NOT (('[flaechenschluss]' eq 'true'))
+    EXPRESSION (([artDerFestlegung]=1000) AND NOT (('[flaechenschluss]' eq 'true')))
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "artDerFestlegung,flaechenschluss"

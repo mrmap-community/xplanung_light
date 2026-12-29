@@ -36,7 +36,7 @@
   END
   CLASS
     NAME "davon Anpflanzung Bindung Erhaltung"
-    EXPRESSION ((('[massnahme]' eq '3000'))) AND ('[flaechenschluss]' eq 'true')
+    EXPRESSION ((('[massnahme]' eq '3000')) AND ('[flaechenschluss]' eq 'true'))
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "massnahme,flaechenschluss"
@@ -52,7 +52,7 @@
   END
   CLASS
     NAME "davon Anpflanzung Bindung Erhaltung"
-    EXPRESSION ((('[massnahme]' eq '3000'))) AND NOT (('[flaechenschluss]' eq 'true'))
+    EXPRESSION ((('[massnahme]' eq '3000')) AND NOT (('[flaechenschluss]' eq 'true')))
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "massnahme,flaechenschluss"
@@ -65,7 +65,7 @@
   END
   CLASS
     NAME "davon Anpflanzung"
-    EXPRESSION ((('[massnahme]' eq '2000'))) AND ('[flaechenschluss]' eq 'true')
+    EXPRESSION ((('[massnahme]' eq '2000')) AND ('[flaechenschluss]' eq 'true'))
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "massnahme,flaechenschluss"
@@ -81,7 +81,7 @@
   END
   CLASS
     NAME "davon Anpflanzung"
-    EXPRESSION ((('[massnahme]' eq '2000'))) AND NOT (('[flaechenschluss]' eq 'true'))
+    EXPRESSION ((('[massnahme]' eq '2000')) AND NOT (('[flaechenschluss]' eq 'true')))
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "massnahme,flaechenschluss"
@@ -94,7 +94,7 @@
   END
   CLASS
     NAME "davon Bindung Erhaltung"
-    EXPRESSION ((('[massnahme]' eq '1000'))) AND ('[flaechenschluss]' eq 'true')
+    EXPRESSION ((('[massnahme]' eq '1000')) AND ('[flaechenschluss]' eq 'true'))
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "massnahme,flaechenschluss"
@@ -110,7 +110,7 @@
   END
   CLASS
     NAME "davon Bindung Erhaltung"
-    EXPRESSION ((('[massnahme]' eq '1000'))) AND NOT (('[flaechenschluss]' eq 'true'))
+    EXPRESSION ((('[massnahme]' eq '1000')) AND NOT (('[flaechenschluss]' eq 'true')))
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "massnahme,flaechenschluss"
@@ -221,7 +221,7 @@
   END
   CLASS
     NAME "davon Anpflanzung Bindung Erhaltung"
-    EXPRESSION ((('[massnahme]' eq '3000'))) AND ('[flaechenschluss]' eq 'true')
+    EXPRESSION ((('[massnahme]' eq '3000')) AND ('[flaechenschluss]' eq 'true'))
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "massnahme,flaechenschluss"
@@ -238,7 +238,7 @@
   END
   CLASS
     NAME "davon Anpflanzung Bindung Erhaltung"
-    EXPRESSION ((('[massnahme]' eq '3000'))) AND NOT (('[flaechenschluss]' eq 'true'))
+    EXPRESSION ((('[massnahme]' eq '3000')) AND NOT (('[flaechenschluss]' eq 'true')))
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "massnahme,flaechenschluss"
@@ -255,7 +255,7 @@
   END
   CLASS
     NAME "davon Anpflanzung"
-    EXPRESSION ((('[massnahme]' eq '2000'))) AND ('[flaechenschluss]' eq 'true')
+    EXPRESSION ((('[massnahme]' eq '2000')) AND ('[flaechenschluss]' eq 'true'))
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "massnahme,flaechenschluss"
@@ -272,7 +272,7 @@
   END
   CLASS
     NAME "davon Anpflanzung"
-    EXPRESSION ((('[massnahme]' eq '2000'))) AND NOT (('[flaechenschluss]' eq 'true'))
+    EXPRESSION ((('[massnahme]' eq '2000')) AND NOT (('[flaechenschluss]' eq 'true')))
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "massnahme,flaechenschluss"
@@ -289,7 +289,7 @@
   END
   CLASS
     NAME "davon Bindung Erhaltung"
-    EXPRESSION ((('[massnahme]' eq '1000'))) AND ('[flaechenschluss]' eq 'true')
+    EXPRESSION ((('[massnahme]' eq '1000')) AND ('[flaechenschluss]' eq 'true'))
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "massnahme,flaechenschluss"
@@ -306,7 +306,7 @@
   END
   CLASS
     NAME "davon Bindung Erhaltung"
-    EXPRESSION ((('[massnahme]' eq '1000'))) AND NOT (('[flaechenschluss]' eq 'true'))
+    EXPRESSION ((('[massnahme]' eq '1000')) AND NOT (('[flaechenschluss]' eq 'true')))
     METADATA
       "qml_geometrie" "S"
       "qml_felder" "massnahme,flaechenschluss"
