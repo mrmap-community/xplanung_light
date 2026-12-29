@@ -287,8 +287,8 @@
     STYLE
       COLOR 0 170 0
       SYMBOL "qml_schraffur"
-      SIZE 8.504
-      WIDTH 0.850
+      SIZE 11.339
+      WIDTH 1.134
       ANGLE 45
     END
   END
@@ -303,8 +303,8 @@
     STYLE
       COLOR 0 170 0
       SYMBOL "qml_schraffur"
-      SIZE 8.504
-      WIDTH 0.850
+      SIZE 11.339
+      WIDTH 1.134
       ANGLE 45
     END
   END
@@ -319,8 +319,8 @@
     STYLE
       COLOR 0 170 0
       SYMBOL "qml_schraffur"
-      SIZE 8.504
-      WIDTH 0.850
+      SIZE 11.339
+      WIDTH 1.134
       ANGLE 45
     END
   END
@@ -335,8 +335,8 @@
     STYLE
       COLOR 0 170 0
       SYMBOL "qml_schraffur"
-      SIZE 8.504
-      WIDTH 0.850
+      SIZE 11.339
+      WIDTH 1.134
       ANGLE 45
     END
   END
@@ -351,8 +351,8 @@
     STYLE
       COLOR 0 170 0
       SYMBOL "qml_schraffur"
-      SIZE 8.504
-      WIDTH 0.850
+      SIZE 11.339
+      WIDTH 1.134
       ANGLE 45
     END
   END
@@ -367,8 +367,8 @@
     STYLE
       COLOR 0 170 0
       SYMBOL "qml_schraffur"
-      SIZE 8.504
-      WIDTH 0.850
+      SIZE 11.339
+      WIDTH 1.134
       ANGLE 45
     END
   END
@@ -383,8 +383,8 @@
     STYLE
       COLOR 0 170 0
       SYMBOL "qml_schraffur"
-      SIZE 8.504
-      WIDTH 0.850
+      SIZE 11.339
+      WIDTH 1.134
       ANGLE 45
     END
   END
@@ -399,8 +399,8 @@
     STYLE
       COLOR 0 170 0
       SYMBOL "qml_schraffur"
-      SIZE 8.504
-      WIDTH 0.850
+      SIZE 11.339
+      WIDTH 1.134
       ANGLE 45
     END
   END
@@ -415,8 +415,8 @@
     STYLE
       COLOR 0 170 0
       SYMBOL "qml_schraffur"
-      SIZE 8.504
-      WIDTH 0.850
+      SIZE 11.339
+      WIDTH 1.134
       ANGLE 45
     END
   END
@@ -431,8 +431,8 @@
     STYLE
       COLOR 56 168 0
       SYMBOL "qml_schraffur"
-      SIZE 9.921
-      WIDTH 0.992
+      SIZE 13.228
+      WIDTH 1.323
       ANGLE 90
     END
   END
@@ -447,8 +447,8 @@
     STYLE
       COLOR 0 170 0
       SYMBOL "qml_schraffur"
-      SIZE 8.504
-      WIDTH 0.850
+      SIZE 11.339
+      WIDTH 1.134
       ANGLE 45
     END
   END
@@ -463,8 +463,8 @@
     STYLE
       COLOR 0 170 0
       SYMBOL "qml_schraffur"
-      SIZE 8.504
-      WIDTH 0.850
+      SIZE 11.339
+      WIDTH 1.134
       ANGLE 45
     END
   END
@@ -479,8 +479,8 @@
     STYLE
       COLOR 38 115 0
       SYMBOL "qml_schraffur"
-      SIZE 2.976
-      WIDTH 0.992
+      SIZE 3.969
+      WIDTH 1.323
       ANGLE 0
     END
   END
