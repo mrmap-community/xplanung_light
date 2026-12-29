@@ -1011,16 +1011,21 @@ def klassen_texte(geometrie, regeln, symbole, svg_sammlung):
                 eigene_stile = [(e, t) for e, t, z in stile if z in (0, nr)]
                 if not eigene_stile:
                     continue
-                # die bedingung ist bereits geklammert ('[f]' eq 'wert') —
-                # nicht erneut einklammern; der Helfer verlangt Klammern nur
-                # um den ganzen Ausdruck, und die stehen damit schon da
-                klassen.append((("(%s) AND %s" % (ausdruck, bedingung))
+                # der ganze Ausdruck braucht EIN eigenes Klammerpaar: MapServer
+                # zieht vor dem Parsen das erste `(` und das letzte `)` ab
+                # (gemessen sonde_klammer.py — `(([f]=1)) AND ('[g]' eq 'x')`
+                # beginnt und endet mit einer Klammer, verliert so ihr
+                # Gleichgewicht und entlaesst die Anfrage mit yyparse-Fehler;
+                # dasselbe in EIN Paar gefasst parst und zeichnet). Die
+                # bedingung bringt ihre eigenen Klammern mit, die um den
+                # ganzen Ausdruck sind nicht doppelt.
+                klassen.append((("(%s AND %s)" % (ausdruck, bedingung))
                                 if ausdruck else bedingung,
                                 tuple(felder) + (feld,), eigene_stile,
                                 ausdruck is None))
             sonst_stile = [(e, t) for e, t, z in stile if z in (0, -1)]
             if sonst_stile:
-                sonst_ausdruck = ("(%s) AND NOT (%s)" % (ausdruck, negation)
+                sonst_ausdruck = ("(%s AND NOT (%s))" % (ausdruck, negation)
                                   if ausdruck else "NOT (%s)" % negation)
                 klassen.append((sonst_ausdruck,
                                 tuple(felder) + tuple(f for b, f, s

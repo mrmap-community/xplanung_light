@@ -1809,6 +1809,37 @@ def _ausdruck_typgerecht(ausdruck, quell_pfad, ebenenname):
     return _VERGLEICH_WORT.sub(ersetze_wort, ausdruck)
 
 
+def _ganze_klammer(text):
+    """Steckt der Ausdruck in EINEM Klammerpaar (ausserhalb von
+    Anfuehrungszeichen)? MapServer zieht vor dem Parsen das erste `(` und das
+    letzte `)` ab — gemessen sonde_klammer.py: `(([f]=1)) AND ('[g]' eq 'x')`
+    beginnt und endet mit einer Klammer, verliert so ihr Gleichgewicht und
+    entlaesst die Anfrage mit yyparse-Fehler, waehrend dasselbe in EIN Paar
+    gefasst parst und zeichnet. Nur was dem ersten `(` auch das letzte `)`
+    zuordnet, ist sicher eingeklammert."""
+    if not (text.startswith("(") and text.endswith(")")):
+        return False
+    tiefe, im_zitat, i = 0, False, 0
+    while i < len(text):
+        zeichen = text[i]
+        if im_zitat:
+            if zeichen == "'":
+                if i + 1 < len(text) and text[i + 1] == "'":
+                    i += 1              # '' ist ein echtes Anfuehrungszeichen
+                else:
+                    im_zitat = False
+        elif zeichen == "'":
+            im_zitat = True
+        elif zeichen == "(":
+            tiefe += 1
+        elif zeichen == ")":
+            tiefe -= 1
+            if tiefe == 0 and i != len(text) - 1:
+                return False            # das erste Paar schliesst frueher
+        i += 1
+    return tiefe == 0
+
+
 def _klasse_zulaessig_qml(text, quell_pfad, ebenenname):
     """CLASS-Text in einer Form, die MapServer parst — oder None.
 
@@ -1828,9 +1859,12 @@ def _klasse_zulaessig_qml(text, quell_pfad, ebenenname):
     einrueckung, ausdruck = treffer.group(1), treffer.group(2).strip()
     if _UNPARBAR.search(_ZITAT.sub("''", ausdruck)):
         return None
-    if not (ausdruck.startswith("(") and ausdruck.endswith(")")):
+    if not _ganze_klammer(ausdruck):
         # Ohne die Klammern liest MapServer den Ausdruck als Regex gegen den
-        # CLASSITEM: 'getSymbol(): Symbol definition error' (gemessen)
+        # CLASSITEM: 'getSymbol(): Symbol definition error' (gemessen); ohne
+        # das EINE aeussere Paar zieht der Parser beim Auswerten Klammerreste
+        # ab und entlaesst die Anfrage (yyparse-Fehler, gemessen
+        # sonde_klammer.py)
         ausdruck = "(%s)" % ausdruck
     ausdruck = _ausdruck_typgerecht(ausdruck, quell_pfad, ebenenname)
     return (text[:treffer.start()] + einrueckung + "EXPRESSION " + ausdruck

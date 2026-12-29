@@ -2025,6 +2025,27 @@ class QmlKlassenTests(SimpleTestCase):
             self.klasse("[zweckbestimmung] = 1000"), pfad, "BP_BaugebietsTeilFlaeche")
         self.assertIn("EXPRESSION ([zweckbestimmung] = 1000)", ergebnis)
 
+    def test_halb_geklammelter_ausdruck_bekommt_ganzes_klammerpaar(self):
+        """Was wird geprüft: ein Ausdruck, der mit `(` beginnt und mit `)`
+        endet, ohne in EINEM Klammerpaar zu stecken — die gespeicherte Form
+        des Muster-Splitts `(([zweckbestimmung]=1000)) AND ('[name]' eq 'true')`.
+        Warum: MapServer zieht vor dem Parsen das erste `(` und das letzte `)`
+        ab (gemessen sonde_klammer.py); bleibt das erste `(` einem inneren
+        Vergleich, verliert der Rest sein Gleichgewicht und entlässt die
+        ganze Anfrage mit yyparse-Fehler — vom Nutzer gemeldet für die
+        Ausgleichs- und Wasserwirtschaftsflächen des Hamburger Testplans.
+        Erwartung: der Helfer legt ein Klammerpaar um den ganzen Ausdruck,
+        sodass das erste `(` dem letzten `)` gehört; die Vergleichswerte
+        werden wie gehabt nach dem Spaltentyp gerichtet."""
+        from xplanung_light.helper.vollvektoriell import _klasse_zulaessig_qml
+        pfad = self.quelle({"zweckbestimmung": [1000, 1100], "name": ["Sued"]})
+        ergebnis = _klasse_zulaessig_qml(
+            self.klasse("(([zweckbestimmung]=1000)) AND ('[name]' eq 'true')",
+                        felder="zweckbestimmung,name"),
+            pfad, "BP_BaugebietsTeilFlaeche")
+        self.assertIn("EXPRESSION ((([zweckbestimmung] = 1000)) "
+                      "AND ('[name]' eq 'true'))", ergebnis)
+
     def test_vergleichswert_folgt_dem_spaltentyp(self):
         """MapServer vergleicht ``=`` typstreng: die Zahl gegen eine
         Textspalte trifft nie, der Text gegen eine Zahlenspalte ebenso
@@ -3165,6 +3186,44 @@ class QmlErzeugerTests(SimpleTestCase):
         # auch die 'true'-Merkmale und das Muster schiene durchs Halbdeckende
         self.assertLess(text.index("EXPRESSION ('[flaechenschluss]'"),
                         text.index("ANGLE 135"))
+
+    def test_regel_mit_filter_und_muster_splitt_ganz_geklammert(self):
+        """Was wird geprüft: eine Regel mit Filter "ziel"=1000 und
+        data-defined fillStyle (`case when "flaechenschluss" is 'true' then
+        'solid' else 'f_diagonal' end`, so in BP_AusgleichsFlaeche) — der
+        Splitt kombiniert Regel-Filter und Zweigbedingung zu einem
+        CLASS-Ausdruck. Warum: MapServer zieht vor dem Parsen das erste `(`
+        und das letzte `)` des Ausdrucks ab (gemessen sonde_klammer.py); die
+        alte Kombination `(([ziel]=1000)) AND ('[flaechenschluss]' eq 'true')`
+        verliert so ihr Gleichgewicht und entlässt die ganze Anfrage mit
+        yyparse-Fehler — gemeldet für die Ausgleichs- und
+        Wasserwirtschaftsflächen des Hamburger Testplans.
+        Erwartung: beide Ausdrücke stehen in EINEM Klammerpaar —
+        `(([ziel]=1000) AND ('[flaechenschluss]' eq 'true'))` und die
+        NOT-Form entsprechend; so gemessen parst und zeichnet der Fall."""
+        text = (self.KOPF
+                + '    <rules>\n'
+                  '      <rule symbol="0" label="davon SchutzPflege"'
+                  ' filter=" &quot;ziel&quot;=1000"/>\n'
+                + '    </rules>\n'
+                  '    <symbols>\n'
+                  '      <symbol name="0" type="fill">\n'
+                + self.fuell_ebene_mit_fillstyle(
+                    "case when &quot;flaechenschluss&quot; is 'true' "
+                    "then 'solid' else 'f_diagonal' end")
+                + '\n      </symbol>\n    </symbols>\n'
+                + self.FUSS)
+        with open(os.path.join(self.quelle, "BP_SondenFlaeche_Flaeche.qml"),
+                  "w", encoding="utf-8") as datei:
+            datei.write(text)
+        self.kon.erzeuge(self.quelle, self.ausgabe)
+        with open(os.path.join(self.ausgabe, "BP_SondenFlaeche.map"),
+                  encoding="utf-8") as datei:
+            text = datei.read()
+        self.assertIn("EXPRESSION (([ziel]=1000) "
+                      "AND ('[flaechenschluss]' eq 'true'))", text)
+        self.assertIn("EXPRESSION (([ziel]=1000) "
+                      "AND NOT (('[flaechenschluss]' eq 'true')))", text)
 
     def test_nackter_boolean_zweig_entfaellt(self):
         """Was wird geprüft: `case when "flaechenschluss"=true then 'dense4'
