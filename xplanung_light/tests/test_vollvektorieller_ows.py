@@ -2910,10 +2910,12 @@ class QmlErzeugerTests(SimpleTestCase):
         (mit ``INCHES``/``TRUE`` läuft der Renderer bei kleinen Werten endlos,
         mit ausdrücklichem ``FALSE`` bleibt die Zeichnung leer — Sonden
         /tmp/opencode/klassenfang/sonde_kalib*.py); die Stile gehören daher in
-        die dritte Maszeinheit, und Millimeter sind bei 72 dpi in Pixel zu
-        übersetzen (SIZE 6 zeichnete Linien im Pitch von 6 px, gemessen).
+        die dritte Maszeinheit, und Millimeter sind bei 96 dpi in Pixel zu
+        übersetzen — der Vorgabe der QGIS-Referenz (gemessen: distance 2 MM
+        malt QGIS im Scanabstand von 10,47 px, die 72-dpi-Rechnung landete
+        bei 8,04 px, siehe Vermerk bei PIXEL_AUF_MM).
         Erwartung: STYLE mit COLOR 209 58 120, SYMBOL "qml_schraffur",
-        SIZE 7.937 (2.8 · 72/25.4), WIDTH 0.737, ANGLE 45; Klasse mit
+        SIZE 10.583 (2.8 · 96/25.4), WIDTH 0.983, ANGLE 45; Klasse mit
         Vermerk ``"qml_sizeunits" "FALSE"``; SYMBOLSET trägt TYPE HATCH."""
         text = self.erzeuge("BP_SondenFlaeche_Flaeche.qml", "fill", [
             self.ebene("SimpleFill", **{"color": "233,235,235,255",
@@ -2923,8 +2925,8 @@ class QmlErzeugerTests(SimpleTestCase):
             self.schraffur_ebene()])
         self.assertIn('SYMBOL "qml_schraffur"', text)
         self.assertIn("COLOR 209 58 120", text)
-        self.assertIn("SIZE 7.937", text)
-        self.assertIn("WIDTH 0.737", text)
+        self.assertIn("SIZE 10.583", text)
+        self.assertIn("WIDTH 0.983", text)
         self.assertIn("ANGLE 45", text)
         self.assertIn('"qml_sizeunits" "FALSE"', text)
         with open(os.path.join(self.ausgabe, "symbole_qml.sym"),
@@ -2952,17 +2954,20 @@ class QmlErzeugerTests(SimpleTestCase):
             self.assertNotIn("TYPE HATCH", datei.read())
 
     def test_linepatternfill_unter_mindestabstand_ohne_muster(self):
-        """Was wird geprüft: LinePatternFill mit Abstand 0.4 MM (1.1 px).
-        Warum: bei einem Linienabstand unter ~1.5 px verschmelzen die Linien
-        zur Deckfläche (gemessen: SIZE 1 zeichnet vollflächig, SIZE 0.5
-        unsichtbar) — ein Muster, das eine andere Fläche vorgaukelt, ist
-        schlechter als keines. Erwartung: kein Schraffur-Stil."""
+        """Was wird geprüft: LinePatternFill mit Abstand 0.3 MM (1.13 px bei
+        der 96-dpi-Rechnung der QGIS-Referenz). Warum: bei einem Linienabstand
+        unter ~1.5 px verschmelzen die Linien zur Deckfläche (gemessen: SIZE 1
+        zeichnet vollflächig, SIZE 0.5 unsichtbar) — ein Muster, das eine
+        andere Fläche vorgaukelt, ist schlechter als keines. Die 96-dpi-
+        Umrechnung (Vermerk bei PIXEL_AUF_MM) verschiebt die Grenze: 0.4 MM
+        wären jetzt 1.51 px und würden gezeichnet, 0.3 MM bleiben darunter.
+        Erwartung: kein Schraffur-Stil."""
         text = self.erzeuge("BP_SondenFlaeche_Flaeche.qml", "fill", [
             self.ebene("SimpleFill", **{"color": "233,235,235,255",
                                         "outline_color": "0,0,0,255",
                                         "outline_style": "solid",
                                         "outline_width": "0.26"}),
-            self.schraffur_ebene(abstand="0.4")])
+            self.schraffur_ebene(abstand="0.3")])
         self.assertNotIn("qml_schraffur", text)
 
     @staticmethod

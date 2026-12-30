@@ -210,7 +210,15 @@ EINHEIT_KARTE = "RenderMetersInMapUnits"
 # Linienstaerke; ANGLE 0 malt waagerechte, 90 senkrechte Linien — dieselbe
 # Richtungsauffassung wie QGIS. Unter SIZE 1.5 px verschmelzen die Linien zur
 # Deckflaeche (gemessen: SIZE 1 = vollflaechig), deshalb die Untergrenze.
-PIXEL_AUF_MM = 72.0 / 25.4          # MapServer zeichnet mit 72 dpi
+# Die Umrechnung der Vorlagen-Millimeter in Ausgabepixel folgt der
+# QGIS-Referenz, nicht alter 72-dpi-Annahme: QGIS malt die LinePatternFill
+# der Vorlagen mit der QgsMapSettings-Vorgabe 96 dpi. Gemessen an der
+# Orangeschraffur von SO_SchutzgebietSonstigesRecht_Flaeche.qml
+# (distance 2 MM): QGIS 10,47 px Scanabstand (lotrecht 7,4 px), MapServer
+# mit 72/25,4 nur 8,04 px — sichtbar zu dicht; mit 96/25,4 10,67 px
+# (Sonden /tmp/opencode/qmlsld/zeichne_dichte_qgis.py und
+# /tmp/opencode/sonde_dichte_mapserver.py).
+PIXEL_AUF_MM = 96.0 / 25.4          # QGIS-Referenz malt mit 96 dpi
 SCHRAFFUR_SYMBOL = "qml_schraffur"
 MIN_ABSTAND_PX = 1.5
 # Groessenbestimmende Option je Ebenenklasse, dazu die Option ihrer Einheit
