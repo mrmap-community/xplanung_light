@@ -368,6 +368,45 @@ class GpkgZwischenablageTests(TestCase):
                                  "alte GPKG-Datei muss entfernt sein")
                 self.assertNotEqual(erste, zweite)
 
+    def test_gleichzeitiger_neubau_ohne_kollision(self):
+        """Was wird geprüft: zwei Threads bauen die Zwischenablage derselben
+        GML-Datei gleichzeitig (Barriere, das Muster des mehrthreadigen
+        runserver). Warum: der Temporaerpfad hiess frueher Zielname +
+        Prozesskennung — die teilen sich alle Threads eines Prozesses,
+        zwei gleichzeitige ogr2ogr-Laeufe schoben einander die Datei unter
+        dem Leib weg und BEIDE Anfragen fielen auf das 100x langsamere GML
+        zurueck (gemessen 29.12., Sonde /tmp/opencode/sonde_zwischenablage.py:
+        beide Threads None). Erwartung: beide Threads erhalten einen
+        brauchbaren GPKG-Pfad, der Cache-Ordner traegt keine .tmp-Reste."""
+        import threading
+        with tempfile.TemporaryDirectory() as ordner:
+            with override_settings(MEDIA_ROOT=ordner):
+                ergebnisse = {}
+                barriere = threading.Barrier(2)
+
+                def baue(kennung):
+                    barriere.wait()
+                    ergebnisse[kennung] = gpkg_fuer_datei(BEISPIEL_GML)
+
+                fden = [threading.Thread(target=baue, args=(k,))
+                        for k in (1, 2)]
+                for faden in fden:
+                    faden.start()
+                for faden in fden:
+                    faden.join()
+                self.assertEqual([1, 2], sorted(ergebnisse))
+                for pfad in ergebnisse.values():
+                    self.assertIsNotNone(
+                        pfad, "gleichzeitiger Neubau darf nicht aufs GML "
+                              "zurueckfallen (Temporaerpfad-Kollision)")
+                    self.assertTrue(pfad.endswith(".gpkg"))
+                    self.assertTrue(os.path.exists(pfad))
+                reste = [d for d in os.listdir(
+                    os.path.join(ordner, "ows_vektorcache"))
+                    if ".tmp" in d]
+                self.assertEqual([], reste,
+                                 "der Bau hinterlaesst Temporaerdateien")
+
 
 class Geometrie25DTests(TestCase):
     """Tiefenachse im GML (srsDimension="3").
