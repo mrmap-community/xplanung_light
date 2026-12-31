@@ -73,6 +73,34 @@ Klarstellung (S. 90)::
 
 (`BauGB Entwurf Bundesregierung Mai 2026`_) 
 
+---------------------------------
+Stellungnahme der Spitzenverbände
+---------------------------------
+
+Hinweise zur Verwendung von XPlanung (S. 5)::
+
+    Zu § 2 Abs. 4 BauGB-E (Verpflichtende Anwendung von XPlanung; Heilungsvorschriften an-
+    passen)
+
+    Die verpflichtende Anwendung von XPlanung für Bauleitpläne und sonstige städtebauliche
+    Satzungen ist vor dem Hintergrund der allgemeinen Digitalisierung folgerichtig und wird be-
+    grüßt.
+
+    Allerdings bestehen noch technische Probleme, insbesondere bei der Darstellung der Fest-
+    setzungen durch Planungsbüros. Durch die exakte Überlagerung mehrerer zeichnerischer
+    Festsetzungen kann die Lesbarkeit der gedruckten Planurkunde nicht immer gewährleistet
+    werden. Wir regen daher an, Verstöße gegen § 2 Abs. 4 BauGB-E ausdrücklich als unbeachtli-
+    che Verfahrensfehler im Sinne des § 214 BauGB einzuordnen.
+
+    Zudem zeichnet sich ab, dass nicht alle Gemeinden den Standard XPlanung zum jetzigen Zeit-
+    punkt einhalten können. Dies gilt insbesondere für kleinere Gemeinden, die hier noch nicht
+    entsprechend weit fortgeschritten sind. So wurden in einigen Bundesländern bisher lediglich
+    die Digitalisierung von RROP und FNP gefördert. Bei neuen Bebauungsplänen wird der Stan-
+    dard zwar auch zunehmend eingehalten, jedoch bedarf es einer Übergangsregelung, um die
+    notwendige Bauleitplanung in der Zwischenzeit nicht zu verzögern.
+
+(`Stellungnahme Spitzenverbände September (04.05.2026)`_) 
+
 ***************************************************
 Änderung in der Beschlussempfehlung des Ausschusses
 ***************************************************
@@ -99,6 +127,18 @@ Neue Aussage (S. 21)::
 
 (`Beschlussempfehlung und Bericht des 24. Ausschusses (09.12.2026)`_) 
 
+++++++++
+Probleme
+++++++++
+
+.. tip::
+
+    Trotz der warnenden Hinweise der Spitzenverbände, wurde das Gesetz bezüglich der Umsetzung von 
+    XPlanung auf der Schlußgeraden noch verschärft. Das stellt die Kommunen jetzt vor immense Probleme.
+    Die wenigsten verfügen über Erfahrungen in der Handhabung des Standards, außerdem ist der XPlanung 
+    an vielen Stellen unausgereift und viel zu komplex. In der Konsequenz werden sich die Regelungen so
+    nicht umsetzen lassen und insbesondere die kleineren Kommunen werden handlungsunfähig und frustriert.
+
 +++++++++++++++++++
 Weitere Information
 +++++++++++++++++++
@@ -111,3 +151,4 @@ Weitere Information
 
 .. _Beschlussempfehlung und Bericht des 24. Ausschusses (09.12.2026): https://dserver.bundestag.de/btd/21/096/2109695.pdf
 
+.. _Stellungnahme Spitzenverbände September (04.05.2026): https://www.bmwsb.bund.de/SharedDocs/gesetzgebungsverfahren/DE/Downloads/stellungnahmen/baugb-upgrade/BVkSp.pdf?__blob=publicationFile&v=1

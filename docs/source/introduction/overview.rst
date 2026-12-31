@@ -64,7 +64,7 @@ Als Verwaltungs- und Publikationstool für Bauleitpläne ist **XPlanung-light** 
 
 .. note::
 
-   Das Projekt befindet sich aktuell noch in der Entwicklung. Um interessierten Entwicklern den Einstieg in die 
+   Das Projekt befindet sich aktuell noch in der Testphase. Um interessierten Entwicklern den Einstieg in die 
    Materie zu erleichtern gibt es ein Tutorial: `Django-Tutorial`_.
 
    Die Software wird auf aktuell auf Github entwickelt: `Github Repo`_
